@@ -193,9 +193,11 @@ export const contributionAndDeferralLimitRecords = {
       'packages/engine/src/projection/simulate.ts',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts',
       'packages/engine/src/params/data/year2026.ts',
+      'packages/engine/src/params/data/year2027.ts',
     ],
     implementedByFunctions: [
       'packages/engine/src/params/data/year2026.ts#year2026',
+      'packages/engine/src/params/data/year2027.ts#irsRetirementPlanLimits2027',
       'packages/engine/src/projection/simulate.ts#simulatePlan',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch',
     ],
@@ -232,9 +234,11 @@ export const contributionAndDeferralLimitRecords = {
       'packages/engine/src/projection/simulate.ts',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts',
       'packages/engine/src/params/data/year2026.ts',
+      'packages/engine/src/params/data/year2027.ts',
     ],
     implementedByFunctions: [
       'packages/engine/src/params/data/year2026.ts#year2026',
+      'packages/engine/src/params/data/year2027.ts#irsRetirementPlanLimits2027',
       'packages/engine/src/projection/simulate.ts#simulatePlan',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch',
     ],
@@ -272,10 +276,85 @@ export const contributionAndDeferralLimitRecords = {
       'packages/engine/src/projection/simulate.ts',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts',
       'packages/engine/src/params/data/year2026.ts',
+      'packages/engine/src/params/data/year2027.ts',
+      'packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.ts',
     ],
     implementedByFunctions: [
       'packages/engine/src/params/data/year2026.ts#year2026',
+      'packages/engine/src/params/data/year2027.ts#irsRetirementPlanLimits2027',
       'packages/engine/src/projection/employerRothCatchUp.ts#allocateEmployerElectiveDeferrals',
+      'packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.ts#allocateOwnerEmployerElectivesAcrossPlans',
+      'packages/engine/src/projection/simulate.ts#simulatePlan',
+      'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch',
+    ],
+  },
+
+  'irs-notice-2026-66-retirement-plan-limits-2027': {
+    title: 'The 2027 employer-plan and IRA contribution limits are Notice 2026-66’s',
+    statement:
+      'For 2027, Notice 2026-66 raises the section 402(g)(1) elective deferral limit from 24,500 to 25,500 dollars, the section 414(v)(2)(B)(i) age-50 catch-up from 8,000 to 8,500, the section 414(v)(2)(E)(i) catch-up for individuals who attain age 60, 61, 62 or 63 in 2027 from 11,250 to 11,750, the section 415(c)(1)(A) defined contribution limit from 72,000 to 75,000, and the section 401(a)(17) compensation limit from 360,000 to 375,000, and it keeps the section 219(b)(5)(A) IRA deductible amount at 7,500 and the age-50 IRA catch-up at 1,100. The section 414(v)(7)(A) Roth catch-up wage threshold that decides whether 2027 catch-ups must be designated Roth is 155,000: the notice calls it the threshold for 2026 because it is compared with the participant’s 2026 wages from the sponsoring employer, and a participant whose 2026 wages exceed 155,000 (not 150,000) is subject in 2027. The projection reads these figures as published for 2027 rather than growing the 2026 ones by the plan inflation rate, and grows later years from them.',
+    classification: 'settled',
+    contraryReading: null,
+    errorDirection: null,
+    conventionRationale:
+      'The IRS publishes the next year’s retirement-plan limits each November, before its income tax figures for that year are in force, so 2027 reads these limits as published while its brackets are still projected from 2026 (decision D-2027-ROLLOVER: each publisher’s figures land on their own). The engine field that holds the Roth catch-up wage threshold is keyed by the contribution year it governs, as the 2026 field holds Notice 2025-67’s 150,000 threshold for 2025 wages; the comparison stays the prior-calendar-year wage proxy of irc-414-v-7-A-prior-year-fica-wage-proxy.',
+    jurisdiction: 'federal',
+    authority: [{
+      kind: 'irsNotice',
+      citation: 'Notice 2026-66, section 402(g)(1) limitation',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The limitation under section 402(g)(1) on the exclusion for elective deferrals described in section 402(g)(3), which includes elective deferrals made to the Thrift Savings Plan, is increased from $24,500 to $25,500.',
+    }, {
+      kind: 'irsNotice',
+      citation: 'Notice 2026-66, section 414(v)(2)(B)(i) limitation',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The limitation under section 414(v)(2)(B)(i) for catch-up contributions to an applicable employer plan other than a plan described in section 401(k)(11) or section 408(p) that generally applies for individuals aged 50 or over is increased from $8,000 to $8,500.',
+    }, {
+      // The sentence runs across the notice's first page break; the elision
+      // stands for the page number between "attain" and "age 60".
+      kind: 'irsNotice',
+      citation: 'Notice 2026-66, section 414(v)(2)(E)(i) limitation',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The limitation under section 414(v)(2)(E)(i) for catch-up contributions to an applicable employer plan other than a plan described in section 401(k)(11) or section 408(p) that applies for individuals who attain ... age 60, 61, 62, or 63 in 2027 increases from $11,250 to $11,750.',
+    }, {
+      kind: 'irsNotice',
+      citation: 'Notice 2026-66, Roth catch-up wage threshold',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The Roth catch-up wage threshold for 2026, which under section 414(v)(7)(A) is used to determine whether an individual’s catch-up contributions to an applicable employer plan (other than a plan described in section 408(k) or (p)) for 2027 must be designated as Roth contributions, is increased from $150,000 to $155,000.',
+    }, {
+      kind: 'irsNotice',
+      citation: 'Notice 2026-66, section 415(c)(1)(A) limitation',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The limitation for defined contribution plans under section 415(c)(1)(A) is increased in 2027 from $72,000 to $75,000.',
+    }, {
+      kind: 'irsNotice',
+      citation: 'Notice 2026-66, section 401(a)(17) compensation limitation',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The annual compensation limitation under sections 401(a)(17), 404(l), 408(k)(3)(C), and 408(k)(6)(D)(ii) is increased from $360,000 to $375,000.',
+    }, {
+      kind: 'irsNotice',
+      citation: 'Notice 2026-66, section 219(b)(5) deductible amounts',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The deductible amount under section 219(b)(5)(A), which limits the amount of an individual’s deductible qualified retirement contributions for a taxable year remains $7,500. The deductible amount pursuant to section 219(b)(5)(B)(ii) for individuals who have attained age 50 before the close of the taxable year remains $1,100.',
+    }],
+    volatility: 'annuallyIndexed',
+    effectiveFrom: 2027,
+    effectiveThrough: 2027,
+    verifiedOn: '2026-11-30',
+    implementedBy: [
+      'packages/engine/src/params/data/year2027.ts',
+      'packages/engine/src/projection/simulate.ts',
+      'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts',
+    ],
+    implementedByFunctions: [
+      'packages/engine/src/params/data/year2027.ts#irsRetirementPlanLimits2027',
       'packages/engine/src/projection/simulate.ts#simulatePlan',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch',
     ],
@@ -418,9 +497,11 @@ export const contributionAndDeferralLimitRecords = {
       'packages/engine/src/projection/simulate.ts',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts',
       'packages/engine/src/params/data/year2026.ts',
+      'packages/engine/src/params/data/year2027.ts',
     ],
     implementedByFunctions: [
       'packages/engine/src/params/data/year2026.ts#year2026',
+      'packages/engine/src/params/data/year2027.ts#irsRetirementPlanLimits2027',
       'packages/engine/src/projection/simulate.ts#simulatePlan',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch',
     ],
@@ -560,7 +641,7 @@ export const contributionAndDeferralLimitRecords = {
   'irc-414-v-7-E-roth-catch-up-wage-threshold': {
     title: 'The Roth catch-up wage threshold moves in five-thousand-dollar steps',
     statement:
-      'A participant whose wages from the sponsoring employer for the preceding calendar year exceed the threshold in IRC 414(v)(7)(A) may make catch-up contributions only as designated Roth contributions. The base figure is 145,000, and 414(v)(7)(E) adjusts it annually in the same time and manner as the section 415(d) limits, from a base period of the calendar quarter beginning July 1, 2023, with any increase that is not a multiple of 5,000 rounded to the next lower multiple. Notice 2025-67 sets the threshold at 150,000 for 2026. The round-down is what makes the figure hard to guess: it stands still for a year or more at a time and then jumps a whole step, so it is never the base amount scaled by a year of inflation.',
+      'A participant whose wages from the sponsoring employer for the preceding calendar year exceed the threshold in IRC 414(v)(7)(A) may make catch-up contributions only as designated Roth contributions. The base figure is 145,000, and 414(v)(7)(E) adjusts it annually in the same time and manner as the section 415(d) limits, from a base period of the calendar quarter beginning July 1, 2023, with any increase that is not a multiple of 5,000 rounded to the next lower multiple. Notice 2025-67 sets the threshold at 150,000 for 2026, and Notice 2026-66 at 155,000 for 2027 (the threshold it calls the one for 2026, applied to 2026 wages). The round-down is what makes the figure hard to guess: it stands still for a year or more at a time and then jumps a whole step, so it is never the base amount scaled by a year of inflation.',
     classification: 'settled',
     contraryReading: null,
     errorDirection: null,
@@ -579,18 +660,26 @@ export const contributionAndDeferralLimitRecords = {
       url: 'https://www.irs.gov/pub/irs-drop/n-25-67.pdf',
       quotedText:
         'The Roth catch-up wage threshold for 2025, which under section 414(v)(7)(A) is used to determine whether an individual’s catch-up contributions to an applicable employer plan (other than a plan described in section 408(k) or (p)) for 2026 must be designated as Roth contributions, is increased from $145,000 to $150,000.',
+    }, {
+      kind: 'irsNotice',
+      citation: 'Notice 2026-66, Roth catch-up wage threshold',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The Roth catch-up wage threshold for 2026, which under section 414(v)(7)(A) is used to determine whether an individual’s catch-up contributions to an applicable employer plan (other than a plan described in section 408(k) or (p)) for 2027 must be designated as Roth contributions, is increased from $150,000 to $155,000.',
     }],
     volatility: 'annuallyIndexed',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-08-03',
+    verifiedOn: '2026-11-30',
     implementedBy: [
       'packages/engine/src/params/data/year2026.ts',
+      'packages/engine/src/params/data/year2027.ts',
       'packages/engine/src/params/types.ts',
       'packages/engine/src/projection/employerRothCatchUp.ts',
     ],
     implementedByFunctions: [
       'packages/engine/src/params/data/year2026.ts#year2026',
+      'packages/engine/src/params/data/year2027.ts#irsRetirementPlanLimits2027',
       'packages/engine/src/params/types.ts#rothCatchUpWageThreshold',
       'packages/engine/src/projection/employerRothCatchUp.ts#indexRothCatchUpWageThreshold',
     ],
@@ -598,7 +687,7 @@ export const contributionAndDeferralLimitRecords = {
   'irc-414-v-7-A-high-earner-roth-catch-up-mandate': {
     title: 'High-earner employer-plan catch-up must be designated Roth in 2026 and later',
     statement:
-      'For contribution years beginning after December 31, 2025, a participant in an applicable employer plan other than a SEP or SIMPLE IRA whose section 3121(a) wages from the employer sponsoring the plan for the preceding calendar year exceed the 414(v)(7)(A) threshold — 150,000 for 2026 per Notice 2025-67 — may make additional elective deferrals under 414(v)(1) only as designated Roth contributions. Exactly 150,000 does not exceed. A participant with no such FICA wages is not subject. If the plan has no qualified Roth contribution program, the high earner\'s catch-up maximum is 0 rather than a pre-tax catch-up. The ages 60-63 super catch-up is the same 414(v) additional elective deferral and is Roth-mandated when the wage test is met. IRA catch-up under 219(b)(5) is outside 414(v). T.D. 10033 generally applies to contributions in years beginning after December 31, 2026, but that regulatory applicability date does not postpone the statutory mandate; 2026 is statute plus reasonable good-faith after Notice 2023-62\'s administrative transition expired December 31, 2025. Previously made designated Roth deferrals within the same contribution year offset the remaining Roth catch-up requirement under irc-414-v-2-d-6-prior-designated-roth-offset.',
+      'For contribution years beginning after December 31, 2025, a participant in an applicable employer plan other than a SEP or SIMPLE IRA whose section 3121(a) wages from the employer sponsoring the plan for the preceding calendar year exceed the 414(v)(7)(A) threshold — 150,000 for 2026 per Notice 2025-67, and 155,000 for 2027 per Notice 2026-66, which compares 2026 wages — may make additional elective deferrals under 414(v)(1) only as designated Roth contributions. Exactly the threshold (150,000 for 2026, 155,000 for 2027) does not exceed. A participant with no such FICA wages is not subject. If the plan has no qualified Roth contribution program, the high earner\'s catch-up maximum is 0 rather than a pre-tax catch-up. The ages 60-63 super catch-up is the same 414(v) additional elective deferral and is Roth-mandated when the wage test is met. IRA catch-up under 219(b)(5) is outside 414(v). T.D. 10033 generally applies to contributions in years beginning after December 31, 2026, but that regulatory applicability date does not postpone the statutory mandate; 2026 is statute plus reasonable good-faith after Notice 2023-62\'s administrative transition expired December 31, 2025. Previously made designated Roth deferrals within the same contribution year offset the remaining Roth catch-up requirement under irc-414-v-2-d-6-prior-designated-roth-offset.',
     classification: 'settled',
     contraryReading: null,
     errorDirection: null,
@@ -630,6 +719,12 @@ export const contributionAndDeferralLimitRecords = {
       quotedText:
         'The Roth catch-up wage threshold for 2025, which under section 414(v)(7)(A) is used to determine whether an individual’s catch-up contributions to an applicable employer plan (other than a plan described in section 408(k) or (p)) for 2026 must be designated as Roth contributions, is increased from $145,000 to $150,000.',
     }, {
+      kind: 'irsNotice',
+      citation: 'Notice 2026-66, Roth catch-up wage threshold',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The Roth catch-up wage threshold for 2026, which under section 414(v)(7)(A) is used to determine whether an individual’s catch-up contributions to an applicable employer plan (other than a plan described in section 408(k) or (p)) for 2027 must be designated as Roth contributions, is increased from $150,000 to $155,000.',
+    }, {
       kind: 'regulation',
       citation: 'T.D. 10033, 26 CFR 1.414(v)-2(b)(2)',
       url: 'https://www.irs.gov/irb/2025-40_IRB',
@@ -651,17 +746,21 @@ export const contributionAndDeferralLimitRecords = {
     volatility: 'staticStatute',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-08-19',
+    verifiedOn: '2026-11-30',
     implementedBy: [
       'packages/engine/src/projection/employerRothCatchUp.ts',
+      'packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.ts',
       'packages/engine/src/projection/simulate.ts',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts',
       'packages/engine/src/params/data/year2026.ts',
+      'packages/engine/src/params/data/year2027.ts',
     ],
     implementedByFunctions: [
       'packages/engine/src/params/data/year2026.ts#year2026',
+      'packages/engine/src/params/data/year2027.ts#irsRetirementPlanLimits2027',
       'packages/engine/src/projection/employerRothCatchUp.ts#allocateEmployerElectiveDeferrals',
       'packages/engine/src/projection/employerRothCatchUp.ts#highEarnerRothCatchUpMandated',
+      'packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.ts#allocateOwnerEmployerElectivesAcrossPlans',
       'packages/engine/src/projection/simulate.ts#simulatePlan',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch',
     ],
@@ -698,12 +797,14 @@ export const contributionAndDeferralLimitRecords = {
       'packages/engine/src/projection/simulate.ts',
       'packages/engine/src/projection/internal/annualContributionReconciliationPhase.ts',
       'packages/engine/src/projection/employerRothCatchUp.ts',
+      'packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.ts',
     ],
     implementedByFunctions: [
       'packages/engine/src/projection/simulate.ts#simulatePlan',
       'packages/engine/src/projection/internal/annualContributionReconciliationPhase.ts#annualContributionReconciliationPhase',
       'packages/engine/src/projection/employerRothCatchUp.ts#additionalRothCatchUpRequiredAfterPrior',
       'packages/engine/src/projection/employerRothCatchUp.ts#allocateEmployerElectiveDeferrals',
+      'packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.ts#allocateOwnerEmployerElectivesAcrossPlans',
     ],
   },
 
@@ -782,11 +883,13 @@ export const contributionAndDeferralLimitRecords = {
     verifiedOn: '2026-08-03',
     implementedBy: [
       'packages/engine/src/params/data/year2026.ts',
+      'packages/engine/src/params/data/year2027.ts',
       'packages/engine/src/projection/simulate.ts',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts',
     ],
     implementedByFunctions: [
       'packages/engine/src/params/data/year2026.ts#year2026',
+      'packages/engine/src/params/data/year2027.ts#irsRetirementPlanLimits2027',
       'packages/engine/src/projection/simulate.ts#simulatePlan',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch',
     ],
@@ -1105,7 +1208,7 @@ export const contributionAndDeferralLimitRecords = {
   'irc-401-a-17-plan-compensation-cap': {
     title: 'Qualified-plan compensation taken into account is capped',
     statement:
-      'For a qualified trust, section 401(a)(17) limits the annual compensation of an employee taken into account under the plan; Notice 2025-67 sets that indexed limit at 360,000 dollars for 2026. The projection measures an employer match\'s percent-of-pay cap against the owner\'s wages held to that limit, so a 500,000-dollar wage year with a 100-percent-of-deferral match capped at 6 percent of pay and a 24,500-dollar elective receives a 21,600-dollar match (6 percent of 360,000), not the 24,500 dollars that 6 percent of the uncapped 500,000 would allow. The limit grows in later years with the other retirement-plan limits. A 457(b) plan is not a qualified trust, so an account labelled 457b keeps its match measured on uncapped wages. The remaining gap: the wages the match is measured on are all of the owner\'s wages for the year, from every employer, because a wage stream names no plan; the statute and the plan measure only the sponsoring employer\'s pay. With 250,000 dollars from each of two employers and a plan with one of them matching 100 percent of deferrals up to 6 percent of pay, the match is 15,000 dollars (6 percent of 250,000), where the projection gives 21,600 dollars (6 percent of 500,000 held to 360,000).',
+      'For a qualified trust, section 401(a)(17) limits the annual compensation of an employee taken into account under the plan; Notice 2025-67 sets that indexed limit at 360,000 dollars for 2026, and Notice 2026-66 at 375,000 dollars for 2027. The projection measures an employer match\'s percent-of-pay cap against the owner\'s wages held to that limit, so a 500,000-dollar wage year with a 100-percent-of-deferral match capped at 6 percent of pay and a 24,500-dollar elective receives a 21,600-dollar match (6 percent of 360,000), not the 24,500 dollars that 6 percent of the uncapped 500,000 would allow. The limit grows in later years with the other retirement-plan limits. A 457(b) plan is not a qualified trust, so an account labelled 457b keeps its match measured on uncapped wages. The remaining gap: the wages the match is measured on are all of the owner\'s wages for the year, from every employer, because a wage stream names no plan; the statute and the plan measure only the sponsoring employer\'s pay. With 250,000 dollars from each of two employers and a plan with one of them matching 100 percent of deferrals up to 6 percent of pay, the match is 15,000 dollars (6 percent of 250,000), where the projection gives 21,600 dollars (6 percent of 500,000 held to 360,000).',
     classification: 'approximated',
     contraryReading: null,
     errorDirection: 'understatesTax',
@@ -1124,19 +1227,27 @@ export const contributionAndDeferralLimitRecords = {
       url: 'https://www.irs.gov/pub/irs-drop/n-25-67.pdf',
       quotedText:
         'The annual compensation limitation under sections 401(a)(17), 404(l), 408(k)(3)(C), and 408(k)(6)(D)(ii) is increased from $350,000 to $360,000.',
+    }, {
+      kind: 'irsNotice',
+      citation: 'Notice 2026-66, section 401(a)(17) compensation limitation',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The annual compensation limitation under sections 401(a)(17), 404(l), 408(k)(3)(C), and 408(k)(6)(D)(ii) is increased from $360,000 to $375,000.',
     }],
     volatility: 'annuallyIndexed',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-08-26',
+    verifiedOn: '2026-11-30',
     implementedBy: [
       'packages/engine/src/params/data/year2026.ts',
+      'packages/engine/src/params/data/year2027.ts',
       'packages/engine/src/model/plan.ts',
       'packages/engine/src/projection/simulate.ts',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts',
     ],
     implementedByFunctions: [
       'packages/engine/src/params/data/year2026.ts#year2026',
+      'packages/engine/src/params/data/year2027.ts#irsRetirementPlanLimits2027',
       'packages/engine/src/model/plan.ts#employerMatchSchema',
       'packages/engine/src/projection/simulate.ts#simulatePlan',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch',
@@ -1688,7 +1799,7 @@ export const contributionAndDeferralLimitRecords = {
     volatility: 'awaitingGuidance',
     effectiveFrom: 2027,
     effectiveThrough: null,
-    verifiedOn: '2026-08-26',
+    verifiedOn: '2026-11-30',
     implementedBy: [
       'packages/engine/src/model/plan.ts',
       'packages/engine/src/actions/contract.ts',
@@ -1788,9 +1899,11 @@ export const contributionAndDeferralLimitRecords = {
       'packages/engine/src/projection/simulate.ts',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts',
       'packages/engine/src/params/data/year2026.ts',
+      'packages/engine/src/params/data/year2027.ts',
     ],
     implementedByFunctions: [
       'packages/engine/src/params/data/year2026.ts#year2026',
+      'packages/engine/src/params/data/year2027.ts#irsRetirementPlanLimits2027',
       'packages/engine/src/projection/simulate.ts#simulatePlan',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch',
     ],

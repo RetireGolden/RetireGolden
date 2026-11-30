@@ -1,16 +1,16 @@
 {
   "generatedAt": "2026-09-23T22:50:50.754Z",
-  "recordCount": 608,
-  "urlCount": 531,
+  "recordCount": 610,
+  "urlCount": 532,
   "fetched": 0,
   "cached": 433,
-  "entryCount": 1913,
+  "entryCount": 1925,
   "counts": {
     "ELISION-EXACT": 155,
     "ELISION-PUNCTUATION": 1,
     "EXACT": 1259,
     "PDF-NOT-VERIFIABLE": 1,
-    "PDF-WORD-LEVEL": 478,
+    "PDF-WORD-LEVEL": 490,
     "PUNCTUATION": 4,
     "UNFETCHABLE": 15
   },
@@ -663,6 +663,16 @@
       "host": "www.irs.gov",
       "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
       "quoteSha256": "92e4dd2e9d1dfb9a",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-408-d-8-A-annual-qcd-limit-2027",
+      "citation": "IRS Notice 2026-66",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "d6f278477b723280",
       "verdict": "PDF-WORD-LEVEL",
       "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
       "diagnosis": null
@@ -2483,6 +2493,16 @@
       "host": "www.irs.gov",
       "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
       "quoteSha256": "9a70f9fbe51f38c8",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
+      "id": "treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit",
+      "citation": "Notice 2026-66, QLAC premium limitation",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "9caf132f368ba164",
       "verdict": "PDF-WORD-LEVEL",
       "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
       "diagnosis": null
@@ -4478,6 +4498,76 @@
       "diagnosis": null
     },
     {
+      "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+      "citation": "Notice 2026-66, section 402(g)(1) limitation",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "3da7b864afd7db50",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
+      "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+      "citation": "Notice 2026-66, section 414(v)(2)(B)(i) limitation",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "34c5c1a401b75613",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
+      "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+      "citation": "Notice 2026-66, section 414(v)(2)(E)(i) limitation",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "8657198d5f34d13b",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "2 elision segments, all present in the extracted text",
+      "diagnosis": null
+    },
+    {
+      "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+      "citation": "Notice 2026-66, Roth catch-up wage threshold",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "89c3a80368b74bb6",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
+      "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+      "citation": "Notice 2026-66, section 415(c)(1)(A) limitation",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "a5b762da4fd2291f",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
+      "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+      "citation": "Notice 2026-66, section 401(a)(17) compensation limitation",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "c0e1f742b886ea6d",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
+      "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+      "citation": "Notice 2026-66, section 219(b)(5) deductible amounts",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "1b6284d1b335caf1",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
       "id": "irs-notice-2014-54-employer-plan-after-tax-rollover-allocation",
       "citation": "IRS Notice 2014-54, section III, first paragraph",
       "host": "www.irs.gov",
@@ -4618,6 +4708,16 @@
       "diagnosis": null
     },
     {
+      "id": "irc-414-v-7-E-roth-catch-up-wage-threshold",
+      "citation": "Notice 2026-66, Roth catch-up wage threshold",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "89c3a80368b74bb6",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
       "id": "irc-414-v-7-A-high-earner-roth-catch-up-mandate",
       "citation": "IRC 414(v)(7)(A)",
       "host": "uscode.house.gov",
@@ -4685,6 +4785,16 @@
       "quoteSha256": "f86b390c349b0968",
       "verdict": "ELISION-EXACT",
       "detail": "3 elision segments, every one a literal substring",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-414-v-7-A-high-earner-roth-catch-up-mandate",
+      "citation": "Notice 2026-66, Roth catch-up wage threshold",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "89c3a80368b74bb6",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
       "diagnosis": null
     },
     {
@@ -4973,6 +5083,16 @@
       "host": "www.irs.gov",
       "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
       "quoteSha256": "3ab8476ed664cc85",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-401-a-17-plan-compensation-cap",
+      "citation": "Notice 2026-66, section 401(a)(17) compensation limitation",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "c0e1f742b886ea6d",
       "verdict": "PDF-WORD-LEVEL",
       "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
       "diagnosis": null
@@ -21917,6 +22037,60 @@
         {
           "id": "usc-42-423-a-2-402-q-retirement-claim-before-disability-onset",
           "citation": "42 U.S.C. 402(q)(7)(F)"
+        }
+      ]
+    },
+    {
+      "on": "2026-11-30",
+      "note": "Added with the 2027 retirement-plan limits (Notice 2026-66, decision D-2027-ROLLOVER): the new records irs-notice-2026-66-retirement-plan-limits-2027 (7 rows) and irc-408-d-8-A-annual-qcd-limit-2027 (1 row), and one new Notice 2026-66 row each on irc-414-v-7-A-high-earner-roth-catch-up-mandate, irc-414-v-7-E-roth-catch-up-wage-threshold, irc-401-a-17-plan-compensation-cap and treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit. Every Notice 2026-66 row was checked with verify-quotes.mjs --refresh on 2026-11-30, fetched live that day and filtered to the notice URL, with pdftotext 4.00 (xpdf): 12 PDF-WORD-LEVEL, nothing serious. The 414(v)(2)(E)(i) sentence crosses the notice’s first page break, so its quote elides the page number. No other entry was re-run.",
+      "entries": [
+        {
+          "id": "irc-408-d-8-A-annual-qcd-limit-2027",
+          "citation": "IRS Notice 2026-66"
+        },
+        {
+          "id": "treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit",
+          "citation": "Notice 2026-66, QLAC premium limitation"
+        },
+        {
+          "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+          "citation": "Notice 2026-66, section 402(g)(1) limitation"
+        },
+        {
+          "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+          "citation": "Notice 2026-66, section 414(v)(2)(B)(i) limitation"
+        },
+        {
+          "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+          "citation": "Notice 2026-66, section 414(v)(2)(E)(i) limitation"
+        },
+        {
+          "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+          "citation": "Notice 2026-66, Roth catch-up wage threshold"
+        },
+        {
+          "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+          "citation": "Notice 2026-66, section 415(c)(1)(A) limitation"
+        },
+        {
+          "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+          "citation": "Notice 2026-66, section 401(a)(17) compensation limitation"
+        },
+        {
+          "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+          "citation": "Notice 2026-66, section 219(b)(5) deductible amounts"
+        },
+        {
+          "id": "irc-414-v-7-E-roth-catch-up-wage-threshold",
+          "citation": "Notice 2026-66, Roth catch-up wage threshold"
+        },
+        {
+          "id": "irc-414-v-7-A-high-earner-roth-catch-up-mandate",
+          "citation": "Notice 2026-66, Roth catch-up wage threshold"
+        },
+        {
+          "id": "irc-401-a-17-plan-compensation-cap",
+          "citation": "Notice 2026-66, section 401(a)(17) compensation limitation"
         }
       ]
     }

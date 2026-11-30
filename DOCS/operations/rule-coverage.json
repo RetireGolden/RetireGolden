@@ -2,11 +2,11 @@
   "kind": "retiregolden.rules-coverage.manifest",
   "version": 5,
   "registry": {
-    "total": 608,
+    "total": 610,
     "byClassification": {
       "approximated": 116,
       "outOfScope": 78,
-      "settled": 406,
+      "settled": 408,
       "unsettled": 8
     },
     "approximatedByKind": {
@@ -15,13 +15,13 @@
       "needs-fact": 31
     },
     "byVolatility": {
-      "annuallyIndexed": 92,
+      "annuallyIndexed": 94,
       "awaitingGuidance": 14,
       "staticStatute": 492,
       "sunsetting": 10
     },
     "byJurisdiction": {
-      "federal": 361,
+      "federal": 363,
       "states": {
         "AK": 1,
         "AL": 9,
@@ -79,10 +79,10 @@
     }
   },
   "attestations": {
-    "totalFiles": 485,
+    "totalFiles": 486,
     "byStatus": {
       "partial": 94,
-      "registered": 136,
+      "registered": 137,
       "rule-free": 255,
       "unswept": 0
     },
@@ -383,8 +383,8 @@
     },
     {
       "path": "projection/internal/ownerEmployerElectiveAllocation.ts",
-      "sweptOn": "2026-09-12",
-      "note": "Delegates elective allocation while consuming one owner annual budget across plans; prior-history reconciliation and plan-specific Roth-offset ordering remain residual contracts."
+      "sweptOn": "2026-11-30",
+      "note": "Delegates elective allocation to the registered leaf while consuming one owner annual budget across plans, with known priors of every plan consumed first and each plan's own prior handed to the leaf once (irc-402-g-1-elective-deferral-aggregate); same-plan prior designated Roth offsets only that plan's Roth catch-up requirement and unknown history stays unknown (irc-414-v-2-d-6-prior-designated-roth-offset); Roth catch-up destinations and redirects stay on their own plan (irc-414-v-7-A-high-earner-roth-catch-up-mandate). Residual, unregistered caller-safety conventions only: groupKey ordering of the remaining capacity, and suppression of catchUpRothAccountId on the multi-plan owner-merged view."
     },
     {
       "path": "projection/internal/propertyEventsAndGrowth.ts",
@@ -647,10 +647,10 @@
     },
     {
       "directory": "params",
-      "files": 19,
+      "files": 20,
       "byStatus": {
         "partial": 2,
-        "registered": 14,
+        "registered": 15,
         "rule-free": 3
       }
     },
@@ -751,12 +751,12 @@
     {
       "module": "charitableDistributions",
       "path": "rule-coverage/charitableDistributions.json",
-      "ruleCount": 22
+      "ruleCount": 23
     },
     {
       "module": "contributionAndDeferralLimits",
       "path": "rule-coverage/contributionAndDeferralLimits.json",
-      "ruleCount": 39
+      "ruleCount": 40
     },
     {
       "module": "earlyDistributionsAndSepp",
@@ -846,7 +846,7 @@
   ],
   "quoteFidelity": {
     "generatedAt": "2026-09-23T22:50:50.754Z",
-    "entryCount": 1913,
+    "entryCount": 1925,
     "fetched": 0,
     "cached": 433,
     "counts": {
@@ -854,7 +854,7 @@
       "ELISION-PUNCTUATION": 1,
       "EXACT": 1259,
       "PDF-NOT-VERIFIABLE": 1,
-      "PDF-WORD-LEVEL": 478,
+      "PDF-WORD-LEVEL": 490,
       "PUNCTUATION": 4,
       "UNFETCHABLE": 15
     },
@@ -3961,6 +3961,72 @@
             "id": "usc-42-423-a-2-402-q-retirement-claim-before-disability-onset",
             "citation": "42 U.S.C. 402(q)(7)(F)",
             "verdict": "UNFETCHABLE"
+          }
+        ]
+      },
+      {
+        "on": "2026-11-30",
+        "note": "Added with the 2027 retirement-plan limits (Notice 2026-66, decision D-2027-ROLLOVER): the new records irs-notice-2026-66-retirement-plan-limits-2027 (7 rows) and irc-408-d-8-A-annual-qcd-limit-2027 (1 row), and one new Notice 2026-66 row each on irc-414-v-7-A-high-earner-roth-catch-up-mandate, irc-414-v-7-E-roth-catch-up-wage-threshold, irc-401-a-17-plan-compensation-cap and treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit. Every Notice 2026-66 row was checked with verify-quotes.mjs --refresh on 2026-11-30, fetched live that day and filtered to the notice URL, with pdftotext 4.00 (xpdf): 12 PDF-WORD-LEVEL, nothing serious. The 414(v)(2)(E)(i) sentence crosses the notice’s first page break, so its quote elides the page number. No other entry was re-run.",
+        "entries": [
+          {
+            "id": "irc-408-d-8-A-annual-qcd-limit-2027",
+            "citation": "IRS Notice 2026-66",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit",
+            "citation": "Notice 2026-66, QLAC premium limitation",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+            "citation": "Notice 2026-66, section 402(g)(1) limitation",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+            "citation": "Notice 2026-66, section 414(v)(2)(B)(i) limitation",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+            "citation": "Notice 2026-66, section 414(v)(2)(E)(i) limitation",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+            "citation": "Notice 2026-66, Roth catch-up wage threshold",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+            "citation": "Notice 2026-66, section 415(c)(1)(A) limitation",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+            "citation": "Notice 2026-66, section 401(a)(17) compensation limitation",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+            "citation": "Notice 2026-66, section 219(b)(5) deductible amounts",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irc-414-v-7-E-roth-catch-up-wage-threshold",
+            "citation": "Notice 2026-66, Roth catch-up wage threshold",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irc-414-v-7-A-high-earner-roth-catch-up-mandate",
+            "citation": "Notice 2026-66, Roth catch-up wage threshold",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irc-401-a-17-plan-compensation-cap",
+            "citation": "Notice 2026-66, section 401(a)(17) compensation limitation",
+            "verdict": "PDF-WORD-LEVEL"
           }
         ]
       }

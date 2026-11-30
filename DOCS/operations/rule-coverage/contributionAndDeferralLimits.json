@@ -47,12 +47,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 920,
+          "line": 924,
           "note": null,
           "tests": [
             {
               "title": "holds a low earner to compensation rather than to the dollar limit",
-              "line": 924
+              "line": 928
             }
           ]
         }
@@ -83,6 +83,7 @@
       "dueOn": "2026-12-24",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
+        "packages/engine/src/params/data/year2027.ts",
         "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
         "packages/engine/src/projection/simulate.ts"
       ],
@@ -93,6 +94,15 @@
             {
               "name": "year2026",
               "line": 19
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "irsRetirementPlanLimits2027",
+              "line": 34
             }
           ]
         },
@@ -172,6 +182,7 @@
       "dueOn": "2027-01-05",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
+        "packages/engine/src/params/data/year2027.ts",
         "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
         "packages/engine/src/projection/simulate.ts"
       ],
@@ -182,6 +193,15 @@
             {
               "name": "year2026",
               "line": 19
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "irsRetirementPlanLimits2027",
+              "line": 34
             }
           ]
         },
@@ -210,12 +230,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 1098,
+          "line": 1102,
           "note": null,
           "tests": [
             {
               "title": "projects the age-50 catch-up instead of holding it flat",
-              "line": 1102
+              "line": 1106
             }
           ]
         }
@@ -269,12 +289,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 938,
+          "line": 942,
           "note": null,
           "tests": [
             {
               "title": "allocates MFJ IRA contributions per owner under section 219(c)",
-              "line": 967
+              "line": 971
             }
           ]
         }
@@ -338,12 +358,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 1010,
+          "line": 1014,
           "note": null,
           "tests": [
             {
               "title": "gives a retiree living on a pension no contribution room",
-              "line": 1014
+              "line": 1018
             }
           ]
         }
@@ -543,11 +563,12 @@
       "volatility": "annuallyIndexed",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-26",
-      "dueOn": "2026-12-24",
+      "verifiedOn": "2026-11-30",
+      "dueOn": "2027-03-30",
       "implementedBy": [
         "packages/engine/src/model/plan.ts",
         "packages/engine/src/params/data/year2026.ts",
+        "packages/engine/src/params/data/year2027.ts",
         "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
         "packages/engine/src/projection/simulate.ts"
       ],
@@ -567,6 +588,15 @@
             {
               "name": "year2026",
               "line": 19
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "irsRetirementPlanLimits2027",
+              "line": 34
             }
           ]
         },
@@ -617,6 +647,11 @@
           "kind": "irsNotice",
           "citation": "Notice 2025-67, annual compensation limitation",
           "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Notice 2026-66, section 401(a)(17) compensation limitation",
+          "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf"
         }
       ]
     },
@@ -1106,8 +1141,10 @@
       "dueOn": "2026-12-27",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
+        "packages/engine/src/params/data/year2027.ts",
         "packages/engine/src/projection/employerRothCatchUp.ts",
         "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
+        "packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.ts",
         "packages/engine/src/projection/simulate.ts"
       ],
       "implementations": [
@@ -1117,6 +1154,15 @@
             {
               "name": "year2026",
               "line": 19
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "irsRetirementPlanLimits2027",
+              "line": 34
             }
           ]
         },
@@ -1139,6 +1185,15 @@
           ]
         },
         {
+          "path": "packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.ts",
+          "functions": [
+            {
+              "name": "allocateOwnerEmployerElectivesAcrossPlans",
+              "line": 126
+            }
+          ]
+        },
+        {
           "path": "packages/engine/src/projection/simulate.ts",
           "functions": [
             {
@@ -1149,17 +1204,29 @@
         }
       ],
       "fixtureFiles": [
+        "packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.test.ts",
         "packages/engine/src/projection/simulate.contributions-growth.test.ts"
       ],
       "fixtures": [
         {
+          "path": "packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.test.ts",
+          "line": 211,
+          "note": "known priors of every plan consume the owner budget exactly once",
+          "tests": [
+            {
+              "title": "leaves 17,500 of room after 10,000 and 5,000 already deferred in two plans",
+              "line": 216
+            }
+          ]
+        },
+        {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 578,
+          "line": 582,
           "note": null,
           "tests": [
             {
               "title": "shares one deferral limit across every employer plan",
-              "line": 582
+              "line": 586
             }
           ]
         }
@@ -1690,6 +1757,7 @@
       "dueOn": "2027-01-05",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
+        "packages/engine/src/params/data/year2027.ts",
         "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
         "packages/engine/src/projection/simulate.ts"
       ],
@@ -1700,6 +1768,15 @@
             {
               "name": "year2026",
               "line": 19
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "irsRetirementPlanLimits2027",
+              "line": 34
             }
           ]
         },
@@ -1739,34 +1816,34 @@
         },
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 360,
+          "line": 363,
           "note": "a sub-step increase does not move the amount",
           "tests": [
             {
               "title": "does not move the amount when the increase falls short of a 500 step",
-              "line": 365
+              "line": 368
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 413,
+          "line": 417,
           "note": "the increase is measured from a fixed origin, not year over year",
           "tests": [
             {
               "title": "banks cost-of-living below a step until it carries the amount up",
-              "line": 422
+              "line": 426
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 457,
+          "line": 461,
           "note": "which amount the adjustment reaches",
           "tests": [
             {
               "title": "indexes the operative amount rather than the inoperative 10,000 leg",
-              "line": 466
+              "line": 470
             }
           ]
         }
@@ -1808,6 +1885,7 @@
       "implementedBy": [
         "packages/engine/src/projection/employerRothCatchUp.ts",
         "packages/engine/src/projection/internal/annualContributionReconciliationPhase.ts",
+        "packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.ts",
         "packages/engine/src/projection/simulate.ts"
       ],
       "implementations": [
@@ -1834,6 +1912,15 @@
           ]
         },
         {
+          "path": "packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.ts",
+          "functions": [
+            {
+              "name": "allocateOwnerEmployerElectivesAcrossPlans",
+              "line": 126
+            }
+          ]
+        },
+        {
           "path": "packages/engine/src/projection/simulate.ts",
           "functions": [
             {
@@ -1844,7 +1931,8 @@
         }
       ],
       "fixtureFiles": [
-        "packages/engine/src/projection/employerRothCatchUp.test.ts"
+        "packages/engine/src/projection/employerRothCatchUp.test.ts",
+        "packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.test.ts"
       ],
       "fixtures": [
         {
@@ -1863,6 +1951,17 @@
             {
               "title": "leaves $4,000 required Roth when prior Roth is $4,000 and annual total is $32,500",
               "line": 649
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.test.ts",
+          "line": 258,
+          "note": "another plan’s prior designated Roth does not offset this plan’s Roth catch-up",
+          "tests": [
+            {
+              "title": "routes plan B’s 8,000 catch-up to its own Roth account despite plan A’s prior Roth",
+              "line": 263
             }
           ]
         }
@@ -2038,12 +2137,14 @@
       "volatility": "staticStatute",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-19",
-      "dueOn": "2027-08-19",
+      "verifiedOn": "2026-11-30",
+      "dueOn": "2027-11-30",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
+        "packages/engine/src/params/data/year2027.ts",
         "packages/engine/src/projection/employerRothCatchUp.ts",
         "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
+        "packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.ts",
         "packages/engine/src/projection/simulate.ts"
       ],
       "implementations": [
@@ -2053,6 +2154,15 @@
             {
               "name": "year2026",
               "line": 19
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "irsRetirementPlanLimits2027",
+              "line": 34
             }
           ]
         },
@@ -2075,6 +2185,15 @@
             {
               "name": "annualContributionsAndEmployerMatch",
               "line": 231
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/internal/ownerEmployerElectiveAllocation.ts",
+          "functions": [
+            {
+              "name": "allocateOwnerEmployerElectivesAcrossPlans",
+              "line": 126
             }
           ]
         },
@@ -2205,6 +2324,11 @@
           "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf"
         },
         {
+          "kind": "irsNotice",
+          "citation": "Notice 2026-66, Roth catch-up wage threshold",
+          "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf"
+        },
+        {
           "kind": "regulation",
           "citation": "T.D. 10033, 26 CFR 1.414(v)-2(b)(2)",
           "url": "https://www.irs.gov/irb/2025-40_IRB"
@@ -2330,10 +2454,11 @@
       "volatility": "annuallyIndexed",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-03",
-      "dueOn": "2026-12-01",
+      "verifiedOn": "2026-11-30",
+      "dueOn": "2027-03-30",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
+        "packages/engine/src/params/data/year2027.ts",
         "packages/engine/src/params/types.ts",
         "packages/engine/src/projection/employerRothCatchUp.ts"
       ],
@@ -2344,6 +2469,15 @@
             {
               "name": "year2026",
               "line": 19
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "irsRetirementPlanLimits2027",
+              "line": 34
             }
           ]
         },
@@ -2417,6 +2551,11 @@
           "kind": "irsNotice",
           "citation": "Notice 2025-67, section on the Roth catch-up wage threshold",
           "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Notice 2026-66, Roth catch-up wage threshold",
+          "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf"
         }
       ]
     },
@@ -2436,6 +2575,7 @@
       "dueOn": "2026-12-02",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
+        "packages/engine/src/params/data/year2027.ts",
         "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
         "packages/engine/src/projection/simulate.ts"
       ],
@@ -2446,6 +2586,15 @@
             {
               "name": "year2026",
               "line": 19
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "irsRetirementPlanLimits2027",
+              "line": 34
             }
           ]
         },
@@ -2474,12 +2623,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 501,
+          "line": 505,
           "note": null,
           "tests": [
             {
               "title": "binds both total additions and the deferral to the participant pay prong",
-              "line": 514
+              "line": 518
             }
           ]
         }
@@ -2515,6 +2664,7 @@
       "dueOn": "2026-12-01",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
+        "packages/engine/src/params/data/year2027.ts",
         "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
         "packages/engine/src/projection/simulate.ts"
       ],
@@ -2525,6 +2675,15 @@
             {
               "name": "year2026",
               "line": 19
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "irsRetirementPlanLimits2027",
+              "line": 34
             }
           ]
         },
@@ -2911,8 +3070,8 @@
       "volatility": "awaitingGuidance",
       "effectiveFrom": 2027,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-26",
-      "dueOn": "2026-11-24",
+      "verifiedOn": "2026-11-30",
+      "dueOn": "2027-02-28",
       "implementedBy": [
         "packages/engine/src/actions/contract.ts",
         "packages/engine/src/model/plan.ts"
@@ -3081,6 +3240,162 @@
           "kind": "irsNotice",
           "citation": "IRS Notice 2014-54, section III, second paragraph",
           "url": "https://www.irs.gov/pub/irs-drop/n-14-54.pdf"
+        }
+      ]
+    },
+    {
+      "id": "irs-notice-2026-66-retirement-plan-limits-2027",
+      "title": "The 2027 employer-plan and IRA contribution limits are Notice 2026-66’s",
+      "classification": "settled",
+      "errorDirection": null,
+      "approximation": null,
+      "conventionRationale": "The IRS publishes the next year’s retirement-plan limits each November, before its income tax figures for that year are in force, so 2027 reads these limits as published while its brackets are still projected from 2026 (decision D-2027-ROLLOVER: each publisher’s figures land on their own). The engine field that holds the Roth catch-up wage threshold is keyed by the contribution year it governs, as the 2026 field holds Notice 2025-67’s 150,000 threshold for 2025 wages; the comparison stays the prior-calendar-year wage proxy of irc-414-v-7-A-prior-year-fica-wage-proxy.",
+      "contraryReading": null,
+      "jurisdiction": "federal",
+      "volatility": "annuallyIndexed",
+      "effectiveFrom": 2027,
+      "effectiveThrough": 2027,
+      "verifiedOn": "2026-11-30",
+      "dueOn": "2027-03-30",
+      "implementedBy": [
+        "packages/engine/src/params/data/year2027.ts",
+        "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
+        "packages/engine/src/projection/simulate.ts"
+      ],
+      "implementations": [
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "irsRetirementPlanLimits2027",
+              "line": 34
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
+          "functions": [
+            {
+              "name": "annualContributionsAndEmployerMatch",
+              "line": 231
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/simulate.ts",
+          "functions": [
+            {
+              "name": "simulatePlan",
+              "line": 426
+            }
+          ]
+        }
+      ],
+      "fixtureFiles": [
+        "packages/engine/src/params/data/year2027.test.ts"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/engine/src/params/data/year2027.test.ts",
+          "line": 57,
+          "note": "the 402(g)(1) elective deferral limit",
+          "tests": [
+            {
+              "title": "caps a 2027 deferral at 25,500 whatever the plan inflation",
+              "line": 64
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.test.ts",
+          "line": 72,
+          "note": "the 414(v)(2)(B)(i) age-50 catch-up",
+          "tests": [
+            {
+              "title": "allows 25,500 + 8,500 at age 52 in 2027",
+              "line": 78
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.test.ts",
+          "line": 85,
+          "note": "the 414(v)(2)(E)(i) ages 60-63 catch-up",
+          "tests": [
+            {
+              "title": "allows 25,500 + 11,750 at age 61 in 2027",
+              "line": 93
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.test.ts",
+          "line": 101,
+          "note": "the Roth catch-up wage threshold applied to 2026 wages",
+          "tests": [
+            {
+              "title": "does not subject 152,000 of 2026 wages to the 2027 Roth catch-up mandate",
+              "line": 113
+            },
+            {
+              "title": "holds the boundary at 155,000: exactly the threshold does not exceed it, a dollar more does",
+              "line": 119
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.test.ts",
+          "line": 127,
+          "note": "the 2027 view reads every limit the notice publishes, read as published",
+          "tests": [
+            {
+              "title": "reads the notice’s figures for 2027, unscaled, and 2026’s for 2026",
+              "line": 143
+            },
+            {
+              "title": "grows 2028 from the 2027 figures, not from 2026’s",
+              "line": 153
+            }
+          ]
+        }
+      ],
+      "refusalFixtureFiles": [],
+      "refusalFixtures": [],
+      "authorities": [
+        {
+          "kind": "irsNotice",
+          "citation": "Notice 2026-66, section 402(g)(1) limitation",
+          "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Notice 2026-66, section 414(v)(2)(B)(i) limitation",
+          "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Notice 2026-66, section 414(v)(2)(E)(i) limitation",
+          "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Notice 2026-66, Roth catch-up wage threshold",
+          "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Notice 2026-66, section 415(c)(1)(A) limitation",
+          "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Notice 2026-66, section 401(a)(17) compensation limitation",
+          "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Notice 2026-66, section 219(b)(5) deductible amounts",
+          "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf"
         }
       ]
     },

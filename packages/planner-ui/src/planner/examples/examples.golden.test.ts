@@ -259,7 +259,18 @@ const EXPECTED: Record<string, { depletionYear: number | null; endingInvestable:
   // that runs 25 more years past the first of those savings.
   // NEW BASELINE 2026-09-12: pins above superseded; see header note for CO
   // high-income addback, age 55-64 IRA subtraction, and 65+ SS cap paths.
-  'coast-fire': { depletionYear: null, endingInvestable: 8_332_919.94, lifetimeTax: 1_634_909.14, lifetimeRoth: 0 },
+  //
+  // Re-baselined 2026-11-30 for the 2027 retirement-plan limits (Notice
+  // 2026-66). Morgan schedules $25,000 a year into the traditional IRA from 30
+  // to 40 (2026-2036), so the IRA limit binds every year. The notice keeps the
+  // 2027 limit at $7,500 ("remains"), where the projection had grown 2026's
+  // $7,500 by a year of the plan's inflation, and every later year now grows
+  // from 2027's $7,500, a year less. The 2026 contribution is unchanged and
+  // each of the ten from 2027 to 2036 is smaller, the traditional IRA ends smaller, and so do its later taxable
+  // withdrawals: ending investable FALLS $104,747.45 (8,332,919.94 ->
+  // 8,228,172.49) and lifetime tax FALLS $6,552.31 (1,634,909.14 ->
+  // 1,628,356.83). Observed characterization, not an oracle.
+  'coast-fire': { depletionYear: null, endingInvestable: 8_228_172.49, lifetimeTax: 1_628_356.83, lifetimeRoth: 0 },
   // Reviewed 2026-09-09: Oregon TY2026 LRO Report #1-26 standard deduction $2,835 -> $2,910
   // and indexed breakpoints single $4,050/$10,200 -> $4,550/$11,400 (`or-lro-2026-rate-
   // schedule-and-standard-deduction`). barista-fire is the only curated OR example.

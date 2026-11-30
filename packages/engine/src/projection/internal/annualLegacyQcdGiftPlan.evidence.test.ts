@@ -116,11 +116,15 @@ describeCalculation(
 )
 
 describe('qcd-limit-and-age-proxy: the growth factor reads the QCD limit\'s own publication (D-2027-ROLLOVER)', () => {
-  it('is 1 in 2026, whose notice is published, and the path from 2026 in a later year', () => {
+  it('is 1 in 2026 and 2027, whose notices are published, and the path from 2027 in a later year', () => {
     const path = flatInflationPath(0.025)
     expect(packForYear(2026).components.irsRetirementPlanLimits).toMatchObject({ baseYear: 2026, standIn: false })
     expect(componentScale(packForYear(2026), 'irsRetirementPlanLimits', 2026, path)).toBe(1)
-    expect(packForYear(2028).components.irsRetirementPlanLimits).toMatchObject({ baseYear: 2026, standIn: true })
-    expect(componentScale(packForYear(2028), 'irsRetirementPlanLimits', 2028, path)).toBe(path(2026, 2028))
+    // Notice 2026-66 publishes the 2027 QCD limit ($114,000).
+    expect(packForYear(2027).components.irsRetirementPlanLimits).toMatchObject({ baseYear: 2027, standIn: false })
+    expect(componentScale(packForYear(2027), 'irsRetirementPlanLimits', 2027, path)).toBe(1)
+    expect(packForYear(2029).components.irsRetirementPlanLimits).toMatchObject({ baseYear: 2027, standIn: true })
+    expect(componentScale(packForYear(2029), 'irsRetirementPlanLimits', 2029, path)).toBe(path(2027, 2029))
+    expect(path(2027, 2029)).not.toBe(path(2026, 2029))
   })
 })

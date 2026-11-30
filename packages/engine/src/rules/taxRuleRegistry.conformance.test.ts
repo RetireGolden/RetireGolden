@@ -2662,15 +2662,17 @@ describe('periodic re-verification', () => {
   })
 
   it('brings the indexed QCD limit due before the tax year turns', () => {
-    expect(taxRulesDueForVerification('2026-12-15'))
-      .toContain('irc-408-d-8-A-annual-qcd-limit' satisfies TaxRuleId)
+    // The latest published limit (2027, Notice 2026-66) falls due within the
+    // year, so the notice for 2028 is picked up before 2027 ends.
+    expect(taxRulesDueForVerification('2027-12-15'))
+      .toContain('irc-408-d-8-A-annual-qcd-limit-2027' satisfies TaxRuleId)
   })
 
   it('eventually brings every rule due', () => {
     const latestDueOn = taxRuleIds
       .map((ruleId) => taxRuleDueOn(ruleId))
       .reduce((latest, dueOn) => (dueOn > latest ? dueOn : latest))
-    expect(latestDueOn).toBe('2027-11-23')
+    expect(latestDueOn).toBe('2027-11-30')
     expect(taxRulesDueForVerification(latestDueOn)).toEqual([...taxRuleIds])
   })
 

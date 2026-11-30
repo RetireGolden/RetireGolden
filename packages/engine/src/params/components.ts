@@ -26,19 +26,21 @@
  * a regulation's tables, RetireGolden's own planning defaults) are components
  * too, never projected.
  *
- * Today every component the pack holds has 2026 as its latest year, so every
- * view is the 2026 pack exactly as before, and every figure the engine
- * publishes for 2026 is unchanged (the equivalence corpus and the example
- * goldens hold it). Two components resolve their figures in modules of their
+ * Every year through 2026 reads the 2026 pack exactly as before, so every
+ * figure the engine publishes for 2026 is unchanged (the equivalence corpus
+ * and the example goldens hold it). The first later year landed in the pack's
+ * own components is the IRS's 2027 retirement-plan limits (Notice 2026-66,
+ * data/year2027.ts); every other component the pack holds still has 2026 as
+ * its latest year. Two components resolve their figures in modules of their
  * own and already list 2027: the HSA limits (hsaLimitYears.ts, Rev. Proc.
- * 2026-24) and the premium tax credit's coverage years. What changes is that a
- * year's view says which of its figures are projected, and that landing one
- * agency's 2027 figures is one record here: every reader already reads its
- * own publisher's year (below).
+ * 2026-24) and the premium tax credit's coverage years. A year's view says
+ * which of its figures are projected, and landing one agency's figures is one
+ * record here: every reader already reads its own publisher's year (below).
  *
  * How to land a component's year: add a record to its `years` list, in year
  * order, whose `values` give every one of the component's field paths (a
- * test holds it), with the publication named in `source`.
+ * test holds it), with the publication named in `source`. The year's records
+ * live in data/year<YYYY>.ts, one per landed publisher.
  *
  * Every reader takes its year and its growth from the publisher whose figures
  * it reads, never from the base pack or from the income-tax figures. The base
@@ -90,6 +92,7 @@
 
 import { ACA_COVERAGE_YEARS } from './acaCoverageYears.js'
 import { HSA_LIMIT_YEARS } from './hsaLimitYears.js'
+import { irsRetirementPlanLimits2027 } from './data/year2027.js'
 import type { ParameterPack } from './types.js'
 
 /** Who publishes a figure, as a component key. */
@@ -184,7 +187,7 @@ export const PARAMETER_COMPONENTS: Readonly<Record<ParameterComponentKey, Parame
       'rmd.qcdAnnualLimit',
       'annuities.qlacPremiumCap',
     ],
-    years: [{ year: BASE_YEAR, source: 'Notice 2025-67' }],
+    years: [{ year: BASE_YEAR, source: 'Notice 2025-67' }, irsRetirementPlanLimits2027],
   },
   // The HSA base limits have their own year table (hsaLimitYears.ts, the May
   // revenue procedures), which the ledger reads directly (simulate.ts

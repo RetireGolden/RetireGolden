@@ -181,8 +181,8 @@
       "volatility": "awaitingGuidance",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-26",
-      "dueOn": "2026-11-24",
+      "verifiedOn": "2026-11-30",
+      "dueOn": "2027-02-28",
       "implementedBy": [
         "packages/engine/src/actions/contract.ts",
         "packages/engine/src/model/plan.ts"
@@ -240,8 +240,8 @@
       "volatility": "awaitingGuidance",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-26",
-      "dueOn": "2026-11-24",
+      "verifiedOn": "2026-11-30",
+      "dueOn": "2027-02-28",
       "implementedBy": [
         "packages/engine/src/actions/contract.ts",
         "packages/engine/src/model/plan.ts"
@@ -299,8 +299,8 @@
       "volatility": "awaitingGuidance",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-26",
-      "dueOn": "2026-11-24",
+      "verifiedOn": "2026-11-30",
+      "dueOn": "2027-02-28",
       "implementedBy": [
         "packages/engine/src/actions/contract.ts",
         "packages/engine/src/model/plan.ts"
@@ -390,12 +390,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 1031,
+          "line": 1035,
           "note": null,
           "tests": [
             {
               "title": "does not give a second ceiling to someone holding both IRA flavours",
-              "line": 1038
+              "line": 1042
             }
           ]
         }

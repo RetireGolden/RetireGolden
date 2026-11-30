@@ -57,12 +57,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 774,
+          "line": 778,
           "note": null,
           "tests": [
             {
               "title": "reduces realized MAGI and ACA household MAGI by the allowed HSA contribution",
-              "line": 781
+              "line": 785
             }
           ]
         }
@@ -250,12 +250,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 608,
+          "line": 612,
           "note": null,
           "tests": [
             {
               "title": "matches the published 2026 self-only and family HSA limits",
-              "line": 618
+              "line": 622
             }
           ]
         }
@@ -334,27 +334,27 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 723,
+          "line": 727,
           "note": null,
           "tests": [
             {
               "title": "reads the published 2027 self-only and family limits at 2.5% inflation",
-              "line": 731
+              "line": 735
             },
             {
               "title": "reads the same published limits at 4% inflation",
-              "line": 739
+              "line": 743
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.contributions-growth.test.ts",
-          "line": 752,
+          "line": 756,
           "note": "a later year grows from the 2027 limits",
           "tests": [
             {
               "title": "grows the 2028 limits one year from the published 2027 limits",
-              "line": 760
+              "line": 764
             }
           ]
         }

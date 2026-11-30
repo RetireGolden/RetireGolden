@@ -582,7 +582,7 @@ describe('stageAnnualQcdTaxCharacterPostPass', () => {
   })
 
   it('fails closed for a future-year stand-in parameter pack', () => {
-    const result = stageAnnualQcdTaxCharacterPostPass(fixture(undefined, { year: 2027 }))
+    const result = stageAnnualQcdTaxCharacterPostPass(fixture(undefined, { year: 2028 }))
     expect(result).toMatchObject({
       status: 'annualQcdTaxCharacterPostPassBlocked',
       issues: [{ kind: 'taxParameterUnavailable' }], applications: [], pools: [],
@@ -665,7 +665,7 @@ describeRefusal('irc-408-d-8-A-named-qcd-limit-after-the-pack-year', {
   refusal: "issue kind 'taxParameterUnavailable' on a blocked post-pass, with no pools, no applications, and nothing committed",
 }, () => {
   it('refuses the unsourced year instead of inflating the pack limit into it', () => {
-    const result = stageAnnualQcdTaxCharacterPostPass(fixture(undefined, { year: 2027 }))
+    const result = stageAnnualQcdTaxCharacterPostPass(fixture(undefined, { year: 2028 }))
 
     expect(result).toMatchObject({
       status: 'annualQcdTaxCharacterPostPassBlocked',
@@ -688,18 +688,29 @@ describeRefusal('irc-408-d-8-A-named-qcd-limit-after-the-pack-year', {
     })
   })
 
-  it('cites the retirement-plan limits’ own year and figure once that notice lands (review L10: H04, H07)', () => {
-    // An illustrative 2027 notice (the 2026 limits copied, the QCD limit
-    // raised to $114,000) while the income-tax figures are still projected:
-    // the gate and its evidence read the notice's own year.
-    const result = withParameterComponents(
-      landedComponents(['irsRetirementPlanLimits'], 2027, { 'rmd.qcdAnnualLimit': 114_000 }),
-      () => staged(fixture(undefined, { year: 2027 })),
-    )
+  it('reads Notice 2026-66’s own year and figure for 2027 while the income-tax figures are projected', () => {
+    // Notice 2026-66: the 408(d)(8)(A) amount "is increased from $111,000 to
+    // $114,000" for 2027.
+    const result = staged(fixture(undefined, { year: 2027 }))
     expect(result.personalLimitEvidence).toMatchObject({
       taxYear: 2027,
       personalLimitAmount: 11_400_000,
       parameterPackYear: 2027,
+    })
+  })
+
+  it('cites the retirement-plan limits’ own year and figure once that notice lands (review L10: H04, H07)', () => {
+    // An illustrative 2028 notice (the 2026 limits copied, the QCD limit
+    // raised to $117,000) while the income-tax figures are still projected:
+    // the gate and its evidence read the notice's own year.
+    const result = withParameterComponents(
+      landedComponents(['irsRetirementPlanLimits'], 2028, { 'rmd.qcdAnnualLimit': 117_000 }),
+      () => staged(fixture(undefined, { year: 2028 })),
+    )
+    expect(result.personalLimitEvidence).toMatchObject({
+      taxYear: 2028,
+      personalLimitAmount: 11_700_000,
+      parameterPackYear: 2028,
       parameterSource: { id: 'rmd-qcd' },
     })
   })
