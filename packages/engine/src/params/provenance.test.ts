@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { REAL_YIELD_CURVE_2026 } from './data/realYieldCurve2026.js'
 import { acaParametersForCoverageYear, hsaLimitsForYear, packForYear, rmdStartAgeForBirthYear } from './index.js'
-import { PARAMETER_PROVENANCE } from './provenance.js'
+import { PARAMETER_PROVENANCE, QCD_LIMIT_PARAMETER_SOURCES, qcdLimitParameterSource } from './provenance.js'
+import { PARAMETER_COMPONENTS } from './components.js'
 import { paramsAttestations } from '../rules/attestations/params.js'
 import { TAX_RULE_REGISTRY } from '../rules/taxRuleRegistry.js'
 import { CPI_U_ANNUAL_AVERAGE, CPI_U_LATEST_YEAR } from '../socialSecurity/cpiU.js'
@@ -292,6 +293,28 @@ function contributionLimitsClauses(): FigureClause[] {
   ]
 }
 
+function retirementPlanLimits2027Clauses(): FigureClause[] {
+  const lookup = packForYear(2027)
+  expect(lookup.components.irsRetirementPlanLimits, 'the 2027 retirement-plan limits are published').toMatchObject({
+    baseYear: 2027, standIn: false, source: 'Notice 2026-66',
+  })
+  const limits = lookup.pack.contributionLimits
+  return [
+    {
+      label: '2027 401(k) base and catch-up amounts',
+      clause: `401(k) ${usd(limits.employee401k)} (+${usd(limits.catchUp50)} at 50+, ${usd(limits.superCatchUp60to63)} ages 60–63)`,
+    },
+    { label: '2027 Roth catch-up wage threshold', clause: `Roth catch-up required above ${usd(limits.rothCatchUpWageThreshold)} of 2026 wages` },
+    { label: '2027 IRA base and catch-up amounts', clause: `IRA ${usd(limits.ira)} (+${usd(limits.iraCatchUp50)})` },
+    { label: '2027 section 415(c) limit', clause: `annual additions ${usd(limits.section415cLimit)}` },
+    { label: '2027 compensation limit', clause: `compensation limit ${usd(limits.section401a17CompensationLimit)};` },
+    {
+      label: '2027 QCD and QLAC limits and their notice',
+      clause: `QCD exclusion limit ${usd(lookup.pack.rmd.qcdAnnualLimit)}; QLAC premium cap ${usd(lookup.pack.annuities.qlacPremiumCap)} (${lookup.components.irsRetirementPlanLimits.source})`,
+    },
+  ]
+}
+
 function hsa2027Clauses(): FigureClause[] {
   const lookup = hsaLimitsForYear(2027)
   expect(lookup.isStandIn, 'the 2027 HSA limits are published').toBe(false)
@@ -532,8 +555,8 @@ function rmdQcdClauses(): FigureClause[] {
       clause: `RMDs begin at age ${rmdStartMin}–${rmdStartMax}`,
     },
     {
-      label: 'QCD annual exclusion limit',
-      clause: `QCD exclusion limit ${usd(pack.rmd.qcdAnnualLimit)}`,
+      label: 'QCD annual exclusion limit, 2026 and 2027',
+      clause: `QCD exclusion limit ${usd(pack.rmd.qcdAnnualLimit)} for 2026 (Notice 2025-67)`,
     },
   ]
 }
@@ -542,7 +565,7 @@ function annuityPurchaseClauses(): FigureClause[] {
   return [
     {
       label: 'QLAC premium cap',
-      clause: `QLAC premium cap ${usd(pack.annuities.qlacPremiumCap)} excluded from RMD balances`,
+      clause: `QLAC premium cap ${usd(pack.annuities.qlacPremiumCap)} for 2026 (Notice 2025-67) excluded from RMD balances`,
     },
   ]
 }
@@ -853,6 +876,7 @@ const PACK_FIGURE_CLAUSES: Record<string, () => FigureClause[]> = {
   'ss-benefit-taxation': ssBenefitTaxationClauses,
   'contribution-limits': contributionLimitsClauses,
   'hsa-2027': hsa2027Clauses,
+  'retirement-plan-limits-2027': retirementPlanLimits2027Clauses,
   'rmd-qcd': rmdQcdClauses,
   'annuity-purchase': annuityPurchaseClauses,
   'hecm-plf': hecmPlfClauses,
@@ -1030,6 +1054,8 @@ describe('parameter provenance', () => {
 
   it('links the 2027 HSA limits and each state\'s enacted figures to the document that sets them', () => {
     expect(byId('hsa-2027').url).toBe('https://www.irs.gov/pub/irs-drop/rp-26-24.pdf')
+    expect(byId('retirement-plan-limits-2027').url).toBe('https://www.irs.gov/pub/irs-drop/n-26-66.pdf')
+    expect(byId('retirement-plan-limits-2027').publisher).toBe('IRS Notice 2026-66')
     expect(byId('hsa-2027').figures).toContain('Rev. Proc. 2026-24')
     expect(byId('state-enacted-in').url).toBe('https://iga.in.gov/ic/2026/Title_6/Article_3/Chapter_2.pdf')
     expect(byId('state-enacted-ms').url).toBe('https://billstatus.ls.state.ms.us/documents/2025/html/HB/0001-0099/HB0001SG.htm')
@@ -1100,6 +1126,17 @@ describe('parameter provenance', () => {
       expect(entries[0]!.figures).toContain(`the ${known.edition.periodYear} period table (${known.edition.trusteesReportYear} Trustees Report)`)
     }
     expect(byId('ssa-life-table-2022').url).toBe('https://www.ssa.gov/oact/STATS/table4c6_2022_TR2025.html')
+  })
+
+  it('cites, for every published year of the QCD limit, the entry that publishes it', () => {
+    for (const { year, source } of PARAMETER_COMPONENTS.irsRetirementPlanLimits.years) {
+      const entry = QCD_LIMIT_PARAMETER_SOURCES[year]
+      expect(entry, `QCD limit source for ${year}`).toBeDefined()
+      expect(PARAMETER_PROVENANCE).toContain(entry)
+      expect(qcdLimitParameterSource(year)).toBe(entry)
+      expect(entry!.figures).toContain(`QCD exclusion limit ${usd(packForYear(year).pack.rmd.qcdAnnualLimit)}`)
+      expect(`${entry!.figures} ${entry!.publisher}`).toContain(source)
+    }
   })
 
   it('has unique ids', () => {

@@ -18,6 +18,13 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
   narrowed to groupKey ordering and the merged view's `catchUpRothAccountId` suppression. The 2027
   income-tax, Social Security, Medicare and HECM figures are not loaded by this change.
 
+- **Added: Notice 2026-66 in the parameter-sources table** (2026-11-30). A new
+  `retirement-plan-limits-2027` row links Notice 2026-66, and a 2027 QCD's personal-limit evidence
+  cites it (`params/provenance.ts#qcdLimitParameterSource`), while 2026 keeps the `rmd-qcd` row
+  (Notice 2025-67); the 2027 QCD and QLAC figures are dated to their notice. The disclosed
+  parameter vintage is now November 2026, naming the 2027 retirement-plan limits, so the QCD
+  evidence IDs, which hash the vintage and the cited source, are re-pinned.
+
 - **Fixed: a reduced retirement claim before a later disability carries its reduction into SSDI**
   (2026-11-30). A Social Security stream with disability facts paid nothing before the first
   disability month and the full PIA from it, whatever its claim age. When the claim's first month

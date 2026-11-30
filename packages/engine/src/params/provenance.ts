@@ -34,9 +34,43 @@ export const RMD_QCD_PARAMETER_SOURCE: ParameterSource = {
   id: 'rmd-qcd',
   label: 'Required minimum distributions & QCD',
   figures:
-    'IRS Uniform Lifetime Table (Pub 590-B, 2022+); RMDs begin at age 73–75 per SECURE 2.0; QCD exclusion limit $111,000.',
+    'IRS Uniform Lifetime Table (Pub 590-B, 2022+); RMDs begin at age 73–75 per SECURE 2.0; QCD exclusion limit $111,000 for 2026 (Notice 2025-67).',
   publisher: 'IRS Publication 590-B',
   url: 'https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs',
+}
+
+/**
+ * The 2027 retirement-plan limits, Notice 2026-66, which landed on their own
+ * ahead of the 2027 income-tax figures, so they have their own row and link.
+ * It is also the source a 2027 QCD's evidence cites for its $114,000 limit
+ * (`qcdLimitParameterSource`), and the same object PARAMETER_PROVENANCE lists.
+ */
+export const RETIREMENT_PLAN_LIMITS_2027_PARAMETER_SOURCE: ParameterSource = {
+  id: 'retirement-plan-limits-2027',
+  label: 'Retirement-plan limits, 2027',
+  figures:
+    '401(k) $25,500 (+$8,500 at 50+, $11,750 ages 60–63); Roth catch-up required above $155,000 of 2026 wages; IRA $7,500 (+$1,100); annual additions $75,000; compensation limit $375,000; QCD exclusion limit $114,000; QLAC premium cap $220,000 (Notice 2026-66), used as published; later years grow from 2027 at the plan’s inflation until the IRS publishes them.',
+  publisher: 'IRS Notice 2026-66',
+  url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+}
+
+/**
+ * The catalog entry that publishes the QCD limit read for `limitYear` (the
+ * retirement-plan limits' published year a tax year reads): Notice 2025-67's
+ * $111,000 through the rmd-qcd entry for 2026, Notice 2026-66's $114,000 for
+ * 2027. A later year cites the latest entry at or before it, which is only
+ * reached through the test seam's illustrative landings: a test holds every
+ * published year of the real component table to an entry of its own.
+ */
+export const QCD_LIMIT_PARAMETER_SOURCES: Readonly<Record<number, ParameterSource>> = Object.freeze({
+  2026: RMD_QCD_PARAMETER_SOURCE,
+  2027: RETIREMENT_PLAN_LIMITS_2027_PARAMETER_SOURCE,
+})
+
+export function qcdLimitParameterSource(limitYear: number): ParameterSource {
+  const years = Object.keys(QCD_LIMIT_PARAMETER_SOURCES).map(Number).sort((a, b) => a - b)
+  const chosen = years.filter((year) => year <= limitYear).at(-1) ?? years[0]!
+  return QCD_LIMIT_PARAMETER_SOURCES[chosen]!
 }
 
 /**
@@ -93,6 +127,7 @@ export const PARAMETER_PROVENANCE: ParameterSource[] = [
     publisher: 'IRS',
     url: 'https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500',
   },
+  RETIREMENT_PLAN_LIMITS_2027_PARAMETER_SOURCE,
   // The HSA limits are published each May for the next year, ahead of the
   // other figures, so the 2027 ones have their own row and link.
   {
@@ -108,7 +143,7 @@ export const PARAMETER_PROVENANCE: ParameterSource[] = [
     id: 'annuity-purchase',
     label: 'Annuity purchase (exclusion ratio & QLAC)',
     figures:
-      'Non-qualified exclusion ratio from IRS Pub 939 Table V expected-return multiples (life expectancy by age); QLAC premium cap $210,000 excluded from RMD balances (SECURE 2.0).',
+      'Non-qualified exclusion ratio from IRS Pub 939 Table V expected-return multiples (life expectancy by age); QLAC premium cap $210,000 for 2026 (Notice 2025-67) excluded from RMD balances (SECURE 2.0).',
     publisher: 'IRS Publication 939 / SECURE 2.0 Act §202',
     url: 'https://www.irs.gov/forms-pubs/about-publication-939',
   },

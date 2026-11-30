@@ -36,7 +36,7 @@
           "functions": [
             {
               "name": "stageAnnualQcdTaxCharacterPostPass",
-              "line": 487
+              "line": 488
             }
           ]
         }
@@ -215,7 +215,7 @@
           "functions": [
             {
               "name": "stageAnnualQcdTaxCharacterPostPass",
-              "line": 487
+              "line": 488
             }
           ]
         },
@@ -258,12 +258,12 @@
               "line": 681
             },
             {
-              "title": "reads Notice 2026-66’s own year and figure for 2027 while the income-tax figures are projected",
+              "title": "cites Notice 2026-66’s own year and figure for 2027 while the income-tax figures are projected",
               "line": 691
             },
             {
               "title": "cites the retirement-plan limits’ own year and figure once that notice lands (review L10: H04, H07)",
-              "line": 702
+              "line": 707
             }
           ]
         }
@@ -320,7 +320,7 @@
           "functions": [
             {
               "name": "stageAnnualQcdTaxCharacterPostPass",
-              "line": 487
+              "line": 488
             }
           ]
         },
@@ -505,7 +505,7 @@
           "functions": [
             {
               "name": "stageAnnualQcdTaxCharacterPostPass",
-              "line": 487
+              "line": 488
             }
           ]
         },
@@ -633,7 +633,7 @@
           "functions": [
             {
               "name": "stageAnnualQcdTaxCharacterPostPass",
-              "line": 487
+              "line": 488
             }
           ]
         },
@@ -1350,7 +1350,7 @@
           "functions": [
             {
               "name": "stageAnnualQcdTaxCharacterPostPass",
-              "line": 487
+              "line": 488
             }
           ]
         },
@@ -1443,7 +1443,7 @@
           "functions": [
             {
               "name": "stageAnnualQcdTaxCharacterPostPass",
-              "line": 487
+              "line": 488
             }
           ]
         }
@@ -1815,7 +1815,7 @@
           "functions": [
             {
               "name": "stageAnnualQcdTaxCharacterPostPass",
-              "line": 487
+              "line": 488
             }
           ]
         }

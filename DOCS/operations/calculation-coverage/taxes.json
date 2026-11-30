@@ -830,17 +830,17 @@
         "tax-total-annual"
       ],
       "purpose": "Preserve the ordered source catalog that accompanies parameter assumptions.",
-      "statement": "params/provenance.ts#PARAMETER_PROVENANCE is a human-maintained ordered catalog of 40 stable assumption-group IDs, labels, key-figure summaries, publishers, and URLs surfaced to users; it does not itself calculate tax or benefit amounts.",
+      "statement": "params/provenance.ts#PARAMETER_PROVENANCE is a human-maintained ordered catalog of 41 stable assumption-group IDs, labels, key-figure summaries, publishers, and URLs surfaced to users; it does not itself calculate tax or benefit amounts.",
       "formula": null,
       "limits": [
-        "No direct census family: actions/annualQcdTaxCharacterPostPass.ts reads the rmd-qcd entry as source provenance for QCD tax-character evidence feeding annual tax. This is a metadata dependency, not a numerical tax formula. The worksheet checks ordered IDs, count and uniqueness, not correctness or freshness of the summaries. Per-entry authorities need independent verification on refresh."
+        "No direct census family: actions/annualQcdTaxCharacterPostPass.ts reads, through params/provenance.ts#qcdLimitParameterSource, the entry that publishes the QCD limit for each year (rmd-qcd for 2026, retirement-plan-limits-2027 for 2027) as source provenance for QCD tax-character evidence feeding annual tax. This is a metadata dependency, not a numerical tax formula. The worksheet checks ordered IDs, count and uniqueness, not correctness or freshness of the summaries. Per-entry authorities need independent verification on refresh."
       ],
       "worksheet": "DOCS/calculations/taxes/parameter-provenance-catalog.md",
       "mutation": "DOCS/calculations/taxes/parameter-provenance-catalog.mutation.md",
       "dataset": {
-        "citation": "RetireGolden parameter provenance catalog; DOCS/calculations/taxes/parameter-provenance-catalog.md, extracted 2026-09-14 and revised 2026-09-27, 2026-09-28 and 2026-10-08 (one ACA entry per coverage year; the Social Security tax rate, credit and CPI-U sources; SSA's period life table and its earlier edition; the 2027 HSA limits and the enacted state figures; the District of Columbia row restated on its permanent law)",
+        "citation": "RetireGolden parameter provenance catalog; DOCS/calculations/taxes/parameter-provenance-catalog.md, extracted 2026-09-14 and revised 2026-09-27, 2026-09-28, 2026-10-08 and 2026-11-30 (one ACA entry per coverage year; the Social Security tax rate, credit and CPI-U sources; SSA's period life table and its earlier edition; the 2027 HSA limits and the enacted state figures; the District of Columbia row restated on its permanent law; the 2027 retirement-plan limits of Notice 2026-66)",
         "url": "https://github.com/RetireGolden/RetireGolden/blob/main/packages/engine/src/params/provenance.ts",
-        "asOf": "2026-10-08",
+        "asOf": "2026-11-30",
         "retrievedOn": "2026-09-17"
       },
       "ruleIds": null,
