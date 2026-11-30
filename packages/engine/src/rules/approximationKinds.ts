@@ -436,7 +436,6 @@ export const APPROXIMATION_KINDS: Readonly<Record<ApproximatedTaxRuleId, Approxi
   'usc-42-403-f-5-earnings-counted': { kind: 'needs-fact', missingInput: 'whose work a recurring income pays for, if any: the person it is earned by' },
   'usc-42-415-b-2-b-ii-iii-initial-computation-base-window': { kind: 'fix' },
   'usc-42-415-f-2-post-entitlement-pia-recomputation': { kind: 'fix' },
-  'usc-42-423-a-2-402-q-retirement-claim-before-disability-onset': { kind: 'fix' },
   'usc-42-423-c-2-ssdi-five-month-waiting-period': { kind: 'convention', reason: 'the plan asks for the month a disability began but not the day, so the month is read as a start after the 1st, and a blank month as January 1, the earliest start and so the largest amount the law allows for that year' },
   'va-code-58-1-322-03-optimizer-state-base-uses-federal-deduction': { kind: 'fix' },
   'vt-stat-32-5830e-social-security-inclusion': { kind: 'fix' },

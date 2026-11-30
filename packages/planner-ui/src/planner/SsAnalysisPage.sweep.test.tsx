@@ -162,7 +162,7 @@ describe('In your plan on the engine sweep', () => {
     // In your plan: Sam's benefit is held as the ledger pays it, and Alex's claim ages are compared (L5).
     expect(container.querySelector('[data-sweep-refusal="disability"]')).toBeNull()
     expect(container.querySelector('[data-sweep-held="disability"]')?.textContent).toBe(
-      "Sam's benefit is a disability benefit, paid from the onset of the disability rather than from a claim age, so there is no claim age to compare here. It stays as your plan pays it in every claim age below.",
+      "Sam's benefit is a disability benefit, which this page does not compare across claim ages; it keeps your plan's claim age, though a reduced retirement claim started before the first disability payment would also reduce the disability benefit. It stays as your plan pays it in every claim age below.",
     )
     expect(container.querySelectorAll('.heatmap-cell-button')).toHaveLength(0)
     expect(text()).toContain('Alex')
@@ -170,7 +170,7 @@ describe('In your plan on the engine sweep', () => {
     const tab = [...container.querySelectorAll<HTMLButtonElement>('button[role="tab"]')].find((b) => b.textContent === 'Benefits only')!
     await act(async () => tab.click())
     const refusal = container.querySelector('[data-benefits-only-refusal="disability"]')?.textContent ?? ''
-    expect(refusal).toContain("Sam's benefit is a disability benefit, paid from the onset of the disability rather than from a claim age")
+    expect(refusal).toContain("Sam's benefit is a disability benefit, which this page does not compare across claim ages")
     expect(refusal).toContain(
       "This ranking prices the couple's claims as pairs of claim ages and cannot place a disability benefit on that grid, so it ranks no claim age for Alex either.",
     )

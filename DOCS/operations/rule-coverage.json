@@ -4,14 +4,14 @@
   "registry": {
     "total": 608,
     "byClassification": {
-      "approximated": 117,
+      "approximated": 116,
       "outOfScope": 78,
-      "settled": 405,
+      "settled": 406,
       "unsettled": 8
     },
     "approximatedByKind": {
       "convention": 25,
-      "fix": 61,
+      "fix": 60,
       "needs-fact": 31
     },
     "byVolatility": {
@@ -846,7 +846,7 @@
   ],
   "quoteFidelity": {
     "generatedAt": "2026-09-23T22:50:50.754Z",
-    "entryCount": 1912,
+    "entryCount": 1913,
     "fetched": 0,
     "cached": 433,
     "counts": {
@@ -856,7 +856,7 @@
       "PDF-NOT-VERIFIABLE": 1,
       "PDF-WORD-LEVEL": 478,
       "PUNCTUATION": 4,
-      "UNFETCHABLE": 14
+      "UNFETCHABLE": 15
     },
     "amendments": [
       {
@@ -3949,6 +3949,17 @@
           {
             "id": "nj-stat-54a-3-1-personal-exemptions",
             "citation": "2025 Form NJ-1040 instructions, line 7, Senior 65+",
+            "verdict": "UNFETCHABLE"
+          }
+        ]
+      },
+      {
+        "on": "2026-11-30",
+        "note": "Added by the 402(q)(2) prior-claim fix (usc-42-423-a-2-402-q-retirement-claim-before-disability-onset, settled the same day): the 42 U.S.C. 402(q)(7)(F) clause, quoted from SSA's compilation of Social Security Act section 202, is a new authority on that record. verify-quotes, filtered to the record, could not reach www.ssa.gov or uscode.house.gov from the session that made the change (the session's proxy refused the tunnel with HTTP 403, on 2026-11-30), so the new row is UNFETCHABLE here; the same day the clause was read from the page through a fetch tool and found as quoted, as subparagraph (F) of 202(q)(7). The record's three existing rows keep their earlier verdicts. A later networked run filtered to this record re-checks it like any other entry. No other ledger entry was re-run.",
+        "entries": [
+          {
+            "id": "usc-42-423-a-2-402-q-retirement-claim-before-disability-onset",
+            "citation": "42 U.S.C. 402(q)(7)(F)",
             "verdict": "UNFETCHABLE"
           }
         ]

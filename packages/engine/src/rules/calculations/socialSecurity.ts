@@ -364,9 +364,9 @@ export const socialSecurityRecords = {
     outputs: [],
     feeds: ['social-security-benefit-annual'],
     statement:
-      'socialSecurity/disability.ts#ssdiFirstPayableMonthIndex places the first payable month E in the onset year, the birth year plus disability.onsetAge: a given disability.onsetMonth M is read as an onset after the 1st, so the next five months are the waiting period and E is the sixth month after M (42 U.S.C. 423(a)(1), (c)(2); POMS DI 10105.070), and a blank month is read as January 1, so E is June. #ssdiSchedule takes F, the month the worker attains full retirement age by the day-before-birthday rule, and returns no schedule when E is at or after F, when the stream is priced as a retirement claim at its claim age and the projection warns. #ssdiMonthsInYear counts, in year Y, the disability months from E to the month before F and the converted retirement months from F on (42 U.S.C. 402(a)(3)); projection/internal/annualSocialSecurity.ts#annualSocialSecurity pays the PIA for both, times the COLA and haircut factors, and publishes the disability months alone as ssdiPaid. Units: months per year; the benefit in nominal USD. Rounding: none; whole months.',
+      'socialSecurity/disability.ts#ssdiFirstPayableMonthIndex places the first payable month E in the onset year, the birth year plus disability.onsetAge: a given disability.onsetMonth M is read as an onset after the 1st, so the next five months are the waiting period and E is the sixth month after M (42 U.S.C. 423(a)(1), (c)(2); POMS DI 10105.070), and a blank month is read as January 1, so E is June. #ssdiSchedule takes F, the month the worker attains full retirement age by the day-before-birthday rule, and returns no schedule when E is at or after F, when the stream is priced as a retirement claim at its claim age and the projection warns. #ssdiMonthsInYear counts, in year Y, the disability months from E to the month before F and the converted retirement months from F on (42 U.S.C. 402(a)(3)); projection/internal/annualSocialSecurity.ts#annualSocialSecurity pays the PIA for both, times the COLA and haircut factors, or, after a reduced old-age claim whose first month is before E, that PIA reduced under 42 U.S.C. 402(q)(2) (usc-42-423-a-2-402-q-retirement-claim-before-disability-onset), and publishes the worker\'s own disability-month dollars alone as ssdiPaid. Units: months per year; the benefit in nominal USD. Rounding: none; whole months.',
     formula: {
-      expression: 'E = 12(b + a) + (m - 1) + 6 for a given month m, or 12(b + a) + 5 for a blank month; no schedule when E >= F; disability(Y) = max(0, min(F, 12Y + 12) - max(E, 12Y)); retirement(Y) = max(0, 12Y + 12 - max(F, 12Y)); SSDI paid = PIA x disability(Y) x cola x haircut',
+      expression: 'E = 12(b + a) + (m - 1) + 6 for a given month m, or 12(b + a) + 5 for a blank month; no schedule when E >= F; disability(Y) = max(0, min(F, 12Y + 12) - max(E, 12Y)); retirement(Y) = max(0, 12Y + 12 - max(F, 12Y)); SSDI paid = PIA x disability(Y) x cola x haircut, the PIA reduced under 402(q)(2) after a prior old-age claim',
       variables: [
         { symbol: 'b', meaning: 'Calendar year of birth', unit: 'year', domain: 'integer' },
         { symbol: 'a', meaning: 'disability.onsetAge, the age attained in the onset year', unit: 'years', domain: 'integer 40 to 75' },
@@ -388,7 +388,7 @@ export const socialSecurityRecords = {
       'The application is taken as timely, so the 12 months of retroactivity in 42 U.S.C. 423(b) never limit it, and the waiting period is always applied, with no exception for re-entitlement within five years or for amyotrophic lateral sclerosis',
       'The published source for the year that holds the FRA month reads own retirement, the benefit in force at the end of the year; the disability months in that year are in ssdiPaid',
       'The worksheet\'s claim at 70 pays 12 months in 2040 (29,760) under the engine\'s claim-year convention (social-security-payable-months); by statute that benefit starts with June 2040 and pays 17,360 that year',
-      'The annual SGA test applies only in a year that pays disability months and no converted month, and suspends the whole year',
+      'The annual SGA test applies only in a year that pays disability months and no converted month, and suspends the whole year, except the old-age months before E after a prior reduced claim',
       'The disability PIA is the PIA the plan gives or derives from earnings; one derived from earnings is computed for the year the disability began when that is before the year of 62 (usc-42-415-b-2-b-disability-freeze-aime-exclusion)',
     ],
     implementedBy: [
@@ -657,7 +657,7 @@ export const socialSecurityRecords = {
       'Whole-year claim ages, paid for the whole claim-age year, as the ledger pays a claim at a whole age',
       'The crossing interpolates linearly between yearly totals; within a year the true running total steps monthly',
       'The dollars are each year\'s own dollars, as the projection pays them; the chart does not deflate them to today\'s dollars',
-      'A benefit paid as a disability benefit from its onset has no claim age to compare, and the page says so instead of charting it',
+      'The page does not compare claim ages for a disability benefit and says so instead of charting it, although a reduced old-age claim started before the first disability month also reduces the disability benefit (usc-42-423-a-2-402-q-retirement-claim-before-disability-onset)',
     ],
     implementedBy: [
       'packages/engine/src/socialSecurity/analysis/breakEven.ts',
@@ -1134,7 +1134,7 @@ export const socialSecurityRecords = {
       'Withdrawing an application within 12 months of the first month of entitlement, repaying every benefit (20 CFR 404.640(b)(3), (b)(4)), and voluntary suspension from full retirement age (42 U.S.C. 402(z)) are not modeled',
       'Where the premium tax credit cannot be priced in a year of the plan as entered, no row is ranked: a claim age moves the income the credit depends on (26 U.S.C. 36B(d)(2)(B)(iii)); ranking only the rows that leave that income unchanged was measured and is not safe in either direction (an equal stand-in credit changed three of eleven such winners on the example plans)',
       'Bridge durability and survivor liquidity rank a row on the estate change when that row or the plan has no bridge or survivor years, within one ranking; each row says which of the two lacked them, and ranking both on one fixed window in today\'s dollars is a separate objective-policy change',
-      'A disability benefit from its onset has no claim age to sweep: the sweep holds it as the ledger pays it and ranks the other claim, and refuses only when every open claim is one. The benefits-only ranking prices a couple\'s claims as pairs of claim ages and cannot place a disability benefit on that grid, so it ranks no claim age for either person',
+      'A disability benefit is not swept across claim ages, although a reduced old-age claim started before the first disability month also reduces it (usc-42-423-a-2-402-q-retirement-claim-before-disability-onset): the sweep holds it as the ledger pays it at the plan\'s claim age and ranks the other claim, and refuses only when every open claim is one. The benefits-only ranking prices a couple\'s claims as pairs of claim ages and cannot place a disability benefit on that grid, so it ranks no claim age for either person',
     ],
     implementedBy: [
       'packages/engine/src/decisions/claimAgeSweep.ts',

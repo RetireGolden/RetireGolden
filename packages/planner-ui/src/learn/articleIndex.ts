@@ -368,11 +368,12 @@ export const ARTICLE_INDEX: LearningArticleMeta[] = [
     category: 'social-security',
     tags: ['social security', 'ssdi', 'disability', 'full retirement age', 'sga', 'pia'],
     status: 'ready',
-    lastReviewed: '2026-06-29',
+    lastReviewed: '2026-11-30',
     sourceUrls: [
       'https://www.ssa.gov/benefits/disability/',
       'https://www.ssa.gov/oact/cola/sga.html',
       'https://www.ssa.gov/oact/ProgData/nra.html',
+      'https://www.ssa.gov/OP_Home/ssact/title02/0202.htm',
     ],
     relatedArticles: [
       'social-security-claiming-age-basics',

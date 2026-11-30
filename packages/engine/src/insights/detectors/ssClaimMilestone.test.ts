@@ -3588,11 +3588,12 @@ describe('Social Security claim milestone detector', () => {
   // The year before the start is a disability waiting period (D-APPROX-FACTS).
   // Pat, born 1960-01-01 (full retirement age 66y10m, attained in October 2026),
   // became disabled in July 2025: the waiting period is August to December 2025
-  // and the first SSDI payment is for January 2026 (42 U.S.C. 423(c)(2)). The
-  // projection pays her no own benefit in 2025, so the detector's prior-year
-  // own sum (resolveOwnAnnualSum) and own monthly rate (resolveOwnMonthlyRate)
-  // must both read 0 for 2025, as simulatePlan's ssOwnByPerson and
-  // ssActualMonthlyByPerson do, and not a year of her PIA.
+  // and the first SSDI payment is for January 2026 (42 U.S.C. 423(c)(2)). Her
+  // old-age claim at 62 (December 2021) came before that first disability
+  // month, so the projection pays her the reduced old-age benefit, 708.33 a
+  // month, through 2025 (402(q)(2)): the detector's prior-year own sum
+  // (resolveOwnAnnualSum) and own monthly rate (resolveOwnMonthlyRate) must
+  // read that benefit for 2025, as the ledger does, and not a year of her PIA.
   describe('a prior year that is a disability waiting period', () => {
     type Rows = Array<{
       year: number
@@ -3610,13 +3611,15 @@ describe('Social Security claim milestone detector', () => {
     const julyOnsetIn2025 = { onsetAge: 65, onsetMonth: 7 }
 
     it('keeps a divorced-spouse benefit that was the only benefit paid in the waiting year as already paying', () => {
-      // 2025: own benefit 0 (waiting). The divorced-spouse benefit is her own
+      // 2025: her disability benefit is still in its waiting period (first
+      // payable January 2026), and her old-age claim at 62 (December 2021,
+      // 58 months before her FRA of 66y10m) came before it, so her own benefit
+      // is that reduced old-age benefit, 1,000 x 0.7083 = 708.33 a month
+      // (42 U.S.C. 402(q)(2)). The divorced-spouse benefit is her own
       // benefit plus the reduced excess of half the ex's 4,000 PIA over her
-      // 1,000 PIA (402(k)(3)(A)): 0 + 1,000 x 0.658 (her claim at 62, 58
-      // months before FRA), about 7,900 for the year. It beat the own 0 and
-      // was paid, so the 2026 spousal row is not a new claim. Read as a year
-      // of her PIA (12,000), the own benefit would have won and the start-year
-      // row would be announced as a claim.
+      // 1,000 PIA (402(k)(3)(A)): 708.33 + 1,000 x 0.658, about 16,400 for the
+      // year. It beat the own benefit and was paid, so the 2026 spousal row is
+      // not a new claim.
       const ctx = context(66, 62, 0)
       ctx.plan.incomes = [
         {
@@ -3659,14 +3662,18 @@ describe('Social Security claim milestone detector', () => {
     it('keeps a former-spouse survivor benefit that outranked the current-spouse top-up in the waiting year as already paying', () => {
       // Pat (PIA 1,000, claim 62) is married to Sam (PIA 3,000, claimed at 67
       // in 2023), who dies at the start (life age 69, first year dead 2026),
-      // and she is the widow of an earlier spouse (PIA 1,000, claimed at his
-      // full retirement age). In 2025, the three sources were:
-      //   own:                0 (waiting period);
-      //   Sam's spousal top-up: her own benefit 0 plus the reduced excess of
+      // and she is the widow of an earlier spouse (PIA 1,500, claimed at his
+      // full retirement age). In 2025, her disability waiting year, the three
+      // sources were:
+      //   own:                her reduced old-age benefit from the claim at
+      //     62, which came before her first disability month (402(q)(2)):
+      //     1,000 x 0.7083 (58 months before her FRA of 66y10m) = 708.33;
+      //   Sam's spousal top-up: her own 708.33 plus the reduced excess of
       //     1,500 over her 1,000 PIA, 500 x 0.708 (her spousal entitlement at
-      //     63y0m, when Sam claimed), about 354 a month;
-      //   the widow benefit:  1,000 reduced for her claim at 62, 54 of the 78
-      //     months before her survivor FRA of 66y6m, about 803 a month.
+      //     63y0m, when Sam claimed), about 1,062 a month;
+      //   the widow benefit:  1,500 reduced for her claim at 62, 54 of the 78
+      //     months before her survivor FRA of 66y6m (x 0.803), about 1,204 a
+      //     month.
       // The widow benefit was the highest and was paid, so the 2026 survivor
       // row stays already paying (the precedence in the test above). Read with
       // her PIA as the 2025 own rate, the top-up would be about 1,354 a month,
@@ -3687,7 +3694,7 @@ describe('Social Security claim milestone detector', () => {
               id: 'ex-deceased',
               relationship: 'deceased',
               dob: '1950-01-01',
-              piaMonthly: 1_000,
+              piaMonthly: 1_500,
               marriageYears: 15,
               // Married the current spouse at 60: 20 CFR 404.335(e)(1) lets the survivor benefit be paid while married; a blank age would not.
               remarriedAtAge: 60,
@@ -3896,5 +3903,127 @@ describe('a spouse benefit suspended with the worker\'s disability benefit', () 
     const card = ssClaimMilestone.screen(ctx)
     const years = (card?.evidence ?? []).map((row) => row.year)
     expect(years).not.toContain(2027)
+  })
+})
+
+describe('a reduced old-age claim before the first disability month (402(q)(2))', () => {
+  function person(id: string, name: string, dob: string, planningAge = 90): Plan['household']['people'][number] {
+    return { id, name, dob, sex: 'average', retirementAge: null, longevity: { planningAge, source: 'manual' } }
+  }
+
+  // Worker born 1964-01-15 (FRA 67y0m, January 2031), PIA 2,000, claims at
+  // 65y0m (January 2029); disability onset 65 with a blank month (January 1,
+  // 2029), first payable DIB month June 2029. The claim is 24 months early,
+  // 24 x 5/9% = 13.333%, so 1,733.33/month January to May. The DIB is reduced for the 5 months of
+  // old-age entitlement before June (402(q)(2)): 5 x 5/9% = 2.7778%,
+  // 1,944.44/month June to December. 2029: 5 x 1,733.33 + 7 x 1,944.44 =
+  // 8,666.67 + 13,611.11 = 22,277.78, published as SSDI (the benefit in force
+  // at the end of the year), yet it holds the January 2029 filing.
+  function sameYearClaim(): Plan {
+    const plan = basePlan()
+    plan.household.people = [person('p1', 'Pat', '1964-01-15')]
+    plan.incomes = [{
+      type: 'socialSecurity', id: testIds(), personId: 'p1', piaMonthly: 2_000, earnings: null,
+      disability: { onsetAge: 65 }, claimAge: { years: 65, months: 0 },
+    }]
+    plan.accounts = [cash(2_000_000)]
+    return plan
+  }
+
+  for (const startYear of [2028, 2029]) {
+    it(`announces the filing in the first disability year from a ${startYear} start`, () => {
+      const ctx = simulatedContext(sameYearClaim(), startYear)
+      expect(ssClaimMilestone.screen(ctx)).toMatchObject({
+        evidence: expect.arrayContaining([
+          { label: "Pat's modeled benefit in first claim year (SSDI)", value: '$22,277.78', year: 2029 },
+        ]),
+      })
+    })
+  }
+
+  // The same worker claiming at 62y0m (January 2026) with an onset in May of
+  // the year he is 62: first DIB month November 2026, 10 months after the
+  // claim. 2026: 10 x 1,400 (30% off for 60 months) + 2 x 2,000 x (1 - 10 x
+  // 5/9%) = 14,000 + 3,777.78 = 17,777.78, published as SSDI.
+  it('announces a January filing whose disability benefit begins that November', () => {
+    const plan = sameYearClaim()
+    plan.incomes[0] = { ...plan.incomes[0]!, disability: { onsetAge: 62, onsetMonth: 5 }, claimAge: { years: 62, months: 0 } } as Plan['incomes'][number]
+    expect(ssClaimMilestone.screen(simulatedContext(plan, 2026))).toMatchObject({
+      evidence: expect.arrayContaining([
+        { label: "Pat's modeled benefit in first claim year (SSDI)", value: '$17,777.78', year: 2026 },
+      ]),
+    })
+  })
+
+  // Pat, born 1960-01-15 (FRA 67y0m; survivor FRA 66y8m), PIA 1,000, claims
+  // at 62 (January 2022, 60 months early, 700.00); onset 65 with a blank month,
+  // first DIB month June 2025, reduced for 41 months (20% + 5 x 5/12%), 779.17.
+  // Sam, born 1956-01-15, PIA 3,000, claims at 67 (January 2023) and dies in
+  // December 2025. Pat's spouse excess on Sam's record is (1,500 - 1,000) x
+  // 0.70 (her age 63y0m when he claimed: 36 x 25/36% + 12 x 5/12% = 30%) =
+  // 350. Her deceased former spouse (PIA 1,400; she remarried at 60, which
+  // does not bar the benefit) pays a widow benefit from her claim at 62y0m:
+  // 1 - 28.5% x (80 - 24) / 80 = 0.8005, 1,120.70. In 2025 the widow benefit
+  // beat the top-up from January to May (1,120.70 > 700 + 350) and lost from
+  // June (779.17 + 350 = 1,129.17), so it was paid before the start and the
+  // 2026 survivor row is no new entitlement. Priced month by month the top-up
+  // is 5 x 1,050 + 7 x 1,129.17 = 13,154.17 against the widow benefit's
+  // 12 x 1,120.70 = 13,448.40; at one end-of-year rate it would be 13,550 and
+  // would read the widow benefit as never paid.
+  function formerWidowHousehold(): Plan {
+    const plan = basePlan()
+    plan.household.filingStatus = 'marriedFilingJointly'
+    plan.household.people = [person('p1', 'Pat', '1960-01-15', 95), person('p2', 'Sam', '1956-01-15', 69)]
+    plan.incomes = [
+      {
+        type: 'socialSecurity', id: 'ss-pat', personId: 'p1', piaMonthly: 1_000, earnings: null,
+        disability: { onsetAge: 65 }, claimAge: { years: 62, months: 0 },
+        formerSpouses: [{
+          id: 'ex-deceased', relationship: 'deceased', dob: '1950-01-01', piaMonthly: 1_400, marriageYears: 15, remarriedAtAge: 60,
+        }],
+      },
+      { type: 'socialSecurity', id: 'ss-sam', personId: 'p2', piaMonthly: 3_000, earnings: null, claimAge: { years: 67, months: 0 } },
+    ] as Plan['incomes']
+    plan.accounts = [cash(2_000_000)]
+    return plan
+  }
+
+  it('prices her own rate month by month when ranking a former widow benefit against the top-up', () => {
+    // The ledger's 2025, run from that year: 5 x 1,120.70 + 7 x 1,129.17.
+    const ledger2025 = simulatedContext(formerWidowHousehold(), 2025).projection.result.years.find((row) => row.year === 2025)!
+    const pat2025 = (ledger2025.socialSecurityStreams ?? []).filter((row) => row.personId === 'p1').reduce((sum, row) => sum + row.annualAmount, 0)
+    expect(pat2025).toBeCloseTo(13_507.67, 2)
+    expect(ssClaimMilestone.screen(simulatedContext(formerWidowHousehold(), 2026))).toBeNull()
+  })
+
+  // The three-AWI-year worker above (PIA 448.20, born 1964-06-15, FRA June
+  // 2031) claims at 62 (July 2026) and is disabled at 65 (first DIB month June
+  // 2029). His spouse, born 1963-06-15 with no benefit of her own, claims at
+  // 67 (June 2030); her spouse benefit is enabled by his earlier old-age
+  // claim. In 2030 he is entitled to disability benefits and the disability
+  // maximum, 448.20, equals his PIA and leaves her nothing; from June 2031
+  // the retirement maximum, 672.30, leaves 224.10: 7 x 224.10 = 1,568.70 is
+  // her first spouse payment, a new entitlement in 2031.
+  it('ranks the year before the start for a spouse whose worker claimed before his disability', () => {
+    const plan = basePlan()
+    plan.household.filingStatus = 'marriedFilingJointly'
+    plan.household.people = [person('p1', 'Sam', '1964-06-15'), person('p2', 'Pat', '1963-06-15')]
+    const earnings = Array.from({ length: 3 }, (_, index) => ({ year: 2004 + index, amount: AWI_BY_YEAR[2004 + index]! }))
+    plan.incomes = [
+      {
+        type: 'socialSecurity', id: testIds(), personId: 'p1', piaMonthly: null, earnings,
+        disability: { onsetAge: 65 }, claimAge: { years: 62, months: 0 },
+      },
+      { type: 'socialSecurity', id: testIds(), personId: 'p2', piaMonthly: 0, earnings: null, claimAge: { years: 67, months: 0 } },
+    ]
+    plan.accounts = [cash(2_000_000)]
+    const ctx = simulatedContext(plan, 2031)
+    expect(spouseActivity(simulatedContext(plan, 2030), 2030).annualAmount).toBe(0)
+    expect(spouseActivity(ctx, 2031).annualAmount).toBeCloseTo(1_568.7, 6)
+    expect(ssClaimMilestone.screen(ctx)).toMatchObject({
+      evidence: expect.arrayContaining([
+        { label: "Pat's modeled benefit in first claim year (spousal)", value: '$1,568.70', year: 2031 },
+      ]),
+    })
   })
 })

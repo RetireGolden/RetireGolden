@@ -56,6 +56,9 @@ import {
   inSsdiWindow,
   ssdiMonthlyBenefit,
   ssdiMonthsInYear,
+  ssdiPriorClaimMonthsInYear,
+  ssdiPriorClaimReductionMonths,
+  ssdiReducedMonthlyBenefit,
   ssdiSchedule,
   ssdiSuspendedBySga,
   type SsdiOnset,
@@ -226,6 +229,17 @@ interface OwnSite {
   readonly payableMonths: number
   /** A fixed monthly amount (disability, or a worker who died before claiming). */
   readonly fixedMonthly: number | null
+  /**
+   * A disability site whose worker claimed reduced old-age benefits first
+   * (402(q)(2)): the reduced old-age benefit paid for the months before the
+   * first disability month, `beforeMonthIndex`, and the months of old-age
+   * entitlement before it, `reductionMonths`, that reduce the disability
+   * benefit less the months the earnings test withheld, read month by month
+   * so a credit earned earlier in the same year counts; null otherwise.
+   */
+  readonly priorClaim: { readonly monthly: number; readonly beforeMonthIndex: number; readonly reductionMonths: number } | null
+  /** A disability site's disability months, [from, before): from the first payable month to the month before FRA; null otherwise. */
+  readonly disabilityWindow: { readonly from: number; readonly before: number } | null
 }
 
 /** Who is paid what in a month, before the earnings test, in today's dollars. */
@@ -257,6 +271,12 @@ interface MonthComposition {
    * benefit on another record replaces the person's own benefits.
    */
   readonly siteDue: readonly number[]
+  /**
+   * Each own pay site's monthly benefit this month whether or not another
+   * record replaces it (0 when it does not pay): the split of the own part
+   * of a person's month between disability and other own benefits.
+   */
+  readonly siteMonthly: readonly number[]
   /** Whether each own pay site is in force this month (paying, whatever the amount) and not replaced. */
   readonly siteActive: readonly boolean[]
 }
@@ -345,7 +365,10 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
   const everReduced = new Set<string>()
   const publicationOrder: string[] = []
   const claimInForce = new Set<string>()
-  const ssdiByPerson = new Map<string, { disabilityShare: number; ssdiAnnual: number; sgaApplies: boolean }>()
+  const ssdiByPerson = new Map<string, { sgaApplies: boolean }>()
+  // A worker whose prior old-age claim pays months of this year before his
+  // first disability month in it: that month (0-11).
+  const priorClaimDisabilityFrom = new Map<string, number>()
   const ssdiSiteMonths = new Map<string, { disability: number; retirement: number }>()
 
   for (const income of incomes) {
@@ -358,55 +381,83 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
     const person = factsOf(stream.personId)
     const personName = personById.get(stream.personId)!.name
     const schedule: SsdiSchedule | null = stream.disability === undefined ? null : ssdiSchedule(person.dob, stream.disability)
+    const claimMonths = claimAgeTotalMonths(stream.claimAge)
+    const claimYear = person.dob.year + stream.claimAge.years
+    // A reduced old-age claim whose first month comes before the first
+    // disability month: the old-age benefit is paid until then and its
+    // reduction carries into the disability benefit (402(q)(2)).
+    const priorReductionMonths = schedule === null ? null : ssdiPriorClaimReductionMonths(schedule, claimStartMonthIndex(person.dob, claimMonths))
+    const firstDisabilityYear = schedule === null ? null : Math.floor(schedule.firstPayableMonthIndex / 12)
     // A worker who died before the year his benefit would first have been paid
     // never claimed; his survivor is priced on the benefit he would upon
     // application have received for the month before his December death
     // (42 U.S.C. 402(e)(2)(C)), whatever claim age the plan configured.
-    const firstPaidYear = schedule !== null ? Math.floor(schedule.firstPayableMonthIndex / 12) : person.dob.year + stream.claimAge.years
+    const firstPaidYear = firstDisabilityYear !== null && priorReductionMonths === null ? firstDisabilityYear : claimYear
     const neverClaimed = person.deathYear !== null && firstPaidYear > person.deathYear
     if (stream.disability !== undefined && schedule === null) {
       warningValues.push(neverClaimed ? ssdiNotPayableBeforeFraNeverClaimedWarning(personName) : ssdiNotPayableBeforeFraWarning(personName))
     }
-    const claimMonths = claimAgeTotalMonths(stream.claimAge)
     if (neverClaimed) {
       ownSites.push({
         stream, person, kind: 'neverClaimed', pia, claimMonths, payableFrom: 12, payableMonths: 0,
         fixedMonthly: pia * neverClaimedDeceasedFactor(person.dob, person.deathYear!, 12),
+        priorClaim: null, disabilityWindow: null,
       })
       continue
     }
-    if (schedule !== null) {
+    // With a prior claim, a year before the first disability month's year is
+    // an ordinary retirement year, and so is every year of a worker who died
+    // in a year before it: he was never entitled to the disability benefit.
+    const disabilityYear = schedule !== null && (
+      priorReductionMonths === null || (year >= firstDisabilityYear! && (person.deathYear === null || person.deathYear >= firstDisabilityYear!))
+    )
+    if (schedule !== null && disabilityYear) {
       // Disability months run from the first payable month to the month before
-      // FRA; from the FRA month the same PIA is the converted old-age benefit
-      // (402(a)(3)), with no new filing decision and no delayed credits.
+      // FRA; from the FRA month the same benefit is the converted old-age
+      // benefit (402(a)(3)), with no new filing decision and no delayed credits.
+      // After a prior reduced claim it is the PIA reduced for the months of
+      // old-age entitlement before the first disability month (402(q)(2)), less
+      // the months the earnings test withheld (402(q)(7)(A)), and the converted
+      // benefit keeps that reduction (402(q)(7)(F)). In the year of the first
+      // disability month the reduced old-age benefit is paid before it.
       const months = ssdiMonthsInYear(schedule, year)
-      const paidMonths = months.disability + months.retirement
+      const priorMonths = priorReductionMonths === null
+        ? 0
+        : ssdiPriorClaimMonthsInYear(schedule, year, annualSocialSecurityPayableMonths(person.ageAttained, stream.claimAge))
+      const paidMonths = priorMonths + months.disability + months.retirement
       if (paidMonths <= 0) continue
-      const monthly = ssdiMonthlyBenefit(pia)
-      const annual = monthly * paidMonths * ssColaFactor * ssHaircutFactor
-      ownSites.push({ stream, person, kind: 'ssdi', pia, claimMonths, payableFrom: 12 - paidMonths, payableMonths: paidMonths, fixedMonthly: monthly })
-      ssdiSiteMonths.set(stream.id, months)
-      const share = months.disability / paidMonths
-      const prior = ssdiByPerson.get(stream.personId)
-      const ssdiAnnual = (prior?.ssdiAnnual ?? 0) + annual
-      ssdiByPerson.set(stream.personId, {
-        disabilityShare: prior === undefined || ssdiAnnual <= 0 ? share : (prior.disabilityShare * prior.ssdiAnnual + share * annual) / ssdiAnnual,
-        ssdiAnnual,
-        sgaApplies: (prior?.sgaApplies ?? false) || inSsdiWindow(months),
+      const priorMonthly = priorReductionMonths === null
+        ? 0
+        : pia * claimFactor(person.dob.year, person.dob.month, person.dob.day, stream.claimAge)
+      ownSites.push({
+        stream, person, kind: 'ssdi', pia, claimMonths, payableFrom: 12 - paidMonths, payableMonths: paidMonths,
+        fixedMonthly: priorReductionMonths === null ? ssdiMonthlyBenefit(pia) : null,
+        priorClaim: priorReductionMonths === null
+          ? null
+          : { monthly: priorMonthly, beforeMonthIndex: schedule.firstPayableMonthIndex, reductionMonths: priorReductionMonths },
+        disabilityWindow: { from: schedule.firstPayableMonthIndex, before: schedule.fraMonthIndex },
       })
+      if (priorReductionMonths !== null) everReduced.add(stream.personId)
+      // The year of the first disability month after a prior claim: its old-age
+      // months before that month are retirement months (the earnings test
+      // applies to them, SGA does not), the rest disability months.
+      if (priorMonths > 0) priorClaimDisabilityFrom.set(stream.personId, schedule.firstPayableMonthIndex - yearStart)
+      ssdiSiteMonths.set(stream.id, months)
+      ssdiByPerson.set(stream.personId, { sgaApplies: (ssdiByPerson.get(stream.personId)?.sgaApplies ?? false) || inSsdiWindow(months) })
       if (person.alive) claimInForce.add(stream.id)
       continue
     }
     const payableMonths = annualSocialSecurityPayableMonths(person.ageAttained, stream.claimAge)
     if (payableMonths <= 0) continue
     if (claimMonths < person.fraMonths) everReduced.add(stream.personId)
-    ownSites.push({ stream, person, kind: 'retirement', pia, claimMonths, payableFrom: 12 - payableMonths, payableMonths, fixedMonthly: null })
+    ownSites.push({ stream, person, kind: 'retirement', pia, claimMonths, payableFrom: 12 - payableMonths, payableMonths, fixedMonthly: null, priorClaim: null, disabilityWindow: null })
     if (person.alive) claimInForce.add(stream.id)
   }
 
   // A disability benefit suspended for the year by earnings above SGA. Its
   // worker is paid nothing for the year, and neither is a spouse on his
-  // record (42 U.S.C. 425(a)).
+  // record (42 U.S.C. 425(a)), except, in the year of his first disability
+  // month after a prior old-age claim, for the old-age months before it.
   const annualSga = pack.socialSecurity.sgaMonthlyNonBlind * 12 * limitGrowth
   const sgaSuspended = new Set<string>()
   for (const [personId, ssdi] of ssdiByPerson) {
@@ -464,14 +515,21 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
       // from his first disability month, whatever his retirement claim age:
       // 42 U.S.C. 402(b)(1) and (c)(1) qualify the spouse of "an individual
       // entitled to disability insurance benefits", and the benefit continues
-      // as the converted old-age benefit from his full retirement age.
+      // as the converted old-age benefit from his full retirement age. They
+      // equally qualify the spouse of one entitled to old-age benefits, so a
+      // reduced old-age claim before his first disability month starts the
+      // spouse benefit from that claim.
       // The gate occurrence's own disability facts, like its PIA and claim age.
       const higherOnset = higherGate.disability
       const higherSchedule = higherOnset === undefined ? null : ssdiSchedule(higher.dob, higherOnset)
+      const higherClaimStart = claimStartMonthIndex(higher.dob, claimAgeTotalMonths(higherGate.claimAge))
+      const higherPriorClaim = higherSchedule !== null && ssdiPriorClaimReductionMonths(higherSchedule, higherClaimStart) !== null
+      const higherRetirementPayable = annualSocialSecurityPayableMonths(higher.ageAttained, higherGate.claimAge)
       const higherDisabilityMonths = higherSchedule === null ? null : ssdiMonthsInYear(higherSchedule, year)
-      const higherPayable = higherDisabilityMonths === null
-        ? annualSocialSecurityPayableMonths(higher.ageAttained, higherGate.claimAge)
-        : higherDisabilityMonths.disability + higherDisabilityMonths.retirement
+      const higherPayable = higherDisabilityMonths === null || (higherPriorClaim && year < Math.floor(higherSchedule!.firstPayableMonthIndex / 12))
+        ? higherRetirementPayable
+        : higherDisabilityMonths.disability + higherDisabilityMonths.retirement +
+          (higherPriorClaim ? ssdiPriorClaimMonthsInYear(higherSchedule!, year, higherRetirementPayable) : 0)
       const shared = Math.min(lowerPayable, higherPayable)
       if (lower.alive && higher.alive && shared > 0) {
         couple = {
@@ -493,13 +551,12 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
           // The spouse benefit starts in the later of the lower earner's own
           // claim month and the month the worker's benefit starts (deemed
           // filing, 402(r)): his first disability month, or his configured
-          // claim month. It is reduced for the lower earner's age then.
+          // claim month, including a reduced claim before his first disability
+          // month. It is reduced for the lower earner's age then.
           entitlementMonths: spouseEntitlementAgeMonths(
             lower.dob,
             claimAgeTotalMonths(lowerGate.claimAge),
-            higherSchedule !== null
-              ? higherSchedule.firstPayableMonthIndex
-              : claimStartMonthIndex(higher.dob, claimAgeTotalMonths(higherGate.claimAge)),
+            higherSchedule !== null && !higherPriorClaim ? higherSchedule.firstPayableMonthIndex : higherClaimStart,
           ),
         }
       }
@@ -548,6 +605,10 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
 
   // --------------------------------------------------- month-by-month compose
   const ownMonthlyAt = (site: OwnSite, monthIndex: number): number => {
+    if (site.priorClaim !== null) {
+      if (monthIndex < site.priorClaim.beforeMonthIndex) return site.priorClaim.monthly
+      return ssdiReducedMonthlyBenefit(site.pia, Math.max(0, site.priorClaim.reductionMonths - ownCredits.get(site.person.id)))
+    }
     if (site.fixedMonthly !== null) return site.fixedMonthly
     const credited = creditedAgeMonths(site.claimMonths, ownCredits.get(site.person.id), monthIndex, site.person.fraMonthIndex, site.person.fraMonths)
     const claimForFactor = credited === site.claimMonths ? site.stream.claimAge : claimAgeFromTotalMonths(credited)
@@ -560,6 +621,7 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
     // (it prices a spouse's or a survivor's benefit), and each stream's due.
     const actualByPerson = new Map<string, number>()
     const siteDue: number[] = []
+    const siteMonthly: number[] = []
     const siteActive: boolean[] = []
     const ownDueByPerson = new Map<string, number>()
     for (const site of ownSites) {
@@ -568,6 +630,7 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
       const active = site.kind !== 'neverClaimed' && site.person.alive && month >= site.payableFrom
       siteActive.push(active)
       siteDue.push(active ? monthly : 0)
+      siteMonthly.push(active ? monthly : 0)
       if (active) ownDueByPerson.set(site.person.id, (ownDueByPerson.get(site.person.id) ?? 0) + monthly)
     }
     const arrangements = new Map<string, Arrangement>()
@@ -661,7 +724,9 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
     // due before withholding, as his suspended benefit is. A gate stream
     // without disability facts keys the spouse benefit to his retirement
     // claim, which no SGA suspension reaches.
-    const spouseSuspended = couple !== null && couple.higherDisability !== null && sgaSuspended.has(couple.higher.id)
+    const higherDisabilityFrom = couple === null ? undefined : priorClaimDisabilityFrom.get(couple.higher.id)
+    const spouseSuspended = couple !== null && couple.higherDisability !== null && sgaSuspended.has(couple.higher.id) &&
+      !(higherDisabilityFrom !== undefined && month < higherDisabilityFrom)
     if (couple !== null && month >= couple.sharedFrom && !(spouseSuspended && arrangementOf(couple.lower.id).payingStreamId !== null)) {
       const { higher, lower, higherGate, lowerGate } = couple
       const spouseAgeMonths = creditedAgeMonths(couple.entitlementMonths, spouseCredits.get(couple.sourceKey), monthIndex, lower.fraMonthIndex, lower.fraMonths)
@@ -725,7 +790,7 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
         siteActive[index] = false
       }
     })
-    return { arrangements, siteDue, siteActive }
+    return { arrangements, siteDue, siteMonthly, siteActive }
   }
 
   // The months a composition can change: a stream's first paying month, the
@@ -734,7 +799,10 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
   const addBoundary = (month: number): void => {
     if (month > 0 && month < 12) boundaries.add(month)
   }
-  for (const site of ownSites) addBoundary(site.payableFrom)
+  for (const site of ownSites) {
+    addBoundary(site.payableFrom)
+    if (site.priorClaim !== null) addBoundary(site.priorClaim.beforeMonthIndex - yearStart)
+  }
   for (const site of formerSites) addBoundary(site.payableFrom)
   if (couple !== null) addBoundary(couple.sharedFrom)
   for (const site of survivorSites) addBoundary(site.payableFrom)
@@ -755,7 +823,9 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
   const tested: EarningsTestPerson[] = []
   for (const person of people) {
     const facts = factsOf(person.id)
-    if (!facts.alive || ssdiByPerson.has(person.id)) continue
+    // A disability beneficiary's benefits are not charged, except the old-age
+    // months before his first disability month in its year after a prior claim.
+    if (!facts.alive || (ssdiByPerson.has(person.id) && !priorClaimDisabilityFrom.has(person.id))) continue
     const wages = wagesByPerson.get(person.id) ?? 0
     const excess = excessEarnings({ wages, fraMonthIndex: facts.fraMonthIndex, year, belowFraExemptAnnual: lower, fraYearExemptAnnual: higherExempt })
     tested.push({ id: person.id, excess, fraMonthIndex: facts.fraMonthIndex })
@@ -785,6 +855,8 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
         for (const person of tested) {
           const arrangement = composition.arrangements.get(person.id)
           if (arrangement === undefined || arrangement.total <= 0) continue
+          const disabilityFrom = priorClaimDisabilityFrom.get(person.id)
+          if (disabilityFrom !== undefined && month >= disabilityFrom) continue
           const facts = factsOf(person.id)
           const gate = gateByPerson.get(person.id)
           const ownStart = gate === undefined ? Infinity : claimStartMonthIndex(facts.dob, claimAgeTotalMonths(gate.claimAge))
@@ -851,6 +923,27 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
       return arrangement?.auxSuspended === true ? arrangement.total - arrangement.ownPart : 0
     })
 
+  // A person's own disability-month dollars: the own part of each month in
+  // the disability window of a disability site, in proportion to that site's
+  // share of the person's own benefits that month.
+  const disabilityAnnual = (personId: string): number =>
+    runsProduct((month) => {
+      const composition = monthComposition(month)
+      const arrangement = composition.arrangements.get(personId)
+      if (arrangement === undefined) return 0
+      const monthIndex = yearStart + month
+      let own = 0
+      let disability = 0
+      ownSites.forEach((site, index) => {
+        if (site.person.id !== personId) return
+        const monthly = composition.siteMonthly[index]!
+        own += monthly
+        const window = site.disabilityWindow
+        if (window !== null && monthIndex >= window.from && monthIndex < window.before) disability += monthly
+      })
+      return own > 0 && disability > 0 ? (arrangement.ownPart * disability) / own : 0
+    })
+
   // Each person's year before the test: the own sites in plan order, then any
   // benefit on another record that replaced them.
   const preByPerson = new Map<string, number>()
@@ -912,14 +1005,30 @@ export function socialSecurityYear(input: SocialSecurityYearInput): SocialSecuri
     const suspended = suspendedAnnual(personId)
     const ssdi = ssdiByPerson.get(personId)
     if (ssdi) {
-      let paid = pre - suspended
-      if (sgaSuspended.has(personId)) {
-        paid = 0
-        warningValues.push(SGA_SUSPENDED_WARNING)
+      // The old-age months before the first disability month of the year
+      // after a prior claim carry the earnings test's withholding; SGA
+      // suspends the months from it on (425(a)).
+      const disabilityFrom = priorClaimDisabilityFrom.get(personId) ?? 0
+      const before = disabilityFrom === 0 ? 0 : runsProduct((month) => {
+        if (month >= disabilityFrom) return 0
+        const arrangement = monthComposition(month).arrangements.get(personId)
+        if (arrangement === undefined) return 0
+        return arrangement.auxSuspended ? arrangement.ownPart : arrangement.total
+      })
+      const withheld = test?.withheldByPerson.get(personId) ?? 0
+      const paidBefore = Math.max(0, before - withheld)
+      const sga = sgaSuspended.has(personId)
+      if (sga) warningValues.push(SGA_SUSPENDED_WARNING)
+      const paid = paidBefore + (sga ? 0 : Math.max(0, pre - suspended - before))
+      if (withheld > 0) {
+        withheldByPerson.set(personId, before - paidBefore)
+        ssEarningsTestWithheld += before - paidBefore
+        anyWithheld = true
       }
-      // Only the disability months are SSDI; in the year that holds the FRA
-      // month the months from it on are the converted old-age benefit.
-      ssdiPaid += paid * ssdi.disabilityShare
+      // Only the own disability months are SSDI: not the old-age months before
+      // them, not the converted months from the FRA month on, and not a
+      // benefit on another record paid with them.
+      if (!sga) ssdiPaid += disabilityAnnual(personId)
       postByPerson.set(personId, paid)
       continue
     }

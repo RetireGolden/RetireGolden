@@ -1,15 +1,15 @@
 # Mutation receipt: ssdi-payable-months
 
-Executed 2026-09-27 against RetireGolden base `ceb2799f` (branch `claude/ssdi-month-and-roth-clock`; no pull request is open yet) for the new record under decision D-APPROX-FACTS, and re-executed 2026-09-27 against RetireGolden base `6628b1c8` (branch `claude/ssdi-month-and-roth-clock`; no pull request is open yet) and re-executed 2026-11-23 against RetireGolden base `92fbc55a` (branch `claude/project-thread-o6j8od`; no pull request is open yet) in `packages/engine`.
+Executed 2026-09-27 against RetireGolden base `ceb2799f` (branch `claude/ssdi-month-and-roth-clock`; no pull request is open yet) for the new record under decision D-APPROX-FACTS, and re-executed 2026-09-27 against RetireGolden base `6628b1c8` (branch `claude/ssdi-month-and-roth-clock`; no pull request is open yet) and re-executed 2026-11-23 against RetireGolden base `92fbc55a` (branch `claude/project-thread-o6j8od`; no pull request is open yet), and re-executed 2026-11-30 against RetireGolden base `0d77dd18` (branch `claude/project-thread-o6j8od`; no pull request is open yet), and re-executed 2026-11-30 against RetireGolden base `cfb32269` (branch `claude/project-thread-o6j8od`; no pull request is open yet) in `packages/engine`.
 
 ## Mutation applied to `packages/engine/src/socialSecurity/disability.ts`
 
 ```diff
 diff --git a/packages/engine/src/socialSecurity/disability.ts b/packages/engine/src/socialSecurity/disability.ts
-index 6345199..fb4e9f4 100644
+index 83ae99f0..dc4d876d 100644
 --- a/packages/engine/src/socialSecurity/disability.ts
 +++ b/packages/engine/src/socialSecurity/disability.ts
-@@ -40,7 +40,7 @@ import {
+@@ -43,7 +43,7 @@ import {
   * consecutive calendar months ... throughout which the individual ... has been
   * under a disability".
   */
@@ -30,16 +30,16 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/socialSecur
 
 ## Captured failing output
 
-Re-executed 2026-11-23 because the disability computation added lines above or beside its hunk in `packages/engine/src/socialSecurity/disability.ts`; the mutation is unchanged, and the hunk, capture, blob hashes and revert note are refreshed against this head. The baseline is green (disability.payableMonths.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0` under Node 24; stdout precedes stderr. Start time, duration, module-transform timing and worker-isolation lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
+Re-executed 2026-11-30 because the module comment's line on the converted benefit after a prior claim added a line above its hunk in `packages/engine/src/socialSecurity/disability.ts`; the mutation is unchanged, and the hunk, capture, blob hashes and revert note are refreshed against this head. The baseline is green (disability.payableMonths.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0` under Node 24; stdout precedes stderr. Start time, duration, module-transform timing and worker-isolation lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
 ```
 RUN  v5.1.0 packages/engine
 
- ❯ src/socialSecurity/disability.payableMonths.evidence.test.ts (4 tests | 3 failed) 247ms
+ ❯ src/socialSecurity/disability.payableMonths.evidence.test.ts (4 tests | 3 failed) 157ms
    ❯ ssdi-payable-months — SSDI months paid in a year, from the onset month (4)
-     × the onset table: nothing for the five waiting months, the PIA from the sixth month after the onset month 145ms
-     × the November 2036 onset: one disability month, then the automatic conversion at FRA (16,000 in 2037, 2,000 of it SSDI) 36ms
-     × the December 2036 onset: no disability benefit, a warning, and the claim at 70 at the engine's claim-year convention (29,760 in 2040) 34ms
+     × the onset table: nothing for the five waiting months, the PIA from the sixth month after the onset month 85ms
+     × the November 2036 onset: one disability month, then the automatic conversion at FRA (16,000 in 2037, 2,000 of it SSDI) 25ms
+     × the December 2036 onset: no disability benefit, a warning, and the claim at 70 at the engine's claim-year convention (29,760 in 2040) 23ms
 
  Test Files  1 failed (1)
       Tests  3 failed | 1 passed (4)

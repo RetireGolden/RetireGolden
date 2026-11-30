@@ -4,6 +4,34 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
 
 ## Unreleased
 
+- **Fixed: a reduced retirement claim before a later disability carries its reduction into SSDI**
+  (2026-11-30). A Social Security stream with disability facts paid nothing before the first
+  disability month and the full PIA from it, whatever its claim age. When the claim's first month
+  comes before the first payable disability month, the ledger now pays the reduced old-age benefit
+  until then (an ordinary retirement claim, with the earnings test and its credits, in every earlier
+  year), and the disability benefit is the PIA reduced as if full retirement age were attained in
+  the first disability month, for the months from the claim to that month less any withheld months
+  (42 U.S.C. 402(q)(2), (q)(7)(A); `disability.ts#ssdiPriorClaimReductionMonths`,
+  `#ssdiReducedMonthlyBenefit`, priced in `socialSecurity/householdYear.ts`). The converted
+  old-age benefit from FRA keeps that reduction (402(q)(7)(F)). Born 1964-01-15, PIA 2,000, claim at
+  62, disability beginning in 2029: 2026 to 2028 pay 16,800 a year, were 0; 2029 pays 17,908.33
+  (10,908.33 of it SSDI), was 14,000; 2030 and every later year pay 18,700, were 24,000. Only the
+  worker's own disability-month dollars count as `ssdiPaid` (not a spouse excess paid with them;
+  this also corrects the share a disabled worker's spouse excess put into `ssdiPaid` before this
+  change); the worker counts as reduced for a survivor's widow's limit; a spouse on his record is
+  entitled from the earlier claim. In the first disability month's year the earnings test charges
+  the old-age months before it, and its deduction months there shorten the DIB's reduction, and an
+  SGA suspension takes only the disability months (and the spouse benefit on his record in them):
+  with 21,000 of 2029 wages that year pays 7,000, was 0. The claim-milestone insight reads the same
+  rule: it treats such a stream's claim as a filing (also when it falls in the first disability
+  month's year, which the ledger publishes as SSDI), prices the claimant's own rate month by month
+  in its prior-year rankings, and ranks the year before the start for a spouse whose worker claimed
+  before his disability. The Social Security analysis page still does not rank claim ages for a
+  disability stream and now says that, rather than that no claim age applies. The record's earlier
+  worked figures (an 80 percent factor) ignored the waiting period and are corrected.
+  `usc-42-423-a-2-402-q-retirement-claim-before-disability-onset` is settled. Approximation kinds:
+  fix 60, needs-fact 31, convention 25.
+
 - **Fixed: an earnings-history PIA for a disability that began before 62 is the disability
   computation** (2026-11-23; calculation validation round). A Social Security stream's
   `disability.onsetAge` placed the SSDI payments but the PIA derived from earnings was still the

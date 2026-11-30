@@ -1,7 +1,7 @@
 {
   "schema": "retiregolden.equivalence-reach-spec/1",
   "name": "simulate-social-security-boundary",
-  "why": "Measured reach for the annual Social Security phase extracted from simulatePlan. Fifteen dedicated L block members exercise own-retirement, current/former-spouse, survivor, SSDI, earnings-test, publication-order, duplicate-ID, and floating-point hazards in all four equivalence modes; the six added on 2026-09-29 (l10 to l15) reach the family charge and both caps on its partial-month shares, the former-spouse record of a couple member from the January after the death of the spouse, a spouse who died before his claim, and an SSDI onset at full retirement age. Measured 2026-09-29 on the blocks corpus (127 members): every entry reached, no cold line; nine entries carry cold sub-line regions, reported. Since 2026-09-29 the phase is socialSecurity/householdYear.ts#socialSecurityYear, called through the annualSocialSecurity adapter. Entries split the year function into its semantic passes so any cold whole line names the missing corpus behavior rather than hiding inside one aggregate count; the paired callsite entry measures annual scalar selection and effect consumption.",
+  "why": "Measured reach for the annual Social Security phase extracted from simulatePlan. Seventeen dedicated L block members exercise own-retirement, current/former-spouse, survivor, SSDI, earnings-test, publication-order, duplicate-ID, and floating-point hazards in all four equivalence modes; the six added on 2026-09-29 (l10 to l15) reach the family charge and both caps on its partial-month shares, the former-spouse record of a couple member from the January after the death of the spouse, a spouse who died before his claim, and an SSDI onset at full retirement age; l16 and l17, added on 2026-11-30, reach a reduced old-age claim before the first disability month (42 U.S.C. 402(q)(2)), and in that month's year the earnings test on the old-age months before it and an SGA suspension of the worker and his spouse only from it. Measured 2026-09-29 on the blocks corpus (127 members): every entry reached, no cold line; nine entries carry cold sub-line regions, reported. Re-measured 2026-11-30 on the blocks corpus (141 members): every entry reached, no cold line. Since 2026-09-29 the phase is socialSecurity/householdYear.ts#socialSecurityYear, called through the annualSocialSecurity adapter. Entries split the year function into its semantic passes so any cold whole line names the missing corpus behavior rather than hiding inside one aggregate count; the paired callsite entry measures annual scalar selection and effect consumption.",
   "entries": [
     {
       "id": "A1.dob-parts",
@@ -31,17 +31,17 @@
       "label": "credited total-month claim age reconstruction",
       "file": "socialSecurity/householdYear.ts",
       "lines": [
-        264,
-        266
+        284,
+        286
       ],
       "note": "RE-MEASURED on 2026-09-29 (decision D-SS-ANALYSIS-EARNINGS-TEST): the annual Social Security phase moved into socialSecurity/householdYear.ts#socialSecurityYear, one year function the ledger and the analysis models share, which composes the year month by month where a month can differ and charges the earnings test month by month (socialSecurity/earningsTest.ts#earningsTestYear); projection/internal/annualSocialSecurity.ts is its adapter. The helper moved unchanged.",
       "anchors": [
         {
-          "line": 264,
+          "line": 284,
           "text": "function claimAgeFromTotalMonths(totalMonths: number): ClaimAge {"
         },
         {
-          "line": 265,
+          "line": 285,
           "text": "return { years: Math.floor(totalMonths / 12), months: totalMonths % 12 }"
         }
       ]
@@ -51,17 +51,17 @@
       "label": "claim-year payable-month boundaries",
       "file": "socialSecurity/householdYear.ts",
       "lines": [
-        105,
-        108
+        108,
+        111
       ],
       "note": "RE-MEASURED on 2026-09-29 (decision D-SS-ANALYSIS-EARNINGS-TEST): the annual Social Security phase moved into socialSecurity/householdYear.ts#socialSecurityYear, one year function the ledger and the analysis models share, which composes the year month by month where a month can differ and charges the earnings test month by month (socialSecurity/earningsTest.ts#earningsTestYear); projection/internal/annualSocialSecurity.ts is its adapter. The helper moved unchanged.",
       "anchors": [
         {
-          "line": 105,
+          "line": 108,
           "text": "if (ageAttained < claimAge.years) return 0"
         },
         {
-          "line": 107,
+          "line": 110,
           "text": "return Math.max(0, 12 - claimAge.months)"
         }
       ]
@@ -71,29 +71,29 @@
       "label": "own-retirement, never-claimed and SSDI pay sites",
       "file": "socialSecurity/householdYear.ts",
       "lines": [
-        343,
-        415
+        363,
+        466
       ],
-      "note": "RE-MEASURED on 2026-09-29 (decision D-SS-ANALYSIS-EARNINGS-TEST): the annual Social Security phase moved into socialSecurity/householdYear.ts#socialSecurityYear, one year function the ledger and the analysis models share, which composes the year month by month where a month can differ and charges the earnings test month by month (socialSecurity/earningsTest.ts#earningsTestYear); projection/internal/annualSocialSecurity.ts is its adapter. The pay sites are collected first and priced month by month later (H.compose). Extended on 2026-11-09 to the SGA suspension set that follows the pay sites (42 U.S.C. 425(a), usc-42-402-c-2-ssdi-spouse-auxiliary), which the withholding and the current spouse read. The gate entry carries the occurrence's disability facts since the same day, so the spouse benefit reads the gate occurrence.",
+      "note": "RE-MEASURED on 2026-09-29 (decision D-SS-ANALYSIS-EARNINGS-TEST): the annual Social Security phase moved into socialSecurity/householdYear.ts#socialSecurityYear, one year function the ledger and the analysis models share, which composes the year month by month where a month can differ and charges the earnings test month by month (socialSecurity/earningsTest.ts#earningsTestYear); projection/internal/annualSocialSecurity.ts is its adapter. The pay sites are collected first and priced month by month later (H.compose). Extended on 2026-11-09 to the SGA suspension set that follows the pay sites (42 U.S.C. 425(a), usc-42-402-c-2-ssdi-spouse-auxiliary), which the withholding and the current spouse read. The gate entry carries the occurrence's disability facts since the same day, so the spouse benefit reads the gate occurrence. Extended on 2026-11-30 (usc-42-423-a-2-402-q-retirement-claim-before-disability-onset): a disability site whose old-age claim starts before the first disability month prices the years before that month's year as a retirement claim, pays the reduced old-age benefit before it in that year and the 402(q)(2)-reduced disability benefit from it.",
       "anchors": [
         {
-          "line": 343,
+          "line": 363,
           "text": "const gateByPerson = new Map<string, { pia: number; claimAge: ClaimAge; streamId: string; disability: SsdiOnset | undefined }>()"
         },
         {
-          "line": 360,
+          "line": 383,
           "text": "const schedule: SsdiSchedule | null = stream.disability === undefined ? null : ssdiSchedule(person.dob, stream.disability)"
         },
         {
-          "line": 385,
-          "text": "const monthly = ssdiMonthlyBenefit(pia)"
+          "line": 434,
+          "text": "fixedMonthly: priorReductionMonths === null ? ssdiMonthlyBenefit(pia) : null,"
         },
         {
-          "line": 400,
+          "line": 450,
           "text": "const payableMonths = annualSocialSecurityPayableMonths(person.ageAttained, stream.claimAge)"
         },
         {
-          "line": 411,
+          "line": 462,
           "text": "const sgaSuspended = new Set<string>()"
         }
       ]
@@ -103,21 +103,21 @@
       "label": "marital status and the former-spouse candidate sites",
       "file": "socialSecurity/householdYear.ts",
       "lines": [
-        419,
-        437
+        470,
+        488
       ],
       "note": "RE-MEASURED on 2026-09-29 (decision D-SS-ANALYSIS-EARNINGS-TEST): the annual Social Security phase moved into socialSecurity/householdYear.ts#socialSecurityYear, one year function the ledger and the analysis models share, which composes the year month by month where a month can differ and charges the earnings test month by month (socialSecurity/earningsTest.ts#earningsTestYear); projection/internal/annualSocialSecurity.ts is its adapter. A couple member is unmarried from the January after the death of the spouse.",
       "anchors": [
         {
-          "line": 419,
+          "line": 470,
           "text": "const unmarriedFromOf = (personId: string): number | null => {"
         },
         {
-          "line": 420,
+          "line": 471,
           "text": "if (people.length === 1) return -Infinity"
         },
         {
-          "line": 430,
+          "line": 481,
           "text": "const formerSites: { stream: SocialSecurityStream; person: PersonFacts; payableFrom: number; unmarriedFrom: number | null }[] = []"
         }
       ]
@@ -127,25 +127,25 @@
       "label": "the current spouse: worker, lower earner, shared months and the spouse benefit's first month",
       "file": "socialSecurity/householdYear.ts",
       "lines": [
-        441,
-        510
+        492,
+        567
       ],
       "note": "RE-MEASURED on 2026-09-29 (decision D-SS-ANALYSIS-EARNINGS-TEST): the annual Social Security phase moved into socialSecurity/householdYear.ts#socialSecurityYear, one year function the ledger and the analysis models share, which composes the year month by month where a month can differ and charges the earnings test month by month (socialSecurity/earningsTest.ts#earningsTestYear); projection/internal/annualSocialSecurity.ts is its adapter. The range ends at the survivors' declaration, the line after this block.",
       "anchors": [
         {
-          "line": 441,
+          "line": 492,
           "text": "let couple: {"
         },
         {
-          "line": 457,
+          "line": 508,
           "text": "const aHigher = aGate.pia >= bGate.pia"
         },
         {
-          "line": 475,
+          "line": 533,
           "text": "const shared = Math.min(lowerPayable, higherPayable)"
         },
         {
-          "line": 497,
+          "line": 556,
           "text": "entitlementMonths: spouseEntitlementAgeMonths("
         }
       ]
@@ -155,21 +155,21 @@
       "label": "current-household survivor sites and the widow(er) benefit's first month",
       "file": "socialSecurity/householdYear.ts",
       "lines": [
-        510,
-        550
+        567,
+        607
       ],
       "note": "RE-MEASURED on 2026-09-29 (decision D-SS-ANALYSIS-EARNINGS-TEST): the annual Social Security phase moved into socialSecurity/householdYear.ts#socialSecurityYear, one year function the ledger and the analysis models share, which composes the year month by month where a month can differ and charges the earnings test month by month (socialSecurity/earningsTest.ts#earningsTestYear); projection/internal/annualSocialSecurity.ts is its adapter. The range ends at the first line of the month composition.",
       "anchors": [
         {
-          "line": 510,
+          "line": 567,
           "text": "const survivorSites: {"
         },
         {
-          "line": 528,
+          "line": 585,
           "text": "const payableMonths = annualSocialSecurityPayableMonths(survivor.ageAttained, survivorGate.claimAge)"
         },
         {
-          "line": 543,
+          "line": 600,
           "text": "entitlementMonths: deceased.deathYear !== null ? widowEntitlementAgeMonths(survivor.dob, deceased.deathYear, ownClaimMonths) : ownClaimMonths,"
         }
       ]
@@ -179,17 +179,17 @@
       "label": "one month's composition: own benefits, former-spouse, current-spouse and survivor candidates, and the family maximum",
       "file": "socialSecurity/householdYear.ts",
       "lines": [
-        550,
-        728
+        607,
+        794
       ],
       "note": "RE-MEASURED on 2026-09-29 (decision D-SS-ANALYSIS-EARNINGS-TEST): the annual Social Security phase moved into socialSecurity/householdYear.ts#socialSecurityYear, one year function the ledger and the analysis models share, which composes the year month by month where a month can differ and charges the earnings test month by month (socialSecurity/earningsTest.ts#earningsTestYear); projection/internal/annualSocialSecurity.ts is its adapter. ",
       "anchors": [
         {
-          "line": 550,
+          "line": 607,
           "text": "const ownMonthlyAt = (site: OwnSite, monthIndex: number): number => {"
         },
         {
-          "line": 557,
+          "line": 618,
           "text": "const compose = (month: number): MonthComposition => {"
         }
       ]
@@ -199,21 +199,21 @@
       "label": "the months a year can change, the excess earnings and the month-by-month charge",
       "file": "socialSecurity/householdYear.ts",
       "lines": [
-        733,
-        816
+        798,
+        888
       ],
       "note": "RE-MEASURED on 2026-09-29 (decision D-SS-ANALYSIS-EARNINGS-TEST): the annual Social Security phase moved into socialSecurity/householdYear.ts#socialSecurityYear, one year function the ledger and the analysis models share, which composes the year month by month where a month can differ and charges the earnings test month by month (socialSecurity/earningsTest.ts#earningsTestYear); projection/internal/annualSocialSecurity.ts is its adapter. ",
       "anchors": [
         {
-          "line": 733,
+          "line": 798,
           "text": "const boundaries = new Set<number>([0])"
         },
         {
-          "line": 760,
+          "line": 830,
           "text": "const excess = excessEarnings({ wages, fraMonthIndex: facts.fraMonthIndex, year, belowFraExemptAnnual: lower, fraYearExemptAnnual: higherExempt })"
         },
         {
-          "line": 777,
+          "line": 847,
           "text": "test = earningsTestYear({"
         }
       ]
@@ -223,21 +223,21 @@
       "label": "each pay site's and stream's year before the test",
       "file": "socialSecurity/householdYear.ts",
       "lines": [
-        821,
-        898
+        893,
+        991
       ],
       "note": "RE-MEASURED on 2026-09-29 (decision D-SS-ANALYSIS-EARNINGS-TEST): the annual Social Security phase moved into socialSecurity/householdYear.ts#socialSecurityYear, one year function the ledger and the analysis models share, which composes the year month by month where a month can differ and charges the earnings test month by month (socialSecurity/earningsTest.ts#earningsTestYear); projection/internal/annualSocialSecurity.ts is its adapter. ",
       "anchors": [
         {
-          "line": 821,
+          "line": 893,
           "text": "const monthComposition = (month: number): MonthComposition => compositions[segmentOf(month)]!"
         },
         {
-          "line": 822,
+          "line": 894,
           "text": "const runsProduct = (monthly: (month: number) => number): number => {"
         },
         {
-          "line": 856,
+          "line": 949,
           "text": "const preByPerson = new Map<string, number>()"
         }
       ]
@@ -247,21 +247,21 @@
       "label": "SSDI SGA gate, the earnings test's result, withheld amounts and warnings",
       "file": "socialSecurity/householdYear.ts",
       "lines": [
-        902,
-        939
+        995,
+        1048
       ],
       "note": "RE-MEASURED on 2026-09-29 (decision D-SS-ANALYSIS-EARNINGS-TEST): the annual Social Security phase moved into socialSecurity/householdYear.ts#socialSecurityYear, one year function the ledger and the analysis models share, which composes the year month by month where a month can differ and charges the earnings test month by month (socialSecurity/earningsTest.ts#earningsTestYear); projection/internal/annualSocialSecurity.ts is its adapter. ",
       "anchors": [
         {
-          "line": 902,
+          "line": 995,
           "text": "const postByPerson = new Map<string, number>()"
         },
         {
-          "line": 916,
-          "text": "if (sgaSuspended.has(personId)) {"
+          "line": 1020,
+          "text": "const sga = sgaSuspended.has(personId)"
         },
         {
-          "line": 926,
+          "line": 1035,
           "text": "const withheld = test?.withheldByPerson.get(personId) ?? 0"
         }
       ]
@@ -271,25 +271,25 @@
       "label": "living-household total and ordered per-stream publication",
       "file": "socialSecurity/householdYear.ts",
       "lines": [
-        941,
-        997
+        1050,
+        1106
       ],
       "note": "RE-MEASURED on 2026-09-29 (decision D-SS-ANALYSIS-EARNINGS-TEST): the annual Social Security phase moved into socialSecurity/householdYear.ts#socialSecurityYear, one year function the ledger and the analysis models share, which composes the year month by month where a month can differ and charges the earnings test month by month (socialSecurity/earningsTest.ts#earningsTestYear); projection/internal/annualSocialSecurity.ts is its adapter. ",
       "anchors": [
         {
-          "line": 941,
+          "line": 1050,
           "text": "let socialSecurity = 0"
         },
         {
-          "line": 951,
+          "line": 1060,
           "text": "const preSumByPerson = new Map<string, number>()"
         },
         {
-          "line": 979,
+          "line": 1088,
           "text": "annualAmount: preSum > 0 ? pre * (post / preSum) : 0,"
         },
         {
-          "line": 986,
+          "line": 1095,
           "text": "return {"
         }
       ]

@@ -1,15 +1,15 @@
 # Mutation receipt: survivor-reduction-entitlement-month
 
-Executed 2026-09-27 against RetireGolden base `15478aa9` (branch `claude/social-security-law-2`; no pull request is open yet) for the new record under decision D-SS-LAW-2, and re-executed 2026-09-27 against RetireGolden base `4dd40692` (branch `claude/social-security-law-2`; no pull request is open yet), and re-executed 2026-09-27 against RetireGolden base `b338e430` (branch `claude/b2p1-slice4-ss-models`; no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `8ccc9f8f` (branch `claude/ss-analysis-earnings-test`; no pull request is open yet) in `packages/engine`.
+Executed 2026-09-27 against RetireGolden base `15478aa9` (branch `claude/social-security-law-2`; no pull request is open yet) for the new record under decision D-SS-LAW-2, and re-executed 2026-09-27 against RetireGolden base `4dd40692` (branch `claude/social-security-law-2`; no pull request is open yet), and re-executed 2026-09-27 against RetireGolden base `b338e430` (branch `claude/b2p1-slice4-ss-models`; no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `8ccc9f8f` (branch `claude/ss-analysis-earnings-test`; no pull request is open yet), and re-executed 2026-11-30 against RetireGolden base `cfb32269` (branch `claude/project-thread-o6j8od`; no pull request is open yet) in `packages/engine`.
 
 ## Mutation applied to `packages/engine/src/socialSecurity/survivorBenefit.ts`
 
 ```diff
 diff --git a/packages/engine/src/socialSecurity/survivorBenefit.ts b/packages/engine/src/socialSecurity/survivorBenefit.ts
-index 5c18cee8..6401100a 100644
+index 73c87581..c8ec96c8 100644
 --- a/packages/engine/src/socialSecurity/survivorBenefit.ts
 +++ b/packages/engine/src/socialSecurity/survivorBenefit.ts
-@@ -164,7 +164,7 @@ export function widowEntitlementAgeMonths(
+@@ -167,7 +167,7 @@ export function widowEntitlementAgeMonths(
    deathYear: number,
    survivorOwnClaimMonths: number,
  ): number {
@@ -30,24 +30,21 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/projection/
 
 ## Captured failing output
 
-The Social Security year moved into one function the ledger and the analysis models share, with the earnings test charged month by month (decision D-SS-ANALYSIS-EARNINGS-TEST), so the mutation is re-executed on that code. The baseline is green (annualSocialSecurity.survivorEntitlement.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
+Re-executed 2026-11-30 because the widow's-limit comments for a worker whose reduced old-age claim came before his disability benefits added lines above its hunk in `packages/engine/src/socialSecurity/survivorBenefit.ts`; the mutation is unchanged, and the hunk, capture and blob hashes are refreshed against this head (it was last re-executed when the Social Security year moved into one function the ledger and the analysis models share, decision D-SS-ANALYSIS-EARNINGS-TEST). The baseline is green (annualSocialSecurity.survivorEntitlement.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
 ```
-RUN  v5.0.0 packages/engine
+RUN  v5.1.0 packages/engine
 
- ❯ src/projection/internal/annualSocialSecurity.survivorEntitlement.evidence.test.ts (6 tests | 5 failed) 92ms
+ ❯ src/projection/internal/annualSocialSecurity.survivorEntitlement.evidence.test.ts (6 tests | 5 failed) 245ms
    ❯ survivor-reduction-entitlement-month — Widow(er) reduction from the first month of widow(er) entitlement (6)
-     × entitlement ages: the later of the own claim and the January after the year of death (775, 772, 792) 4ms
-     × case A: the survivor is reduced at her age in January 2029, then held to the limit (19,800, not 15,769.29) 45ms
-     × case B: first paid as a widow at 772 months, the survivor is paid the 2,145 limit (25,740, not 20,500.07) 11ms
-     × case D: months withheld from her own benefit before the death are not credited to the widow(er) benefit 11ms
-     × case E: months withheld from the widow(er) benefit are credited from the survivor full-retirement-age month 10ms
+     × entitlement ages: the later of the own claim and the January after the year of death (775, 772, 792) 9ms
+     × case A: the survivor is reduced at her age in January 2029, then held to the limit (19,800, not 15,769.29) 97ms
+     × case B: first paid as a widow at 772 months, the survivor is paid the 2,145 limit (25,740, not 20,500.07) 33ms
+     × case D: months withheld from her own benefit before the death are not credited to the widow(er) benefit 32ms
+     × case E: months withheld from the widow(er) benefit are credited from the survivor full-retirement-age month 42ms
 
  Test Files  1 failed (1)
       Tests  5 failed | 1 passed (6)
-
-             persist transforms across runs with fsModuleCache: true
-             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
 
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯

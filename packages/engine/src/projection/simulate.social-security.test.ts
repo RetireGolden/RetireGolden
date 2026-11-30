@@ -25,6 +25,36 @@ import {
   wages,
 } from './simulate.test-support.js'
 
+// The prior-claim worksheet worker (born 1964-01-15, PIA 2,000, claim 62y0m,
+// disability onset 65), with optional wages from the start year.
+function priorClaimPerson(id: string, name: string, dob: string, planningAge: number): Plan['household']['people'][number] {
+  return { id, name, dob, sex: 'average', retirementAge: null, longevity: { planningAge, source: 'manual' } }
+}
+
+function priorClaimPlan(options: { wagesAnnual?: number; wagesEndAge?: number; planningAge?: number }): Plan {
+  const plan = basePlan()
+  plan.household.people = [priorClaimPerson('p1', 'Pat', '1964-01-15', options.planningAge ?? 90)]
+  plan.incomes = [{
+    type: 'socialSecurity', id: testIds(), personId: 'p1', piaMonthly: 2_000, earnings: null,
+    disability: { onsetAge: 65 }, claimAge: { years: 62, months: 0 },
+  }]
+  if (options.wagesAnnual !== undefined) plan.incomes.push({ ...wages(options.wagesAnnual), endAge: options.wagesEndAge ?? null } as IncomeStream)
+  plan.accounts = [cash(2_000_000)]
+  return plan
+}
+
+function priorClaimRun(plan: Plan, startYear: number): ReturnType<typeof simulatePlan> {
+  return simulatePlan(validate(plan), { startYear, taxCalculator: noTax })
+}
+
+function yearOf(result: ReturnType<typeof simulatePlan>, year: number): ReturnType<typeof simulatePlan>['years'][number] {
+  return result.years.find((candidate) => candidate.year === year)!
+}
+
+function cents(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
 describe('social security', () => {
   // Section 423(a)(2) starts this worker at their full PIA, not the 70-percent
   // retirement factor that would attach to an ordinary age-62 claim. The same
@@ -256,23 +286,51 @@ describe('social security', () => {
     )
   })
 
-  // claimAge 62 precedes disability.onsetAge 65: engine suppresses pre-onset
-  // reduced retirement and pays full PIA from onset (ignoring 402(q) carry-in).
-  // The post-onset year observed is 2030, the first full year after the
-  // waiting period of a 2029 onset.
+  // Hand worksheet (42 U.S.C. 402(q)(1), (q)(2), (q)(7)(F), 423(a)(2), (c)(2)).
+  // Worker born 1964-01-15: FRA 67y0m, attained January 2031. PIA 2,000, flat
+  // dollars. Claim 62y0m: first old-age month January 2026, 60 months before
+  // FRA, so 36 x 5/9% + 24 x 5/12% = 30% and 1,400.00/month: 16,800.00 a year
+  // in 2026 to 2028. Disability onset 65 with a blank month reads as January 1,
+  // 2029; waiting January to May, first payable DIB month June 2029.
+  // 402(q)(2): the DIB is reduced as if retirement age were attained in June
+  // 2029, so the reduction months are January 2026 to May 2029 = 41:
+  // 36 x 5/9% + 5 x 5/12% = 20% + 2.08333% = 22.08333%, factor 0.7791666...,
+  // 1,558.333.../month. 2029: January to May old-age 5 x 1,400 = 7,000.00,
+  // June to December DIB 7 x 1,558.333 = 10,908.33 (the SSDI part), total
+  // 17,908.33. 2030: 12 x 1,558.333 = 18,700.00. From January 2031 the
+  // converted old-age benefit keeps the same reduction (402(q)(7)(F) leaves the
+  // DIB months out of the adjusted reduction period): 18,700.00.
+  // Rejected readings: full-PIA DIB that ignores the prior claim (the engine
+  // before this change); the 70% old-age benefit running through the
+  // disability; at FRA reverting to the 70% claim-age factor or to the full
+  // PIA; a 36-month reduction that ignores the waiting period (80%).
   describeRule('usc-42-423-a-2-402-q-retirement-claim-before-disability-onset', {
     readings: {
-      reducedRetirementThenQ2ReducedDib: { preOnsetYear: 16_800, postOnsetYear: 19_200 },
-      suppressesPreOnsetAndPaysFullPiaFromOnset: { preOnsetYear: 0, postOnsetYear: 24_000 },
+      reducedRetirementThenQ2ReducedDib: {
+        y2026: 16_800, y2028: 16_800, y2029: 17_908.33, ssdi2029: 10_908.33, y2030: 18_700, y2031: 18_700,
+      },
+      fullPiaDibIgnoringPriorClaim: {
+        y2026: 0, y2028: 0, y2029: 14_000, ssdi2029: 14_000, y2030: 24_000, y2031: 24_000,
+      },
+      reducedRetirementContinuesThroughDisability: {
+        y2026: 16_800, y2028: 16_800, y2029: 16_800, ssdi2029: 0, y2030: 16_800, y2031: 16_800,
+      },
+      fraRevertsToClaimAgeFactor: {
+        y2026: 16_800, y2028: 16_800, y2029: 17_908.33, ssdi2029: 10_908.33, y2030: 18_700, y2031: 16_800,
+      },
+      fraRevertsToFullPia: {
+        y2026: 16_800, y2028: 16_800, y2029: 17_908.33, ssdi2029: 10_908.33, y2030: 18_700, y2031: 24_000,
+      },
+      thirtySixMonthReductionIgnoringWaitingPeriod: {
+        y2026: 16_800, y2028: 16_800, y2029: 18_200, ssdi2029: 11_200, y2030: 19_200, y2031: 19_200,
+      },
     },
     accepted: 'reducedRetirementThenQ2ReducedDib',
-    produced: 'suppressesPreOnsetAndPaysFullPiaFromOnset',
-  }, ({ accepted, produced }) => {
-    it('pays nothing before onset and the full PIA afterward when claimAge precedes onsetAge', () => {
+  }, ({ accepted }) => {
+    it('pays the reduced old-age benefit before disability, then a DIB reduced for the months of the earlier claim', () => {
       const plan = basePlan()
-      // Age 62 in 2026, onset at 65 → 2029, first full year 2030; FRA 67 in 2031.
       plan.household.people[0] = {
-        id: 'p1', name: 'Pat', dob: '1964-06-15', sex: 'average',
+        id: 'p1', name: 'Pat', dob: '1964-01-15', sex: 'average',
         retirementAge: null, longevity: { planningAge: 90, source: 'manual' },
       }
       plan.incomes = [{
@@ -282,13 +340,301 @@ describe('social security', () => {
       plan.accounts = [cash(2_000_000)]
 
       const result = simulatePlan(validate(plan), { startYear: 2026, taxCalculator: noTax })
+      const cents = (value: number): number => Math.round(value * 100) / 100
       const observed = {
-        preOnsetYear: socialSecurityIncomeIn(result, 2026),
-        postOnsetYear: socialSecurityIncomeIn(result, 2030),
+        y2026: cents(socialSecurityIncomeIn(result, 2026)),
+        y2028: cents(socialSecurityIncomeIn(result, 2028)),
+        y2029: cents(socialSecurityIncomeIn(result, 2029)),
+        ssdi2029: cents(result.years.find((year) => year.year === 2029)!.ssdiPaid),
+        y2030: cents(socialSecurityIncomeIn(result, 2030)),
+        y2031: cents(socialSecurityIncomeIn(result, 2031)),
       }
 
-      expect(observed).toEqual(produced)
-      expect(observed).not.toEqual(accepted)
+      expect(observed).toEqual(accepted)
+    })
+  })
+
+  // The guard: a claim at 66y0m (first old-age month January 2030) comes after
+  // the first payable DIB month (June 2029), so 402(q)(2) has no earlier
+  // old-age month to carry and the DIB is the full PIA (423(a)(2)): 7 x 2,000
+  // = 14,000 in 2029 and 24,000 in 2030. Applying the 66y0m claim's own
+  // reduction (12 months, 6.667%, 1,866.67/month) would give 22,400 in 2030.
+  describeRule('usc-42-423-a-2-402-q-retirement-claim-before-disability-onset', {
+    readings: {
+      fullPiaWithNoEarlierClaim: { y2029: 14_000, y2030: 24_000 },
+      claimAgeReductionApplied: { y2029: 13_066.67, y2030: 22_400 },
+    },
+    accepted: 'fullPiaWithNoEarlierClaim',
+    note: 'claim after the first disability month',
+  }, ({ accepted }) => {
+    it('pays the full PIA when the claim age falls after the first disability month', () => {
+      const plan = basePlan()
+      plan.household.people[0] = {
+        id: 'p1', name: 'Pat', dob: '1964-01-15', sex: 'average',
+        retirementAge: null, longevity: { planningAge: 90, source: 'manual' },
+      }
+      plan.incomes = [{
+        type: 'socialSecurity', id: testIds(), personId: 'p1', piaMonthly: 2_000, earnings: null,
+        disability: { onsetAge: 65 }, claimAge: { years: 66, months: 0 },
+      }]
+      plan.accounts = [cash(2_000_000)]
+
+      const result = simulatePlan(validate(plan), { startYear: 2026, taxCalculator: noTax })
+      const cents = (value: number): number => Math.round(value * 100) / 100
+      expect({
+        y2029: cents(socialSecurityIncomeIn(result, 2029)),
+        y2030: cents(socialSecurityIncomeIn(result, 2030)),
+      }).toEqual(accepted)
+    })
+  })
+
+  // A spouse on the same worker's record. Both born 1964-01-15 (FRA 67y0m),
+  // both claim at 62y0m (January 2026); the spouse's own PIA is 0. 402(b)(1)
+  // qualifies the spouse of an individual entitled to old-age benefits, so the
+  // spouse benefit starts with the worker's January 2026 claim, at the spouse's
+  // age 62y0m: 60 months early, 36 x 25/36% + 24 x 5/12% = 35%, so
+  // 0.65 x (50% x 2,000) = 650/month, 7,800 a year. The retirement family
+  // maximum and, during disability months, the 150-percent disability ceiling
+  // (3,000 for an entered PIA) both leave at least 1,000 of room above the
+  // worker's 2,000 PIA, so neither binds. 2026: worker 16,800 + spouse 7,800 =
+  // 24,600. 2030: worker 18,700 + spouse 7,800 = 26,500. The rejected reading
+  // starts the spouse benefit only at the worker's first disability month
+  // (June 2029, spouse age 65y5m, 19 months early: 1 - 19 x 25/36% =
+  // 0.8680555..., 868.06/month): nothing in 2026 beyond the worker's 16,800,
+  // and 18,700 + 10,416.67 = 29,116.67 in 2030.
+  describeRule('usc-42-423-a-2-402-q-retirement-claim-before-disability-onset', {
+    readings: {
+      spouseEntitledFromEarlierOldAgeClaim: { y2026: 24_600, y2030: 26_500 },
+      spouseEntitledOnlyFromFirstDisabilityMonth: { y2026: 16_800, y2030: 29_116.67 },
+    },
+    accepted: 'spouseEntitledFromEarlierOldAgeClaim',
+    note: 'spouse on the worker record',
+  }, ({ accepted }) => {
+    it('starts the spouse benefit with the worker\'s earlier reduced old-age claim', () => {
+      const plan = basePlan()
+      plan.household.filingStatus = 'marriedFilingJointly'
+      plan.household.people = [
+        { id: 'p1', name: 'Pat', dob: '1964-01-15', sex: 'average', retirementAge: null, longevity: { planningAge: 90, source: 'manual' } },
+        { id: 'p2', name: 'Sam', dob: '1964-01-15', sex: 'average', retirementAge: null, longevity: { planningAge: 90, source: 'manual' } },
+      ]
+      plan.incomes = [
+        {
+          type: 'socialSecurity', id: testIds(), personId: 'p1', piaMonthly: 2_000, earnings: null,
+          disability: { onsetAge: 65 }, claimAge: { years: 62, months: 0 },
+        },
+        { type: 'socialSecurity', id: testIds(), personId: 'p2', piaMonthly: 0, earnings: null, claimAge: { years: 62, months: 0 } },
+      ]
+      plan.accounts = [cash(2_000_000)]
+
+      const result = simulatePlan(validate(plan), { startYear: 2026, taxCalculator: noTax })
+      const cents = (value: number): number => Math.round(value * 100) / 100
+      expect({
+        y2026: cents(socialSecurityIncomeIn(result, 2026)),
+        y2030: cents(socialSecurityIncomeIn(result, 2030)),
+      }).toEqual(accepted)
+    })
+  })
+
+  // The earnings test's deduction months before disability leave the 402(q)(2)
+  // reduction period (402(q)(7)(A)). The worksheet worker (born 1964-01-15,
+  // PIA 2,000, claim 62y0m, onset 65, first DIB month June 2029) earns 28,480
+  // in 2026 only. 2026 below-FRA exempt amount 24,480 (flat dollars): excess
+  // (28,480 - 24,480) / 2 = 2,000, withheld from January (1,400) and February
+  // (600), so two deduction months: 2026 pays 16,800 - 2,000 = 14,800. The
+  // credits change no old-age month before FRA (20 CFR 404.412(b): the
+  // adjustment takes effect at FRA), so 2027 and 2028 stay 16,800. The DIB
+  // reduction months are 41 - 2 = 39: 36 x 5/9% + 3 x 5/12% = 21.25%, factor
+  // 0.7875, 1,575.00/month. 2029: 5 x 1,400 + 7 x 1,575 = 7,000 + 11,025 =
+  // 18,025 (SSDI 11,025); 2030: 12 x 1,575 = 18,900. Ignoring the credits
+  // keeps the 41-month DIB of the first worksheet (17,908.33; 18,700).
+  describeRule('usc-42-423-a-2-402-q-retirement-claim-before-disability-onset', {
+    readings: {
+      deductionMonthsLeaveReductionPeriod: { y2026: 14_800, y2028: 16_800, y2029: 18_025, ssdi2029: 11_025, y2030: 18_900 },
+      deductionMonthsIgnored: { y2026: 14_800, y2028: 16_800, y2029: 17_908.33, ssdi2029: 10_908.33, y2030: 18_700 },
+    },
+    accepted: 'deductionMonthsLeaveReductionPeriod',
+    note: 'earnings-test credits before disability',
+  }, ({ accepted }) => {
+    it('takes the earnings test\'s deduction months out of the reduction the DIB carries', () => {
+      const result = priorClaimRun(priorClaimPlan({ wagesAnnual: 28_480, wagesEndAge: 63 }), 2026)
+      expect({
+        y2026: cents(socialSecurityIncomeIn(result, 2026)),
+        y2028: cents(socialSecurityIncomeIn(result, 2028)),
+        y2029: cents(socialSecurityIncomeIn(result, 2029)),
+        ssdi2029: cents(yearOf(result, 2029).ssdiPaid),
+        y2030: cents(socialSecurityIncomeIn(result, 2030)),
+      }).toEqual(accepted)
+    })
+  })
+
+  // SGA suspends disability benefits (425(a)), not the old-age months before
+  // the first disability month. The worksheet worker starts in 2029 and earns
+  // 21,000 that year: above 12 x the 1,690 SGA amount (20,280), so the June to
+  // December DIB is suspended, and below the 24,480 exempt amount, so the
+  // earnings test takes nothing from the January to May old-age months:
+  // 5 x 1,400 = 7,000, SSDI 0. With no wages in 2030 the DIB is paid:
+  // 12 x 1,558.33 = 18,700.
+  describeRule('usc-42-423-a-2-402-q-retirement-claim-before-disability-onset', {
+    readings: {
+      sgaSuspendsDisabilityMonthsOnly: { y2029: 7_000, ssdi2029: 0, y2030: 18_700 },
+      sgaSuspendsWholeYear: { y2029: 0, ssdi2029: 0, y2030: 18_700 },
+    },
+    accepted: 'sgaSuspendsDisabilityMonthsOnly',
+    note: 'SGA in the first disability year',
+  }, ({ accepted }) => {
+    it('keeps the old-age months before the first disability month when SGA suspends the DIB', () => {
+      const result = priorClaimRun(priorClaimPlan({ wagesAnnual: 21_000, wagesEndAge: 66 }), 2029)
+      expect({
+        y2029: cents(socialSecurityIncomeIn(result, 2029)),
+        ssdi2029: cents(yearOf(result, 2029).ssdiPaid),
+        y2030: cents(socialSecurityIncomeIn(result, 2030)),
+      }).toEqual(accepted)
+    })
+  })
+
+  // The spouse benefit on his record is suspended with his DIB (425(a)) only
+  // from the first disability month. The SGA case above with Sam (born
+  // 1964-01-15, PIA 0, claim 62) on the worker's record: 650/month (the
+  // spouse worksheet above). 2029: Pat 7,000; Sam January to May 5 x 650 =
+  // 3,250, June to December suspended: 10,250. Suspending Sam's whole year
+  // with the worker's gives 7,000; not suspending it gives 14,800; the engine
+  // before this change suspended both whole years: 0.
+  describeRule('usc-42-423-a-2-402-q-retirement-claim-before-disability-onset', {
+    readings: {
+      spouseSuspendedFromFirstDisabilityMonth: { y2029: 10_250 },
+      spouseSuspendedWholeYear: { y2029: 7_000 },
+      spouseNotSuspended: { y2029: 14_800 },
+      bothSuspendedWholeYear: { y2029: 0 },
+    },
+    accepted: 'spouseSuspendedFromFirstDisabilityMonth',
+    note: 'spouse under SGA in the first disability year',
+  }, ({ accepted }) => {
+    it('suspends the spouse benefit on his record only from his first disability month', () => {
+      const plan = priorClaimPlan({ wagesAnnual: 21_000, wagesEndAge: 66 })
+      plan.household.filingStatus = 'marriedFilingJointly'
+      plan.household.people.push(priorClaimPerson('p2', 'Sam', '1964-01-15', 90))
+      plan.incomes.push({ type: 'socialSecurity', id: testIds(), personId: 'p2', piaMonthly: 0, earnings: null, claimAge: { years: 62, months: 0 } })
+      expect({ y2029: cents(socialSecurityIncomeIn(priorClaimRun(plan, 2029), 2029)) }).toEqual(accepted)
+    })
+  })
+
+  // The earnings test charges the old-age months before the first disability
+  // month in its year, and its deduction months there shorten the DIB's
+  // reduction. Worker born 1959-12-15: FRA 66y10m, October 2026; PIA 2,000.
+  // Claim 62y0m (December 2021), 58 months early: 36 x 5/9% + 22 x 5/12% =
+  // 29.1667%, 1,416.67/month. Onset December of the year he is 66 (2025):
+  // first DIB month June 2026, so 54 months of old-age entitlement before it.
+  // 2026 wages 100,000; in the FRA year only earnings before the FRA month
+  // count, 100,000 x 9/12 = 75,000, against the 65,160 exempt amount at one
+  // dollar in three: 3,280, withheld from January, February and part of
+  // March: three deduction months. DIB reduction 54 - 3 = 51 months: 20% +
+  // 15 x 5/12% = 26.25%, 1,475.00/month. SGA does not reach the year that
+  // holds the FRA month. 2026: 5 x 1,416.67 - 3,280 + 4 x 1,475 (June to
+  // September, SSDI 5,900) + 3 x 1,475 (converted, October to December) =
+  // 14,128.33; 2027: 12 x 1,475 = 17,700. With no earnings test on those
+  // months: 7,083.33 + 7 x 1,450 (54 months, 27.5%) = 17,233.33 and 17,400;
+  // with the test but no credits: 13,953.33 and 17,400.
+  describeRule('usc-42-423-a-2-402-q-retirement-claim-before-disability-onset', {
+    readings: {
+      earningsTestOnOldAgeMonthsWithCredits: { y2026: 14_128.33, ssdi2026: 5_900, withheld2026: 3_280, y2027: 17_700 },
+      noEarningsTestInDisabilityYear: { y2026: 17_233.33, ssdi2026: 5_800, withheld2026: 0, y2027: 17_400 },
+      earningsTestWithoutCredits: { y2026: 13_953.33, ssdi2026: 5_800, withheld2026: 3_280, y2027: 17_400 },
+    },
+    accepted: 'earningsTestOnOldAgeMonthsWithCredits',
+    note: 'earnings test in the first disability year',
+  }, ({ accepted }) => {
+    it('charges the old-age months before the first disability month and credits their deduction months', () => {
+      const plan = priorClaimPlan({ wagesAnnual: 100_000, wagesEndAge: 68 })
+      plan.household.people[0] = { ...plan.household.people[0]!, dob: '1959-12-15' }
+      plan.incomes[0] = { ...plan.incomes[0]!, disability: { onsetAge: 66, onsetMonth: 12 } } as IncomeStream
+      const result = priorClaimRun(plan, 2026)
+      expect({
+        y2026: cents(socialSecurityIncomeIn(result, 2026)),
+        ssdi2026: cents(yearOf(result, 2026).ssdiPaid),
+        withheld2026: cents(yearOf(result, 2026).ssEarningsTestWithheld),
+        y2027: cents(socialSecurityIncomeIn(result, 2027)),
+      }).toEqual(accepted)
+    })
+  })
+
+  // ssdiPaid holds the disabled worker's own disability-month dollars only.
+  // Pat is the worksheet worker; Sam, also born 1964-01-15, has PIA 5,000 and
+  // an ordinary claim at 62 (3,500/month). Pat's spouse excess on Sam's record
+  // is (2,500 - 2,000) x 0.65 = 325/month all year. 2029: Sam 42,000; Pat
+  // 7,000 + 10,908.33 + 3,900 = 21,808.33; total 63,808.33, of which SSDI is
+  // the June to December DIB, 10,908.33. The rejected reading applies Pat's
+  // own-stream ratio 10,908.33 / 17,908.33 to her whole paid year,
+  // 21,808.33 x that = 13,283.90.
+  describeRule('usc-42-423-a-2-402-q-retirement-claim-before-disability-onset', {
+    readings: {
+      ownDisabilityMonthsOnly: { y2029: 63_808.33, ssdi2029: 10_908.33 },
+      ownRatioOfWholePaidYear: { y2029: 63_808.33, ssdi2029: 13_283.9 },
+    },
+    accepted: 'ownDisabilityMonthsOnly',
+    note: 'SSDI dollars beside a spouse excess',
+  }, ({ accepted }) => {
+    it('counts only the own disability-month dollars as SSDI beside a spouse excess', () => {
+      const plan = priorClaimPlan({})
+      plan.household.filingStatus = 'marriedFilingJointly'
+      plan.household.people.push(priorClaimPerson('p2', 'Sam', '1964-01-15', 90))
+      plan.incomes.push({ type: 'socialSecurity', id: testIds(), personId: 'p2', piaMonthly: 5_000, earnings: null, claimAge: { years: 62, months: 0 } })
+      const result = priorClaimRun(plan, 2026)
+      expect({
+        y2029: cents(socialSecurityIncomeIn(result, 2029)),
+        ssdi2029: cents(yearOf(result, 2029).ssdiPaid),
+      }).toEqual(accepted)
+    })
+  })
+
+  // A widow(er) on a worker whose DIB was reduced for a prior claim takes the
+  // widow's limit (402(e)(2)(D)): the larger of his benefit, 1,558.33, and
+  // 82.5% of his PIA, 1,650. The worksheet worker dies in December 2030 (life
+  // age 66); Sam, born 1950-01-15 and long past survivor FRA, has PIA 0.
+  // 2031: 12 x 1,650 = 19,800. A worker never counted as reduced would leave
+  // Sam the unreduced 2,000 (24,000); paying only his benefit gives 18,700.
+  describeRule('usc-42-423-a-2-402-q-retirement-claim-before-disability-onset', {
+    readings: {
+      widowLimitOnReducedWorker: { y2031: 19_800 },
+      workerNeverReduced: { y2031: 24_000 },
+      deceasedBenefitOnly: { y2031: 18_700 },
+    },
+    accepted: 'widowLimitOnReducedWorker',
+    note: 'survivor after a reduced DIB',
+  }, ({ accepted }) => {
+    it('holds the widow benefit to the widow\'s limit after a reduced DIB', () => {
+      const plan = priorClaimPlan({ planningAge: 66 })
+      plan.household.filingStatus = 'marriedFilingJointly'
+      plan.household.people.push(priorClaimPerson('p2', 'Sam', '1950-01-15', 95))
+      plan.incomes.push({ type: 'socialSecurity', id: testIds(), personId: 'p2', piaMonthly: 0, earnings: null, claimAge: { years: 70, months: 0 } })
+      const result = priorClaimRun(plan, 2026)
+      expect({ y2031: cents(socialSecurityIncomeIn(result, 2031)) }).toEqual(accepted)
+    })
+  })
+
+  // A worker who dies before his first disability month was never entitled to
+  // the DIB; his survivor is priced on his old-age claim. The worksheet
+  // worker earns 200,000 in 2026 and 2027: every month is withheld (24
+  // deduction months), and he dies in December 2027 (life age 63). From his
+  // FRA his benefit would be credited to age 64y0m, 36 months early, 1,600;
+  // before it, 1,400. Sam (born 1950-01-15, PIA 0) takes the widow's limit,
+  // the larger of that and 82.5% x 2,000 = 1,650: 19,800 in 2032. Pricing him
+  // as if the DIB had begun in June 2029 (41 - 24 = 17 reduction months,
+  // 9.444%, 1,811.11) would give 21,733.33.
+  describeRule('usc-42-423-a-2-402-q-retirement-claim-before-disability-onset', {
+    readings: {
+      oldAgeClaimPricesSurvivor: { y2032: 19_800 },
+      futureDibPricesSurvivor: { y2032: 21_733.33 },
+    },
+    accepted: 'oldAgeClaimPricesSurvivor',
+    note: 'death before the first disability month',
+  }, ({ accepted }) => {
+    it('prices the survivor on the old-age claim when the worker dies before his first disability month', () => {
+      const plan = priorClaimPlan({ wagesAnnual: 200_000, wagesEndAge: 64, planningAge: 63 })
+      plan.household.filingStatus = 'marriedFilingJointly'
+      plan.household.people.push(priorClaimPerson('p2', 'Sam', '1950-01-15', 95))
+      plan.incomes.push({ type: 'socialSecurity', id: testIds(), personId: 'p2', piaMonthly: 0, earnings: null, claimAge: { years: 70, months: 0 } })
+      const result = priorClaimRun(plan, 2026)
+      expect({ y2032: cents(socialSecurityIncomeIn(result, 2032)) }).toEqual(accepted)
     })
   })
 

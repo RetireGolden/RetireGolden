@@ -56,7 +56,7 @@
           "functions": [
             {
               "name": "ssdiSuspendedBySga",
-              "line": 131
+              "line": 179
             }
           ]
         }
@@ -217,7 +217,7 @@
           "functions": [
             {
               "name": "ssdiSuspendedBySga",
-              "line": 131
+              "line": 179
             }
           ]
         }
@@ -228,12 +228,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 651,
+          "line": 997,
           "note": null,
           "tests": [
             {
               "title": "cannot distinguish protected first and ninth trial-work months from annual SGA",
-              "line": 665
+              "line": 1011
             }
           ]
         }
@@ -309,7 +309,7 @@
           "functions": [
             {
               "name": "ssdiSuspendedBySga",
-              "line": 131
+              "line": 179
             }
           ]
         }
@@ -320,12 +320,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 682,
+          "line": 1028,
           "note": null,
           "tests": [
             {
               "title": "cannot distinguish January-only EPE from every-month SGA on annual wages",
-              "line": 696
+              "line": 1042
             }
           ]
         }
@@ -501,7 +501,7 @@
           "functions": [
             {
               "name": "survivorBenefitMonthly",
-              "line": 101
+              "line": 104
             }
           ]
         }
@@ -562,7 +562,7 @@
           "functions": [
             {
               "name": "resolveCurrentSpouseSpousalAnnualPriorYear",
-              "line": 190
+              "line": 239
             }
           ]
         },
@@ -780,7 +780,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         },
@@ -886,12 +886,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1407,
+          "line": 1753,
           "note": null,
           "tests": [
             {
               "title": "cannot preserve a grace-year non-service-month benefit from annual wages alone",
-              "line": 1421
+              "line": 1767
             }
           ]
         }
@@ -1363,7 +1363,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         }
@@ -1447,7 +1447,7 @@
           "functions": [
             {
               "name": "survivorBenefitMonthly",
-              "line": 101
+              "line": 104
             }
           ]
         }
@@ -1565,7 +1565,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         }
@@ -1577,16 +1577,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1332,
+          "line": 1678,
           "note": null,
           "tests": [
             {
               "title": "credits the full and the partial deduction month of each working year",
-              "line": 1339
+              "line": 1685
             },
             {
               "title": "charges from the first month of entitlement: a June birth's January-May 2026 are paid under the claim-year convention and not charged, so June and July are the deduction months",
-              "line": 1345
+              "line": 1691
             }
           ]
         },
@@ -1805,7 +1805,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         },
@@ -1877,7 +1877,7 @@
           "functions": [
             {
               "name": "resolveCurrentSpouseSpousalAnnualPriorYear",
-              "line": 190
+              "line": 239
             }
           ]
         },
@@ -1955,7 +1955,7 @@
       "classification": "settled",
       "errorDirection": null,
       "approximation": null,
-      "conventionRationale": "The SGA test is annual (cfr-20-404-1592-trial-work-period and cfr-20-404-1592a-extended-period-of-eligibility record its limits), so a suspended year suspends the spouse benefit for the whole year as well. The spouse benefit follows the worker's gate stream (the last resolved occurrence, whose PIA and claim age it already takes): its disability facts start it, and its suspension suspends it. The claim-milestone insight's reconstruction of the prior year follows the start month and the maximum, and counts a spouse benefit as already paying at the start only when the year before paid her a spouse benefit above her own under the maximum then in force (a disability maximum equal to his PIA leaves her nothing until he converts); the plan's wages are the start year's, so when the worker had wages in a prior year inside his disability window it cannot say whether the suspension applied and treats the spouse benefit's amount that year as unknown. Until 2026-11-09 the engine gated the spouse on the worker's 62 to 70 claim age and zeroed only the worker on an SGA suspension: a 58-year-old worker on disability benefits with a 2,000 dollar PIA and a 67-year-old spouse with no benefit of her own received 24,000 dollars a year until the worker's claim age instead of 36,000, and in a suspended year the spouse was still paid 12,000.",
+      "conventionRationale": "The SGA test is annual (cfr-20-404-1592-trial-work-period and cfr-20-404-1592a-extended-period-of-eligibility record its limits), so a suspended year suspends the spouse benefit for the whole year as well, except the months before the worker's first disability month in its year after a prior old-age claim. The spouse benefit follows the worker's gate stream (the last resolved occurrence, whose PIA and claim age it already takes): its disability facts start it, and its suspension suspends it. The claim-milestone insight's reconstruction of the prior year follows the start month and the maximum, and counts a spouse benefit as already paying at the start only when the year before paid her a spouse benefit above her own under the maximum then in force (a disability maximum equal to his PIA leaves her nothing until he converts); the plan's wages are the start year's, so when the worker had wages in a prior year inside his disability window it cannot say whether the suspension applied and treats the spouse benefit's amount that year as unknown. Until 2026-11-09 the engine gated the spouse on the worker's 62 to 70 claim age and zeroed only the worker on an SGA suspension: a 58-year-old worker on disability benefits with a 2,000 dollar PIA and a 67-year-old spouse with no benefit of her own received 24,000 dollars a year until the worker's claim age instead of 36,000, and in a suspended year the spouse was still paid 12,000.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "staticStatute",
@@ -1974,11 +1974,11 @@
           "functions": [
             {
               "name": "auxiliaryAlreadyPayingAtHorizonStart",
-              "line": 691
+              "line": 771
             },
             {
               "name": "resolveCurrentSpouseSpousalAnnualPriorYear",
-              "line": 190
+              "line": 239
             }
           ]
         },
@@ -1996,7 +1996,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         }
@@ -2007,24 +2007,24 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 460,
+          "line": 806,
           "note": null,
           "tests": [
             {
               "title": "starts the SSDI spouse auxiliary with the worker's disability benefit, not his claimAge",
-              "line": 467
+              "line": 813
             },
             {
               "title": "reduces a spouse below her full retirement age from the worker's first disability month",
-              "line": 491
+              "line": 837
             },
             {
               "title": "suspends the spouse on the SSDI worker's record with him when wages exceed annual SGA",
-              "line": 515
+              "line": 861
             },
             {
               "title": "keeps paying a suspended worker's spouse her own benefit",
-              "line": 539
+              "line": 885
             }
           ]
         }
@@ -2277,7 +2277,7 @@
           "functions": [
             {
               "name": "survivorBenefitMonthly",
-              "line": 101
+              "line": 104
             }
           ]
         }
@@ -2336,7 +2336,7 @@
           "functions": [
             {
               "name": "survivorBenefitMonthly",
-              "line": 101
+              "line": 104
             }
           ]
         }
@@ -2400,11 +2400,11 @@
           "functions": [
             {
               "name": "neverClaimedDeceasedFactor",
-              "line": 130
+              "line": 133
             },
             {
               "name": "survivorBenefitMonthly",
-              "line": 101
+              "line": 104
             }
           ]
         }
@@ -2634,16 +2634,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1545,
+          "line": 1891,
           "note": null,
           "tests": [
             {
               "title": "steps the survivor up to the deceased spouse’s larger benefit without adding both",
-              "line": 1553
+              "line": 1899
             },
             {
               "title": "keeps the survivor’s own larger benefit when the deceased’s amount is smaller",
-              "line": 1580
+              "line": 1926
             }
           ]
         }
@@ -2686,7 +2686,7 @@
           "functions": [
             {
               "name": "survivorReductionFactor",
-              "line": 79
+              "line": 82
             }
           ]
         }
@@ -2784,7 +2784,7 @@
           "functions": [
             {
               "name": "resolveCurrentSpouseSpousalAnnualPriorYear",
-              "line": 190
+              "line": 239
             }
           ]
         },
@@ -2826,34 +2826,34 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 805,
+          "line": 1151,
           "note": null,
           "tests": [
             {
               "title": "adds reduced own and the separately reduced spouse excess in the full year after simultaneous early claims",
-              "line": 813
+              "line": 1159
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 848,
+          "line": 1194,
           "note": "a worker who files after the claimant",
           "tests": [
             {
               "title": "reduces the excess at the claimant’s age when the worker files, and adds it to her own benefit",
-              "line": 856
+              "line": 1202
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 889,
+          "line": 1235,
           "note": "a divorced spouse",
           "tests": [
             {
               "title": "pays a divorced spouse her own benefit plus the excess reduced when the ex is first 62 throughout a month",
-              "line": 898
+              "line": 1244
             }
           ]
         }
@@ -2944,7 +2944,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         },
@@ -2971,7 +2971,7 @@
           "functions": [
             {
               "name": "widowEntitlementAgeMonths",
-              "line": 162
+              "line": 165
             }
           ]
         }
@@ -3159,16 +3159,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 750,
+          "line": 1096,
           "note": null,
           "tests": [
             {
               "title": "deems own filed so year-one benefit is the own amount, not restricted spouse-only",
-              "line": 757
+              "line": 1103
             },
             {
               "title": "exposes exactly one claimAge and no restricted-application vocabulary on the SS stream",
-              "line": 780
+              "line": 1126
             }
           ]
         }
@@ -3389,7 +3389,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         },
@@ -3582,7 +3582,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         }
@@ -3594,27 +3594,27 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 302,
+          "line": 648,
           "note": "an entered PIA, with no AIME",
           "tests": [
             {
               "title": "takes the 150 percent ceiling for an SSDI worker whose PIA is entered",
-              "line": 311
+              "line": 657
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 374,
+          "line": 720,
           "note": "from an earnings history, through his full retirement age",
           "tests": [
             {
               "title": "holds the spouse to 85 percent of the AIME the earnings history gives, until his full retirement age",
-              "line": 404
+              "line": 750
             },
             {
               "title": "takes the ceiling for the same PIA entered, with no AIME",
-              "line": 421
+              "line": 767
             }
           ]
         },
@@ -3683,7 +3683,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         }
@@ -3871,7 +3871,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         }
@@ -3882,12 +3882,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1358,
+          "line": 1704,
           "note": "shares the ARF observable",
           "tests": [
             {
               "title": "charges the first month and then the next, each a deduction month",
-              "line": 1366
+              "line": 1712
             }
           ]
         }
@@ -3944,7 +3944,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         }
@@ -4096,7 +4096,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         }
@@ -4107,12 +4107,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1118,
+          "line": 1464,
           "note": null,
           "tests": [
             {
               "title": "withholds half the below-FRA excess and one-third of the FRA-year excess",
-              "line": 1128
+              "line": 1474
             }
           ]
         }
@@ -4193,7 +4193,7 @@
           "functions": [
             {
               "name": "socialSecurityYear",
-              "line": 290
+              "line": 310
             }
           ]
         }
@@ -4653,12 +4653,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1524,
+          "line": 1870,
           "note": null,
           "tests": [
             {
               "title": "does not recompute a higher PIA from post-FRA covered wages",
-              "line": 1532
+              "line": 1878
             }
           ]
         }
@@ -4882,13 +4882,11 @@
     },
     {
       "id": "usc-42-423-a-2-402-q-retirement-claim-before-disability-onset",
-      "title": "A reduced retirement claim before later disability onset carries into DIB",
-      "classification": "approximated",
-      "errorDirection": "bothDirections",
-      "approximation": {
-        "kind": "fix"
-      },
-      "conventionRationale": "Known defect, registered without changing the calculation. For claimAge 62, onsetAge 65, FRA 67, and a 2,000-dollar PIA, the authority-side amounts are 16,800 before onset (70 percent retirement factor) and 19,200 in the first full year of disability benefits (402(q)(2) treats retirement age as attained in the first DIB month, so a 36-month reduction period yields an 80 percent factor). The engine observably pays 0 before onset and 24,000 in that year. Extra or missing benefit changes taxable Social Security income, and a spending shortfall can be funded from accounts whose tax character differs, so the taxpayer-tax sign is not one-sided.",
+      "title": "A reduced old-age entitlement before disability entitlement carries into DIB",
+      "classification": "settled",
+      "errorDirection": null,
+      "approximation": null,
+      "conventionRationale": "Hand worksheet (the companion test's case): born 1964-01-15, FRA 67 in January 2031, PIA 2,000, claim 62y0m (January 2026), disability onset 65 with a blank month (first payable month June 2029). Before 2029 the old-age benefit is 70 percent (60 months early): 16,800 a year. The 402(q)(2) reduction months run January 2026 to May 2029, 41 months, so the factor is 1 - (36 x 5/9 + 5 x 5/12)/100 = 0.7791666..., 1,558.33 a month: 2029 pays 5 x 1,400 + 7 x 1,558.33 = 17,908.33 (10,908.33 of it SSDI), 2030 pays 18,700, and the converted benefit from 2031 pays 18,700. Corrected 2026-11-30: before this change the rationale computed the DIB reduction over 36 months (an 80 percent factor, 19,200 in 2030), which ignored the five-month waiting period that places the first disability month. The companion tests also pin the earnings test's deduction months before disability (28,480 of 2026 wages: two months, a 39-month reduction, 18,900 in 2030), the earnings test and its credits in the year that holds both the first disability month and FRA (a worker born 1959-12-15: 14,128.33 in 2026, 5,900 of it SSDI), SGA in the first disability year (7,000 of old-age months kept; the spouse paid 3,250 before June), ssdiPaid beside a spouse excess, the widow's limit after a reduced DIB (19,800), and a death before the first disability month (19,800, not the 21,733.33 of a DIB that never began). Until 2026-11-30 the first disability year was treated whole: the earnings test skipped its old-age months, SGA suspended them, and ssdiPaid took the worker's own disability share of his whole paid year, so it counted part of a spouse excess. Stated limits: the annual SGA test reads the whole year's wages, as for any disability year; and the claim-age comparisons on the Social Security analysis page do not rank claim ages for a disability stream: they hold it at its plan claim age and say so, although a claim before the first disability month changes the benefit.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "staticStatute",
@@ -4899,7 +4897,9 @@
       "implementedBy": [
         "packages/engine/src/model/plan.ts",
         "packages/engine/src/projection/internal/annualSocialSecurity.ts",
-        "packages/engine/src/projection/simulate.ts"
+        "packages/engine/src/projection/simulate.ts",
+        "packages/engine/src/socialSecurity/disability.ts",
+        "packages/engine/src/socialSecurity/householdYear.ts"
       ],
       "implementations": [
         {
@@ -4928,6 +4928,32 @@
               "line": 426
             }
           ]
+        },
+        {
+          "path": "packages/engine/src/socialSecurity/disability.ts",
+          "functions": [
+            {
+              "name": "ssdiPriorClaimMonthsInYear",
+              "line": 153
+            },
+            {
+              "name": "ssdiPriorClaimReductionMonths",
+              "line": 140
+            },
+            {
+              "name": "ssdiReducedMonthlyBenefit",
+              "line": 166
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/socialSecurity/householdYear.ts",
+          "functions": [
+            {
+              "name": "socialSecurityYear",
+              "line": 310
+            }
+          ]
         }
       ],
       "fixtureFiles": [
@@ -4936,12 +4962,111 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 263,
+          "line": 307,
           "note": null,
           "tests": [
             {
-              "title": "pays nothing before onset and the full PIA afterward when claimAge precedes onsetAge",
-              "line": 271
+              "title": "pays the reduced old-age benefit before disability, then a DIB reduced for the months of the earlier claim",
+              "line": 330
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/simulate.social-security.test.ts",
+          "line": 362,
+          "note": "claim after the first disability month",
+          "tests": [
+            {
+              "title": "pays the full PIA when the claim age falls after the first disability month",
+              "line": 370
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/simulate.social-security.test.ts",
+          "line": 405,
+          "note": "spouse on the worker record",
+          "tests": [
+            {
+              "title": "starts the spouse benefit with the worker's earlier reduced old-age claim",
+              "line": 413
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/simulate.social-security.test.ts",
+          "line": 450,
+          "note": "earnings-test credits before disability",
+          "tests": [
+            {
+              "title": "takes the earnings test's deduction months out of the reduction the DIB carries",
+              "line": 458
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/simulate.social-security.test.ts",
+          "line": 477,
+          "note": "SGA in the first disability year",
+          "tests": [
+            {
+              "title": "keeps the old-age months before the first disability month when SGA suspends the DIB",
+              "line": 485
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/simulate.social-security.test.ts",
+          "line": 502,
+          "note": "spouse under SGA in the first disability year",
+          "tests": [
+            {
+              "title": "suspends the spouse benefit on his record only from his first disability month",
+              "line": 512
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/simulate.social-security.test.ts",
+          "line": 537,
+          "note": "earnings test in the first disability year",
+          "tests": [
+            {
+              "title": "charges the old-age months before the first disability month and credits their deduction months",
+              "line": 546
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/simulate.social-security.test.ts",
+          "line": 568,
+          "note": "SSDI dollars beside a spouse excess",
+          "tests": [
+            {
+              "title": "counts only the own disability-month dollars as SSDI beside a spouse excess",
+              "line": 576
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/simulate.social-security.test.ts",
+          "line": 595,
+          "note": "survivor after a reduced DIB",
+          "tests": [
+            {
+              "title": "holds the widow benefit to the widow's limit after a reduced DIB",
+              "line": 604
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/simulate.social-security.test.ts",
+          "line": 623,
+          "note": "death before the first disability month",
+          "tests": [
+            {
+              "title": "prices the survivor on the old-age claim when the worker dies before his first disability month",
+              "line": 631
             }
           ]
         }
@@ -4963,6 +5088,11 @@
           "kind": "statute",
           "citation": "42 U.S.C. 402(q)(2)",
           "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section402&num=0&edition=prelim"
+        },
+        {
+          "kind": "statute",
+          "citation": "42 U.S.C. 402(q)(7)(F)",
+          "url": "https://www.ssa.gov/OP_Home/ssact/title02/0202.htm"
         }
       ]
     },
@@ -4972,7 +5102,7 @@
       "classification": "settled",
       "errorDirection": null,
       "approximation": null,
-      "conventionRationale": "The stream's `claimAge` is deliberately ignored while its disability onset is active before FRA, so importing the ordinary age-62 factor would give the wrong amount. At FRA the code stays on the SSDI branch and only relabels the published source to own retirement at the same full PIA, rather than treating the change as a new claim or a DRC opportunity. The companion test extends the observed object through the first post-FRA year so the no-DRC continuation is pinned, and adds a 1959-born (FRA 66y10m) cohort observation around the gate, which places full retirement age by month.",
+      "conventionRationale": "The stream's `claimAge` is deliberately ignored while its disability onset is active before FRA, unless the claim's first month precedes the first disability month (usc-42-423-a-2-402-q-retirement-claim-before-disability-onset), so importing the ordinary age-62 factor would give the wrong amount. At FRA the code stays on the SSDI branch and only relabels the published source to own retirement at the same full PIA, rather than treating the change as a new claim or a DRC opportunity. The companion test extends the observed object through the first post-FRA year so the no-DRC continuation is pinned, and adds a 1959-born (FRA 66y10m) cohort observation around the gate, which places full retirement age by month.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "staticStatute",
@@ -5009,7 +5139,7 @@
           "functions": [
             {
               "name": "ssdiMonthlyBenefit",
-              "line": 118
+              "line": 121
             }
           ]
         }
@@ -5020,23 +5150,23 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 33,
+          "line": 63,
           "note": "integer FRA 67 cohort",
           "tests": [
             {
               "title": "pays the full PIA during SSDI, at FRA, and in the first post-FRA year",
-              "line": 41
+              "line": 71
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 65,
+          "line": 95,
           "note": "1959 FRA 66y10m cohort",
           "tests": [
             {
               "title": "observes the unreduced PIA for a 66y10m FRA cohort around fra.years",
-              "line": 73
+              "line": 103
             }
           ]
         }
@@ -5117,15 +5247,15 @@
           "functions": [
             {
               "name": "ssdiFirstPayableMonthIndex",
-              "line": 65
+              "line": 68
             },
             {
               "name": "ssdiMonthsInYear",
-              "line": 106
+              "line": 109
             },
             {
               "name": "ssdiSchedule",
-              "line": 90
+              "line": 93
             }
           ]
         }
@@ -5136,42 +5266,42 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 131,
+          "line": 161,
           "note": "blank onset month",
           "tests": [
             {
               "title": "reads a blank onset month as January 1 and pays seven months in the onset year",
-              "line": 140
+              "line": 170
             },
             {
               "title": "pays the statute amount once the month is given",
-              "line": 147
+              "line": 177
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 158,
+          "line": 188,
           "note": "onset on the 1st",
           "tests": [
             {
               "title": "pays nothing in 2030 for a July onset, one month later than an onset on July 1 allows",
-              "line": 167
+              "line": 197
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 181,
+          "line": 211,
           "note": "full retirement age edge",
           "tests": [
             {
               "title": "falls through to the claim age, with a warning, when the first payable month is the FRA month",
-              "line": 190
+              "line": 220
             },
             {
               "title": "pays one disability month and converts at FRA for a November 2036 onset",
-              "line": 202
+              "line": 232
             }
           ]
         }
@@ -5264,7 +5394,7 @@
           "functions": [
             {
               "name": "assertSsdiMedicareContinuationNotDeterminedFromCashBenefitFacts",
-              "line": 178
+              "line": 226
             }
           ]
         }
