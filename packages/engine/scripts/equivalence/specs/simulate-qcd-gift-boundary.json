@@ -436,7 +436,7 @@
     "inputs": {
       "harnessBlobs": {
         "packages/engine/scripts/equivalence.mjs": "22b18d3b2374bbc2c1640d4a1c1095015771f720",
-        "packages/engine/scripts/equivalence/corpus/blocks.mjs": "9ffeb1ea8a8b54f0811f28ce7b631bd74b3f4eee",
+        "packages/engine/scripts/equivalence/corpus/blocks.mjs": "b087edc3cf35960898e8a58fa554380dd5941641",
         "packages/engine/scripts/equivalence/corpus/examples.mjs": "453bcb81103f490447d679276ca1a3ffbad9104a",
         "packages/engine/scripts/equivalence/corpus/index.mjs": "3d434147ef86cac8116cefac867b2076256feb21",
         "packages/engine/scripts/equivalence/describe-tree.mjs": "1b2e00f1170bbadae67cd04269cf91aa1f03a168",
@@ -520,6 +520,13 @@
         "measuredWithBlob": "0a0d01ca7b35597ef88ba2b834a28ec512791055",
         "pinnedBlob": "9ffeb1ea8a8b54f0811f28ce7b631bd74b3f4eee",
         "reason": "The 402(q)(2) prior-claim change (usc-42-423-a-2-402-q-retirement-claim-before-disability-onset) adds one blocks member, l16-priorReducedClaimBeforeSsdi: a couple whose worker claims reduced old-age benefits at 62 before a disability that began at 65, so the Social Security reach spec measures the prior-claim arms of the own pay sites. No existing member changed, and it is not a member this proof measures. The pin is advanced so the harness closure still authenticates at HEAD; the corpus, capture, reach and calibration figures in this record were measured with the earlier blob and were not re-measured. This proof's engine-tree check already ties it to its own head source tree, so it verifies only at that tree."
+      },
+      {
+        "date": "2026-11-30",
+        "path": "packages/engine/scripts/equivalence/corpus/blocks.mjs",
+        "measuredWithBlob": "0a0d01ca7b35597ef88ba2b834a28ec512791055",
+        "pinnedBlob": "b087edc3cf35960898e8a58fa554380dd5941641",
+        "reason": "The round-1 fixes to the 402(q)(2) prior-claim change add one blocks member, l17-priorClaimSgaAndEarningsTestInFirstDisabilityYear (the same couple from the first disability month's year with worker wages above SGA, so the Social Security reach spec measures the earnings test on the old-age months before that month and the SGA suspension from it), and reword the comment and label of l9-survivorPreOnsetGate without changing its plan. It is not a member this proof measures. The pin is advanced so the harness closure still authenticates at HEAD; the corpus, capture, reach and calibration figures in this record were measured with the earlier blob and were not re-measured. This proof's engine-tree check already ties it to its own head source tree, so it verifies only at that tree."
       }
     ],
     "historicalRecord": {
