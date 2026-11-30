@@ -631,7 +631,10 @@ function personForSocialSecurity(plan: Plan, income: SocialSecurityIncome) {
 /**
  * Whether the stream is on the engine's disability path, so its claim age does
  * not decide when it pays: a disability month is payable before the month full
- * retirement age is attained (the same test simulatePlan applies).
+ * retirement age is attained (the same test simulatePlan applies). A claim age
+ * before the first disability month still changes the benefit (42 U.S.C.
+ * 402(q)(2)); the caller keeps such a stream through
+ * #claimChangeCanAffectProjection, which prices the change in the ledger.
  */
 function disabilityControlsClaim(plan: Plan, income: SocialSecurityIncome): boolean {
   if (income.disability === undefined) return false
@@ -1222,7 +1225,7 @@ function buildSocialSecurityClaimLever({
   )
   if (eligible.length === 0) {
     return unavailable(definition, [
-      'Each Social Security stream here is paid as disability, from the end of the five-month waiting period after the month and year the disability began, so its retirement claim age changes nothing. A stream whose disability date leaves no disability month before full retirement age would follow its claim age instead.',
+      'Each Social Security stream here is paid as disability, from the end of the five-month waiting period after the month and year the disability began, so this claim age changes nothing. A claim age before the first disability payment would change it, because that earlier reduced retirement claim is paid until then and its reduction carries into the disability benefit; a stream whose disability date leaves no disability month before full retirement age would follow its claim age instead.',
     ])
   }
   const effectiveChange = eligible.some(

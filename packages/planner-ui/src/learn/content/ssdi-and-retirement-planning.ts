@@ -13,7 +13,7 @@ export const blocks: ArticleBlock[] = [
   {
     type: 'list',
     items: [
-      'SSDI pays your **full PIA** with no early-retirement reduction, even if disability began years before 62. Because SSDI already pays the full PIA, waiting earns no delayed-retirement credits.',
+      'SSDI pays your **full PIA** with no early-retirement reduction, even if disability began years before 62, unless you had already started a reduced retirement benefit before the first disability payment. Because SSDI already pays the full PIA, waiting earns no delayed-retirement credits.',
       'SSDI pays nothing for the first **five full months** you are disabled. The planner pays from the sixth month after the month your disability began, or from June of that year if you choose **Not sure** for the month, which it reads as January 1.',
       'At full retirement age it **converts automatically** to the retirement benefit at the same dollar amount (no jump, no paperwork).',
       'Before FRA, earning over the **Substantial Gainful Activity (SGA)** limit suspends SSDI; this is not the same as the retirement earnings test.',
@@ -55,10 +55,15 @@ export const blocks: ArticleBlock[] = [
     type: 'prose',
     md: 'In the month you reach full retirement age, SSDI automatically becomes a retirement benefit. The dollar amount is unchanged (both are the PIA), so there is no discontinuity in your income. From FRA onward, the usual retirement rules apply: no earnings test (it ends at FRA), but also no further delayed credits, because you are already receiving the benefit.',
   },
+  { type: 'heading', text: 'If you claimed retirement before the disability' },
+  {
+    type: 'prose',
+    md: 'If your reduced retirement benefit started before your first disability payment, the reduction does not go away. The retirement benefit is paid until the disability benefit starts, and the disability benefit is then reduced as if you had reached full retirement age in its first month ([42 U.S.C. 402(q)(2)](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section402&num=0&edition=prelim)): only for the months you received retirement benefits before it, so the reduction is smaller than your original one. At full retirement age the benefit becomes a retirement benefit again with that same smaller reduction, because the months you were entitled to disability benefits do not count toward it ([Social Security Act §202(q)(7)](https://www.ssa.gov/OP_Home/ssact/title02/0202.htm)). For example, with a PIA of $2,000 and a claim at 62 that is 60 months before full retirement age, the retirement benefit is $1,400 a month (30 percent less). If disability benefits start 41 months after that claim, the reduction becomes 22.08 percent: $1,558.33 a month, before and after full retirement age. RetireGolden applies this when your claim age comes before the first disability payment. In the year disability benefits begin, it does not apply the retirement earnings test to the retirement months before them.',
+  },
   { type: 'heading', text: 'How to use this in RetireGolden' },
   {
     type: 'prose',
-    md: 'On the Social Security step, expand **Disability (SSDI)** and enter the month and year your disability began as a planning assumption (not an SSA eligibility determination). With a month, the planner pays your full PIA from the sixth month after it. If you choose **Not sure**, the plan assumes January 1, so the first payment is for June of that year: the earliest Social Security allows, and so the largest amount for that year. Either way it pays that instead of your retirement claim age, applies the SGA gate before FRA, and continues the same amount through FRA conversion, flowing into the normal tax, IRMAA, and ACA calculations like any other Social Security income.',
+    md: 'On the Social Security step, expand **Disability (SSDI)** and enter the month and year your disability began as a planning assumption (not an SSA eligibility determination). With a month, the planner pays your full PIA from the sixth month after it. If you choose **Not sure**, the plan assumes January 1, so the first payment is for June of that year: the earliest Social Security allows, and so the largest amount for that year. Either way it pays that instead of your retirement claim age (unless that claim age comes before the first disability payment, as described above), applies the SGA gate before FRA, and continues the same amount through FRA conversion, flowing into the normal tax, IRMAA, and ACA calculations like any other Social Security income.',
   },
   { type: 'heading', text: 'Common mistakes' },
   {

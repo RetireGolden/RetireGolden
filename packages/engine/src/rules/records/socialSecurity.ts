@@ -2613,12 +2613,12 @@ export const socialSecurityRecords = {
   'usc-42-423-a-2-402-q-retirement-claim-before-disability-onset': {
     title: 'A reduced retirement claim before later disability onset carries into DIB',
     statement:
-      'When a worker claims reduced old-age benefits at 62 and later becomes entitled to disability insurance benefits before FRA, section 423(a)(2)\'s 402(q) exception and section 402(q)(2) keep a reduction on the disability benefit, and the reduced retirement benefit remains payable until disability benefits begin. annualSocialSecurity.ts enters the SSDI branch whenever a disability month is payable before the FRA month and `continue`s past the retirement-claim path, so it pays nothing before the first payable disability month and the full unreduced PIA from it.',
-    classification: 'approximated',
+      'When a worker\'s reduced old-age benefit starts before his first payable disability month, section 423(a)(2)\'s 402(q) exception and section 402(q)(2) reduce the disability benefit as the old-age benefit would be reduced had retirement age been attained in the first disability month, and the reduced old-age benefit is paid until disability benefits begin. socialSecurity/householdYear.ts#socialSecurityYear takes the claim\'s first month (dualEntitlement.ts#claimStartMonthIndex) and, when it is before the first payable disability month (disability.ts#ssdiPriorClaimReductionMonths), prices every year before that month\'s year as an ordinary retirement claim; in that year pays the reduced old-age benefit for the months before it under the claim-year convention (disability.ts#ssdiPriorClaimMonthsInYear) and the reduced disability benefit from it; and from then on pays the PIA times the early-retirement factor for the months from the claim\'s first month to the first disability month, less any months the earnings test withheld (402(q)(7)(A)) (disability.ts#ssdiReducedMonthlyBenefit). The converted old-age benefit from the full-retirement-age month keeps that same reduction, because 402(q)(7)(F) leaves the months of disability entitlement out of the adjusted reduction period. Only the disability months\' dollars count as ssdiPaid. The worker counts as having been reduced for a survivor\'s widow\'s limit (402(e)(2)(D)), and a spouse on his record may be entitled from the earlier old-age claim (402(b)(1), (c)(1)). A claim whose first month is at or after the first disability month changes nothing: the disability benefit is the full PIA. A worker who died in a year before the first disability month\'s year is priced as the retirement claimant he was.',
+    classification: 'settled',
     contraryReading: null,
-    errorDirection: 'bothDirections',
+    errorDirection: null,
     conventionRationale:
-      'Known defect, registered without changing the calculation. For claimAge 62, onsetAge 65, FRA 67, and a 2,000-dollar PIA, the authority-side amounts are 16,800 before onset (70 percent retirement factor) and 19,200 in the first full year of disability benefits (402(q)(2) treats retirement age as attained in the first DIB month, so a 36-month reduction period yields an 80 percent factor). The engine observably pays 0 before onset and 24,000 in that year. Extra or missing benefit changes taxable Social Security income, and a spending shortfall can be funded from accounts whose tax character differs, so the taxpayer-tax sign is not one-sided.',
+      'Hand worksheet (the companion test\'s case): born 1964-01-15, FRA 67 in January 2031, PIA 2,000, claim 62y0m (January 2026), disability onset 65 with a blank month (first payable month June 2029). Before 2029 the old-age benefit is 70 percent (60 months early): 16,800 a year. The 402(q)(2) reduction months run January 2026 to May 2029, 41 months, so the factor is 1 - (36 x 5/9 + 5 x 5/12)/100 = 0.7791666..., 1,558.33 a month: 2029 pays 5 x 1,400 + 7 x 1,558.33 = 17,908.33 (10,908.33 of it SSDI), 2030 pays 18,700, and the converted benefit from 2031 pays 18,700. Corrected 2026-11-30: before this change the rationale computed the DIB reduction over 36 months (an 80 percent factor, 19,200 in 2030), which ignored the five-month waiting period that places the first disability month. Stated limits: in the year disability benefits begin, the earnings test is not applied to the reduced retirement months before them, and a suspension of that year\'s disability benefit for earnings above substantial gainful activity also suspends those retirement months; both follow the ledger\'s annual treatment of a disability year. The claim-age comparisons on the Social Security analysis page still hold a disability stream at its plan claim age rather than ranking claim ages for it.',
     jurisdiction: 'federal',
     authority: [{
       kind: 'statute',
@@ -2638,6 +2638,11 @@ export const socialSecurityRecords = {
       url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section402&num=0&edition=prelim',
       quotedText:
         'If an individual is entitled to a disability insurance benefit for a month after a month for which such individual was entitled to an old-age insurance benefit, such disability insurance benefit for each month shall be reduced by the amount such old-age insurance benefit would be reduced under paragraphs (1) and (4) for such month had such individual attained retirement age (as defined in section 416(l) of this title) in the first month for which he most recently became entitled to a disability insurance benefit.',
+    }, {
+      kind: 'statute',
+      citation: '42 U.S.C. 402(q)(7)(F)',
+      url: 'https://www.ssa.gov/OP_Home/ssact/title02/0202.htm',
+      quotedText: 'any month for which such individual was entitled to a disability insurance benefit',
     }],
     volatility: 'staticStatute',
     effectiveFrom: 2026,
@@ -2645,11 +2650,17 @@ export const socialSecurityRecords = {
     verifiedOn: '2026-08-27',
     implementedBy: [
       'packages/engine/src/model/plan.ts',
+      'packages/engine/src/socialSecurity/disability.ts',
+      'packages/engine/src/socialSecurity/householdYear.ts',
       'packages/engine/src/projection/internal/annualSocialSecurity.ts',
       'packages/engine/src/projection/simulate.ts',
     ],
     implementedByFunctions: [
       'packages/engine/src/model/plan.ts#socialSecurityIncomeSchema',
+      'packages/engine/src/socialSecurity/disability.ts#ssdiPriorClaimReductionMonths',
+      'packages/engine/src/socialSecurity/disability.ts#ssdiPriorClaimMonthsInYear',
+      'packages/engine/src/socialSecurity/disability.ts#ssdiReducedMonthlyBenefit',
+      'packages/engine/src/socialSecurity/householdYear.ts#socialSecurityYear',
       'packages/engine/src/projection/internal/annualSocialSecurity.ts#annualSocialSecurity',
       'packages/engine/src/projection/simulate.ts#simulatePlan',
     ],
@@ -2658,12 +2669,12 @@ export const socialSecurityRecords = {
   'usc-42-423-a-2-cfr-20-404-317-ssdi-full-pia-fra-conversion': {
     title: 'SSDI pays the full PIA until retirement age, then the PIA continues as retirement',
     statement:
-      'The monthly SSDI benefit equals the worker\'s PIA, not an early-retirement-reduced amount. Disability entitlement ends before the month retirement age is attained; the engine pays the same PIA for the months from the FRA month as the converted old-age benefit, publishes the source as own retirement from the year that holds the FRA month, and does not award delayed credits. That is the correct payable-dollar continuation for the modeled worker-only SSDI path once the disability benefit is payable. This record is limited to that unreduced-amount identity: the five-month waiting period, which decides the first payable month, is registered separately at usc-42-423-c-2-ssdi-five-month-waiting-period; the disability computation of the PIA itself is registered at usc-42-415-b-2-b-disability-freeze-aime-exclusion, which takes the year the disability began as the year of eligibility; the Subpart C eligibility-year computation treats the worker as attaining 62 at the start of the waiting period, and for a late-year onset whose waiting period begins the next year that record leaves unresolved which of the two years prices the PIA; and a retirement claim that precedes a later pre-FRA disability onset is registered at usc-42-423-a-2-402-q-retirement-claim-before-disability-onset. Workers\'-compensation and public-disability offsets remain unmodeled and unregistered.',
+      'The monthly SSDI benefit equals the worker\'s PIA, not an early-retirement-reduced amount, unless a reduced old-age claim started before the first disability month. Disability entitlement ends before the month retirement age is attained; the engine pays the same PIA for the months from the FRA month as the converted old-age benefit, publishes the source as own retirement from the year that holds the FRA month, and does not award delayed credits. That is the correct payable-dollar continuation for the modeled worker-only SSDI path once the disability benefit is payable. This record is limited to that unreduced-amount identity: the five-month waiting period, which decides the first payable month, is registered separately at usc-42-423-c-2-ssdi-five-month-waiting-period; the disability computation of the PIA itself is registered at usc-42-415-b-2-b-disability-freeze-aime-exclusion, which takes the year the disability began as the year of eligibility; the Subpart C eligibility-year computation treats the worker as attaining 62 at the start of the waiting period, and for a late-year onset whose waiting period begins the next year that record leaves unresolved which of the two years prices the PIA; and a reduced retirement claim whose first month precedes the first disability month, which reduces the disability benefit and the converted old-age benefit under 402(q)(2), is registered at usc-42-423-a-2-402-q-retirement-claim-before-disability-onset. Workers\'-compensation and public-disability offsets remain unmodeled and unregistered.',
     classification: 'settled',
     contraryReading: null,
     errorDirection: null,
     conventionRationale:
-      'The stream\'s `claimAge` is deliberately ignored while its disability onset is active before FRA, so importing the ordinary age-62 factor would give the wrong amount. At FRA the code stays on the SSDI branch and only relabels the published source to own retirement at the same full PIA, rather than treating the change as a new claim or a DRC opportunity. The companion test extends the observed object through the first post-FRA year so the no-DRC continuation is pinned, and adds a 1959-born (FRA 66y10m) cohort observation around the gate, which places full retirement age by month.',
+      'The stream\'s `claimAge` is deliberately ignored while its disability onset is active before FRA, unless the claim\'s first month precedes the first disability month (usc-42-423-a-2-402-q-retirement-claim-before-disability-onset), so importing the ordinary age-62 factor would give the wrong amount. At FRA the code stays on the SSDI branch and only relabels the published source to own retirement at the same full PIA, rather than treating the change as a new claim or a DRC opportunity. The companion test extends the observed object through the first post-FRA year so the no-DRC continuation is pinned, and adds a 1959-born (FRA 66y10m) cohort observation around the gate, which places full retirement age by month.',
     jurisdiction: 'federal',
     authority: [{
       kind: 'statute',

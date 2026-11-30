@@ -4,7 +4,8 @@
  * §4 (SSDI); illustrative, not a filing tool.
  *
  * The defining rule: **SSDI pays the worker's full PIA with no early-retirement
- * reduction** (unlike early *retirement* claiming), starting with the first month
+ * reduction** (unlike early *retirement* claiming), unless a reduced old-age
+ * claim came first (42 U.S.C. 402(q)(2), #ssdiPriorClaimReductionMonths), starting with the first month
  * after a five-month waiting period (42 U.S.C. 423(a)(1), (c)(2)). Entitlement
  * ends the month before the month the worker attains full retirement age, when it
  * **converts to the retirement benefit at the same dollar amount** (42 U.S.C.
@@ -26,6 +27,7 @@
  * and SSDI auxiliary/family benefit calculations; see domain §4 for their
  * individual dispositions.
  */
+import { earlyRetirementFactor } from './benefitFactor.js'
 import {
   attainedAgeZeroMonthIndex,
   effectiveBirthYear,
@@ -117,6 +119,51 @@ export function ssdiMonthsInYear(schedule: SsdiSchedule, year: number): SsdiYear
 /** SSDI monthly benefit = the worker's full PIA (no early-retirement reduction). */
 export function ssdiMonthlyBenefit(piaMonthly: number): number {
   return Math.max(0, piaMonthly)
+}
+
+/**
+ * The reduction months a disability benefit carries from an earlier old-age
+ * claim, or null when the old-age benefit does not start before the first
+ * payable disability month. 42 U.S.C. 402(q)(2): a disability benefit for a
+ * month after a month of old-age entitlement is reduced as the old-age benefit
+ * would be "had such individual attained retirement age ... in the first month
+ * for which he most recently became entitled to a disability insurance
+ * benefit", so the reduction covers the months from the first old-age month,
+ * `claimStartMonthIndex` (dualEntitlement.ts#claimStartMonthIndex), up to and
+ * not including the first payable disability month. The same months reduce the
+ * old-age benefit it converts to at full retirement age, since 402(q)(7)(F)
+ * leaves the months of disability entitlement out of the adjusted reduction
+ * period. Months the earnings test withheld also leave the period
+ * (402(q)(7)(A)); the caller subtracts them.
+ */
+export function ssdiPriorClaimReductionMonths(schedule: SsdiSchedule, claimStartMonthIndex: number): number | null {
+  return claimStartMonthIndex < schedule.firstPayableMonthIndex ? schedule.firstPayableMonthIndex - claimStartMonthIndex : null
+}
+
+/**
+ * The months of the earlier reduced old-age benefit paid in `year` before the
+ * first payable disability month: from the claim's first paid month under the
+ * ledger's claim-year convention (`retirementPayableMonths`, the months the
+ * claim would pay in the year, householdYear.ts#annualSocialSecurityPayableMonths)
+ * to the month before the first disability month. Zero in a year that does not
+ * hold the first disability month: before it the stream is an ordinary
+ * retirement claim, and after it every month is a disability or converted month.
+ */
+export function ssdiPriorClaimMonthsInYear(schedule: SsdiSchedule, year: number, retirementPayableMonths: number): number {
+  const firstDisabilityMonth = schedule.firstPayableMonthIndex - year * 12
+  if (firstDisabilityMonth <= 0 || firstDisabilityMonth >= 12) return 0
+  return Math.max(0, firstDisabilityMonth - (12 - retirementPayableMonths))
+}
+
+/**
+ * The disability benefit, and the old-age benefit it converts to, after an
+ * earlier reduced old-age claim: the PIA times the early-retirement factor for
+ * `reductionMonths` (#ssdiPriorClaimReductionMonths, less any withheld months):
+ * 5/9 of 1 percent for each of the first 36 months and 5/12 of 1 percent for
+ * each month beyond (42 U.S.C. 402(q)(1), (q)(2)).
+ */
+export function ssdiReducedMonthlyBenefit(piaMonthly: number, reductionMonths: number): number {
+  return ssdiMonthlyBenefit(piaMonthly) * earlyRetirementFactor(reductionMonths)
 }
 
 /** Annual-approximation months used to convert the monthly SGA limit to a year. */

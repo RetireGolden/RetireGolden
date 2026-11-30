@@ -1,10 +1,10 @@
 {
   "generatedAt": "2026-09-23T22:50:50.754Z",
   "recordCount": 608,
-  "urlCount": 530,
+  "urlCount": 531,
   "fetched": 0,
   "cached": 433,
-  "entryCount": 1912,
+  "entryCount": 1913,
   "counts": {
     "ELISION-EXACT": 155,
     "ELISION-PUNCTUATION": 1,
@@ -12,7 +12,7 @@
     "PDF-NOT-VERIFIABLE": 1,
     "PDF-WORD-LEVEL": 478,
     "PUNCTUATION": 4,
-    "UNFETCHABLE": 14
+    "UNFETCHABLE": 15
   },
   "hostConventions": {
     "uscode.house.gov": {
@@ -8472,6 +8472,16 @@
       "quoteSha256": "0ef7620411a7b753",
       "verdict": "EXACT",
       "detail": "literal substring of the source",
+      "diagnosis": null
+    },
+    {
+      "id": "usc-42-423-a-2-402-q-retirement-claim-before-disability-onset",
+      "citation": "42 U.S.C. 402(q)(7)(F)",
+      "host": "www.ssa.gov",
+      "url": "https://www.ssa.gov/OP_Home/ssact/title02/0202.htm",
+      "quoteSha256": "9f563eb2ef653d33",
+      "verdict": "UNFETCHABLE",
+      "detail": "request failed: TypeError: fetch failed",
       "diagnosis": null
     },
     {
@@ -21897,6 +21907,16 @@
         {
           "id": "nj-stat-54a-3-1-personal-exemptions",
           "citation": "2025 Form NJ-1040 instructions, line 7, Senior 65+"
+        }
+      ]
+    },
+    {
+      "on": "2026-11-30",
+      "note": "Added by the 402(q)(2) prior-claim fix (usc-42-423-a-2-402-q-retirement-claim-before-disability-onset, settled the same day): the 42 U.S.C. 402(q)(7)(F) clause, quoted from SSA's compilation of Social Security Act section 202, is a new authority on that record. verify-quotes, filtered to the record, could not reach www.ssa.gov or uscode.house.gov from the session that made the change (the session's proxy refused the tunnel with HTTP 403, on 2026-11-30), so the new row is UNFETCHABLE here; the same day the clause was read from the page through a fetch tool and found as quoted, as subparagraph (F) of 202(q)(7). The record's three existing rows keep their earlier verdicts. A later networked run filtered to this record re-checks it like any other entry. No other ledger entry was re-run.",
+      "entries": [
+        {
+          "id": "usc-42-423-a-2-402-q-retirement-claim-before-disability-onset",
+          "citation": "42 U.S.C. 402(q)(7)(F)"
         }
       ]
     }

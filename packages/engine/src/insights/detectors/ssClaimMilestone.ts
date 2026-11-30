@@ -22,7 +22,15 @@ import {
   type MaritalBenefitCandidate,
 } from '../../socialSecurity/maritalBenefits.js'
 import { attainedAgeZeroMonthIndex } from '../../socialSecurity/nra.js'
-import { inSsdiWindow, ssdiMonthsInYear, ssdiSchedule, type SsdiSchedule } from '../../socialSecurity/disability.js'
+import {
+  inSsdiWindow,
+  ssdiMonthsInYear,
+  ssdiPriorClaimMonthsInYear,
+  ssdiPriorClaimReductionMonths,
+  ssdiReducedMonthlyBenefit,
+  ssdiSchedule,
+  type SsdiSchedule,
+} from '../../socialSecurity/disability.js'
 import { socialSecurityDobParts } from '../../socialSecurity/annualTiming.js'
 import {
   resolveStreamPiaMonthly,
@@ -90,6 +98,27 @@ function ssdiScheduleFor(
 }
 
 /**
+ * The 402(q)(2) reduction months a disability schedule carries from the
+ * stream's earlier reduced old-age claim, or null when the claim's first month
+ * is not before the first disability month (disability.ts
+ * #ssdiPriorClaimReductionMonths, as socialSecurity/householdYear.ts reads it).
+ * No earnings-test credit is counted before the horizon.
+ */
+function ssdiPriorClaimFor(
+  streamIncome: SocialSecurityIncome,
+  person: HouseholdPerson,
+  schedule: SsdiSchedule,
+): number | null {
+  const { y, m, d } = socialSecurityDobParts(person)
+  return ssdiPriorClaimReductionMonths(schedule, claimStartMonthIndex({ year: y, month: m, day: d }, claimAgeTotalMonths(streamIncome.claimAge)))
+}
+
+/** Whether a year of a prior-claim disability stream is still an ordinary retirement year (before the first disability month's year). */
+function beforeFirstDisabilityYear(schedule: SsdiSchedule, year: number): boolean {
+  return year < Math.floor(schedule.firstPayableMonthIndex / 12)
+}
+
+/**
  * Sum of the claimant's own annual SS benefits at `ageAttained` — same
  * accumulation as the own pay sites in socialSecurity/householdYear.ts before a
  * former-spouse benefit can replace them. Each resolved stream contributes (SSDI
@@ -119,11 +148,22 @@ function resolveOwnAnnualSum(
     anyResolved = true
 
     // SSDI path: full PIA for the disability and converted months the schedule
-    // pays that year (none in the waiting period) — same as sim.
+    // pays that year (none in the waiting period) — same as sim. After an
+    // earlier reduced old-age claim (402(q)(2)) the years before the first
+    // disability month's year are retirement years, that year pays the reduced
+    // old-age benefit before it, and the disability and converted months pay
+    // the PIA reduced for the months of the earlier claim.
     const schedule = ssdiScheduleFor(stream, claimant)
-    if (schedule !== null) {
+    const priorReduction = schedule === null ? null : ssdiPriorClaimFor(stream, claimant, schedule)
+    if (schedule !== null && !(priorReduction !== null && beforeFirstDisabilityYear(schedule, birthYear + ageAttained))) {
       const months = ssdiMonthsInYear(schedule, birthYear + ageAttained)
-      sum += pia * (months.disability + months.retirement)
+      if (priorReduction === null) {
+        sum += pia * (months.disability + months.retirement)
+        continue
+      }
+      const priorMonths = ssdiPriorClaimMonthsInYear(schedule, birthYear + ageAttained, annualSocialSecurityPayableMonths(ageAttained, stream.claimAge))
+      sum += pia * claimFactor(birthYear, birthMonth, birthDay, stream.claimAge) * priorMonths +
+        ssdiReducedMonthlyBenefit(pia, priorReduction) * (months.disability + months.retirement)
       continue
     }
 
@@ -159,10 +199,11 @@ function resolveOwnMonthlyRate(
     anyResolved = true
 
     const schedule = ssdiScheduleFor(stream, person)
-    if (schedule !== null) {
+    const priorReduction = schedule === null ? null : ssdiPriorClaimFor(stream, person, schedule)
+    if (schedule !== null && !(priorReduction !== null && beforeFirstDisabilityYear(schedule, birthYear + ageAttained))) {
       const months = ssdiMonthsInYear(schedule, birthYear + ageAttained)
       if (months.disability + months.retirement > 0) {
-        sum += pia
+        sum += priorReduction === null ? pia : ssdiReducedMonthlyBenefit(pia, priorReduction)
       }
       continue
     }
@@ -226,10 +267,15 @@ function resolveCurrentSpouseSpousalAnnualPriorYear(args: {
   )
   const coSchedule = ssdiScheduleFor(coStream, coPerson)
   const coPriorYear = socialSecurityDobParts(coPerson).y + coPersonAgePrior
+  // An earlier reduced old-age claim (402(q)(2)) is paid before his first
+  // disability month and starts the spouse benefit itself (402(b)(1)).
+  const coPriorClaim = coSchedule !== null && ssdiPriorClaimFor(coStream, coPerson, coSchedule) !== null
+  const coRetirementMonths = annualSocialSecurityPayableMonths(coPersonAgePrior, coStream.claimAge)
   const coDisabilityMonths = coSchedule === null ? null : ssdiMonthsInYear(coSchedule, coPriorYear)
-  const coMonths = coDisabilityMonths === null
-    ? annualSocialSecurityPayableMonths(coPersonAgePrior, coStream.claimAge)
-    : coDisabilityMonths.disability + coDisabilityMonths.retirement
+  const coMonths = coDisabilityMonths === null || (coPriorClaim && beforeFirstDisabilityYear(coSchedule!, coPriorYear))
+    ? coRetirementMonths
+    : coDisabilityMonths.disability + coDisabilityMonths.retirement +
+      (coPriorClaim ? ssdiPriorClaimMonthsInYear(coSchedule!, coPriorYear, coRetirementMonths) : 0)
   const spousalMonths = Math.min(claimantMonths, coMonths)
   if (spousalMonths <= 0) return 0
 
@@ -270,7 +316,7 @@ function resolveCurrentSpouseSpousalAnnualPriorYear(args: {
     spouseEntitlementAgeMonths(
       lowerDob,
       claimAgeTotalMonths(lower.stream.claimAge),
-      coSchedule !== null
+      coSchedule !== null && !coPriorClaim
         ? coSchedule.firstPayableMonthIndex
         : claimStartMonthIndex(higherDob, claimAgeTotalMonths(higher.stream.claimAge)),
     ),
@@ -544,15 +590,19 @@ function personPayingAuxiliaryOverride(
 
 /**
  * True when this stream is on a valid SSDI path (a disability month is payable
- * before the FRA month). SSDI is not a retirement filing, and neither is its
- * automatic conversion at FRA; claimInForce rows zeroed by an auxiliary
- * override on an SSDI sibling must not enter the filing-age transition path.
+ * before the FRA month) with no earlier reduced old-age claim. SSDI is not a
+ * retirement filing, and neither is its automatic conversion at FRA;
+ * claimInForce rows zeroed by an auxiliary override on an SSDI sibling must not
+ * enter the filing-age transition path. A stream whose old-age claim starts
+ * before its first disability month (402(q)(2)) does file at its claim age, so
+ * its own-retirement rows are a filing like any other.
  */
 function isSsdiPathStream(
   streamIncome: SocialSecurityIncome | undefined,
   person: HouseholdPerson,
 ): boolean {
-  return ssdiScheduleFor(streamIncome, person) !== null
+  const schedule = ssdiScheduleFor(streamIncome, person)
+  return schedule !== null && ssdiPriorClaimFor(streamIncome!, person, schedule) === null
 }
 
 function formatSource(source: SocialSecurityStreamActivity['source']): string {
@@ -861,7 +911,7 @@ function auxiliaryAlreadyPayingAtHorizonStart(args: {
   // above her own; a year his wages may have suspended (425(a)) cannot be
   // ranked and reads as already paying.
   const coSchedule = ssdiScheduleFor(coIncome, coPerson)
-  if (coSchedule !== null) {
+  if (coSchedule !== null && ssdiPriorClaimFor(coIncome!, coPerson, coSchedule) === null) {
     if (coSchedule.firstPayableMonthIndex >= firstProjectionYear.year * 12) return false
     const priorAuxiliary = resolveCurrentSpouseSpousalAnnualPriorYear({
       plan,

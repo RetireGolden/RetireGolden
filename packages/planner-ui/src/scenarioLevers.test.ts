@@ -1518,9 +1518,11 @@ describe('scenario lever contract', () => {
     // and November and December 2026 are disability months. The claim at 66
     // falls in 2026, the start year, so it is still a choice (B2-P1 slice 5: a
     // claim year before the start year is already made and the lever leaves it
-    // alone).
+    // alone). At 66y11m it starts in December 2026, after the first disability
+    // month, so no earlier reduced claim carries into the disability benefit
+    // (42 U.S.C. 402(q)(2)) and the claim age changes nothing.
     janFirstStream.disability = { onsetAge: 66, onsetMonth: 5 }
-    janFirstStream.claimAge = { years: 66, months: 0 }
+    janFirstStream.claimAge = { years: 66, months: 11 }
     const normalRetirement = buildScenarioLever(
       janFirst,
       { id: 'socialSecurityClaim', claimAge: 70 },
@@ -1559,7 +1561,10 @@ describe('scenario lever contract', () => {
     firstStream.disability = { onsetAge: 66, onsetMonth: 5 }
     // At 66 the claim falls in 2026, the start year, so it is still open (B2-P1
     // slice 5: a claim at 62, in 2022, would be already made and held as such).
-    firstStream.claimAge = { years: 66, months: 0 }
+    // At 66y11m it starts in December 2026, after the first disability month,
+    // so no earlier reduced claim carries into the disability benefit (42
+    // U.S.C. 402(q)(2)).
+    firstStream.claimAge = { years: 66, months: 11 }
     secondStream.piaMonthly = 1_500
     secondStream.disability = { onsetAge: 2036 - Number(second!.dob.slice(0, 4)) }
     const result = buildScenarioLever(plan, { id: 'socialSecurityClaim', claimAge: 70 }, context)
@@ -1573,7 +1578,7 @@ describe('scenario lever contract', () => {
     if (!applied.ok) return
     const claimOf = (personId: string) =>
       applied.plan.incomes.find((income) => income.type === 'socialSecurity' && income.personId === personId)
-    expect(claimOf(first!.id)).toMatchObject({ claimAge: { years: 66, months: 0 } })
+    expect(claimOf(first!.id)).toMatchObject({ claimAge: { years: 66, months: 11 } })
     expect(claimOf(second!.id)).toMatchObject({ claimAge: { years: 70, months: 0 } })
   })
 

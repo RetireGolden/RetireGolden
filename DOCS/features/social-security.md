@@ -256,7 +256,8 @@ The headline capability. Two complementary views, mirroring the two questions in
     the year, guardrail spending, income below the poverty line, a calculation that did not settle); the table
     still shows each claim age without the credit in those years.
   - A disability benefit paid from its onset has no claim age to sweep: the page says so, naming the person, holds
-    it as the plan pays it and compares the partner's claim ages. The Benefits-only tab prices a couple's claims as
+    it as the plan pays it (including a reduced claim the plan starts before the first disability month, whose
+    reduction carries into the disability benefit) and compares the partner's claim ages. The Benefits-only tab prices a couple's claims as
     pairs of claim ages and cannot place a disability benefit on that grid, so it ranks neither and says so.
   - **Refine to the month** tries every claim month within a year of the whole-year pick, one person at a time,
     ranked on the same objective: a month is taken only when it meets the objective's constraints and ranks
@@ -365,7 +366,22 @@ approximation), **converts to the retirement benefit at FRA at the same dollar a
 PIA persists, with no delayed-retirement credits; in the FRA year `ssdiPaid` carries only the months before
 the FRA month), and is taxed under the same provisional-income tiers as retirement benefits. When the first
 payable month is at or after the month FRA is attained there is no disability benefit: the stream is priced
-as a retirement claim at its claim age and the projection says so. An off-by-default `disability` input on
+as a retirement claim at its claim age and the projection says so. When the stream's claim age starts a reduced
+old-age benefit before the first payable disability month, that benefit is paid until then (an ordinary
+retirement claim in every earlier year, with the earnings test and its credits), and the disability benefit is
+the PIA reduced as if full retirement age were attained in the first disability month: for the months from the
+claim's first month to the month before the first disability month, less any months the earnings test withheld
+(42 U.S.C. 402(q)(2), (q)(7)(A); `disability.ts#ssdiPriorClaimReductionMonths`, `#ssdiReducedMonthlyBenefit`).
+The old-age benefit it converts to at FRA keeps that same reduction, since 402(q)(7)(F) leaves the disability
+months out of the adjusted reduction period. Born 1964-01-15 with a 2,000 PIA, a claim at 62 (January 2026)
+and a disability beginning in 2029 (first payment June 2029): 16,800 a year before 2029, then 41 reduction
+months (77.92 percent): 17,908.33 in 2029 (5 months at 1,400 and 7 at 1,558.33, 10,908.33 of it `ssdiPaid`),
+and 18,700 a year from 2030, including after FRA; until 2026-11-30 the ledger paid nothing before June 2029 and
+the full PIA from it. The worker counts as reduced for a survivor's widow's limit, and a spouse on his record
+may be entitled from the earlier claim (402(b)(1)). In the year disability benefits begin, the earnings test is
+not applied to the reduced retirement months before them, and an SGA suspension of that year also suspends
+them (`usc-42-423-a-2-402-q-retirement-claim-before-disability-onset`). A claim age at or after the first
+disability month changes nothing. An off-by-default `disability` input on
 the SS stream drives the pure `socialSecurity/disability.ts` helper (`ssdiSchedule`, `ssdiMonthsInYear`) and
 the year function `socialSecurity/householdYear.ts` (called by the `projection/internal/annualSocialSecurity.ts` annual phase); `simulatePlan` still owns the annual
 input/effect wiring, and SGA lives in the parameter pack. A PIA computed from an earnings history for a

@@ -2101,6 +2101,35 @@ function blockL() {
     )
   }
 
+  {
+    // A reduced old-age claim at 62 (January 2026) before a disability that
+    // began in 2029 (first payable month June 2029): the old-age benefit is
+    // paid before the first disability month and its reduction carries into the
+    // disability benefit and the converted old-age benefit (42 U.S.C.
+    // 402(q)(2)); the spouse on his record is entitled from his old-age claim.
+    const plan = couplePlan({
+      p1Dob: '1964-01-15',
+      p2Dob: '1964-01-15',
+      p1PlanningAge: 80,
+      p2PlanningAge: 80,
+    })
+    plan.accounts = [cash('ss-prior-claim-ssdi-cash', 2_000_000)]
+    plan.incomes = [
+      socialSecurity('ss-prior-claim-ssdi-w', 'p1', 2_000, 62, {
+        disability: { onsetAge: 65 },
+      }),
+      socialSecurity('ss-prior-claim-ssdi-s', 'p2', 0, 62),
+    ]
+    out.push(
+      member(
+        'l16-priorReducedClaimBeforeSsdi',
+        'L: a reduced old-age claim before the first disability month, the 402(q)(2)-reduced disability benefit, its FRA conversion and the spouse entitled from the earlier claim',
+        plan,
+        { startYear: START_YEAR + 2, horizonEndYear: START_YEAR + 5 },
+      ),
+    )
+  }
+
   // Three couples for the family charge's partial month (20 CFR 404.439 and
   // 404.440): the worker's excess leaves part of a month's family benefit, and
   // the rest is shared two to one on the original benefits, each share held to

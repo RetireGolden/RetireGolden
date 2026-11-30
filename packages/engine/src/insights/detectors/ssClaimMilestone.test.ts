@@ -3610,13 +3610,15 @@ describe('Social Security claim milestone detector', () => {
     const julyOnsetIn2025 = { onsetAge: 65, onsetMonth: 7 }
 
     it('keeps a divorced-spouse benefit that was the only benefit paid in the waiting year as already paying', () => {
-      // 2025: own benefit 0 (waiting). The divorced-spouse benefit is her own
+      // 2025: her disability benefit is still in its waiting period (first
+      // payable January 2026), and her old-age claim at 62 (December 2021,
+      // 58 months before her FRA of 66y10m) came before it, so her own benefit
+      // is that reduced old-age benefit, 1,000 x 0.7083 = 708.33 a month
+      // (42 U.S.C. 402(q)(2)). The divorced-spouse benefit is her own
       // benefit plus the reduced excess of half the ex's 4,000 PIA over her
-      // 1,000 PIA (402(k)(3)(A)): 0 + 1,000 x 0.658 (her claim at 62, 58
-      // months before FRA), about 7,900 for the year. It beat the own 0 and
-      // was paid, so the 2026 spousal row is not a new claim. Read as a year
-      // of her PIA (12,000), the own benefit would have won and the start-year
-      // row would be announced as a claim.
+      // 1,000 PIA (402(k)(3)(A)): 708.33 + 1,000 x 0.658, about 16,400 for the
+      // year. It beat the own benefit and was paid, so the 2026 spousal row is
+      // not a new claim.
       const ctx = context(66, 62, 0)
       ctx.plan.incomes = [
         {
@@ -3659,14 +3661,18 @@ describe('Social Security claim milestone detector', () => {
     it('keeps a former-spouse survivor benefit that outranked the current-spouse top-up in the waiting year as already paying', () => {
       // Pat (PIA 1,000, claim 62) is married to Sam (PIA 3,000, claimed at 67
       // in 2023), who dies at the start (life age 69, first year dead 2026),
-      // and she is the widow of an earlier spouse (PIA 1,000, claimed at his
-      // full retirement age). In 2025, the three sources were:
-      //   own:                0 (waiting period);
-      //   Sam's spousal top-up: her own benefit 0 plus the reduced excess of
+      // and she is the widow of an earlier spouse (PIA 1,500, claimed at his
+      // full retirement age). In 2025, her disability waiting year, the three
+      // sources were:
+      //   own:                her reduced old-age benefit from the claim at
+      //     62, which came before her first disability month (402(q)(2)):
+      //     1,000 x 0.7083 (58 months before her FRA of 66y10m) = 708.33;
+      //   Sam's spousal top-up: her own 708.33 plus the reduced excess of
       //     1,500 over her 1,000 PIA, 500 x 0.708 (her spousal entitlement at
-      //     63y0m, when Sam claimed), about 354 a month;
-      //   the widow benefit:  1,000 reduced for her claim at 62, 54 of the 78
-      //     months before her survivor FRA of 66y6m, about 803 a month.
+      //     63y0m, when Sam claimed), about 1,062 a month;
+      //   the widow benefit:  1,500 reduced for her claim at 62, 54 of the 78
+      //     months before her survivor FRA of 66y6m (x 0.803), about 1,204 a
+      //     month.
       // The widow benefit was the highest and was paid, so the 2026 survivor
       // row stays already paying (the precedence in the test above). Read with
       // her PIA as the 2025 own rate, the top-up would be about 1,354 a month,
@@ -3687,7 +3693,7 @@ describe('Social Security claim milestone detector', () => {
               id: 'ex-deceased',
               relationship: 'deceased',
               dob: '1950-01-01',
-              piaMonthly: 1_000,
+              piaMonthly: 1_500,
               marriageYears: 15,
               // Married the current spouse at 60: 20 CFR 404.335(e)(1) lets the survivor benefit be paid while married; a blank age would not.
               remarriedAtAge: 60,
