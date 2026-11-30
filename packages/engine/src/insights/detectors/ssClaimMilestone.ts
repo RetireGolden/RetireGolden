@@ -179,7 +179,10 @@ function resolveOwnAnnualSum(
  * Sum of the person's own monthly SS rates at `ageAttained` — same accumulation
  * as the own monthly benefits in socialSecurity/householdYear.ts (pre-former /
  * pre-spousal). Used for the current-spouse top-up excess (the family maximum
- * counts the worker's PIA, not this rate).
+ * counts the worker's PIA, not this rate). In the year of a prior-claim
+ * stream's first disability month (402(q)(2)) the rate changes at that month:
+ * given `monthIndex`, the reduced old-age rate before it and the reduced DIB
+ * rate from it; without one, the rate in force at the end of the year.
  */
 function resolveOwnMonthlyRate(
   plan: Plan,
@@ -187,6 +190,7 @@ function resolveOwnMonthlyRate(
   person: HouseholdPerson,
   ageAttained: number,
   asOf: PiaAsOf,
+  monthIndex?: number,
 ): number | null {
   const { y: birthYear, m: birthMonth, d: birthDay } = socialSecurityDobParts(person)
 
@@ -201,6 +205,10 @@ function resolveOwnMonthlyRate(
     const schedule = ssdiScheduleFor(stream, person)
     const priorReduction = schedule === null ? null : ssdiPriorClaimFor(stream, person, schedule)
     if (schedule !== null && !(priorReduction !== null && beforeFirstDisabilityYear(schedule, birthYear + ageAttained))) {
+      if (priorReduction !== null && monthIndex !== undefined && monthIndex < schedule.firstPayableMonthIndex) {
+        if (annualSocialSecurityPayableMonths(ageAttained, stream.claimAge) > 0) sum += pia * claimFactor(birthYear, birthMonth, birthDay, stream.claimAge)
+        continue
+      }
       const months = ssdiMonthsInYear(schedule, birthYear + ageAttained)
       if (months.disability + months.retirement > 0) {
         sum += priorReduction === null ? pia : ssdiReducedMonthlyBenefit(pia, priorReduction)
@@ -321,7 +329,11 @@ function resolveCurrentSpouseSpousalAnnualPriorYear(args: {
         : claimStartMonthIndex(higherDob, claimAgeTotalMonths(higher.stream.claimAge)),
     ),
   )
-  const lowerOwnMonthly = resolveOwnMonthlyRate(plan, lower.person.id, lower.person, lower.age, asOf) ?? 0
+  // Her own rate month by month: it changes in the year of her first
+  // disability month after a prior old-age claim.
+  const lowerOwnMonthlyAt = (monthIndex: number): number =>
+    resolveOwnMonthlyRate(plan, lower.person.id, lower.person, lower.age, asOf, monthIndex) ?? 0
+  const lowerRateVaries = lowerOwnMonthlyAt(coPriorYear * 12) !== lowerOwnMonthlyAt(coPriorYear * 12 + 11)
   // Half the worker's PIA held first to the room above his PIA, then the
   // own-PIA subtraction and the age reduction, as the ledger composes it, in
   // each month both are paid (the maximum changes at a disabled worker's full
@@ -340,14 +352,14 @@ function resolveCurrentSpouseSpousalAnnualPriorYear(args: {
     workerDob: higherDob,
     familyMaximumMonthly: workerFamilyMaximumMonthlyAt({ piaMonthly: higher.pia, dob: higherDob, disability: coDisability }, monthIndex),
     ownPiaMonthly: lower.pia,
-    ownActualMonthly: lowerOwnMonthly,
+    ownActualMonthly: lowerOwnMonthlyAt(monthIndex),
     spouseFactor,
   })
-  const auxiliaryMonthlyAt = (monthIndex: number): number => Math.max(0, composedMonthlyAt(monthIndex) - lowerOwnMonthly)
+  const auxiliaryMonthlyAt = (monthIndex: number): number => Math.max(0, composedMonthlyAt(monthIndex) - lowerOwnMonthlyAt(monthIndex))
   const spousalTotalMonthlyAt = (monthIndex: number): number => measure === 'total'
     ? composedMonthlyAt(monthIndex)
     : auxiliaryMonthlyAt(monthIndex)
-  if (coDisability === null) return spousalTotalMonthlyAt(coPriorYear * 12) * spousalMonths
+  if (coDisability === null && !lowerRateVaries) return spousalTotalMonthlyAt(coPriorYear * 12) * spousalMonths
   let annual = 0
   let auxiliary = 0
   for (let month = 12 - spousalMonths; month < 12; month++) {
@@ -603,6 +615,24 @@ function isSsdiPathStream(
 ): boolean {
   const schedule = ssdiScheduleFor(streamIncome, person)
   return schedule !== null && ssdiPriorClaimFor(streamIncome!, person, schedule) === null
+}
+
+/**
+ * True when `year` is the claim year (the ledger's birth year + claim-age years)
+ * of a stream whose reduced old-age claim starts before its first disability
+ * month (402(q)(2)). When that is also the first disability month's year, the
+ * ledger publishes the year as `ssdi` (the benefit in force at its end), yet
+ * the year holds the old-age filing.
+ */
+function isPriorClaimFilingYear(
+  streamIncome: SocialSecurityIncome | undefined,
+  person: HouseholdPerson,
+  year: number,
+): boolean {
+  const schedule = ssdiScheduleFor(streamIncome, person)
+  return schedule !== null &&
+    ssdiPriorClaimFor(streamIncome!, person, schedule) !== null &&
+    year === socialSecurityDobParts(person).y + streamIncome!.claimAge.years
 }
 
 function formatSource(source: SocialSecurityStreamActivity['source']): string {
@@ -909,10 +939,16 @@ function auxiliaryAlreadyPayingAtHorizonStart(args: {
   // leave her nothing until he converts at full retirement age. It is
   // pre-horizon when the year before the start paid her a spouse benefit
   // above her own; a year his wages may have suspended (425(a)) cannot be
-  // ranked and reads as already paying.
+  // ranked and reads as already paying. A reduced old-age claim before his
+  // first disability month (402(q)(2)) enables it from that claim instead,
+  // under the same test: the maximum can still leave her nothing before it.
   const coSchedule = ssdiScheduleFor(coIncome, coPerson)
-  if (coSchedule !== null && ssdiPriorClaimFor(coIncome!, coPerson, coSchedule) === null) {
-    if (coSchedule.firstPayableMonthIndex >= firstProjectionYear.year * 12) return false
+  if (coSchedule !== null) {
+    const { y, m, d } = socialSecurityDobParts(coPerson)
+    const enablingMonthIndex = ssdiPriorClaimFor(coIncome!, coPerson, coSchedule) === null
+      ? coSchedule.firstPayableMonthIndex
+      : claimStartMonthIndex({ year: y, month: m, day: d }, claimAgeTotalMonths(coIncome!.claimAge))
+    if (enablingMonthIndex >= firstProjectionYear.year * 12) return false
     const priorAuxiliary = resolveCurrentSpouseSpousalAnnualPriorYear({
       plan,
       claimantPersonId: personId,
@@ -991,14 +1027,16 @@ export const ssClaimMilestone: Detector = {
         // stay unmodeled. Zero-PIA retirement streams stay eligible for a
         // later auxiliary claim on the same stream id.
         if (!hasPositivePublishedAmount) continue
-        if (entry.source === 'ssdi') {
-          preHorizonStreamIds.add(entry.streamId)
-          continue
-        }
         const streamIncome = ctx.plan.incomes.find(
           (candidate): candidate is SocialSecurityIncome =>
             candidate.type === 'socialSecurity' && candidate.id === entry.streamId,
         )
+        // An SSDI row is pre-horizon unless the start year is the claim year of
+        // an earlier reduced old-age claim, which files in it.
+        if (entry.source === 'ssdi') {
+          if (!isPriorClaimFilingYear(streamIncome, person, firstProjectionYear.year)) preHorizonStreamIds.add(entry.streamId)
+          continue
+        }
         // Disability path with own-retirement published at horizon start =
         // automatic FRA conversion already in force (not a filing). Gate on the
         // same validity check simulate uses: a disability month payable before
@@ -1072,7 +1110,17 @@ export const ssClaimMilestone: Detector = {
             if (
               entry.personId !== person.id ||
               !entry.claimInForce ||
-              entry.source === 'ssdi' ||
+              (
+                entry.source === 'ssdi' &&
+                !isPriorClaimFilingYear(
+                  ctx.plan.incomes.find(
+                    (candidate): candidate is SocialSecurityIncome =>
+                      candidate.type === 'socialSecurity' && candidate.id === entry.streamId,
+                  ),
+                  person,
+                  year.year,
+                )
+              ) ||
               (
                 entry.source === 'own-retirement' &&
                 (

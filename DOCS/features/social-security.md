@@ -378,10 +378,13 @@ and a disability beginning in 2029 (first payment June 2029): 16,800 a year befo
 months (77.92 percent): 17,908.33 in 2029 (5 months at 1,400 and 7 at 1,558.33, 10,908.33 of it `ssdiPaid`),
 and 18,700 a year from 2030, including after FRA; until 2026-11-30 the ledger paid nothing before June 2029 and
 the full PIA from it. The worker counts as reduced for a survivor's widow's limit, and a spouse on his record
-may be entitled from the earlier claim (402(b)(1)). In the year disability benefits begin, the earnings test is
-not applied to the reduced retirement months before them, and an SGA suspension of that year also suspends
-them (`usc-42-423-a-2-402-q-retirement-claim-before-disability-onset`). A claim age at or after the first
-disability month changes nothing. An off-by-default `disability` input on
+may be entitled from the earlier claim (402(b)(1)). In the year disability benefits begin, the earnings test
+charges the reduced retirement months before them (not the disability months), its deduction months there
+shorten the disability benefit's reduction, and an SGA suspension of that year takes only the disability
+months and the spouse benefit on his record in them; `ssdiPaid` holds only the worker's own disability-month
+dollars, never a spouse excess paid with them (`usc-42-423-a-2-402-q-retirement-claim-before-disability-onset`).
+A claim age at or after the first disability month changes nothing. The analysis page's claim-age comparisons
+do not rank claim ages for a disability stream; they hold it at the plan's claim age and say so. An off-by-default `disability` input on
 the SS stream drives the pure `socialSecurity/disability.ts` helper (`ssdiSchedule`, `ssdiMonthsInYear`) and
 the year function `socialSecurity/householdYear.ts` (called by the `projection/internal/annualSocialSecurity.ts` annual phase); `simulatePlan` still owns the annual
 input/effect wiring, and SGA lives in the parameter pack. A PIA computed from an earnings history for a
@@ -409,7 +412,7 @@ ALS exception; `usc-42-423-c-2-ssdi-five-month-waiting-period`), trial-work / EP
 (`cfr-20-404-1592-trial-work-period`, `cfr-20-404-1592a-extended-period-of-eligibility`), the 24-month
 Medicare wait (note-only), and living-child auxiliaries (`usc-42-402-d-2-ssdi-child-auxiliary`). A
 current spouse on an SSDI worker's record is paid from his first disability month, not his retirement claim
-age, and is suspended with him when earnings above SGA suspend his benefit (42 U.S.C. 402(c)(1), 425(a);
+age, unless his reduced old-age claim started before that month, when she is paid from that claim; she is suspended with him when earnings above SGA suspend his benefit (42 U.S.C. 402(c)(1), 425(a);
 `usc-42-402-c-2-ssdi-spouse-auxiliary`). While he is entitled to disability benefits the family maximum is
 the disability maximum of 42 U.S.C. 403(a)(6), from the AIME of an earnings-derived PIA
 (`familyMaximum.ts#disabilityFamilyMaximumAtStart`, passed to the year function as

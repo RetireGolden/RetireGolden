@@ -24,7 +24,9 @@
  *    a widow(er) benefit that is still above both the deceased's actual benefit
  *    and 82.5% of the deceased's PIA is cut to the larger of the two (42 U.S.C.
  *    402(e)(2)(D); POMS RS 00615.320 A.3). A deceased who never claimed, claimed
- *    at or after FRA, or was paid disability benefits has no limit.
+ *    at or after FRA, or was paid disability benefits with no earlier reduced
+ *    old-age claim has no limit; one whose reduced claim came before his
+ *    disability benefits (402(q)(2)) has it.
  *
  * Inputs are monthly, today's dollars, pre-COLA/haircut; callers scale to the
  * annual COLA-adjusted frame they need. Illustrative, not a filing tool.
@@ -56,7 +58,8 @@ export interface SurvivorBenefitInput {
    * claiming before full retirement age (42 U.S.C. 402(e)(2)(D); POMS RS
    * 00615.320 A.1). Only then does the RIB-LIM limit apply. False for a worker
    * who never claimed, claimed at or after full retirement age, or was paid
-   * disability benefits. When omitted it is taken as `actual < PIA`, the one
+   * disability benefits with no earlier reduced old-age claim (true when that
+   * claim came first, 402(q)(2)). When omitted it is taken as `actual < PIA`, the one
    * reduction these inputs can carry. The flag cannot change a result: for a
    * deceased never reduced, the actual benefit is at least the PIA, so the
    * limit, the larger of that actual benefit and 82.5% of the PIA, is never

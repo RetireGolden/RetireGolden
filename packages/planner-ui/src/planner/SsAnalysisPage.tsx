@@ -1227,9 +1227,14 @@ function BreakEvenTab({ personIds, personName }: { personIds: string[]; personNa
   )
 }
 
-/** Why a claim-age analysis leaves out a person whose benefit is a disability benefit from its onset. */
+/**
+ * Why a claim-age analysis leaves out a person whose benefit is a disability
+ * benefit: the page does not rank claim ages for it. It is not that no claim
+ * age matters: a reduced retirement claim started before the first disability
+ * payment reduces the disability benefit too (42 U.S.C. 402(q)(2)).
+ */
 function disabilityNote(name: string): string {
-  return `${name}'s benefit is a disability benefit, paid from the onset of the disability rather than from a claim age, so there is no claim age to compare here.`
+  return `${name}'s benefit is a disability benefit, which this page does not compare across claim ages; it keeps your plan's claim age, though a reduced retirement claim started before the first disability payment would also reduce the disability benefit.`
 }
 
 /**

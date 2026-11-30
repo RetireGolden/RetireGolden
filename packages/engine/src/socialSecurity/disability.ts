@@ -9,7 +9,8 @@
  * after a five-month waiting period (42 U.S.C. 423(a)(1), (c)(2)). Entitlement
  * ends the month before the month the worker attains full retirement age, when it
  * **converts to the retirement benefit at the same dollar amount** (42 U.S.C.
- * 402(a)(3); 20 CFR 404.316(b)(2)), so the PIA persists through life and the
+ * 402(a)(3); 20 CFR 404.316(b)(2)), so the PIA (or, after such a prior claim,
+ * the same reduced amount, 402(q)(7)(F)) persists through life and the
  * recipient earns no delayed-retirement credits (the benefit is already being
  * paid). Pre-FRA, earnings above **Substantial Gainful Activity (SGA)** suspend
  * SSDI (SSA replaces the retirement earnings test with SGA for disabled workers).

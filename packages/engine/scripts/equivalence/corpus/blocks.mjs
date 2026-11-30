@@ -1988,10 +1988,12 @@ function blockL() {
   }
 
   {
-    // The survivor is pre-onset on a valid SSDI stream, so it supplies a gate
-    // without own dollars. The first year is pre-claim and the next is payable:
-    // together they exercise both the survivor payable-month rejection and the
-    // missing-own baseline before the deceased worker's benefit replaces it.
+    // The survivor is pre-onset on a valid SSDI stream, so it supplies the gate.
+    // The first year is pre-claim, with no own dollars, and the next is
+    // payable: her claim at 62 comes before her first disability month, so she
+    // is paid the reduced old-age benefit (402(q)(2)) until the deceased
+    // worker's larger benefit replaces it. Together they exercise the survivor
+    // payable-month rejection and a prior-claim own baseline under it.
     const plan = couplePlan({
       p1Dob: '1964-06-15',
       p2Dob: '1959-06-15',
@@ -2008,7 +2010,7 @@ function blockL() {
     out.push(
       member(
         'l9-survivorPreOnsetGate',
-        'L: deceased survivor anchor with a pre-onset SSDI gate, pre-claim rejection and missing-own replacement baseline',
+        'L: deceased survivor anchor with a pre-onset SSDI gate, pre-claim rejection and a prior-claim own baseline it replaces',
         plan,
         { startYear: START_YEAR - 1, horizonEndYear: START_YEAR },
       ),
@@ -2126,6 +2128,36 @@ function blockL() {
         'L: a reduced old-age claim before the first disability month, the 402(q)(2)-reduced disability benefit, its FRA conversion and the spouse entitled from the earlier claim',
         plan,
         { startYear: START_YEAR + 2, horizonEndYear: START_YEAR + 5 },
+      ),
+    )
+  }
+
+  {
+    // The same couple from the first disability month's year, 2029, with
+    // 28,480 of worker wages that year: the earnings test charges his old-age
+    // months before June 2029 (and the spouse benefit on his record), and the
+    // wages are above SGA, so 425(a) suspends his disability months and the
+    // spouse benefit with them from June, not the months before it.
+    const plan = couplePlan({
+      p1Dob: '1964-01-15',
+      p2Dob: '1964-01-15',
+      p1PlanningAge: 80,
+      p2PlanningAge: 80,
+    })
+    plan.accounts = [cash('ss-prior-claim-sga-cash', 2_000_000)]
+    plan.incomes = [
+      wages('ss-prior-claim-sga-wages', 'p1', 28_480, { endAge: 66 }),
+      socialSecurity('ss-prior-claim-sga-w', 'p1', 2_000, 62, {
+        disability: { onsetAge: 65 },
+      }),
+      socialSecurity('ss-prior-claim-sga-s', 'p2', 0, 62),
+    ]
+    out.push(
+      member(
+        'l17-priorClaimSgaAndEarningsTestInFirstDisabilityYear',
+        'L: the first disability month\'s year after a prior old-age claim, with the earnings test on the months before it and SGA suspending the worker and his spouse only from it',
+        plan,
+        { startYear: START_YEAR + 3, horizonEndYear: START_YEAR + 4 },
       ),
     )
   }

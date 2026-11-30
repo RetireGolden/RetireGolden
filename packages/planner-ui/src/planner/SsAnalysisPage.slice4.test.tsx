@@ -119,7 +119,7 @@ describe('Social Security analysis page on the engine models', () => {
     const plan = singlePlan('1970-03-15', 'male', { piaMonthly: 1_500, disability: { onsetAge: 55 } })
     await render(plan)
     await openTab('Benefits only')
-    expect(text()).toContain("Pat's benefit is a disability benefit, paid from the onset of the disability rather than from a claim age")
+    expect(text()).toContain("Pat's benefit is a disability benefit, which this page does not compare across claim ages")
     expect(container.querySelector('table.claim-table tbody tr')).toBeNull()
     await openTab('Break-even')
     expect(text()).toContain("Pat's benefit is a disability benefit")
@@ -159,7 +159,7 @@ describe('Social Security analysis page on the engine models', () => {
     await render(singlePlan('1970-03-15', 'male', { earnings, disability: { onsetAge: 55 } }))
     await openTab('Benefits only')
     const panel = container.querySelector('details.ss-explainer')!.textContent.replace(/\s+/gu, ' ')
-    expect(panel).toContain("Pat's benefit is a disability benefit, paid from the onset of the disability rather than from a claim age")
+    expect(panel).toContain("Pat's benefit is a disability benefit, which this page does not compare across claim ages")
     expect(panel).not.toContain('Ratio (get back')
   })
 
