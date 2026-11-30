@@ -1,15 +1,15 @@
 # Mutation receipt: survivor-benefit-rib-lim
 
-Executed 2026-09-27 against RetireGolden base `7e21cd29` (branch `claude/social-security-law-2`; no pull request is open yet) for the restatement under decision D-SS-LAW-2, replacing the mutation this receipt carried until then (it dropped the widow-limit floor from code the restatement removed), and re-executed 2026-09-27 against RetireGolden base `4dd40692` (branch `claude/social-security-law-2`; no pull request is open yet), and re-executed 2026-09-27 against RetireGolden base `b338e430` (branch `claude/b2p1-slice4-ss-models`; no pull request is open yet) in `packages/engine`.
+Executed 2026-09-27 against RetireGolden base `7e21cd29` (branch `claude/social-security-law-2`; no pull request is open yet) for the restatement under decision D-SS-LAW-2, replacing the mutation this receipt carried until then (it dropped the widow-limit floor from code the restatement removed), and re-executed 2026-09-27 against RetireGolden base `4dd40692` (branch `claude/social-security-law-2`; no pull request is open yet), and re-executed 2026-09-27 against RetireGolden base `b338e430` (branch `claude/b2p1-slice4-ss-models`; no pull request is open yet), and re-executed 2026-11-30 against RetireGolden base `cfb32269` (branch `claude/project-thread-o6j8od`; no pull request is open yet) in `packages/engine`.
 
 ## Mutation applied to `packages/engine/src/socialSecurity/survivorBenefit.ts`
 
 ```diff
 diff --git a/packages/engine/src/socialSecurity/survivorBenefit.ts b/packages/engine/src/socialSecurity/survivorBenefit.ts
-index 5c18cee8..94c6ad9b 100644
+index 73c87581..e320556c 100644
 --- a/packages/engine/src/socialSecurity/survivorBenefit.ts
 +++ b/packages/engine/src/socialSecurity/survivorBenefit.ts
-@@ -102,7 +102,7 @@ export function survivorBenefitMonthly(input: SurvivorBenefitInput): number {
+@@ -105,7 +105,7 @@ export function survivorBenefitMonthly(input: SurvivorBenefitInput): number {
    if (input.deceasedPiaMonthly <= 0) return 0
    const ageMonths = input.survivorClaimAge.years * 12 + input.survivorClaimAge.months
    const reduced =
@@ -30,16 +30,16 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/socialSecur
 
 ## Captured failing output
 
-Re-executed for B2-P1 slice 4 because a comment above its hunk or in its test file changed (the planner-ui copy of the survival curve is deleted, and the survivor helper names its two analysis callers); the mutation is unchanged, and the capture, blob hashes and revert note are refreshed against this head. The baseline is green (survivorBenefit.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
+Re-executed 2026-11-30 because the widow's-limit comments for a worker whose reduced old-age claim came before his disability benefits added lines above its hunk in `packages/engine/src/socialSecurity/survivorBenefit.ts`; the mutation is unchanged, and the capture, blob hashes and revert note are refreshed against this head. The baseline is green (survivorBenefit.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
 ```
-RUN  v5.0.0 packages/engine
+RUN  v5.1.0 packages/engine
 
- ❯ src/socialSecurity/survivorBenefit.evidence.test.ts (6 tests | 3 failed) 6ms
+ ❯ src/socialSecurity/survivorBenefit.evidence.test.ts (6 tests | 3 failed) 12ms
    ❯ survivor-benefit-rib-lim — Survivor benefit under RIB-LIM (6)
-     × case A: reduces for age first, and the limit does not bind at 62 (1,911.43, not 1,576.93) 4ms
-     × case B: the POMS case is cut to the larger limit after the age reduction (1,650, not 1,414.875) 0ms
-     × case C: at 60 the reduced PIA is paid, below the limit (1,430, not 1,179.75) 0ms
+     × case A: reduces for age first, and the limit does not bind at 62 (1,911.43, not 1,576.93) 8ms
+     × case B: the POMS case is cut to the larger limit after the age reduction (1,650, not 1,414.875) 1ms
+     × case C: at 60 the reduced PIA is paid, below the limit (1,430, not 1,179.75) 1ms
 
  Test Files  1 failed (1)
       Tests  3 failed | 3 passed (6)
