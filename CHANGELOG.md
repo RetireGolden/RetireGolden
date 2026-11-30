@@ -4,6 +4,27 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
 
 ## Unreleased
 
+- **Added: the 2027 retirement-plan limits, Notice 2026-66** (2026-11-30). The IRS's
+  `irsRetirementPlanLimits` component now has a 2027 record (`params/data/year2027.ts`), so a 2027
+  projection reads the published limits instead of the 2026 ones grown at the plan's inflation:
+  402(g)(1) $25,500, age-50 catch-up $8,500, ages 60-63 catch-up $11,750, 415(c)(1)(A) $75,000,
+  401(a)(17) $375,000, IRA $7,500 and $1,100 (unchanged), QCD $114,000 and QLAC premium $220,000.
+  The Roth catch-up wage threshold that decides whether 2027 catch-ups must be Roth is $155,000,
+  compared with the participant's 2026 wages. A named QCD in 2027 now executes against the
+  published limit; the refusal for an unpublished limit starts in 2028. 2028 and later grow from
+  the 2027 figures. New records `irs-notice-2026-66-retirement-plan-limits-2027` and
+  `irc-408-d-8-A-annual-qcd-limit-2027`; `ownerEmployerElectiveAllocation.ts` is named on the
+  402(g)(1), 414(v)(7)(A) and prior-designated-Roth-offset records, and its coverage residual is
+  narrowed to groupKey ordering and the merged view's `catchUpRothAccountId` suppression. The 2027
+  income-tax, Social Security, Medicare and HECM figures are not loaded by this change.
+
+- **Added: Notice 2026-66 in the parameter-sources table** (2026-11-30). A new
+  `retirement-plan-limits-2027` row links Notice 2026-66, and a 2027 QCD's personal-limit evidence
+  cites it (`params/provenance.ts#qcdLimitParameterSource`), while 2026 keeps the `rmd-qcd` row
+  (Notice 2025-67); the 2027 QCD and QLAC figures are dated to their notice. The disclosed
+  parameter vintage is now November 2026, naming the 2027 retirement-plan limits, so the QCD
+  evidence IDs, which hash the vintage and the cited source, are re-pinned.
+
 - **Fixed: a reduced retirement claim before a later disability carries its reduction into SSDI**
   (2026-11-30). A Social Security stream with disability facts paid nothing before the first
   disability month and the full PIA from it, whatever its claim age. When the claim's first month

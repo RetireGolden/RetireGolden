@@ -203,7 +203,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'qcd',
       label: 'Qualified charitable distribution',
       hand: QCD_2028,
-      derivation: "15,000 × 1.025² = 15,759.375 (today's dollars), all from the RMD, under the indexed 111,000 cap",
+      derivation: "15,000 × 1.025² = 15,759.375 (today's dollars), all from the RMD, under the 114,000 cap Notice 2026-66 publishes for 2027, grown a year to 116,850",
       contract: 'strategiesSchema.qcdAnnual; worksheets qcd-limit-and-age-proxy, qcd-income-offset-qualified-slice',
       select: (year) => year.qcd,
     },

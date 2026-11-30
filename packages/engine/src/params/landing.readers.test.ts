@@ -115,19 +115,26 @@ describe('the law-pack detector says a year’s figures have landed', () => {
   }
 
   it('a plan saved in 2026 and run from 2027: the loaded 2027 publishers, and the IRS once it lands', () => {
-    // Today 2027's HSA limits (Rev. Proc. 2026-24) and its premium tax credit
-    // figures (Rev. Proc. 2026-26) are loaded; nothing else is.
+    // Today 2027's retirement-plan limits (Notice 2026-66), HSA limits (Rev.
+    // Proc. 2026-24) and premium tax credit figures (Rev. Proc. 2026-26) are
+    // loaded; nothing else is.
     const today = lawPackDrift.screen(context(2027))
     expect(today?.title).toBe('2027 rules need a plan review')
-    expect(today?.rationale).toContain('HSA limits and premium tax credit figures now reflect 2027 figures')
+    expect(today?.rationale).toContain(
+      'retirement-plan limits (with the QCD limit), HSA limits, and premium tax credit figures now reflect 2027 figures',
+    )
     const landed = withParameterComponents(irs2027(), () => lawPackDrift.screen(context(2027)))
-    expect(landed?.rationale).toContain('tax brackets, HSA limits, and premium tax credit figures now reflect 2027 figures')
+    expect(landed?.rationale).toContain(
+      'tax brackets, retirement-plan limits (with the QCD limit), HSA limits, and premium tax credit figures now reflect 2027 figures',
+    )
     expect(landed?.evidence).toContainEqual({ label: 'Active parameter year', value: '2027', year: 2027 })
   })
 
   it('names CMS’s figures when they land', () => {
     const landed = withParameterComponents(cms2027(), () => lawPackDrift.screen(context(2027)))
-    expect(landed?.rationale).toContain('HSA limits, Medicare premiums, and premium tax credit figures now reflect 2027 figures')
+    expect(landed?.rationale).toContain(
+      'retirement-plan limits (with the QCD limit), HSA limits, Medicare premiums, and premium tax credit figures now reflect 2027 figures',
+    )
   })
 
   it('a plan saved in 2027 and run from 2027 has nothing newer to review', () => {

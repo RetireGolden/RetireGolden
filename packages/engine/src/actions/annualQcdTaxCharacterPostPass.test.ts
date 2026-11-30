@@ -582,7 +582,7 @@ describe('stageAnnualQcdTaxCharacterPostPass', () => {
   })
 
   it('fails closed for a future-year stand-in parameter pack', () => {
-    const result = stageAnnualQcdTaxCharacterPostPass(fixture(undefined, { year: 2027 }))
+    const result = stageAnnualQcdTaxCharacterPostPass(fixture(undefined, { year: 2028 }))
     expect(result).toMatchObject({
       status: 'annualQcdTaxCharacterPostPassBlocked',
       issues: [{ kind: 'taxParameterUnavailable' }], applications: [], pools: [],
@@ -665,7 +665,7 @@ describeRefusal('irc-408-d-8-A-named-qcd-limit-after-the-pack-year', {
   refusal: "issue kind 'taxParameterUnavailable' on a blocked post-pass, with no pools, no applications, and nothing committed",
 }, () => {
   it('refuses the unsourced year instead of inflating the pack limit into it', () => {
-    const result = stageAnnualQcdTaxCharacterPostPass(fixture(undefined, { year: 2027 }))
+    const result = stageAnnualQcdTaxCharacterPostPass(fixture(undefined, { year: 2028 }))
 
     expect(result).toMatchObject({
       status: 'annualQcdTaxCharacterPostPassBlocked',
@@ -688,19 +688,37 @@ describeRefusal('irc-408-d-8-A-named-qcd-limit-after-the-pack-year', {
     })
   })
 
-  it('cites the retirement-plan limits’ own year and figure once that notice lands (review L10: H04, H07)', () => {
-    // An illustrative 2027 notice (the 2026 limits copied, the QCD limit
-    // raised to $114,000) while the income-tax figures are still projected:
-    // the gate and its evidence read the notice's own year.
-    const result = withParameterComponents(
-      landedComponents(['irsRetirementPlanLimits'], 2027, { 'rmd.qcdAnnualLimit': 114_000 }),
-      () => staged(fixture(undefined, { year: 2027 })),
-    )
+  it('cites Notice 2026-66’s own year and figure for 2027 while the income-tax figures are projected', () => {
+    // Notice 2026-66: the 408(d)(8)(A) amount "is increased from $111,000 to
+    // $114,000" for 2027.
+    const result = staged(fixture(undefined, { year: 2027 }))
     expect(result.personalLimitEvidence).toMatchObject({
       taxYear: 2027,
       personalLimitAmount: 11_400_000,
       parameterPackYear: 2027,
-      parameterSource: { id: 'rmd-qcd' },
+      parameterSource: {
+        id: 'retirement-plan-limits-2027',
+        publisher: 'IRS Notice 2026-66',
+        url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      },
+    })
+  })
+
+  it('cites the retirement-plan limits’ own year and figure once that notice lands (review L10: H04, H07)', () => {
+    // An illustrative 2028 notice (the 2026 limits copied, the QCD limit
+    // raised to $117,000) while the income-tax figures are still projected:
+    // the gate and its evidence read the notice's own year.
+    const result = withParameterComponents(
+      landedComponents(['irsRetirementPlanLimits'], 2028, { 'rmd.qcdAnnualLimit': 117_000 }),
+      () => staged(fixture(undefined, { year: 2028 })),
+    )
+    expect(result.personalLimitEvidence).toMatchObject({
+      taxYear: 2028,
+      personalLimitAmount: 11_700_000,
+      parameterPackYear: 2028,
+      // No agency has published 2028, so the illustrative year cites the
+      // latest catalog entry that publishes a QCD limit (Notice 2026-66's).
+      parameterSource: { id: 'retirement-plan-limits-2027' },
     })
   })
 })
@@ -719,7 +737,12 @@ describe('stageAnnualQcdTaxCharacterPostPass: the rmd-qcd source it cites', () =
     // The personal-limit evidence ID hashes the cited source's fields, and every
     // application and pool transition ID chains from it, so a change in what
     // the post-pass cites moves all of these. Values captured on 04e71e59,
-    // before the entry was exported on its own.
+    // before the entry was exported on its own, and re-captured on 2026-11-30
+    // when the cited parameter vintage moved to November 2026 (Notice 2026-66
+    // landed) and the rmd-qcd figures it cites were dated to 2026 (the 2027
+    // limit is cited from Notice 2026-66's own entry): the evidence hashes the
+    // vintage and the cited source's fields, so those two changes alone move
+    // every ID. Nothing else in the evidence changed.
     const result = staged(fixture([
       { id: 'p1-qcd', donor: 'p1', amount: 1_000 },
       { id: 'p2-qcd', donor: 'p2', amount: 1_000, sequence: 2 },
@@ -734,16 +757,16 @@ describe('stageAnnualQcdTaxCharacterPostPass: the rmd-qcd source it cites', () =
 })
 
 const PERSONAL_LIMIT_2026 =
-  'annual-qcd-personal-limit:cf8676bbace1588b3e067dd7f926f31a5ed88fe2387208cffff3a642c09a2227'
+  'annual-qcd-personal-limit:8cf3f79bfa08b5461aab40c019d525d2fbfb1ec966666d1289813647541d6da9'
 const PINNED_QCD_EVIDENCE_IDS = {
   personalLimit: PERSONAL_LIMIT_2026,
   applications: [
-    'annual-qcd-tax-character-post-pass:cace4ab79782b9cca18331fc4aff1243d509e5d773696ed7e3d1a062b960c29f',
-    'annual-qcd-tax-character-post-pass:380a32914c7ddf8412d96a882a7ac2d09fb92fe9306b1ce9c979beda26db1c34',
+    'annual-qcd-tax-character-post-pass:50debb0b2d834cb75fb1ae11751b486f746952843d21fa031364c18835e16c9f',
+    'annual-qcd-tax-character-post-pass:2580b2733827c3821a52c2024223d3cb62092dcfa9d0bb766df4a28ba80d907b',
   ],
   applicationLimitRefs: [PERSONAL_LIMIT_2026, PERSONAL_LIMIT_2026],
   pools: [
-    'annual-qcd-pool-transition:b8d3baea5bc5cf1872c200c9167c5ca1938905df408e9288e11e75edfaef81a4',
-    'annual-qcd-pool-transition:df411989c4ece7bea7e18e33a4e7b9a2b766381e89a747817c9d1e31af5a4d00',
+    'annual-qcd-pool-transition:c23e70d851bbf717bd4d92f7c6bd34851bef04363c4a214bd32ec26fcb56dd28',
+    'annual-qcd-pool-transition:95fe9b1766a1d3d6e28863f314e8eda9f81fbde29521f242f0261d3982556579',
   ],
 }

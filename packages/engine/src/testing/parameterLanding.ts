@@ -2,10 +2,12 @@
  * Illustrative publications for the parameter test seam (decision
  * D-2027-ROLLOVER, review L10, 2026-09-29).
  *
- * `landedComponents(['irsRetirementPlanLimits'], 2027, { 'rmd.qcdAnnualLimit':
- * 114_000 })` is the published component table with a 2027 record added to
+ * `landedComponents(['irsRetirementPlanLimits'], 2028, { 'rmd.qcdAnnualLimit':
+ * 117_000 })` is the published component table with a 2028 record added to
  * each named component: every field the component owns, copied from the 2026
- * base pack, then any overrides. The figures are illustrative, never an
+ * base pack, then any overrides. Land a year no agency has published yet
+ * (2028 today): `composeParameterPack` reads the first record of a year, so a
+ * record appended for an already-published year is shadowed by the real one. The figures are illustrative, never an
  * agency's; what they prove is the mechanism, that a landed publisher is read
  * as published while every other one is still projected. Pair it with
  * `params/index.ts#withParameterComponents`, which puts it in force for the

@@ -33,20 +33,22 @@ function lookupsWith(
 }
 
 describe('the named-QCD gate', () => {
-  it('opens in 2026, whose notice is published, and stays shut in 2027 today', () => {
+  it('opens in 2026 and 2027, whose notices are published, and stays shut in 2028 today', () => {
     expect(qcdLimitPublishedFor({ components: parameterComponentsForYear(2026) }, 2026)).toBe(true)
-    expect(qcdLimitPublishedFor({ components: parameterComponentsForYear(2027) }, 2027)).toBe(false)
+    // Notice 2026-66: "increased from $111,000 to $114,000" for 2027.
+    expect(qcdLimitPublishedFor({ components: parameterComponentsForYear(2027) }, 2027)).toBe(true)
+    expect(qcdLimitPublishedFor({ components: parameterComponentsForYear(2028) }, 2028)).toBe(false)
   })
 
-  it('opens for 2027 once the notice lands, while the brackets are still projected', () => {
-    const lookup = lookupsWith(2027, { irsRetirementPlanLimits: 2027 })
+  it('opens for 2027 with the notice landed while the brackets are still projected', () => {
+    const lookup = { components: parameterComponentsForYear(2027) }
     expect(lookup.components.irsIncomeTax.standIn).toBe(true)
     expect(qcdLimitPublishedFor(lookup, 2027)).toBe(true)
   })
 
-  it('stays shut for 2027 when everything but the notice has landed', () => {
-    const lookup = lookupsWith(2027, { irsIncomeTax: 2027, ssaProgram: 2027, cmsMedicare: 2027, hudHecm: 2027 })
-    expect(qcdLimitPublishedFor(lookup, 2027)).toBe(false)
+  it('stays shut for 2028 when everything but the notice has landed', () => {
+    const lookup = lookupsWith(2028, { irsIncomeTax: 2028, ssaProgram: 2028, cmsMedicare: 2028, hudHecm: 2028 })
+    expect(qcdLimitPublishedFor(lookup, 2028)).toBe(false)
   })
 
   it('never reads a published limit for another year as this one', () => {

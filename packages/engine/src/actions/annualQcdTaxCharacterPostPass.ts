@@ -6,7 +6,7 @@ import {
   type PackLookup,
   type ParameterSource,
 } from '../params/index.js'
-import { RMD_QCD_PARAMETER_SOURCE } from '../params/provenance.js'
+import { qcdLimitParameterSource } from '../params/provenance.js'
 import {
   buildAnnualOwnedNonRothIraPoolCapacity,
   type AnnualOwnedNonRothIraPoolCapacityEvidence,
@@ -195,9 +195,10 @@ function exactPersonalLimit(taxYear: number): AnnualQcdPersonalLimitEvidence {
     fail('taxParameterUnavailable', `Tax year ${taxYear} lacks an exact sourced QCD limit.`)
   }
   const personalLimitAmount = cents(BigInt(dollars) * 100n, 'QCD personal limit')
-  // The catalog's rmd-qcd entry itself (params/provenance.ts), read directly so
-  // the planner worker does not carry the whole catalog to find one entry.
-  const parameterSource = { ...RMD_QCD_PARAMETER_SOURCE }
+  // The catalog entry that publishes this year's limit (params/provenance.ts:
+  // rmd-qcd for 2026, Notice 2026-66's retirement-plan-limits-2027 for 2027),
+  // read directly so the planner worker does not carry the whole catalog.
+  const parameterSource = { ...qcdLimitParameterSource(qcdLimit.baseYear) }
   const evidenceId = deriveActionStructuralId('annual-qcd-personal-limit', [
     taxYear, personalLimitAmount, qcdLimit.baseYear, parameterSource,
     PARAMETER_DATA_AS_OF, PARAMETER_DATA_BASIS,

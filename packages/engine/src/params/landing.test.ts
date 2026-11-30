@@ -11,6 +11,7 @@
  * reader is held to reading its OWN publisher's year:
  *
  * - the named-QCD gate and its evidence read the retirement-plan limits
+ *   (exercised at 2028, since Notice 2026-66 published 2027's)
  *   (H04, H07), and so does the stand-in warning (H06);
  * - `isStandIn` is the income-tax component's flag (G09);
  * - Social Security's figures grow from SSA's year (G10);
@@ -39,16 +40,16 @@ import {
 } from '../testing/planFixtures.js'
 import { componentPackView, packForYear, withParameterComponents } from './index.js'
 
-const QCD_LIMIT_2027 = 114_000
+const QCD_LIMIT_2028 = 117_000
 
 describe('the test seam', () => {
   it('puts a landed table in force for the readers, and the real one back after', () => {
-    const table = landedComponents(['irsRetirementPlanLimits'], 2027)
+    const table = landedComponents(['irsRetirementPlanLimits'], 2028)
     withParameterComponents(table, () => {
-      expect(packForYear(2027).components.irsRetirementPlanLimits).toMatchObject({ baseYear: 2027, standIn: false })
-      expect(packForYear(2027).components.irsIncomeTax).toMatchObject({ baseYear: 2026, standIn: true })
+      expect(packForYear(2028).components.irsRetirementPlanLimits).toMatchObject({ baseYear: 2028, standIn: false })
+      expect(packForYear(2028).components.irsIncomeTax).toMatchObject({ baseYear: 2026, standIn: true })
     })
-    expect(packForYear(2027).components.irsRetirementPlanLimits).toMatchObject({ baseYear: 2026, standIn: true })
+    expect(packForYear(2028).components.irsRetirementPlanLimits).toMatchObject({ baseYear: 2027, standIn: true })
   })
 })
 
@@ -120,11 +121,11 @@ describe('each reader reads its own publisher', () => {
 })
 
 describe('the named-QCD gate waits only on the retirement-plan limits (H04, H06)', () => {
-  const YEAR = 2027
+  const YEAR = 2028
   function namedQcd(): QualifiedCharitableDistributionRequest {
     const amount = asPositiveUsdCents(20_000 * 100)
     return {
-      actionId: asActionId('qcd-2027'),
+      actionId: asActionId(`qcd-${YEAR}`),
       kind: 'qcd',
       year: YEAR,
       executionDate: `${YEAR}-08-01`,
@@ -132,7 +133,7 @@ describe('the named-QCD gate waits only on the retirement-plan limits (H04, H06)
       requestedAmount: amount,
       provenance: { source: 'manual' },
       donorPersonId: asPersonId('p1'),
-      allocation: { allocationId: asAllocationId('qcd-2027-allocation'), sourceAccountId: asAccountId('ira'), requestedAmount: amount },
+      allocation: { allocationId: asAllocationId(`qcd-${YEAR}-allocation`), sourceAccountId: asAccountId('ira'), requestedAmount: amount },
       charity: {
         designationId: 'charity-1',
         name: 'Public charity',
@@ -177,7 +178,7 @@ describe('the named-QCD gate waits only on the retirement-plan limits (H04, H06)
 
   it('executes it once the retirement-plan limits land, while the income-tax figures are still projected', () => {
     const result = withParameterComponents(
-      landedComponents(['irsRetirementPlanLimits'], YEAR, { 'rmd.qcdAnnualLimit': QCD_LIMIT_2027 }),
+      landedComponents(['irsRetirementPlanLimits'], YEAR, { 'rmd.qcdAnnualLimit': QCD_LIMIT_2028 }),
       () => {
         expect(packForYear(YEAR).isStandIn).toBe(true)
         return run()

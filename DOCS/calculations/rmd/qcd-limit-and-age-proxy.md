@@ -43,9 +43,9 @@ feeds: `tax-total-annual`; `magi-annual`.
 
 ## Whose publication the growth factor reads (D-2027-ROLLOVER)
 
-`limitGrowth` is 1 in a year whose QCD limit the IRS has published in its November notice of retirement-plan limits, and otherwise the inflation path from that limit's latest published year (`params/index.ts#componentScale` with the `irsRetirementPlanLimits` component). It used to read whether the whole set of published figures was out for the year. Today the QCD limit's only published year is 2026, so every figure is unchanged: 1 in 2026, and at 2.5% inflation `1.025^2` in 2028. The evidence file asserts both.
+`limitGrowth` is 1 in a year whose QCD limit the IRS has published in its November notice of retirement-plan limits, and otherwise the inflation path from that limit's latest published year (`params/index.ts#componentScale` with the `irsRetirementPlanLimits` component). It used to read whether the whole set of published figures was out for the year. The QCD limit's published years are 2026 ($111,000, Notice 2025-67) and 2027 ($114,000, [Notice 2026-66](https://www.irs.gov/pub/irs-drop/n-26-66.pdf), loaded 2026-11-30 in `params/data/year2027.ts`): the factor is 1 in 2026 and in 2027, and at 2.5% inflation `1.025^2` in 2029, measured from 2027. The evidence file asserts all three.
 
-The named arm executes a gift only in a tax year whose QCD limit is published (`actions/annualQcdTaxCharacterPostPass.ts#qcdLimitPublishedFor`), so a 2027 gift executes once the 2027 notice lands even while the 2027 brackets are still projected (`actions/qcdLimitGate.test.ts`).
+The named arm executes a gift only in a tax year whose QCD limit is published (`actions/annualQcdTaxCharacterPostPass.ts#qcdLimitPublishedFor`), so a 2027 gift executes against the published $114,000 while the 2027 brackets are still projected, and a 2028 gift is refused until the 2028 notice lands (`actions/qcdLimitGate.test.ts`).
 
 Restated 2026-09-28 by the implementer of decision D-2027-ROLLOVER (Claude Opus 5.5), from the derivation and the independent check (RetireGolden-Docs `calculations/bidirectional-validation-plan-2026-09-13/evidence/rollover-2027-derivation.md` and `rollover-2027-check.md`). It was then unreviewed (`reviewedBy: 'unreviewed'`); Grok reviewed the restated record on 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-grok-2.md`.
 

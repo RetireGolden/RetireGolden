@@ -5,10 +5,38 @@
 | 401(k)/403(b)/457 employee deferral | $24,500 |
 | Catch-up 50+ | $8,000 |
 | **Super catch-up, ages 60-63** (SECURE 2.0) | $11,250 when the employer plan permits it (replaces the 50+ amount). The planner has no plan-term input and applies it to every eligible employer account, so it can admit a contribution that an actual plan does not offer ([IRC 414(v)(1)](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section414&num=0&edition=prelim); `irc-414-v-1-plan-permitted-catch-up`, approximated / understates tax). |
-| **Roth catch-up mandate** | Prior-year FICA wages (IRC 3121(a) / W-2 Box 3 from the **sponsoring employer**) **exceed** $150,000 (Notice 2025-67) ⇒ employer-plan catch-ups must be designated Roth. Exactly $150,000 is out. Zero / omitted Box 3 (new hire, SE-only) is not subject. No Roth employer account **for that owner** ⇒ high earner’s catch-up is **$0**, not pre-tax. Super catch-up ages 60–63 ($11,250) is the same §414(v) slice. Redirected catch-up remains elective deferral of the source plan for employer match. IRC §414(v)(2)(A)(ii) limits catch-up to compensation minus other elective deferrals; §414(v)(3)(A) then keeps that slice out of §415(c) annual additions, including as a charge against match. **Prior designated Roth elective deferrals in the same contribution year** offset the remaining Roth catch-up requirement (T.D. 10033 §1.414(v)-2(b)(1)/(d)(6) Example 6: prior Roth $3,750 leaves $1,250 unmet of a $5,000 catch-up). Desired incremental requests are not historical evidence; unknown YTD history differs from known zero (`irc-414-v-2-d-6-prior-designated-roth-offset`). SEP / SIMPLE IRA and IRA catch-up are excepted. **2026** is statute + reasonable good-faith (Notice 2023-62 transition expired 2025-12-31); T.D. 10033’s regulatory applicability date of years after 2026-12-31 does **not** delay the mandate to 2027. Engine input: user-entered `priorCalendarYearFicaWages` on the employer account (`irc-414-v-7-A-high-earner-roth-catch-up-mandate`, `irc-414-v-7-A-prior-year-fica-wage-proxy`, `irc-414-v-2-A-catch-up-limited-to-compensation-excess`, `irc-414-v-3-A-catch-up-excluded-from-415c`). |
+| **Roth catch-up mandate** | Prior-year FICA wages (IRC 3121(a) / W-2 Box 3 from the **sponsoring employer**) **exceed** $150,000 (Notice 2025-67) ⇒ employer-plan catch-ups must be designated Roth. Exactly $150,000 is out. For 2027 catch-ups the threshold is $155,000, compared with 2026 wages (Notice 2026-66 calls it "the Roth catch-up wage threshold for 2026"; see the 2027 table below). Zero / omitted Box 3 (new hire, SE-only) is not subject. No Roth employer account **for that owner** ⇒ high earner’s catch-up is **$0**, not pre-tax. Super catch-up ages 60–63 ($11,250) is the same §414(v) slice. Redirected catch-up remains elective deferral of the source plan for employer match. IRC §414(v)(2)(A)(ii) limits catch-up to compensation minus other elective deferrals; §414(v)(3)(A) then keeps that slice out of §415(c) annual additions, including as a charge against match. **Prior designated Roth elective deferrals in the same contribution year** offset the remaining Roth catch-up requirement (T.D. 10033 §1.414(v)-2(b)(1)/(d)(6) Example 6: prior Roth $3,750 leaves $1,250 unmet of a $5,000 catch-up). Desired incremental requests are not historical evidence; unknown YTD history differs from known zero (`irc-414-v-2-d-6-prior-designated-roth-offset`). SEP / SIMPLE IRA and IRA catch-up are excepted. **2026** is statute + reasonable good-faith (Notice 2023-62 transition expired 2025-12-31); T.D. 10033’s regulatory applicability date of years after 2026-12-31 does **not** delay the mandate to 2027. Engine input: user-entered `priorCalendarYearFicaWages` on the employer account (`irc-414-v-7-A-high-earner-roth-catch-up-mandate`, `irc-414-v-7-A-prior-year-fica-wage-proxy`, `irc-414-v-2-A-catch-up-limited-to-compensation-excess`, `irc-414-v-3-A-catch-up-excluded-from-415c`). |
 | IRA | $7,500; catch-up 50+ $1,100. An IRA does not receive the $11,250 employer-plan super catch-up at ages 60-63 ([IRC 219](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section219&num=0&edition=prelim); `irc-219-b-5-B-ira-catch-up-excludes-employer-plan-super-catch-up`). |
 | Annual compensation limit (§401(a)(17)) | $360,000 of pay taken into account by a qualified plan; an employer match is measured on wages up to it (`irc-401-a-17-plan-compensation-cap`) |
 | HSA (self/family) | published limits by year (`params/hsaLimitYears.ts`: $4,400/$8,750 for 2026, $4,500/$9,000 for 2027, Rev. Proc. 2026-24) + $1,000 55+ catch-up |
+
+**2027 limits (loaded).** [Notice 2026-66](https://www.irs.gov/pub/irs-drop/n-26-66.pdf) (IRS news
+release [IR-2026-136](https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500),
+November 12, 2026) publishes the 2027 retirement-plan limits. The engine reads them as published for 2027
+(`params/data/year2027.ts`, the `irsRetirementPlanLimits` component's 2027 record; decision D-2027-ROLLOVER)
+rather than growing the 2026 figures at the plan's inflation, and grows 2028 and later from them until the next
+notice lands (`irs-notice-2026-66-retirement-plan-limits-2027`, `irc-408-d-8-A-annual-qcd-limit-2027`). The
+2027 income-tax brackets, Social Security figures and Medicare premiums are still projected from 2026.
+
+| Item | 2026 (Notice 2025-67) | 2027 (Notice 2026-66) |
+|------|------|------|
+| §402(g)(1) elective deferral | $24,500 | $25,500 |
+| §414(v)(2)(B)(i) catch-up, 50+ | $8,000 | $8,500 |
+| §414(v)(2)(E)(i) catch-up, attaining 60–63 in the year | $11,250 | $11,750 |
+| §414(v)(7)(A) Roth catch-up wage threshold, compared with the preceding year's FICA wages | $150,000 (2025 wages) | $155,000 (2026 wages) |
+| §415(c)(1)(A) defined contribution limit | $72,000 | $75,000 |
+| §401(a)(17) compensation limit | $360,000 | $375,000 |
+| §219(b)(5)(A) IRA; §219(b)(5)(B)(ii) IRA catch-up | $7,500; $1,100 | $7,500; $1,100 ("remains") |
+| §408(d)(8)(A) QCD exclusion | $111,000 | $114,000 |
+| QLAC premium limit, Treas. Reg. 1.401(a)(9)-6(q)(2)(ii) | $210,000 | $220,000 |
+
+Notice 2026-66 also publishes 2027 figures that no engine field holds, listed here for reference only:
+§415(b)(1)(A) $300,000; §457(e)(15) $25,500; §414(q) highly compensated employee $170,000; §416(i) key
+employee $245,000; SIMPLE §408(p) deferral $17,500 ($19,100 for certain employers) with the SIMPLE catch-ups
+unchanged at $4,000 and, for ages 60–63, $5,250; traditional IRA deduction phase-out for an active participant
+$83,000–$93,000 (single, head of household) and $133,000–$153,000 (joint), and $250,000–$260,000 where only the
+spouse is an active participant; Roth IRA phase-out $158,000–$173,000 (single, head of household) and
+$250,000–$260,000 (joint).
 
 - **MFJ IRA compensation.** For a living married-filing-jointly pair, section 219(c) lets the
   strictly lesser-earning spouse measure the limit from combined compensation reduced by the other
@@ -87,6 +115,7 @@
   [SECURE 2.0 section 103](https://www.govinfo.gov/content/pkg/PLAW-117publ328/pdf/PLAW-117publ328.pdf).
 
 Sources: [Notice 2025-67](https://www.irs.gov/pub/irs-drop/n-25-67.pdf),
+[Notice 2026-66](https://www.irs.gov/pub/irs-drop/n-26-66.pdf),
 [IRC §401](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section401&num=0&edition=prelim),
 [IRC §402](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section402&num=0&edition=prelim),
 [IRC §219](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section219&num=0&edition=prelim),

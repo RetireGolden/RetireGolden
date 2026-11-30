@@ -1,25 +1,25 @@
 ## Claim
 
-Kind: data. `params/provenance.ts#PARAMETER_PROVENANCE` is a human-maintained ordered catalog of 40 stable assumption-group IDs, labels, key-figure summaries, publishers, and URLs surfaced to users; it does not itself calculate tax or benefit amounts.
+Kind: data. `params/provenance.ts#PARAMETER_PROVENANCE` is a human-maintained ordered catalog of 41 stable assumption-group IDs, labels, key-figure summaries, publishers, and URLs surfaced to users; it does not itself calculate tax or benefit amounts.
 
 ## Justification
 
-The exact IDs are `federal-brackets`, `senior-deduction`, `capital-gains-niit`, `section-121-exclusion`, `ss-benefit-taxation`, `contribution-limits`, `hsa-2027`, `rmd-qcd`, `annuity-purchase`, `hecm-plf`, `medicare-irmaa`, `social-security`, `social-security-tax-rates`, `social-security-credits`, `cpi-u`, `ssa-life-table`, `ssa-life-table-2022`, `federal-poverty-line`, `aca-ptc`, `aca-ptc-2027`, `real-yield-curve`, `state-income-tax`, `state-enacted-in`, `state-enacted-ms`, `state-enacted-mt`, `state-enacted-ne`, `state-enacted-nc`, `state-enacted-hi`, `state-enacted-ny`, `state-enacted-ri`, `state-enacted-va`, `state-enacted-ga`, `state-enacted-de`, `state-enacted-il`, `state-enacted-me`, `state-enacted-md`, `state-enacted-or`, `state-enacted-ca`, `state-enacted-wa`, and `state-enacted-dc`. Source and retrieval dates differ by linked authority; the extract gives no single retrieval date, so this worksheet records extraction date 2026-09-14 and requires per-entry verification during refresh. Transformation is concise human summarization. Rights note: links and factual figures are attributed; linked reuse terms were not audited here.
+The exact IDs are `federal-brackets`, `senior-deduction`, `capital-gains-niit`, `section-121-exclusion`, `ss-benefit-taxation`, `contribution-limits`, `retirement-plan-limits-2027`, `hsa-2027`, `rmd-qcd`, `annuity-purchase`, `hecm-plf`, `medicare-irmaa`, `social-security`, `social-security-tax-rates`, `social-security-credits`, `cpi-u`, `ssa-life-table`, `ssa-life-table-2022`, `federal-poverty-line`, `aca-ptc`, `aca-ptc-2027`, `real-yield-curve`, `state-income-tax`, `state-enacted-in`, `state-enacted-ms`, `state-enacted-mt`, `state-enacted-ne`, `state-enacted-nc`, `state-enacted-hi`, `state-enacted-ny`, `state-enacted-ri`, `state-enacted-va`, `state-enacted-ga`, `state-enacted-de`, `state-enacted-il`, `state-enacted-me`, `state-enacted-md`, `state-enacted-or`, `state-enacted-ca`, `state-enacted-wa`, and `state-enacted-dc`. Source and retrieval dates differ by linked authority; the extract gives no single retrieval date, so this worksheet records extraction date 2026-09-14 and requires per-entry verification during refresh. Transformation is concise human summarization. Rights note: links and factual figures are attributed; linked reuse terms were not audited here.
 
 ## Inputs
 
 | Input | Value | Unit |
 |---|---:|---|
-| Catalog entries | 40 | records |
-| Stable IDs listed above | 40 | identifiers |
+| Catalog entries | 41 | records |
+| Stable IDs listed above | 41 | identifiers |
 
 ## Arithmetic
 
-Count the ordered IDs: `40`; count distinct IDs: `40`; duplicates `=40-40=0`.
+Count the ordered IDs: `41`; count distinct IDs: `41`; duplicates `=41-41=0`.
 
 ## Expected
 
-40 records and zero duplicate IDs, exact integers. This verifies catalog structure, not truth or freshness of every figure.
+41 records and zero duplicate IDs, exact integers. This verifies catalog structure, not truth or freshness of every figure.
 
 ## Wrong readings
 
@@ -28,9 +28,10 @@ Count the ordered IDs: `40`; count distinct IDs: `40`; duplicates `=40-40=0`.
 - Leaving the Social Security tax rates, credits and CPI-U under the COLA fact sheet gives 37 records and attributes the 6.2% rate to a page that does not state it.
 - Leaving out SSA's period life table gives 39 records, and the Assumptions card restates a survival-percentile planning age as a "published source" it does not name; leaving out its earlier edition gives 39 as well, and the card cites a planning age made on the 2022 table to SSA's page for the 2023 table.
 - Leaving the 2027 HSA limits inside the contribution-limits row (39 records) links them to the 2026 IRS release, which does not hold them; Rev. Proc. 2026-24 does.
+- Leaving the 2027 retirement-plan limits inside the contribution-limits row (40 records) links them to the 2026 IRS release, which does not hold them; Notice 2026-66 does.
 - One row for all enacted state figures (23 records) can link only one statute, so seventeen of the eighteen jurisdictions' sources would go unnamed.
 - Stopping at the five states of the first round (27 records) leaves Hawaii, New York, Rhode Island, Virginia, Georgia, Delaware, Illinois, Maine, Maryland, Oregon, California, Washington and the District of Columbia, whose figures the engine now reads, without a linked source.
-- Counting each state named inside the general state summary as a top-level record inflates the catalog beyond 40.
+- Counting each state named inside the general state summary as a top-level record inflates the catalog beyond 41.
 
 ## Family
 
@@ -61,3 +62,5 @@ Reviewed by: Codex (GPT-6-Sol), 2026-09-29, `DOCS/calculations/reviews/REVIEW-20
 Revision, 2026-10-08: the `state-enacted-dc` row and the District of Columbia sentence of the `state-income-tax` summary are restated on the permanent law. D.C. Law 26-189 (D.C. Act 26-418) took effect October 2, 2026, when its congressional review ended, and applies from 2025 with the text the emergency D.C. Act 26-416 had set, so neither names a pending review any longer; the `state-enacted-dc` row now links the enrolled act on the Council's Legislative Information Management System, names its publisher as D.C. Law 26-189, and says that the Office of Tax and Revenue's 2026 D-40ES, written before the act, enters the federal amounts and that its 2026 D-40 booklet is checked when published. No ID is added, removed or moved, so the catalog keeps 40 IDs and its digest (`dbdde92c...`). Revised by claude (opus 5.5); unreviewed.
 
 Reviewed by: Codex (GPT-6-Sol), 2026-10-08, the District of Columbia revision above, `DOCS/calculations/reviews/REVIEW-2026-10-08-dc-standard-deduction-codex.md` and the re-check `DOCS/calculations/reviews/REVIEW-2026-10-08-dc-standard-deduction-recheck-codex.md`.
+
+Revision, 2026-11-30: `retirement-plan-limits-2027` (after `contribution-limits`) names the 2027 retirement-plan limits that Notice 2026-66 publishes and the engine now loads, $25,500 with $8,500 at 50 and $11,750 at 60 to 63, the $155,000 Roth catch-up wage threshold on 2026 wages, the unchanged $7,500 and $1,100 IRA amounts, $75,000 of annual additions and the $375,000 compensation limit, and links the notice (https://www.irs.gov/pub/irs-drop/n-26-66.pdf). The same row carries the 2027 QCD limit ($114,000) and QLAC premium cap ($220,000) and is the source a 2027 QCD's evidence cites (`qcdLimitParameterSource`); the `rmd-qcd` and `annuity-purchase` summaries name their 2026 figures as 2026's (Notice 2025-67). The catalog has 41 IDs; the digest is the SHA-256 of the new ordered 41-ID array (`a4697350...`). Revised by claude (opus 5.5); unreviewed.

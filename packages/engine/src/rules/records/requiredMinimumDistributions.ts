@@ -1232,7 +1232,7 @@ export const requiredMinimumDistributionRecords = {
   'treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit': {
     title: 'The QLAC premium cap is a household-wide running total that moves in ten-thousand-dollar steps',
     statement:
-      'Premiums paid for a qualifying longevity annuity contract satisfy the limitation only if they do not exceed 200,000 as adjusted, reduced by every premium already paid for that contract and for any other contract intended to be a QLAC purchased under the plan or under any other plan, annuity, or account described in section 401(a), 403(a), 403(b), or 408, or under an eligible governmental plan. The cap is therefore one running total across all of the retirement accounts of an individual, not a per-contract or per-account allowance. The 200,000 amount is adjusted at the same time and in the same manner as the section 415(d) limits, from a base period of the calendar quarter beginning July 1, 2022, with any increment that is not a multiple of 10,000 rounded down, so the cap sits on a whole ten-thousand-dollar step. Notice 2025-67 confirms it remains 210,000 for 2026.',
+      'Premiums paid for a qualifying longevity annuity contract satisfy the limitation only if they do not exceed 200,000 as adjusted, reduced by every premium already paid for that contract and for any other contract intended to be a QLAC purchased under the plan or under any other plan, annuity, or account described in section 401(a), 403(a), 403(b), or 408, or under an eligible governmental plan. The cap is therefore one running total across all of the retirement accounts of an individual, not a per-contract or per-account allowance. The 200,000 amount is adjusted at the same time and in the same manner as the section 415(d) limits, from a base period of the calendar quarter beginning July 1, 2022, with any increment that is not a multiple of 10,000 rounded down, so the cap sits on a whole ten-thousand-dollar step. Notice 2025-67 confirms it remains 210,000 for 2026, and Notice 2026-66 raises it to 220,000 for 2027.',
     classification: 'settled',
     contraryReading: null,
     errorDirection: null,
@@ -1251,13 +1251,20 @@ export const requiredMinimumDistributionRecords = {
       url: 'https://www.irs.gov/pub/irs-drop/n-25-67.pdf',
       quotedText:
         'The limitation on premiums paid for a qualifying longevity annuity contract under § 1.401(a)(9)-6(q)(2)(ii) remains $210,000.',
+    }, {
+      kind: 'irsNotice',
+      citation: 'Notice 2026-66, QLAC premium limitation',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The limitation on premiums paid for a qualifying longevity annuity contract under § 1.401(a)(9)-6(q)(2)(ii) is increased from $210,000 to $220,000.',
     }],
     volatility: 'annuallyIndexed',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-08-03',
+    verifiedOn: '2026-11-30',
     implementedBy: [
       'packages/engine/src/params/data/year2026.ts',
+      'packages/engine/src/params/data/year2027.ts',
       'packages/engine/src/projection/internal/annualAnnuityPurchaseFunding.ts',
       'packages/engine/src/projection/simulate.ts',
       'packages/engine/src/decisions/generators.ts',
@@ -1265,6 +1272,7 @@ export const requiredMinimumDistributionRecords = {
     implementedByFunctions: [
       'packages/engine/src/decisions/generators.ts#annuityPurchaseGenerator',
       'packages/engine/src/params/data/year2026.ts#year2026',
+      'packages/engine/src/params/data/year2027.ts#irsRetirementPlanLimits2027',
       'packages/engine/src/projection/internal/annualAnnuityPurchaseFunding.ts#annualAnnuityPurchaseFunding',
       'packages/engine/src/projection/simulate.ts#simulatePlan',
     ],

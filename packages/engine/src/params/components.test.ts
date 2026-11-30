@@ -2,11 +2,12 @@
  * The parameter set split by publisher (decision D-2027-ROLLOVER, 2026-09-28).
  *
  * What is pinned: every figure of the pack belongs to exactly one publisher's
- * component; today every component's latest published year is 2026, so every
- * year's view is the 2026 pack itself (the same object, so nothing the engine
- * publishes for 2026 can move); a year after 2026 names exactly the components
- * it projects; and landing one agency's 2027 figures moves that agency's
- * figures alone, with its own year, while the others stay projected from 2026.
+ * component; every year through 2026 reads the 2026 pack itself (the same
+ * object, so nothing the engine publishes for 2026 can move); the IRS's 2027
+ * retirement-plan limits (Notice 2026-66) are the first landed later year, and
+ * they move those figures alone; a year after 2026 names exactly the
+ * components it projects; and landing one agency's figures moves that agency's
+ * figures alone, with its own year, while the others stay projected.
  */
 
 import { describe, expect, it } from 'vitest'
@@ -70,13 +71,22 @@ describe('the parameter set, by publisher', () => {
     expect(projectedParameterComponents(2026)).toEqual([])
   })
 
-  it('names what 2027 projects: every figure an agency has not yet published for it', () => {
+  it('names what 2027 projects: every figure RetireGolden has not yet loaded for it', () => {
     expect(projectedParameterComponents(2027)).toEqual([
       'irsIncomeTax',
-      'irsRetirementPlanLimits',
       'ssaProgram',
       'cmsMedicare',
     ])
+    // The retirement-plan limits for 2027 are loaded (Notice 2026-66,
+    // data/year2027.ts), so they are projected only from 2028, from 2027's.
+    expect(parameterComponentForYear('irsRetirementPlanLimits', 2027)).toEqual({
+      key: 'irsRetirementPlanLimits',
+      baseYear: 2027,
+      standIn: false,
+      source: 'Notice 2026-66',
+    })
+    expect(parameterComponentForYear('irsRetirementPlanLimits', 2028)).toMatchObject({ baseYear: 2027, standIn: true })
+    expect(projectedParameterComponents(2028)).toContain('irsRetirementPlanLimits')
     // The HSA limits for 2027 are loaded (Rev. Proc. 2026-24, hsaLimitYears.ts),
     // so they are projected only from 2028, from 2027's.
     expect(parameterComponentForYear('irsHsaLimits', 2027)).toMatchObject({ baseYear: 2027, standIn: false })
@@ -93,14 +103,35 @@ describe('the parameter set, by publisher', () => {
     expect(parameterComponentForYear('irsIncomeTax', 2020)).toMatchObject({ baseYear: 2026, standIn: true })
   })
 
-  it('is the 2026 pack itself for every year today, so no published figure moves', () => {
-    for (const year of [2020, 2026, 2027, 2030, 2060]) {
+  it('is the 2026 pack itself through 2026, so no published 2026 figure moves', () => {
+    for (const year of [2020, 2026]) {
       expect(composeParameterPack(year2026, parameterComponentsForYear(year))).toBe(year2026)
       expect(packForYear(year).pack).toBe(year2026)
       expect(packForYear(year).components.irsIncomeTax.baseYear).toBe(2026)
     }
     expect(packForYear(2026).isStandIn).toBe(false)
     expect(packForYear(2027).isStandIn).toBe(true)
+  })
+
+  it('from 2027 moves only the retirement-plan limits, to Notice 2026-66’s figures', () => {
+    const limitFields = PARAMETER_COMPONENTS.irsRetirementPlanLimits.fields
+    for (const year of [2027, 2030, 2060]) {
+      const pack = packForYear(year).pack
+      expect(pack.year).toBe(2026)
+      expect(packForYear(year).components.irsIncomeTax.baseYear).toBe(2026)
+      expect(packForYear(year).components.irsRetirementPlanLimits.baseYear).toBe(2027)
+      for (const path of leafPaths(year2026)) {
+        if (path === 'year' || limitFields.includes(path)) continue
+        expect(packFieldValue(pack, path), `${year}: ${path}`).toBe(packFieldValue(year2026, path))
+      }
+      // The values the notice published are year2027.test.ts's to pin; here,
+      // only that they replaced the 2026 ones.
+      expect(pack.contributionLimits.employee401k).not.toBe(year2026.contributionLimits.employee401k)
+      // Every figure the publisher does not own is the base pack's own object.
+      expect(pack.federalTax).toBe(year2026.federalTax)
+      expect(pack.medicare).toBe(year2026.medicare)
+      expect(pack.socialSecurity).toBe(year2026.socialSecurity)
+    }
   })
 })
 
@@ -131,7 +162,9 @@ describe('landing one agency’s year', () => {
     expect(pack.socialSecurity).toEqual(ssa2027)
     expect(pack.federalTax).toBe(year2026.federalTax)
     expect(pack.medicare).toBe(year2026.medicare)
-    expect(pack.contributionLimits).toBe(year2026.contributionLimits)
+    // The retirement-plan limits are Notice 2026-66's own 2027 figures, read
+    // as they would be without the illustrative SSA landing.
+    expect(pack.contributionLimits).toEqual(packForYear(2027).pack.contributionLimits)
     expect(lookups.ssaProgram).toMatchObject({ baseYear: 2027, standIn: false })
     expect(lookups.irsIncomeTax).toMatchObject({ baseYear: 2026, standIn: true })
     expect(projectedParameterComponents(2027, withSsa2027)).not.toContain('ssaProgram')
@@ -151,12 +184,12 @@ describe('landing one agency’s year', () => {
         ...PARAMETER_COMPONENTS.irsRetirementPlanLimits,
         years: [
           ...PARAMETER_COMPONENTS.irsRetirementPlanLimits.years,
-          { year: 2027, source: 'illustrative', values: { 'rmd.qcdAnnualLimit': 115_000 } },
+          { year: 2028, source: 'illustrative', values: { 'rmd.qcdAnnualLimit': 115_000 } },
         ],
       },
     }
-    expect(() => composeParameterPack(year2026, parameterComponentsForYear(2027, partial), partial)).toThrow(
-      /irsRetirementPlanLimits 2027 is missing contributionLimits\.employee401k/,
+    expect(() => composeParameterPack(year2026, parameterComponentsForYear(2028, partial), partial)).toThrow(
+      /irsRetirementPlanLimits 2028 is missing contributionLimits\.employee401k/,
     )
   })
 

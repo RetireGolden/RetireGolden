@@ -208,10 +208,36 @@ export const charitableDistributionRecords = {
     volatility: 'annuallyIndexed',
     effectiveFrom: 2026,
     effectiveThrough: 2026,
-    verifiedOn: '2026-08-02',
+    verifiedOn: '2026-11-30',
     implementedBy: ['packages/engine/src/params/data/year2026.ts'],
     implementedByFunctions: [
       'packages/engine/src/params/data/year2026.ts#year2026',
+    ],
+  },
+
+  'irc-408-d-8-A-annual-qcd-limit-2027': {
+    title: 'Annual QCD exclusion limit for 2027',
+    statement:
+      'The aggregate amount of qualified charitable distributions excludable from gross income is $114,000 per taxpayer for 2027, as Notice 2026-66 publishes it. A named QCD in 2027 is therefore measured against a sourced limit and is no longer refused as a year past the published figures (irc-408-d-8-A-named-qcd-limit-after-the-pack-year); the refusal now begins with 2028.',
+    classification: 'settled',
+    contraryReading: null,
+    errorDirection: null,
+    conventionRationale: null,
+    jurisdiction: 'federal',
+    authority: [{
+      kind: 'irsNotice',
+      citation: 'IRS Notice 2026-66',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The aggregate amount of qualified charitable distributions that are not includible in gross income under section 408(d)(8)(A) is increased from $111,000 to $114,000.',
+    }],
+    volatility: 'annuallyIndexed',
+    effectiveFrom: 2027,
+    effectiveThrough: 2027,
+    verifiedOn: '2026-11-30',
+    implementedBy: ['packages/engine/src/params/data/year2027.ts'],
+    implementedByFunctions: [
+      'packages/engine/src/params/data/year2027.ts#irsRetirementPlanLimits2027',
     ],
   },
 
