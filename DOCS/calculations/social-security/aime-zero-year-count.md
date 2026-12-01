@@ -52,11 +52,11 @@ Derived by: claude (opus 5.5), 2026-09-27, B2-P1 slice 4 derivation, worksheet `
 
 Reviewed by: Codex (GPT-6-Sol), 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-codex-1-social-security.md`.
 
-2027 annual update: SSA91 FR67380 publishes2025 AWI72,800.33,
+2027 annual update: SSA 91 FR 67380 publishes 2025 AWI 72,800.33,
 https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf.
 Cap each historical year at its own SSA contribution base first (notably
-1988–1993 earnings above their then-lower caps). Using this latest index for the future2026 indexing-year stand-in and flooring
-each indexed year to dollars, the largest35 annual amounts sum3,277,637 (A),
-4,389,994 (B), and347,200 (C). Divide each by420 and floor to get7,803,
+1988–1993 earnings above their then-lower caps). Using this latest index for the future 2026 indexing-year stand-in and flooring
+each indexed year to dollars, the largest 35 annual amounts sum 3,277,637 (A),
+4,389,994 (B), and 347,200 (C). Divide each by 420 and floor to get 7,803,
 10,452,826. These were recomputed with independent decimal arithmetic on
-SSA table rows; zero-year counts5/0/30 and computation length35 are unchanged.
+SSA table rows; zero-year counts 5/0/30 and computation length 35 are unchanged.

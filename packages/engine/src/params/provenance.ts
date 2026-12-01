@@ -182,9 +182,9 @@ export const PARAMETER_PROVENANCE: ParameterSource[] = [
   {
     id: 'social-security-credits',
     label: 'Social Security credits (quarters of coverage)',
-    figures: 'One credit per $1,890 of covered earnings in 2026, at most four a year; each year\'s amount from 1978.',
+    figures: 'One credit per $1,970 of covered earnings in 2027, at most four a year; each year\'s amount from 1978.',
     publisher: 'SSA Office of the Chief Actuary',
-    url: 'https://www.ssa.gov/oact/cola/QC.html',
+    url: 'https://www.federalregister.gov/documents/full_text/html/2026/10/26/2026-21796.html',
   },
   {
     id: 'cpi-u',

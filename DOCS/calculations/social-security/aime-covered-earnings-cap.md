@@ -61,8 +61,8 @@ Case A, its before-figures and the fix are from the B2-P1 slice 4 derivation (pr
 
 Reviewed by: Codex (GPT-6-Sol), 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-codex-1-social-security.md`.
 
-2027 annual update: SSA91 FR67380 publishes the2027 contribution/benefit
-base$192,300 (https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf).
-The wage-base series now includes2027; a later unpublished year such as2030
-uses192,300 as its disclosed stand-in. Historical worksheet cases A/B and
-their1951 computation-window bounds remain unchanged.
+2027 annual update: SSA 91 FR 67380 publishes the 2027 contribution/benefit
+base $192,300 (https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf).
+The wage-base series now includes 2027; a later unpublished year such as 2030
+uses 192,300 as its disclosed stand-in. Historical worksheet cases A/B and
+their 1951 computation-window bounds remain unchanged.

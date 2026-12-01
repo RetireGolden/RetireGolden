@@ -150,7 +150,7 @@ export function AssumptionsSection() {
           />
           <SelectField
             label="Social Security COLA"
-            hint="Applies to all projection years, including announced COLAs. At 2.5% inflation, Match inflation uses 2.5% for 2027 rather than SSA’s published 3.6%."
+            hint="The first year uses start-year dollars with no COLA growth factor. Later years follow this setting, including announced COLAs; published increases index an earnings-derived PIA before the projection."
             help="How the annual cost-of-living adjustment is modeled: matched to general inflation, or set at a fixed rate."
             learn={LEARN.ssCola}
             value={a.ssCola.mode}

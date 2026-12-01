@@ -15,6 +15,28 @@ import type { TaxRuleRecord } from '../taxRuleRegistry.js'
 // union-typed fields (classification, kind, volatility) stay literal for
 // describeRule's conditional typing, while the prose strings widen to `string`.
 export const socialSecurityRecords = {
+  'ssa-91-fr-67380-quarter-of-coverage-2027': {
+    title: 'The published 2027 quarter-of-coverage amount is $1,970',
+    statement: 'For calendar year 2027, one quarter of coverage requires $1,970 of covered earnings. SSA publishes the rounded determination as $1,970, replacing the 2026 $1,890 amount. The credit estimator reads the amount for the earnings year; $7,560 in 2027 earns three credits, not four, leaving a worker with 36 prior credits at 39 rather than 40.',
+    classification: 'settled',
+    contraryReading: null,
+    errorDirection: null,
+    conventionRationale: 'The published determination is used directly, not re-estimated from the wage index. The existing estimate aggregates rows by year, caps each year at four, and lets an entered count override the history; its broader counting limits remain in covered-work-credit-estimate.',
+    jurisdiction: 'federal',
+    authority: [{
+      kind: 'agencyGuidance',
+      citation: 'SSA 91 FR 67384, Quarter of Coverage Amount',
+      url: 'https://www.federalregister.gov/documents/full_text/html/2026/10/26/2026-21796.html',
+      quotedText: "The earnings required for a quarter of coverage in 2027 is $1,970. A quarter of coverage is the basic unit for determining if a worker is insured under the Social Security program. For years before 1978, we generally credited an individual with (1) a quarter of coverage for each quarter in which they were paid wages of $50 or more or (2) four quarters of coverage for every tax year in which they earned $400 or more of self-employment income. Beginning in 1978, employers generally report wages annually instead of quarterly. With the change to yearly reporting, section 352(b) of the Social Security Amendments of 1977 amended section 213(d) of the Act to provide that a quarter of coverage would be credited for each $250 of an individual's total wages and self-employment income for calendar year 1978 up to a maximum of four quarters of coverage for the year. The amendment also provided a formula for years after 1978. ... Multiplying the 1978 quarter of coverage amount ($250) by the ratio of the national average wage index for 2025 ($72,800.33) to that for 1976 ($9,226.48) produces $1,972.59. We then round this amount to $1,970. Because $1,970 exceeds the current amount of $1,890, the quarter of coverage amount is $1,970 for 2027.",
+    }],
+    volatility: 'annuallyIndexed',
+    effectiveFrom: 2027,
+    effectiveThrough: 2027,
+    verifiedOn: '2026-12-01',
+    implementedBy: ['packages/engine/src/socialSecurity/ssaWageData.ts', 'packages/engine/src/socialSecurity/analysis/credits.ts'],
+    implementedByFunctions: ['packages/engine/src/socialSecurity/ssaWageData.ts#QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR', 'packages/engine/src/socialSecurity/ssaWageData.ts#quarterOfCoverageAmountForYearOrLatest', 'packages/engine/src/socialSecurity/analysis/credits.ts#creditsForYear', 'packages/engine/src/socialSecurity/analysis/credits.ts#estimateCredits'],
+  },
+
   'ssa-91-fr-67380-program-parameters-2027': {
     title: "Published 2027 Social Security parameters",
     statement: "SSA 91 FR 67380 (https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf) publishes a 3.6% increase effective December 2026 (January 2027 payments), $192,300 wage base, annual earnings-test exemptions $25,560/$67,920, and non-blind SGA $1,770/month. PIA bend points: $1,340/$8,077; family maximum bend points: $1,712/$2,471/$3,223. The 2025 AWI is $72,800.33. The COLA series keys the increase by its December effective year (2026). Projection benefits retain the selected plan COLA setting in every year, including announced years; published COLAs index pre-projection PIA only. The start-year factor remains one, since inputs are in start-year dollars.",

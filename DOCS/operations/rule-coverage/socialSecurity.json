@@ -1812,6 +1812,78 @@
       ]
     },
     {
+      "id": "ssa-91-fr-67380-quarter-of-coverage-2027",
+      "title": "The published 2027 quarter-of-coverage amount is $1,970",
+      "classification": "settled",
+      "errorDirection": null,
+      "approximation": null,
+      "conventionRationale": "The published determination is used directly, not re-estimated from the wage index. The existing estimate aggregates rows by year, caps each year at four, and lets an entered count override the history; its broader counting limits remain in covered-work-credit-estimate.",
+      "contraryReading": null,
+      "jurisdiction": "federal",
+      "volatility": "annuallyIndexed",
+      "effectiveFrom": 2027,
+      "effectiveThrough": 2027,
+      "verifiedOn": "2026-12-01",
+      "dueOn": "2027-03-31",
+      "implementedBy": [
+        "packages/engine/src/socialSecurity/analysis/credits.ts",
+        "packages/engine/src/socialSecurity/ssaWageData.ts"
+      ],
+      "implementations": [
+        {
+          "path": "packages/engine/src/socialSecurity/analysis/credits.ts",
+          "functions": [
+            {
+              "name": "creditsForYear",
+              "line": 33
+            },
+            {
+              "name": "estimateCredits",
+              "line": 44
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/socialSecurity/ssaWageData.ts",
+          "functions": [
+            {
+              "name": "QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR",
+              "line": 371
+            },
+            {
+              "name": "quarterOfCoverageAmountForYearOrLatest",
+              "line": 514
+            }
+          ]
+        }
+      ],
+      "fixtureFiles": [
+        "packages/engine/src/socialSecurity/analysis/credits.test.ts"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/engine/src/socialSecurity/analysis/credits.test.ts",
+          "line": 34,
+          "note": null,
+          "tests": [
+            {
+              "title": "keeps 36 prior credits plus $7,560 in 2027 below the 40-credit threshold",
+              "line": 38
+            }
+          ]
+        }
+      ],
+      "refusalFixtureFiles": [],
+      "refusalFixtures": [],
+      "authorities": [
+        {
+          "kind": "agencyGuidance",
+          "citation": "SSA 91 FR 67384, Quarter of Coverage Amount",
+          "url": "https://www.federalregister.gov/documents/full_text/html/2026/10/26/2026-21796.html"
+        }
+      ]
+    },
+    {
       "id": "ssa-table-4c6-period-life-table-vintage",
       "title": "The longevity tables are SSA's 2023 period life table (2026 Trustees Report)",
       "classification": "settled",

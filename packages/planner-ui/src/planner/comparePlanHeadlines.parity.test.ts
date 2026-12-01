@@ -173,8 +173,9 @@ describe('comparePlanHeadlines on every ordered pair of the example library', ()
     const b = sides.find((s) => s.id === 'hsa-stealth-retirement')!
     const headline = compared(a, b)
     expect(headline.endYear).toEqual({ baseline: 2059, proposal: 2076, delta: 17 })
-    // The worksheet measured +$330k; the published 2027 HSA limit lowers
-    // hsa-stealth-retirement's nominal estate by $240, and it now rounds to +$342k.
+    // The worksheet measured +$330k; the HSA-only refresh lowered the
+    // proposal's nominal estate by $240 and rounded the gap to +$329k.
+    // The December 2026 IRS/SSA/CMS parameter refresh now gives +$342k.
     expect(formatDelta(b.view.summary.endingAfterTaxEstate - a.view.summary.endingAfterTaxEstate, 'money')).toBe('+$342k')
     expect(formatDelta(headline.endingAfterTaxEstate.delta, 'money')).toBe('−$466k')
   })

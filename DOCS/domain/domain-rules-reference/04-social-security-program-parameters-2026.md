@@ -41,7 +41,8 @@ SSA 91 FR 67380 (https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-2179
 publishes a 3.6% increase effective December 2026 (January 2027 payments),
 $192,300 wage base, annual earnings-test exemptions $25,560/$67,920, and
 non-blind SGA $1,770/month. PIA bend points: $1,340/$8,077; family maximum
-bend points: $1,712/$2,471/$3,223. The 2025 AWI is $72,800.33.
+bend points: $1,712/$2,471/$3,223. The 2025 AWI is $72,800.33. The 2027 quarter-of-coverage amount is
+$1,970 per [91 FR 67384, Quarter of Coverage Amount](https://www.federalregister.gov/documents/full_text/html/2026/10/26/2026-21796.html#h-35).
 The COLA series keys the increase by its December effective year (2026).
 
 Projection benefits retain the selected COLA mode, including announced years.

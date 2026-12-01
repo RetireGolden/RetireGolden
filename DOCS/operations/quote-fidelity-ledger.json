@@ -1,12 +1,12 @@
 {
   "generatedAt": "2026-09-23T22:50:50.754Z",
-  "recordCount": 613,
-  "urlCount": 536,
+  "recordCount": 614,
+  "urlCount": 537,
   "fetched": 0,
   "cached": 433,
-  "entryCount": 1934,
+  "entryCount": 1935,
   "counts": {
-    "ELISION-EXACT": 153,
+    "ELISION-EXACT": 154,
     "ELISION-PUNCTUATION": 1,
     "EXACT": 1257,
     "PDF-NOT-VERIFIABLE": 1,
@@ -19424,6 +19424,16 @@
       "quoteSha256": "e21acc4165f8c800",
       "verdict": "EXACT",
       "detail": "literal substring of the source",
+      "diagnosis": null
+    },
+    {
+      "id": "ssa-91-fr-67380-quarter-of-coverage-2027",
+      "citation": "SSA 91 FR 67384, Quarter of Coverage Amount",
+      "host": "www.federalregister.gov",
+      "url": "https://www.federalregister.gov/documents/full_text/html/2026/10/26/2026-21796.html",
+      "quoteSha256": "4631d59d8937dffa",
+      "verdict": "ELISION-EXACT",
+      "detail": "2 elision segments, every one a literal substring",
       "diagnosis": null
     }
   ],

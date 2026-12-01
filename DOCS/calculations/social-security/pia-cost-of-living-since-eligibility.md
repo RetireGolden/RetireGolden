@@ -26,11 +26,11 @@ Case A. Eligible 2022, first year 2026, so the December 2022 to 2025 increases a
 
 Case B. Eight increases, 2018 to 2025: 2,623.30, 2,665.20, 2,699.80, 2,859.00, 3,107.70, 3,207.10, 3,287.20, **3,379.20**.
 
-Case C. The first year is2028, requiring December2026 and2027 increases.
-SSA91 FR67380 publishes2026 at3.6%: floorDime(3,364.40×1.036)=3,485.50.
-Only2027 is unannounced and uses the fixed2% assumption:
-floorDime(3,485.50×1.02)=**3,555.20**. The2028 annual benefit is
-3,555.20×12=**$42,662.40**; the projection warns for assumed2027 COLA.
+Case C. The first year is 2028, requiring December 2026 and 2027 increases.
+SSA 91 FR 67380 publishes 2026 at 3.6%: floorDime(3,364.40×1.036)=3,485.50.
+Only 2027 is unannounced and uses the fixed 2% assumption:
+floorDime(3,485.50×1.02)=**3,555.20**. The 2028 annual benefit is
+3,555.20×12=**$42,662.40**; the projection warns for assumed 2027 COLA.
 
 ## Expected
 
@@ -65,8 +65,8 @@ Revision 2026-09-27 (B2-P1 slice 4): the planner no longer resolves the PIA itse
 
 Reviewed by: Codex (GPT-6-Sol), 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-codex-1-social-security.md`.
 
-Revision for SSA 91 FR 67380 (2026-10-26): December2026 COLA is now
-published at3.6% (https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf).
-Case C replaces its assumed2026 increase: floorDime(3,364.40×1.036)=3,485.50;
-then the unannounced2027 increase uses2%: floorDime(3,485.50×1.02)=3,555.20;
-2028 annual benefit3,555.20×12=$42,662.40. Only2027 is a stand-in COLA year.
+Revision for SSA 91 FR 67380 (2026-10-26): December 2026 COLA is now
+published at 3.6% (https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf).
+Case C replaces its assumed 2026 increase: floorDime(3,364.40×1.036)=3,485.50;
+then the unannounced 2027 increase uses 2%: floorDime(3,485.50×1.02)=3,555.20;
+2028 annual benefit 3,555.20×12=$42,662.40. Only 2027 is a stand-in COLA year.

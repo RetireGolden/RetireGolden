@@ -239,7 +239,7 @@
       ],
       "feeds": [],
       "purpose": "Estimate the Social Security credits an earnings history earns, against the 40 a retirement benefit generally needs.",
-      "statement": "socialSecurity/analysis/credits.ts#estimateCredits returns the entered credit count when there is one; otherwise it adds the history's rows by calendar year and sums #creditsForYear: from 1978, min(4, floor(earnings / that year's quarter-of-coverage amount)) with SSA's amounts (socialSecurity/ssaWageData.ts#QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR, $250 in 1978 to $1,890 in 2026, the latest for a later year); before 1978, min(4, floor(earnings / 50)); nothing before 1937; capped at 40 in total. Eligible means at least 40. Units: credits. Rounding: floor for each year.",
+      "statement": "socialSecurity/analysis/credits.ts#estimateCredits returns the entered credit count when there is one; otherwise it adds the history's rows by calendar year and sums #creditsForYear: from 1978, min(4, floor(earnings / that year's quarter-of-coverage amount)) with SSA's amounts (socialSecurity/ssaWageData.ts#QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR, $250 in 1978 to $1,970 in 2027, the latest for a later year); before 1978, min(4, floor(earnings / 50)); nothing before 1937; capped at 40 in total. Eligible means at least 40. Units: credits. Rounding: floor for each year.",
       "formula": {
         "expression": "credits = min(40, sum_y min(4, floor(E(y) / QC(y)))), QC(y) = SSA amount from 1978, 50 before, no credit before 1937",
         "variables": [
@@ -253,7 +253,7 @@
             "symbol": "QC(y)",
             "meaning": "Earnings that earn one quarter of coverage in year y",
             "unit": "usd",
-            "domain": "50 before 1978; 250 to 1,890 from 1978"
+            "domain": "50 before 1978; 250 to 1,970 from 1978"
           }
         ],
         "timing": "once per earnings history",
@@ -263,7 +263,7 @@
         "Years before 1978 were credited by calendar quarter with $50 of wages in the quarter, which an annual amount cannot show; the estimate counts the most such a year could earn, one per $50 up to four",
         "The $100 self-employment rule before 1978 is not applied separately",
         "Not an insured-status determination: no quarter assignment, and no disability or survivor rules; the warning invites the user to enter the count",
-        "A year after 2026 uses the 2026 amount until SSA publishes its own"
+        "A year after 2027 uses the published 2027 amount until a later determination is loaded"
       ],
       "worksheet": "DOCS/calculations/social-security/covered-work-credit-estimate.md",
       "mutation": "DOCS/calculations/social-security/covered-work-credit-estimate.mutation.md",

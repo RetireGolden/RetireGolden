@@ -76,7 +76,7 @@ describe('refine to the month: older first, repeated to the fixed point (review 
       // The months priced (the refinement's own runs, after the decision
       // context prices the plan as entered): the first moves Jordan's claim,
       // the older person's. A combination already priced is not priced
-      // again: 13 + 35 in pass one (Jordan settling at 69y3m, then Taylor at
+      // again: 13 + 35 in pass one (Jordan settling at 69y2m, then Taylor at
       // 66y0m), 12 + 34 in pass two (Jordan moving to 69y5m), and nothing in
       // the third, confirming pass, whose every combination pass two priced.
       expect(simulated.runs[0]).toBe('70y0m / 67y0m')

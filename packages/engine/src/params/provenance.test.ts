@@ -656,7 +656,7 @@ function socialSecurityTaxRateClauses(): FigureClause[] {
 
 function socialSecurityCreditClauses(): FigureClause[] {
   return [
-    { label: 'quarter-of-coverage amount', clause: `One credit per ${usd(QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR[2026]!)} of covered earnings in 2026` },
+    { label: 'quarter-of-coverage amount', clause: `One credit per ${usd(QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR[2027]!)} of covered earnings in 2027` },
     { label: 'first year of the table', clause: `each year's amount from ${FIRST_QUARTER_OF_COVERAGE_AMOUNT_YEAR}` },
   ]
 }

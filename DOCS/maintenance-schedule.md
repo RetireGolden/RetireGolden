@@ -14,6 +14,8 @@ fall for the next tax year) and an **event-driven watch-list** (legislation that
 The 2027 IRS income-tax component (Rev. Proc. 2026-35), SSA component
 (91 FR 67380), and CMS component (91 FR 74570 and the 2027 fact sheet) are
 loaded alongside the previously loaded retirement-plan and HSA limits.
+The 2027 SSA quarter-of-coverage amount ($1,970, 91 FR 67384) is also loaded
+and registered; earnings-history credit estimates use that year’s amount.
 The CMS record also carries the CY 2027 Rate Announcement's $2,400 Part D
 out-of-pocket threshold. 2028 remains projected from each publisher's 2027
 record. HUD HECM remains at its published 2026 amount; revisit when HUD

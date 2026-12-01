@@ -102,4 +102,4 @@ Case E and the Claim's second paragraph are new with decision D-SS-ANALYSIS-EARN
 Reviewed by: Codex (GPT-6-Sol), 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-codex-6-after-769.md`.
 
 
-2027 parameter landing fixture basis: The earnings-test case E explicitly freezes the SSA component at its2026 published vintage; its later-year zero-inflation values isolate the crossing/crediting formula. It is a fixed-parameter worksheet, not a claim about current2027 exemptions. Production2027 exemption behavior has separate federal-parameter tests.
+2027 parameter landing fixture basis: The earnings-test case E explicitly freezes the SSA component at its 2026 published vintage; its later-year zero-inflation values isolate the crossing/crediting formula. It is a fixed-parameter worksheet, not a claim about current 2027 exemptions. Production 2027 exemption behavior has separate federal-parameter tests.

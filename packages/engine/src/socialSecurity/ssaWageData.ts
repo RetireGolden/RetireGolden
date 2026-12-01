@@ -361,7 +361,7 @@ export const COLA_PCT_BY_YEAR: Readonly<Record<number, number>> = {
 
 /**
  * The earnings that earn one quarter of coverage (one "credit"), dollars, for
- * each year from 1978, when the annual reporting rule began, through 2026:
+ * each year from 1978, when the annual reporting rule began, through 2027:
  * SSA's "Quarter of Coverage" table (ssa.gov/oact/cola/QC.html). 42 U.S.C.
  * 413(a)(2)(A)(ii) credits each portion of a year's covered earnings equal to
  * that year's amount, and 20 CFR 404.143(a) allows at most four a year; 413(d)
@@ -418,6 +418,8 @@ export const QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR: Readonly<Record<number, number>
   2024: 1730,
   2025: 1810,
   2026: 1890,
+  // SSA 91 FR 67384, Quarter of Coverage Amount (calendar year 2027).
+  2027: 1970,
 } as const
 
 /** The first year with an annual quarter-of-coverage amount; earlier years were credited by calendar quarter. */

@@ -127,8 +127,9 @@ describe('SpendingSolverPage statements', () => {
     await renderSolved(stampedExample('early-retiree-aca'))
 
     // 2027 is priced on its published credit figures (decision
-    // D-ACA-2027-TABLE), which moves the answer from $45,313 to $45,625 and
-    // leaves 2028 as the one unpriced year.
+    // D-ACA-2027-TABLE), which historically moved the answer from $45,313
+    // to $45,625. The December 2026 federal-parameter refresh gives $45,900;
+    // 2028 remains the one unpriced coverage year.
     expect(heroHeading().textContent).toContain('$45,900')
     const note = container.querySelector('[data-testid="aca-gross-premium-note"]')
     expect(note?.textContent).toBe(

@@ -258,3 +258,9 @@ returned HTTP 404 and remain `UNFETCHABLE`; no prior successful verdict was
 carried forward for those attempted retrievals. Unrelated ledger rows and the
 original full-run timestamp retain their historical observations, following
 the scoped-update convention used for the 2027 retirement-plan landing.
+
+2026-12-01 credit follow-up: the published 2027 quarter-of-coverage
+determination was fetched from the Federal Register full-text endpoint and
+registered under `ssa-91-fr-67380-quarter-of-coverage-2027`. Its two declared
+quotation segments verify as `ELISION-EXACT`. The historical SSA table capture
+through 2026 is unchanged; the new annual row has this separate authority.

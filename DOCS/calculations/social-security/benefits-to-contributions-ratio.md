@@ -40,15 +40,15 @@ Case P: a person born 1981-06-15 (45 in 2026) on the average of SSA's male and f
 
 **Z.** Nothing paid in: no ratio (and no PIA from the history, so the page shows no row).
 
-**P.** The projection fills2026–2042 (ages45–61) with$60,000, making40
-annual earnings rows. The new2025 AWI$72,800.33 and2027 bendpoints from
-SSA91 FR67380 replace the previous stand-ins. Floor each indexed year to
-a dollar; the largest35 sum$2,858,432, so AIME=floor(2,858,432/420)=6,805.
+**P.** The projection fills 2026–2042 (ages 45–61) with $60,000, making 40
+annual earnings rows. The new 2025 AWI $72,800.33 and 2027 bendpoints from
+SSA 91 FR 67380 replace the previous stand-ins. Floor each indexed year to
+a dollar; the largest 35 sum $2,858,432, so AIME=floor(2,858,432/420)=6,805.
 PIA=.9×1,340+.32×(6,805−1,340)=$2,954.80. The benefit is linear in PIA,
 so its independent survival-weighted PV is the prior worksheet's
 286,306.75701132737×2954.8/2859.4=$295,858.9933612192. Paid-in remains
-116,507.46237712375+63,240=$179,747.46237712375 (each$60,000 earnings row
-is below every applicable wage cap); ratio1.6459703488914057.
+116,507.46237712375+63,240=$179,747.46237712375 (each $60,000 earnings row
+is below every applicable wage cap); ratio 1.6459703488914057.
 
 ## Expected
 
@@ -110,11 +110,11 @@ Revision 2026-09-27 (D-LIFE-TABLE-2023): the survival-weighted values restated o
 
 Reviewed by: Codex (GPT-6-Sol), 2026-09-30, targeted re-check after the fix, `DOCS/calculations/reviews/REVIEW-2026-09-30-recheck-codex.md`.
 
-2027 publication update, SSA91 FR67380: the projected career now uses2025
-AWI72,800.33 and2027 PIA bendpoints1,340/8,077. Index each year through
-2041 to that AWI, floor each to dollars, take the largest35 and divide420:
-AIME6,805. PIA=.9×1,340+.32×(6,805−1,340)=$2,954.80. No post-eligibility
-COLA is needed before2026. PV is linear in PIA: the prior independent survival
-sum286,306.75701132737×2954.8/2859.4=295,858.9933612192.
-Paid-in179,747.46237712375 is unchanged (all60,000 earnings below all caps);
-ratio1.6459703488914057. Source https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf.
+2027 publication update, SSA 91 FR 67380: the projected career now uses 2025
+AWI 72,800.33 and 2027 PIA bendpoints 1,340/8,077. Index each year through
+2041 to that AWI, floor each to dollars, take the largest 35 and divide 420:
+AIME 6,805. PIA=.9×1,340+.32×(6,805−1,340)=$2,954.80. No post-eligibility
+COLA is needed before 2026. PV is linear in PIA: the prior independent survival
+sum 286,306.75701132737×2954.8/2859.4=295,858.9933612192.
+Paid-in 179,747.46237712375 is unchanged (all 60,000 earnings below all caps);
+ratio 1.6459703488914057. Source https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf.

@@ -1,6 +1,6 @@
 ## Claim
 
-Kind: formula. `socialSecurity/analysis/credits.ts#estimateCredits` estimates the covered-work credits (quarters of coverage) an earnings history earns, at most 40, for the Social Security step's eligibility note. An entered credit count wins. Otherwise the history's rows are added by calendar year and each year earns `#creditsForYear`: from 1978, min(4, floor(earnings / that year's quarter-of-coverage amount)), with SSA's amounts (`socialSecurity/ssaWageData.ts#QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR`, 1978 to 2026, the latest for a later year); before 1978, min(4, floor(earnings / 50)), the most a year could have earned; nothing before 1937. Eligible means at least 40.
+Kind: formula. `socialSecurity/analysis/credits.ts#estimateCredits` estimates the covered-work credits (quarters of coverage) an earnings history earns, at most 40, for the Social Security step's eligibility note. An entered credit count wins. Otherwise the history's rows are added by calendar year and each year earns `#creditsForYear`: from 1978, min(4, floor(earnings / that year's quarter-of-coverage amount)), with SSA's amounts (`socialSecurity/ssaWageData.ts#QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR`, 1978 to 2027, the latest for a later year); before 1978, min(4, floor(earnings / 50)), the most a year could have earned; nothing before 1937. Eligible means at least 40.
 
 New 2026-09-27 (B2-P1 slice 4, owner decision R10). R10 kept the single 2025 amount, $1,810, for every year "until a per-year table is added"; the derivation found the table in hand from SSA and the 2025 amount already stale for 2026, and the independent check agreed to add it now, with years before 1978 counted at the upper bound. Until then planner-ui's `socialSecurity/explain.ts#estimateCredits` divided every row by 1,810, capped each row (not each year) at four, and credited years before 1937.
 
@@ -11,6 +11,13 @@ New 2026-09-27 (B2-P1 slice 4, owner decision R10). R10 kept the single 2025 amo
 - SSA, "Quarter of Coverage" (ssa.gov/oact/cola/QC.html; the derivation's copy is the Internet Archive capture of 2026-09-22): "The amount of earnings required for a quarter of coverage (QC) in 2026 is $1,890", with the series from 1978. The series table, cut byte for byte from that capture, is committed as `sources/ssa-quarter-of-coverage.table.html` (URL, digests and byte range in `sources/manifest.json`), and the evidence test compares every year of `QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR` with it. The independent check read the live page and confirmed the 2026 amount and the series.
 - An annual history cannot say which calendar quarter the wages before 1978 fell in, so the count for those years is an upper bound, one per $50 up to four; a lower bound would raise false "not eligible" warnings. The $100 self-employment rule is not applied separately. No work was covered before 1937, when the program's taxes began.
 
+The 2027 amount is published as **$1,970** in SSA 91 FR 67384,
+[Quarter of Coverage Amount](https://www.federalregister.gov/documents/full_text/html/2026/10/26/2026-21796.html#h-35).
+The Federal Register explicitly calculates $1,972.59 and rounds to $1,970;
+this is the published determination, not an estimate. The preserved source
+snapshot supplies 1978–2026; the 2027 row is verified against this separate
+primary publication.
+
 ## Inputs
 
 | Case | History | Entered count |
@@ -20,6 +27,7 @@ New 2026-09-27 (B2-P1 slice 4, owner decision R10). R10 kept the single 2025 amo
 | C | $7,240 in each of 2016-2025 | none |
 | D | none | 12 |
 | E | 1936 $5,000; 2025 $2,000 in two rows of $1,000 | none |
+| F | $8,000 in each of 2016–2024 (36 prior credits); 2027 $7,560 | none |
 
 ## Arithmetic
 
@@ -33,6 +41,11 @@ New 2026-09-27 (B2-P1 slice 4, owner decision R10). R10 kept the single 2025 amo
 
 **E.** 1936 earns nothing; the two 2025 rows add to 2,000, floor(2,000 / 1,810) = 1. Total 1 (the retired rows credited 1936 at the 2025 amount, 2, and each 2025 row separately, 0 + 0).
 
+**F.** Each of nine prior years earns four credits: 36. In 2027,
+floor(7,560 / 1,970) = 3, so the estimate is 39 and not eligible. The stale
+2026 amount would give floor(7,560 / 1,890) = 4 and incorrectly reach 40.
+The first 2027 credit is earned at $1,970, and four require $7,880.
+
 ## Expected
 
 | Case | Credits | Eligible | Retired figure |
@@ -42,6 +55,7 @@ New 2026-09-27 (B2-P1 slice 4, owner decision R10). R10 kept the single 2025 amo
 | C | 40 | yes | 40 |
 | D | 12 | no | 12 |
 | E | 1 | no | 2 |
+| F | 39 | no | 40 (stale 2026 amount) |
 | QC 1978 | 250 |
 | QC 1979 | 260 |
 | QC 1980 | 290 |
@@ -91,12 +105,14 @@ New 2026-09-27 (B2-P1 slice 4, owner decision R10). R10 kept the single 2025 amo
 | QC 2024 | 1730 |
 | QC 2025 | 1810 |
 | QC 2026 | 1890 |
+| QC 2027 | 1970 |
 
-The QC rows are SSA's amounts, which the table must equal year for year, 1978 to 2026 and no other year. Tolerance: exact (integers).
+The QC rows are SSA's amounts, which the table must equal year for year, 1978 to 2027 and no other year. Tolerance: exact (integers).
 
 ## Wrong readings
 
 - One amount for every year (the retired rule): A 5, B 5.
+- Carrying $1,890 into 2027: F 40 and eligible, rather than 39 and not eligible.
 - Rounding a partial credit up: A would read 1 + 1 + 3 + 4 = 9 on the single amount.
 - No cap of four a year: C with $20,000 years would count 11 a year.
 - Capping each row rather than each year: two $7,240 rows for one year would count 8.

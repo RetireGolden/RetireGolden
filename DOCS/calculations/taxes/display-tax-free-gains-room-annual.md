@@ -111,4 +111,4 @@ Derived by: claude (opus 5.5), 2026-09-26, from the statute and the engine's net
 Reviewed by: Codex (GPT-6-Sol), 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-codex-3-longevity-ladders-taxes.md`.
 
 
-2027 parameter landing fixture basis: The future-year NIIT and senior-deduction counterexamples deliberately scale the2026 IRS vintage specified in Inputs. The test now makes that synthetic vintage explicit through the component seam, preserving each independent root/discriminating marginal cost. Current2027 statutory values are tested separately.
+2027 parameter landing fixture basis: The future-year NIIT and senior-deduction counterexamples deliberately scale the 2026 IRS vintage specified in Inputs. The test now makes that synthetic vintage explicit through the component seam, preserving each independent root/discriminating marginal cost. Current 2027 statutory values are tested separately.

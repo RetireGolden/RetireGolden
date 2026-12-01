@@ -11,8 +11,9 @@
  *   and row labels say the rows are nominal.
  * - example-couple against hsa-stealth-retirement (2059 and 2076): the rows
  *   are in 2026 dollars (R13); the estate cell reads "−$466k" in red where the
- *   retired subtraction printed "+$330k" in green (+$342k since the 2027 HSA
- *   limit is the published one; a change, asserted); both
+ *   retired subtraction originally printed "+$330k" in green. The HSA-only
+ *   refresh later gave +$329k; the December 2027-parameter refresh gives
+ *   +$342k (asserted below). Both
  *   plans run their full horizons, so Money lasts reads "both full plan" with
  *   no colour.
  * - The three non-money rows (Money lasts, Success % and Depletion age) on
@@ -205,8 +206,9 @@ describe('Compare page on library examples (B2-P1 slice 3)', () => {
     const l = projectPlan(a, EXAMPLE_FIXED_YEAR).summary
     const r = projectPlan(b, EXAMPLE_FIXED_YEAR).summary
     // The retired subtraction of nominal figures of 2059 and 2076.
-    // +$330k when the worksheet measured it; +$342k since the 2027 HSA limit is
-    // the published 4,500 (hsa-stealth-retirement's nominal estate fell $240).
+    // The historical worksheet measured +$330k; the HSA-only refresh lowered
+    // that to +$329k (a $240 decrease in the proposal's nominal estate).
+    // The December 2026 refresh of 2027 IRS/SSA/CMS parameters now gives +$342k.
     expect(formatDelta(r.endingAfterTaxEstate - l.endingAfterTaxEstate, 'money')).toBe('+$342k')
     const estate = row('After-tax estate')
     expect(estate.label).toBe('After-tax estate (2026 $)')

@@ -103,9 +103,9 @@ Restated 2026-10-11 by claude (Opus 5.5), after the retiregolden.org#151 review:
 
 Restatement reviewed by: Codex (GPT-6-Sol), 2026-10-11, `DOCS/calculations/reviews/REVIEW-2026-10-11-site151-restatements-codex.md` (approved in the second round, after the projection sentence was corrected).
 
-2027 parameter landing: the explicitly measured2026-10-10 library example is
+2027 parameter landing: the explicitly measured 2026-10-10 library example is
 now run with the three later agency records excluded through the parameter
 test seam. Its historical dollar characterizations and all formula/output
-assertions remain unchanged; current2027 IRS/SSA/CMS publications are covered
-by separate annual-parameter evidence. Cases1–4 remain the fixed2026 inputs
+assertions remain unchanged; current 2027 IRS/SSA/CMS publications are covered
+by separate annual-parameter evidence. Cases 1–4 remain the fixed 2026 inputs
 specified above and require no data update.

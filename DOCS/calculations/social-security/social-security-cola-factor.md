@@ -51,7 +51,8 @@ Revision 2026-09-27 (B2-P1 slice 4, owner decision R6): the factor and the hairc
 Reviewed by: Grok (grok-4.7), 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-grok-3-after-769.md`.
 
 Projection benefits retain the selected COLA mode, including announced years.
-The default matchInflation plan uses 2.5% in 2027 when inflation is 2.5%,
+The start-year factor is one. For a projection starting in 2026, the default
+matchInflation plan uses 2.5% growth in 2027 when inflation is 2.5%,
 not the announced 3.6%. Published COLAs are used for pre-projection PIA
 indexing; they do not override a projection assumption. This parameter landing
 keeps scenario semantics stable; applying announcements to projections needs

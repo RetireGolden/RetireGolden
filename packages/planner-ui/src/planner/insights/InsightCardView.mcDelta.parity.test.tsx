@@ -14,9 +14,14 @@
  * from the engine's default seed, 0x5eeded, instead of a hash of the plan id.
  * On the plan-id seed the pair read "+25.1 pts" (66.8% to 91.9%) and the
  * retired preview "+30.8 pts" (55.2% to 86.0%); on the default seed they read
- * "+21.9 pts" (68.0% to 90.5%) and "+26.0 pts" (62.0% to 87.2%), the figures
+ * "+22.5 pts" (68.0% to 90.5%) and "+25.2 pts" (62.0% to 87.2%), the figures
  * the independent check of the diagnosis measured (section 4.4). The move is
  * sampling noise, not a model change.
+ *
+ * Refresh 2026-12-01: the published 2027 federal parameters change model
+ * inputs. The current headline line is +21.9 pts and the retired preview
+ * configuration is +26.0 pts. These are the December characterizations;
+ * the historical September probabilities above remain that older measurement.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'

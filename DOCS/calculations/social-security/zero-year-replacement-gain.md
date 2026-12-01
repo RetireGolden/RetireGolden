@@ -25,23 +25,23 @@ Case O: a worker born 1958-06-15 (68 in 2026) with $50,000 each year 1985-2015, 
 
 ## Arithmetic
 
-**A.** SSA 91 FR 67380 publishes the2025 AWI72,800.33 and2027
-bend points1,340/8,077, which now stand in for2028. Floor each indexed annual
-amount to a dollar: the30 positive years1995–2024 sum$3,277,637. The other
+**A.** SSA 91 FR 67380 publishes the 2025 AWI 72,800.33 and 2027
+bend points 1,340/8,077, which now stand in for 2028. Floor each indexed annual
+amount to a dollar: the 30 positive years 1995–2024 sum $3,277,637. The other
 five averaged years are zero, so AIME=floor(3,277,637/420)=7,803.
 PIA=floorDime(.9×1,340+.32×(7,803−1,340))=$3,274.10.
-The latest zero year2027 follows the indexing year, so its$60,000 sample is
+The latest zero year 2027 follows the indexing year, so its $60,000 sample is
 unindexed: AIME'=floor(3,337,637/420)=7,946 and PIA'=$3,319.90.
-Gain$45.80; the dime floors account for the small difference from the raw marginal estimate.
+Gain $45.80; the dime floors account for the small difference from the raw marginal estimate.
 
-**B.** The2027 sample is capped at192,300 (SSA91 FR67380), giving
-AIME'=floor((3,277,637+192,300)/420)=8,261, crossing8,077.
+**B.** The 2027 sample is capped at 192,300 (SSA 91 FR 67380), giving
+AIME'=floor((3,277,637+192,300)/420)=8,261, crossing 8,077.
 PIA'=floorDime(.9×1,340+.32×6,737+.15×184)=$3,389.40.
-Gain$115.30, discriminating the uncapped raw estimate$228.57.
+Gain $115.30, discriminating the uncapped raw estimate $228.57.
 
-**C.** Cap each historical$300,000 row by its own SSA base before AWI indexing:
-the30 indexed years sum$5,363,864, giving AIME12,771 and PIA$4,065.90.
-Add192,300 in2027: AIME'=13,228, PIA'=$4,134.40; gain$68.50.
+**C.** Cap each historical $300,000 row by its own SSA base before AWI indexing:
+the 30 indexed years sum $5,363,864, giving AIME 12,771 and PIA $4,065.90.
+Add 192,300 in 2027: AIME'=13,228, PIA'=$4,134.40; gain $68.50.
 
 **N.** No averaged year is $0 (the three $0 base years are dropped): no gain.
 
@@ -63,7 +63,7 @@ Tolerance: exact to the dime (1e−9 absolute). Case N has no gain, and neither 
 ## Wrong readings
 
 - The raw sample at the current tier (the retired estimate): B 228.57, C 107.14.
-- Capping but not flooring each PIA loses the dime-boundary distinction in A/B/C.
+- Capping but not flooring: B 0.32 × 262 + 0.15 × 177.29 = 110.43 (the historical 2026-table wrong reading). With the published 2027 table and integer AIMEs, omitting the PIA dime floors gives 3,389.44 − 3,274.16 = 115.28 instead of the accepted 115.30.
 - Indexing a year after the indexing year: none is indexed (415(b)(3)(B)).
 - Replacing the earliest $0 year (1988): the sample would be capped at 1988's base of $45,000 and indexed by 72,800.33/19,334.04 to $169,441.
 - The eligibility-year gain beside a start-year PIA (the slice's figure before the review): O 17.90 against 22.50.
@@ -78,9 +78,9 @@ Derived by: claude (opus 5.5), 2026-09-27, B2-P1 slice 4 derivation, worksheet `
 
 Reviewed by: Codex (GPT-6-Sol), 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-codex-1-social-security.md`.
 
-2027 annual update source: SSA91 FR67380,
+2027 annual update source: SSA 91 FR 67380,
 https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf.
 The sums and dime results above were independently recomputed using exact
 decimal arithmetic on SSA annual wage-index and contribution-base rows;
 no engine calculation output supplied the expectations. Case O remains in
-historical2026 dollars and is unchanged.
+historical 2026 dollars and is unchanged.

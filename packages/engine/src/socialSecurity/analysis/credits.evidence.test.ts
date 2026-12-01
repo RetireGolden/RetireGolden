@@ -55,22 +55,26 @@ describeCalculation(
       expect(estimateCredits([{ year: 2025, amount: 7_240 }, { year: 2025, amount: 7_240 }], null).credits).toBe(4)
     })
 
-    it("carries SSA's quarter-of-coverage amount for every year 1978 to 2026, 2026's $1,890 included", () => {
+    it("carries SSA's quarter-of-coverage amount for every year 1978 to 2027, 2027's $1,970 included", () => {
       // SSA's own series (DOCS/calculations/social-security/sources/ssa-quarter-of-coverage.table.html,
       // cut from the captured QC.html), not the worksheet's copy of it.
       const page = ssaQuarterOfCoverageAmounts()
+      // The captured SSA table ends at 2026; preserve that historical artifact.
+      // Add the separate official 2027 determination, SSA 91 FR 67384.
+      page.set(2027, 1_970)
       const years = Object.keys(QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR).map(Number).sort((a, b) => a - b)
       expect(years).toEqual([...page.keys()].sort((a, b) => a - b))
-      expect(years).toHaveLength(49)
+      expect(years).toHaveLength(50)
       expect(years.filter((year) => QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR[year] !== page.get(year))).toEqual([])
       expect(page.get(1978)).toBe(250)
       expect(QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR[2026]).toBe(1_890)
+      expect(QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR[2027]).toBe(1_970)
       // The worksheet's QC rows are a copy of the same page.
       const sheet = [...rows].filter(([key]) => key.startsWith('QC ')).map(([key, cells]) => [Number(key.slice(3)), worksheetNumber(cells[0]!)] as const)
       expect(sheet.filter(([year, amount]) => page.get(year) !== amount)).toEqual([])
       // A later year uses the latest published amount.
-      expect(creditsForYear(2030, 7_560)).toBe(4)
-      expect(creditsForYear(2030, 7_559)).toBe(3)
+      expect(creditsForYear(2030, 7_880)).toBe(4)
+      expect(creditsForYear(2030, 7_879)).toBe(3)
     })
   },
 )

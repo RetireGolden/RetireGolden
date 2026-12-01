@@ -2,11 +2,11 @@
   "kind": "retiregolden.rules-coverage.manifest",
   "version": 5,
   "registry": {
-    "total": 613,
+    "total": 614,
     "byClassification": {
       "approximated": 116,
       "outOfScope": 78,
-      "settled": 411,
+      "settled": 412,
       "unsettled": 8
     },
     "approximatedByKind": {
@@ -15,13 +15,13 @@
       "needs-fact": 31
     },
     "byVolatility": {
-      "annuallyIndexed": 97,
+      "annuallyIndexed": 98,
       "awaitingGuidance": 14,
       "staticStatute": 492,
       "sunsetting": 10
     },
     "byJurisdiction": {
-      "federal": 366,
+      "federal": 367,
       "states": {
         "AK": 1,
         "AL": 9,
@@ -458,8 +458,8 @@
     },
     {
       "path": "socialSecurity/analysis/credits.ts",
-      "sweptOn": "2026-09-27",
-      "note": "the covered-work credit estimate (covered-work-credit-estimate). Residual: the quarter-of-coverage counting of 42 U.S.C. 413(a)(2)(A) and 20 CFR 404.143(a), the annual amount from 1978 and $50 a quarter before, has no rule record; the calculation record states and cites it"
+      "sweptOn": "2026-12-01",
+      "note": "the covered-work credit estimate (covered-work-credit-estimate). Residual: the quarter-of-coverage counting of 42 U.S.C. 413(a)(2)(A) and 20 CFR 404.143(a), the historical annual amounts through 2026 and $50 a quarter before, has no general rule record; the 2027 published amount is registered under ssa-91-fr-67380-quarter-of-coverage-2027; the calculation record states and cites it"
     },
     {
       "path": "socialSecurity/householdYear.ts",
@@ -801,7 +801,7 @@
     {
       "module": "socialSecurity",
       "path": "rule-coverage/socialSecurity.json",
-      "ruleCount": 60
+      "ruleCount": 61
     },
     {
       "module": "socialSecurityEarnings",
@@ -846,11 +846,11 @@
   ],
   "quoteFidelity": {
     "generatedAt": "2026-09-23T22:50:50.754Z",
-    "entryCount": 1934,
+    "entryCount": 1935,
     "fetched": 0,
     "cached": 433,
     "counts": {
-      "ELISION-EXACT": 153,
+      "ELISION-EXACT": 154,
       "ELISION-PUNCTUATION": 1,
       "EXACT": 1257,
       "PDF-NOT-VERIFIABLE": 1,

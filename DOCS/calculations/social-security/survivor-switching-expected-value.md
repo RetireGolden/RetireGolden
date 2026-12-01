@@ -113,4 +113,4 @@ Revision 2026-09-27 (D-LIFE-TABLE-2023): the survival-weighted values restated o
 Reviewed by: Codex (GPT-6-Sol), 2026-09-30, targeted re-check after the fix, `DOCS/calculations/reviews/REVIEW-2026-09-30-recheck-codex.md`.
 
 
-2027 parameter landing fixture basis: Cases D/E explicitly freeze the SSA component at its2026 published vintage so their stated $24,480 exemptions and their annual streams remain the independent switching/crediting oracle. These are fixed-parameter worksheets; current2027 $25,560/$67,920 exemptions are tested separately.
+2027 parameter landing fixture basis: Cases D/E explicitly freeze the SSA component at its 2026 published vintage so their stated $24,480 exemptions and their annual streams remain the independent switching/crediting oracle. These are fixed-parameter worksheets; current 2027 $25,560/$67,920 exemptions are tested separately.
