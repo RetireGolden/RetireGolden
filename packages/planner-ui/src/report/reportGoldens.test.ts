@@ -10,6 +10,25 @@
  *  - `goldens/*.report-model.json` locks the edition-neutral ReportModel JSON
  *    contract that downstream renderers consume.
  *
+ * The parameter source appendix (about 41 rows of figure, publisher and link)
+ * is identical in every case, so it is asserted ONCE, not copied into every
+ * golden. Every case still builds the full report, appendix included, and the
+ * live appendix is compared with the shared goldens:
+ *  - `goldens/parameter-sources.shared.json` is the model's
+ *    `blocks.parameter-sources`;
+ *  - `goldens/parameter-sources.shared.html` is the standalone report's
+ *    "Parameter source appendix" section.
+ * A case whose live appendix differs from the shared file fails, and so does
+ * a drifted shared file. The per-case `*.report.html` and `*.report-model.json`
+ * snapshots carry a short marker (`$ref` in JSON, a comment in HTML) where the
+ * appendix belongs and keep everything else, ledgers and charts included. The
+ * product still renders the whole appendix; only the snapshots are split.
+ * Tax-pack PRs that move the appendix therefore touch two shared files instead
+ * of eleven copies. Under `vitest -u` every case rewrites the same shared file
+ * and the last writer wins, so the "appendix is identical in every case" test
+ * at the bottom compares the cases with each other without touching the
+ * goldens; after changing provenance, also run once without `-u`.
+ *
  * Everything is pinned (fixed clock, fixed start year, deterministic example
  * ids), so any diff in these files is a real contract change and must be
  * reviewed as one.
@@ -143,6 +162,11 @@
  * from the shared strategy-label formatter the printable page also uses:
  * example-couple's "Fill to topOfBracket (22), 2028-2036" becomes "Fill to
  * top of 22% bracket, 2028–2036". Wording only; no figure changed.
+ * 2026-12-01: the parameter source appendix moved out of the per-case goldens
+ * into parameter-sources.shared.json and parameter-sources.shared.html (see
+ * the contract above); the per-case files carry a marker in its place. Pure
+ * snapshot restructuring: no report figure or wording changed, and the full
+ * appendix is still rendered by the product.
  */
 import { describe, expect, it } from 'vitest'
 
@@ -158,6 +182,39 @@ import { buildReportModel, parseReportModel, serializeReportModel } from './repo
 // prepared-date line renders in the local timezone, and noon keeps the
 // calendar date stable across the timezones CI and dev machines run in.
 const GOLDEN_PREPARED_AT = '2026-07-11T12:00:00.000Z'
+
+const SHARED_SOURCES_JSON = 'parameter-sources.shared.json'
+const SHARED_SOURCES_HTML = 'parameter-sources.shared.html'
+const PARAMETER_SOURCES_BLOCK = 'parameter-sources'
+const APPENDIX_SECTION = /<section><h2>Parameter source appendix[^<]*<\/h2>[\s\S]*?<\/section>/g
+const APPENDIX_HTML_MARKER = `<!-- parameter source appendix: asserted once in ${SHARED_SOURCES_HTML} -->`
+
+/**
+ * Splits the report HTML into the appendix section (compared with the shared
+ * golden) and the rest of the page, which keeps a marker where the appendix
+ * was. Exactly one appendix section must exist: zero or several is a failure.
+ */
+function splitAppendixHtml(html: string): { appendix: string; rest: string } {
+  const matches = html.match(APPENDIX_SECTION) ?? []
+  if (matches.length !== 1) {
+    throw new Error(`expected exactly one parameter source appendix section, found ${matches.length}`)
+  }
+  const appendix = matches[0]
+  return { appendix: `${appendix}\n`, rest: html.replace(appendix, APPENDIX_HTML_MARKER) }
+}
+
+/**
+ * Splits the serialized model into its parameter-sources block (compared with
+ * the shared golden) and the rest of the model, which keeps a `$ref` where the
+ * block was. Same two-space, trailing-newline layout as serializeReportModel.
+ */
+function splitSourcesJson(serialized: string): { sources: string; rest: string } {
+  const model = JSON.parse(serialized) as { blocks: Record<string, unknown> }
+  if (!(PARAMETER_SOURCES_BLOCK in model.blocks)) throw new Error('model has no parameter-sources block')
+  const sources = `${JSON.stringify(model.blocks[PARAMETER_SOURCES_BLOCK], null, 2)}\n`
+  model.blocks[PARAMETER_SOURCES_BLOCK] = { $ref: SHARED_SOURCES_JSON }
+  return { sources, rest: `${JSON.stringify(model, null, 2)}\n` }
+}
 
 function examplePlan(id: string): Plan {
   const example = getExampleById(id)
@@ -267,7 +324,9 @@ describe('standalone report HTML goldens', () => {
         preparedAtIso: GOLDEN_PREPARED_AT,
         recommendationEvidence: findings,
       })
-      await expect(html).toMatchFileSnapshot(`./goldens/${goldenCase.slug}.report.html`)
+      const { appendix, rest } = splitAppendixHtml(html)
+      await expect(appendix).toMatchFileSnapshot(`./goldens/${SHARED_SOURCES_HTML}`)
+      await expect(rest).toMatchFileSnapshot(`./goldens/${goldenCase.slug}.report.html`)
     })
   }
 
@@ -287,7 +346,9 @@ describe('standalone report HTML goldens', () => {
         footerNote: 'Prepared by Acme Wealth Advisors LLC. For client review only.',
       },
     })
-    await expect(html).toMatchFileSnapshot('./goldens/example-couple.branded.report.html')
+    const { appendix, rest } = splitAppendixHtml(html)
+    await expect(appendix).toMatchFileSnapshot(`./goldens/${SHARED_SOURCES_HTML}`)
+    await expect(rest).toMatchFileSnapshot('./goldens/example-couple.branded.report.html')
   })
 })
 
@@ -304,8 +365,15 @@ describe('report model JSON goldens', () => {
         modeledFindings: findings,
       })
       const serialized = serializeReportModel(model)
-      await expect(serialized).toMatchFileSnapshot(`./goldens/${goldenCase.slug}.report-model.json`)
+      // The full model, appendix included, must still parse; the snapshot
+      // below only swaps the shared block for a `$ref`.
       expect(parseReportModel(serialized)).toMatchObject({ ok: true })
+      // splitSourcesJson re-serializes the model, so pin the producer's own
+      // bytes first: two-space indent and one trailing newline.
+      expect(serialized).toBe(`${JSON.stringify(JSON.parse(serialized), null, 2)}\n`)
+      const { sources, rest } = splitSourcesJson(serialized)
+      await expect(sources).toMatchFileSnapshot(`./goldens/${SHARED_SOURCES_JSON}`)
+      await expect(rest).toMatchFileSnapshot(`./goldens/${goldenCase.slug}.report-model.json`)
     })
   }
 
@@ -321,5 +389,52 @@ describe('report model JSON goldens', () => {
       })
       expect(model.blocks['household'].incompleteData, goldenCase.slug).toBe(goldenCase.slug === 'incomplete-data')
     }
+  })
+})
+
+describe('shared parameter source appendix goldens', () => {
+  it('has the same appendix in every case, one HTML table row per model source', () => {
+    // Compares the cases with each other, so it still bites under
+    // `vitest -u`, where every case overwrites the one shared golden.
+    const seen = GOLDEN_CASES.map((goldenCase) => {
+      const { plan, result, summary } = projectGoldenCase(goldenCase)
+      const html = buildStandaloneReportHtml({
+        plan,
+        result,
+        summary,
+        startYear: EXAMPLE_FIXED_YEAR,
+        preparedAtIso: GOLDEN_PREPARED_AT,
+      })
+      const model = buildReportModel({
+        plan,
+        result,
+        summary,
+        startYear: EXAMPLE_FIXED_YEAR,
+        generatedAtIso: GOLDEN_PREPARED_AT,
+      })
+      const { sources } = splitSourcesJson(serializeReportModel(model))
+      const { appendix } = splitAppendixHtml(html)
+      const rows = appendix.match(/<tr><td>/g) ?? []
+      const sourceCount = (model.blocks['parameter-sources'] as { sources: unknown[] }).sources.length
+      expect(sourceCount, goldenCase.slug).toBeGreaterThan(0)
+      expect(rows.length, goldenCase.slug).toBe(sourceCount)
+      return { slug: goldenCase.slug, sources, appendix }
+    })
+    const [first, ...others] = seen
+    for (const other of others) {
+      expect(other.sources, `${other.slug} vs ${first!.slug} parameter-sources`).toBe(first!.sources)
+      expect(other.appendix, `${other.slug} vs ${first!.slug} appendix HTML`).toBe(first!.appendix)
+    }
+  })
+
+  it('leaves the appendix out of the per-case snapshots, with a marker where it belongs', () => {
+    const { rest: htmlRest } = splitAppendixHtml(
+      '<p>a</p><section><h2>Parameter source appendix: figures as of X</h2><table></table></section>\n<p>b</p>',
+    )
+    expect(htmlRest).toBe(`<p>a</p>${APPENDIX_HTML_MARKER}\n<p>b</p>`)
+    expect(() => splitAppendixHtml('<p>none</p>')).toThrow(/found 0/)
+    const { sources, rest } = splitSourcesJson('{"blocks":{"parameter-sources":{"sources":[1]},"x":2}}')
+    expect(sources).toBe('{\n  "sources": [\n    1\n  ]\n}\n')
+    expect(JSON.parse(rest)).toEqual({ blocks: { 'parameter-sources': { $ref: SHARED_SOURCES_JSON }, x: 2 } })
   })
 })

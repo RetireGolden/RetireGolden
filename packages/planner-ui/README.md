@@ -661,7 +661,11 @@ downloaded report is rendered from this same model
 (`buildStandaloneReportHtml` assembles it internally), so a host renderer and
 the standard report can never disagree about the underlying numbers. Golden
 JSON fixtures for the reference cases are committed under
-`src/report/goldens/` and gate changes to the serialized contract.
+`src/report/goldens/` and gate changes to the serialized contract. The
+parameter source appendix is identical in every case, so the per-case model
+fixtures carry `"parameter-sources": {"$ref": "parameter-sources.shared.json"}`
+in its place (a test-fixture convention, not part of the model contract);
+the real block is committed once in `parameter-sources.shared.json`.
 
 Boundary notes for hosts (see the decision-support posture in the upstream
 repo): the `modeled-findings` block is calculation evidence attributed to the
