@@ -24,7 +24,10 @@
  * appendix belongs and keep everything else, ledgers and charts included. The
  * product still renders the whole appendix; only the snapshots are split.
  * Tax-pack PRs that move the appendix therefore touch two shared files instead
- * of eleven copies.
+ * of eleven copies. Under `vitest -u` every case rewrites the same shared file
+ * and the last writer wins, so the "appendix is identical in every case" test
+ * at the bottom compares the cases with each other without touching the
+ * goldens; after changing provenance, also run once without `-u`.
  *
  * Everything is pinned (fixed clock, fixed start year, deterministic example
  * ids), so any diff in these files is a real contract change and must be
@@ -159,6 +162,11 @@
  * from the shared strategy-label formatter the printable page also uses:
  * example-couple's "Fill to topOfBracket (22), 2028-2036" becomes "Fill to
  * top of 22% bracket, 2028–2036". Wording only; no figure changed.
+ * 2026-12-01: the parameter source appendix moved out of the per-case goldens
+ * into parameter-sources.shared.json and parameter-sources.shared.html (see
+ * the contract above); the per-case files carry a marker in its place. Pure
+ * snapshot restructuring: no report figure or wording changed, and the full
+ * appendix is still rendered by the product.
  */
 import { describe, expect, it } from 'vitest'
 
@@ -360,6 +368,9 @@ describe('report model JSON goldens', () => {
       // The full model, appendix included, must still parse; the snapshot
       // below only swaps the shared block for a `$ref`.
       expect(parseReportModel(serialized)).toMatchObject({ ok: true })
+      // splitSourcesJson re-serializes the model, so pin the producer's own
+      // bytes first: two-space indent and one trailing newline.
+      expect(serialized).toBe(`${JSON.stringify(JSON.parse(serialized), null, 2)}\n`)
       const { sources, rest } = splitSourcesJson(serialized)
       await expect(sources).toMatchFileSnapshot(`./goldens/${SHARED_SOURCES_JSON}`)
       await expect(rest).toMatchFileSnapshot(`./goldens/${goldenCase.slug}.report-model.json`)
@@ -382,26 +393,38 @@ describe('report model JSON goldens', () => {
 })
 
 describe('shared parameter source appendix goldens', () => {
-  it('keeps the HTML appendix and the model block in step: one table row per source', async () => {
-    const { plan, result, summary } = projectGoldenCase(GOLDEN_CASES[0]!)
-    const html = buildStandaloneReportHtml({
-      plan,
-      result,
-      summary,
-      startYear: EXAMPLE_FIXED_YEAR,
-      preparedAtIso: GOLDEN_PREPARED_AT,
+  it('has the same appendix in every case, one HTML table row per model source', () => {
+    // Compares the cases with each other, so it still bites under
+    // `vitest -u`, where every case overwrites the one shared golden.
+    const seen = GOLDEN_CASES.map((goldenCase) => {
+      const { plan, result, summary } = projectGoldenCase(goldenCase)
+      const html = buildStandaloneReportHtml({
+        plan,
+        result,
+        summary,
+        startYear: EXAMPLE_FIXED_YEAR,
+        preparedAtIso: GOLDEN_PREPARED_AT,
+      })
+      const model = buildReportModel({
+        plan,
+        result,
+        summary,
+        startYear: EXAMPLE_FIXED_YEAR,
+        generatedAtIso: GOLDEN_PREPARED_AT,
+      })
+      const { sources } = splitSourcesJson(serializeReportModel(model))
+      const { appendix } = splitAppendixHtml(html)
+      const rows = appendix.match(/<tr><td>/g) ?? []
+      const sourceCount = (model.blocks['parameter-sources'] as { sources: unknown[] }).sources.length
+      expect(sourceCount, goldenCase.slug).toBeGreaterThan(0)
+      expect(rows.length, goldenCase.slug).toBe(sourceCount)
+      return { slug: goldenCase.slug, sources, appendix }
     })
-    const model = buildReportModel({
-      plan,
-      result,
-      summary,
-      startYear: EXAMPLE_FIXED_YEAR,
-      generatedAtIso: GOLDEN_PREPARED_AT,
-    })
-    const block = model.blocks['parameter-sources'] as { sources: unknown[] }
-    expect(block.sources.length).toBeGreaterThan(0)
-    const rows = splitAppendixHtml(html).appendix.match(/<tr><td>/g) ?? []
-    expect(rows.length).toBe(block.sources.length)
+    const [first, ...others] = seen
+    for (const other of others) {
+      expect(other.sources, `${other.slug} vs ${first!.slug} parameter-sources`).toBe(first!.sources)
+      expect(other.appendix, `${other.slug} vs ${first!.slug} appendix HTML`).toBe(first!.appendix)
+    }
   })
 
   it('leaves the appendix out of the per-case snapshots, with a marker where it belongs', () => {
