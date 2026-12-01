@@ -1,3 +1,5 @@
+// 2026-12-01: long-horizon surface characterization values refreshed for the
+// published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /** @vitest-environment jsdom */
 /**
  * The Social Security analysis page on the engine's models (B2-P1 slice 4):
@@ -140,7 +142,7 @@ describe('Social Security analysis page on the engine models', () => {
     expect(page).toContain("(on your record, or a former spouse's when larger): those already received")
   })
 
-  it('paid in: the projected work the PIA counts is paid in too, so the ratio is 1.59×, not 2.46×', async () => {
+  it('paid in: the projected work the PIA counts is paid in too, so the ratio is 1.65×, not 2.46×', async () => {
     const earnings = Array.from({ length: 23 }, (_, i) => ({ year: 2003 + i, amount: 60_000 }))
     const plan = singlePlan('1981-06-15', 'male', { earnings, earningsProjection: { assumedAnnualEarnings: 60_000, throughAge: 65 } })
     const draft = structuredClone(plan)
@@ -150,7 +152,7 @@ describe('Social Security analysis page on the engine models', () => {
     const page = text()
     expect(page).toContain('Paid in so far (OASDI, 2026 dollars)$116,507')
     expect(page).toContain('What your projected work will pay (2026–2042, 2026 dollars)$63,240')
-    expect(page).toContain('Ratio (get back ÷ paid in)1.59×')
+    expect(page).toContain('Ratio (get back ÷ paid in)1.65×')
     expect(page).not.toContain('2.46×')
   })
 

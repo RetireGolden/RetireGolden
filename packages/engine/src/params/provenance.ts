@@ -83,9 +83,9 @@ export const PARAMETER_PROVENANCE: ParameterSource[] = [
     id: 'federal-brackets',
     label: 'Federal income tax brackets & standard deduction',
     figures:
-      'Seven brackets, 10%–37%. Standard deduction $16,100 single / $32,200 joint; +$2,050 / $1,650 each at 65+.',
-    publisher: 'IRS / Tax Foundation',
-    url: 'https://taxfoundation.org/data/all/federal/2026-tax-brackets/',
+      'Seven brackets, 10%–37%. 2027: Standard deduction $16,600 single / $33,200 joint; +$2,100 / $1,700 each at 65+.',
+    publisher: 'IRS Rev. Proc. 2026-35',
+    url: 'https://www.irs.gov/pub/irs-drop/rp-26-35.pdf',
   },
   {
     id: 'senior-deduction',
@@ -99,9 +99,9 @@ export const PARAMETER_PROVENANCE: ParameterSource[] = [
     id: 'capital-gains-niit',
     label: 'Long-term capital gains & NIIT',
     figures:
-      '0 / 15 / 20% gains (15% above $49,450 / $98,900; 20% above $545,500 / $613,700). 3.8% NIIT above $200,000 / $250,000 MAGI.',
-    publisher: 'Kiplinger / IRS',
-    url: 'https://www.kiplinger.com/taxes/irs-updates-capital-gains-tax-thresholds',
+      '0 / 15 / 20% gains (15% above $51,050 / $102,100; 20% above $563,200 / $633,600 for 2027). 3.8% NIIT above $200,000 / $250,000 MAGI (IRC §1411, fixed by statute).',
+    publisher: 'IRS Rev. Proc. 2026-35; IRC §1411 (NIIT)',
+    url: 'https://www.irs.gov/pub/irs-drop/rp-26-35.pdf',
   },
   {
     id: 'section-121-exclusion',
@@ -159,17 +159,17 @@ export const PARAMETER_PROVENANCE: ParameterSource[] = [
     id: 'medicare-irmaa',
     label: 'Medicare Part B & IRMAA',
     figures:
-      'Standard Part B $202.90/mo; five IRMAA tiers starting at $109,000 / $218,000 MAGI; Part B IRMAA totals $284.10-$689.90/mo as CMS publishes them; Part D IRMAA surcharges $14.50-$91.00/mo.',
+      '2027: Standard Part B $209.40/mo; five IRMAA tiers starting at $112,000 / $224,000 MAGI; Part B IRMAA totals $293.10-$711.80/mo as CMS publishes them; Part D IRMAA surcharges $15.40-$96.40/mo.',
     publisher: 'CMS',
-    url: 'https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles',
+    url: 'https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles',
   },
   {
     id: 'social-security',
     label: 'Social Security COLA & wage base',
     figures:
-      '2.8% COLA; taxable wage base $184,500; earnings-test exempt amounts $24,480 (pre-FRA) / $65,160 (FRA year); SSDI SGA $1,690/mo (non-blind).',
+      '2027: 3.6% COLA (December 2026, payable January 2027); taxable wage base $192,300; earnings-test exempt amounts $25,560 (pre-FRA) / $67,920 (FRA year); SSDI SGA $1,770/mo (non-blind). Projection benefits follow the selected COLA assumption even in announced years; published COLAs index pre-projection PIA.',
     publisher: 'SSA',
-    url: 'https://www.ssa.gov/news/en/cola/factsheets/2026.html',
+    url: 'https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf',
   },
   {
     id: 'social-security-tax-rates',

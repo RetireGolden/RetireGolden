@@ -140,9 +140,9 @@ describe('healthcare and penalties', () => {
       expect(y2026!.aca?.federalPovertyLine).toBe(15_650)
 
       // 2027: Rev. Proc. 2026-26 and the HHS 2026 guidelines are published, so
-      // the credit is priced while the 2027 income-tax figures are a stand-in.
+      // the credit and the 2027 income-tax figures are both published.
       expect(y2027!.aca?.readiness).toBe('actionable')
-      expect(y2027!.aca?.supportCodes).toEqual(['actionable', 'income-tax-parameters-projected'])
+      expect(y2027!.aca?.supportCodes).toEqual(['actionable'])
       expect(y2027!.aca?.federalPovertyLine).toBe(accepted)
       for (const wrong of [
         readings.incomeTaxPackGuidelines,
@@ -1066,7 +1066,8 @@ describe('healthcare and penalties', () => {
     expect(y2026.expenses.healthcare).toBeCloseTo(5 * 1_000 + 202.9 * 7 + 100 * 7, 4)
     // The year after is all Medicare — no marketplace months left.
     const y2027 = result.years.find((y) => y.year === 2027)!
-    expect(y2027.expenses.healthcare).toBeCloseTo((202.9 * 12 + 100 * 12) * 1.03, 4)
+    // CMS 91 FR 74570 publishes Part B $209.40; only the user extras grow.
+    expect(y2027.expenses.healthcare).toBeCloseTo(209.4 * 12 + 100 * 12 * 1.03, 4)
   })
 
   it('prorates the ACA expected contribution to covered months in the transition year', () => {
@@ -1131,9 +1132,10 @@ describe('healthcare and penalties', () => {
       expect(observed).toEqual(accepted)
       expect(observed).not.toEqual(readings.sameYearIncome)
       const healthInfl = (y: number) => Math.pow(1.03, y - 2026) // inflation 0 + 3% healthcare extra
-      expect(baselineYear.expenses.healthcare).toBeCloseTo(202.9 * 12 * healthInfl(2028), 4)
-      // 300k (vs thresholds unscaled at 0% inflation) -> tier 4 = CMS's $649.20 Part B + $83.30/mo Part D.
-      expect(twoYearsLater.expenses.healthcare).toBeCloseTo((649.2 + 83.3) * 12 * healthInfl(2029), 4)
+      expect(baselineYear.expenses.healthcare).toBeCloseTo(209.4 * 12 * healthInfl(2027), 4)
+      // CMS 2027 fact sheet: tier 4 is $670 Part B + $88.30 Part D;
+      // 2029 premiums grow two years from the published 2027 record.
+      expect(twoYearsLater.expenses.healthcare).toBeCloseTo((670 + 88.3) * 12 * healthInfl(2028), 4)
     })
   })
 
@@ -1177,7 +1179,7 @@ describe('healthcare and penalties', () => {
         amount: 5_000,
       }
       withInterest.incomes = [
-        { type: 'oneTime', id: testIds(), label: 'Income', year: 2026, inflationAdjusted: false, amount: 105_000, taxTreatment: 'ordinary' },
+        { type: 'oneTime', id: testIds(), label: 'Income', year: 2026, inflationAdjusted: false, amount: 110_000, taxTreatment: 'ordinary' },
       ]
       withInterest.accounts = [cash(500_000)]
       const withoutInterest = structuredClone(withInterest)

@@ -1,5 +1,11 @@
 # Walkthrough reference: "High balances: RMDs & IRMAA", year 2026 by hand
 
+The current 2027-and-later worksheet is part III, added on 2026-12-01 for
+the published 2027 parameter landing. Earlier 2027-and-later calculations below
+are retained as historical derivations and are superseded by that part; the
+2026 calculations remain current.
+
+
 Independent hand derivation of the first projection year of the curated example `rmd-irmaa`
 (`packages/planner-ui/src/planner/examples/buildRmdIrmaa.ts`), for the public walkthrough page and the test
 that will hold the engine to it.
@@ -969,3 +975,43 @@ Every estimate in §4 of the 2026 document agrees with the exact figure to the p
 | 2027 cash draw | about 21,852 | 21,851.711952 |
 | 2027 cash left | roughly 6,450 | 6,453.495478 |
 | 2027 MAGI | about 102,089 | 102,088.806792 |
+
+## Part III — Published 2027 parameters (2026-12-01)
+
+Source basis: [Rev. Proc. 2026-35 §§3.01, 3.03, 3.11, 3.15](https://www.irs.gov/pub/irs-drop/rp-26-35.pdf)
+for tax parameters; [CMS 91 FR 74570](https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23601.pdf)
+and [the official 2027 fact sheet](https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles)
+for premiums and IRMAA. These amounts apply unscaled in 2027; subsequent
+parameter years project from 2027. Plan spending, QCD, COLA assumptions and
+user-entered Medicare extras still grow from the 2026 plan start. The retained
+matchInflation COLA mode does not substitute SSA's announced 3.6% for plan inflation.
+
+The 2026 worksheet and closes are unchanged. For the 2027 bridge, RMD is
+1,869,198.1132075472 / 25.5 = 73,301.88679245283; QCD 15,375;
+Social Security 51,955.20; AGI 102,088.80679245283. Senior deduction remains
+6,000 − .06 × (AGI−75,000) = 4,374.671592452831. The published standard
+plus aged addition is 18,700, giving taxable income 79,014.1352.
+Tax = .1×12,800 + .12×(52,025−12,800) + .22×(79,014.1352−52,025)
+= 11,924.609744. Spending = 112,750 + 209.4×12 + 4,200×1.055
+= 119,693.8. Cash draw = spending + tax − SS − net RMD = 21,736.322951547176;
+cash close = (28,178.668302611335−draw)×1.02 = 6,571.1922580854425.
+IRA and brokerage closes remain 1,885,691.0377358492 and 441,000.
+
+For 2028: RMD = IRA close /24.6 = 76,654.10722503452; QCD 15,759.375;
+net RMD 60,894.73222503452; Social Security 53,254.08, of which 45,265.968 is taxable.
+Deduction = (16,600+2,100)×1.025 = 19,167.5. Bracket starts are 13,120 and
+53,325.625. Part B = 209.4×12×1.055 = 2,651.004; extras = 4,200×1.055²
+= 4,674.705; healthcare 7,325.709; total spending 122,894.459. The tier-one floor
+is 112,000×1.025 = 114,800; 2026 MAGI remains below it.
+
+Without a sale, AGI is 106,160.70022503451 and ordinary tax is 12,634.862792478049.
+The pre-tax gap is 8,745.64677496547. A sale realizes 23/63 of gain; each gain
+dollar costs .15 + .06×.22 = .1632. Therefore sale =
+(8,745.64677496547 + 12,634.862792478049 − 6,571.1922580854425) /
+(1−.1632×23/63) = 15,747.572687784554. Gain is 5,749.113838397535;
+AGI 111,909.81406343204; senior deduction 3,785.4111561940776;
+taxable income 88,956.90290723796; total tax 13,573.118170904527.
+Withdrawals = cash + sale + gross RMD = 98,972.8721709045.
+IRA close 1,899,488.7770363553; brokerage close (441,000−sale)×1.05
+= 446,515.04867782624; investable 2,346,003.8257141816. The original
+fixed-point tolerance follows from .005/(1−.1632×23/63), and is unchanged.

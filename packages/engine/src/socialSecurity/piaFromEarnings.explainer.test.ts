@@ -12,12 +12,12 @@ import { bendTierForAime, piaInputFromEarnings, zeroYearReplacementGain, zeroYea
 const years = (from: number, to: number, amount: number) => Array.from({ length: to - from + 1 }, (_, i) => ({ year: from + i, amount }))
 
 describe('zeroYearReplacementGain', () => {
-  it('rounds the difference of two dime-floored PIAs to the dime: 2,343.60 less 2,343.00 is 0.60, not 0.50', () => {
+  it('rounds the difference of two dime-floored PIAs to the dime: 2,442.40 less 2,441.80 is 0.60, not 0.50', () => {
     // Born 1966-07-20, $40,000 a year 1995-2024; $1,000 in 2027. In floating
-    // point 2,343.6 − 2,343 is 0.5999999999999091, so flooring would print 0.50.
+    // point 2,442.4 − 2,441.8 is 0.5999999999999091, so flooring would print 0.50.
     const gain = zeroYearReplacementGain(piaInputFromEarnings(1966, 7, 20, years(1995, 2024, 40_000)), 1_000)!
-    expect(gain.piaBefore).toBe(2_343)
-    expect(gain.piaAfter).toBe(2_343.6)
+    expect(gain.piaBefore).toBe(2_441.8)
+    expect(gain.piaAfter).toBe(2_442.4)
     expect(gain.piaAfter - gain.piaBefore).toBeLessThan(0.6)
     expect(gain.gainMonthly).toBe(0.6)
     expect(gain.startYearGainMonthly).toBe(0.6)
@@ -32,12 +32,14 @@ describe('zeroYearSampleEarnings', () => {
 })
 
 describe('bendTierForAime', () => {
-  // Eligibility 2028 stands in 2026's bend points, 1,286 and 7,749.
+  // SSA91 FR67380: 2028 uses latest2027 bendpoints1,340/8,077.
+  // Rounding worksheet above: indexed earnings sum2,185,087 /420 gives
+  // AIME5,202; add1,000 in2027 gives5,204. PIAs floor to2,441.8/2,442.4.
   it('credits the next dollar at 90% below the first bend point, 32% from it and 15% from the second', () => {
-    expect(bendTierForAime(0, 2028)).toMatchObject({ label: '90%', marginalRate: 0.9, first: 1_286, second: 7_749 })
-    expect(bendTierForAime(1_285, 2028).marginalRate).toBe(0.9)
-    expect(bendTierForAime(1_286, 2028)).toMatchObject({ label: '32%', marginalRate: 0.32 })
-    expect(bendTierForAime(7_748, 2028).marginalRate).toBe(0.32)
-    expect(bendTierForAime(7_749, 2028)).toMatchObject({ label: '15%', marginalRate: 0.15 })
+    expect(bendTierForAime(0, 2028)).toMatchObject({ label: '90%', marginalRate: 0.9, first: 1_340, second: 8_077 })
+    expect(bendTierForAime(1_339, 2028).marginalRate).toBe(0.9)
+    expect(bendTierForAime(1_340, 2028)).toMatchObject({ label: '32%', marginalRate: 0.32 })
+    expect(bendTierForAime(8_076, 2028).marginalRate).toBe(0.32)
+    expect(bendTierForAime(8_077, 2028)).toMatchObject({ label: '15%', marginalRate: 0.15 })
   })
 })

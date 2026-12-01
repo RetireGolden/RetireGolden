@@ -32,6 +32,8 @@ describeCalculation(
   {
     example: {
       inputs: {
+        // Rev. Proc.2026-35 raises the joint deduction to33,200: MT183,200
+        // and ME133,200 preserve the worksheet taxable150,000/100,000.
         // The state standard deduction plus the state taxable income, joint,
         // both 61: 100,000 of taxable income in the first five states and
         // Hawaii, Virginia and Maine (Montana 150,000); 3,000,000 in New York,
@@ -43,7 +45,7 @@ describeCalculation(
           MS: { year: 2027, income: 104_600 },
           NE: { year: 2027, income: 117_700 },
           NC: { year: 2027, income: 125_500 },
-          MT: { year: 2027, income: 182_200 },
+          MT: { year: 2027, income: 183_200 },
           'MS 2028': { year: 2028, income: 104_600 },
           'MS 2029': { year: 2029, income: 104_600 },
           'MS 2030': { year: 2030, income: 104_600 },
@@ -58,7 +60,7 @@ describeCalculation(
           'RI 2029': { year: 2029, income: 2_022_400 },
           VA: { year: 2027, income: 118_400 },
           'VA 2030': { year: 2030, income: 118_400 },
-          ME: { year: 2027, income: 132_200 },
+          ME: { year: 2027, income: 133_200 },
           GA: { year: 2027, income: 200_000, ages: [70, 70], retirementIncome: 200_000 },
           'CA 2030': { year: 2030, income: 1_011_412 },
           'CA 2031': { year: 2031, income: 1_011_412 },

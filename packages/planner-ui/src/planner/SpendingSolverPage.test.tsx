@@ -129,7 +129,7 @@ describe('SpendingSolverPage statements', () => {
     // 2027 is priced on its published credit figures (decision
     // D-ACA-2027-TABLE), which moves the answer from $45,313 to $45,625 and
     // leaves 2028 as the one unpriced year.
-    expect(heroHeading().textContent).toContain('$45,600')
+    expect(heroHeading().textContent).toContain('$45,900')
     const note = container.querySelector('[data-testid="aca-gross-premium-note"]')
     expect(note?.textContent).toBe(
       "The premium tax credit isn't counted in 2028: RetireGolden doesn't have the credit's figures for that year yet. " +

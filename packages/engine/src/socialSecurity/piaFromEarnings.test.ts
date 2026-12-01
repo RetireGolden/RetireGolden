@@ -250,7 +250,7 @@ describe('computePiaFromEarnings', () => {
   it('caps projected future earnings at the taxable maximum (latest wage base stand-in)', () => {
     // Codex P2: a high earner projecting $300k through age 62 must not credit
     // post-table years (2027+) at the full $300k — they cap at the wage base.
-    const LATEST_WAGE_BASE = 184_500 // 2026, the latest published taxable maximum
+    const LATEST_WAGE_BASE = 192_300 // SSA 91 FR 67380: 2027 taxable maximum
     const r = ok(
       computePiaFromEarnings({
         ...dob,

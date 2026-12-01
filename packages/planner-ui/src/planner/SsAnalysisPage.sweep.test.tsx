@@ -1,3 +1,5 @@
+// 2026-12-01: long-horizon surface characterization values refreshed for the
+// published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /** @vitest-environment jsdom */
 /**
  * The In-your-plan tab on the engine's claim-age sweep (B2-P1 slice 5): the
@@ -131,8 +133,8 @@ describe('In your plan on the engine sweep', () => {
     await rankBy('bridge-durability')
     await settled()
     const callout = container.querySelector('.callout--info')!
-    expect(callout.textContent).toContain('(−$16k)')
-    expect(callout.querySelector('.delta-neg')?.textContent).toBe('−$16k')
+    expect(callout.textContent).toContain('(−$27k)')
+    expect(callout.querySelector('.delta-neg')?.textContent).toBe('−$27k')
     expect(callout.textContent).not.toContain('+−')
     expect(callout.textContent).toContain('in 2056 dollars')
 

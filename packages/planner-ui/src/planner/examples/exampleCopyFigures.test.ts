@@ -189,18 +189,19 @@ describe('example copy figures', () => {
     }
     expect(bridgeBody).toContain(`MAGI stays far below the control's from ${penaltyYears.first} to ${penaltyYears.last}`)
 
-    // Depletion: one year apart, both before the plan ends.
+    // Characterization after the 2027 parameter landing: both deplete in the
+    // same year; the bridge still pays less lifetime tax and no penalties.
     const bridgeDepletion = bridge.summary.depletionYear!
     const controlDepletion = control.summary.depletionYear!
     const planEnd = bridge.result.years.at(-1)!.year
-    expect(bridgeDepletion - controlDepletion).toBe(1)
+    expect(bridgeDepletion).toBe(controlDepletion)
     expect(bridgeDepletion).toBeLessThan(planEnd)
-    expect(controlTeaches).toContain(`run out a year sooner, in ${controlDepletion} against ${bridgeDepletion}`)
-    expect(controlLookFor).toContain('a depletion year one year earlier than the bridge version')
-    expect(controlBody).toContain(`this plan runs out of money in ${controlDepletion}, the bridge version in ${bridgeDepletion}`)
-    expect(controlBody).toContain(`compare the depletion year, ${controlDepletion}, with the bridge version's ${bridgeDepletion}`)
-    expect(bridgeTeaches).toContain(`it lasts one year longer than the control (${bridgeDepletion} against ${controlDepletion})`)
-    expect(bridgeBody).toContain(`lasts one year longer, to ${bridgeDepletion} against ${controlDepletion}; neither reaches the end of the plan in ${planEnd}`)
+    expect(controlTeaches).toContain(`both versions now deplete in ${controlDepletion}`)
+    expect(controlLookFor).toContain('compare the taxes and penalties with the bridge version')
+    expect(controlBody).toContain(`Both versions run out of money in ${controlDepletion}`)
+    expect(controlBody).toContain(`both deplete in ${controlDepletion}`)
+    expect(bridgeTeaches).toContain(`both versions deplete in ${bridgeDepletion}`)
+    expect(bridgeBody).toContain(`both deplete in ${bridgeDepletion}, and neither reaches the end of the plan in ${planEnd}`)
 
     // Lifetime tax and penalties: more tax while saving, less over the lifetime.
     const retirementYear = Number(bridgePlan.household.people[0]!.dob.slice(0, 4)) + bridgePlan.household.people[0]!.retirementAge!
@@ -264,14 +265,16 @@ describe('example copy figures', () => {
     // The cash runs out, then the spending draws land above the filled 22% bracket, inside 24%.
     const cashId = plan.accounts.find((account) => account.type === 'cash')!.id
     const cashGone = yearsWhere(view, (year) => (year.balances[cashId] ?? 0) === 0)[0]!
-    const brackets = (scale: number) => ({ top22: 211_400 * scale, top24: 403_550 * scale })
-    const over = yearsWhere(view, (year) => (year.advisoryFederalTax?.detail.taxableIncome ?? 0) > brackets(year.inflationScale ?? 1).top22)
+    // Rev. Proc. 2025-32 (2026) and Rev. Proc. 2026-35 §3.01 (2027).
+    // inflationScale is measured from the landed income-tax component year.
+    const brackets = (year: number, scale: number) => ({ top22: (year >= 2027 ? 218_250 : 211_400) * scale, top24: (year >= 2027 ? 416_650 : 403_550) * scale })
+    const over = yearsWhere(view, (year) => (year.advisoryFederalTax?.detail.taxableIncome ?? 0) > brackets(year.year, year.inflationScale ?? 1).top22)
     contiguous(over)
     expect(over[0]).toBe(cashGone)
     const amounts = over.map((year) => {
       const row = yearOf(view, year)
       const taxable = row.advisoryFederalTax!.detail.taxableIncome
-      const { top22, top24 } = brackets(row.inflationScale ?? 1)
+      const { top22, top24 } = brackets(row.year, row.inflationScale ?? 1)
       expect(taxable, String(year)).toBeLessThan(top24)
       return usd(taxable - top22)
     })

@@ -1,3 +1,5 @@
+// 2026-12-01: long-horizon surface characterization values refreshed for the
+// published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /** @vitest-environment jsdom */
 /**
  * B2-P1 slice 1 parity, rendered: the Results year-by-year table prints the
@@ -57,10 +59,6 @@ const MODES: readonly DollarMode[] = ['today', 'nominal']
 
 const ACA_MARKER_TEXT =
   'This year has an ACA premium credit. Realizing gains this year can also shrink the credit; if it was paid in advance, the part you lose is paid back as federal tax when you file. The room does not include that.'
-
-const ACA_MARKER_TEXT_2027 =
-  ACA_MARKER_TEXT +
-  ' The 2027 credit uses the published 2027 Marketplace figures; your 2027 income uses projected 2027 tax brackets, because the 2027 brackets are not published yet.'
 
 const GAINS_ROOM_COPY =
   "Extra long-term gains you could realize this year without raising this year's federal income tax. Your remaining loss carryforward absorbs gains first. After that, gains count only while they add no federal tax: they stay in the 0% bracket and do not make more of your Social Security taxable, use up a loss deduction your other income was using, shrink a deduction, or reach the 3.8% net investment income tax or the AMT. State tax, the ACA premium credit, and Medicare premiums are not included. The figure is rounded down to the dollar."
@@ -176,9 +174,9 @@ describe('Results table cells are the engine figures, both dollar modes', () => 
       // Social Security taxation the 0% band room does not price.
       expect(changed.length).toBeGreaterThan(0)
       const y2078 = view.result.years.find((y) => y.year === 2078)!
-      // 87,619.53, rounded down to the dollar.
-      expect(gainsRoomFigure(table.cell(2078, 'Tax-free gains room'))).toBe('$87,619')
-      expect(retiredGainsRoomText(y2078, identity)).toBe('$303,767')
+      // 88,597.00, rounded down to the dollar.
+      expect(gainsRoomFigure(table.cell(2078, 'Tax-free gains room'))).toBe('$88,597')
+      expect(retiredGainsRoomText(y2078, identity)).toBe('$307,369')
     } finally {
       await page.unmount()
     }
@@ -378,10 +376,8 @@ describe('Layer miss gates on each engine figure, not on the sum of four shortfa
 })
 
 describe('the ACA premium credit marker and the column copy', () => {
-  it('early-retiree-aca: the 2026 and 2027 credit years carry the marker, 2027 says its income uses projected brackets, and the explainer says what it means', async () => {
-    // 2027 is priced on Rev. Proc. 2026-26 and the HHS 2026 guidelines while
-    // the 2027 income-tax figures are a stand-in (decision D-ACA-2027-TABLE),
-    // so its marker carries the engine's income-tax-parameters-projected note.
+  it('early-retiree-aca: the 2026 and 2027 credit years carry the marker, both use published income-tax figures, and the explainer says what it means', async () => {
+    // Published 2027 income-tax parameters eliminate the former projected-income note.
     const plan = getExampleById('early-retiree-aca')!.build()
     const view = projectPlan(plan, START_YEAR)
     const creditYears = view.result.years.filter((y) => premiumTaxCreditYear(y)).map((y) => y.year)
@@ -389,14 +385,14 @@ describe('the ACA premium credit marker and the column copy', () => {
     const projectedYears = view.result.years
       .filter((y) => premiumTaxCreditOnProjectedIncomeTax(y))
       .map((y) => y.year)
-    expect(projectedYears).toEqual([2027])
+    expect(projectedYears).toEqual([])
     const page = await mountPlanPage(plan, <ResultsPage />)
     try {
       const table = yearTable(page.container)
       for (const y of view.result.years) {
         const marker = table.cell(y.year, 'Tax-free gains room').querySelector<HTMLElement>('.gains-room-aca-marker')
         if (y.year === 2026 || y.year === 2027) {
-          const text = y.year === 2026 ? ACA_MARKER_TEXT : ACA_MARKER_TEXT_2027
+          const text = ACA_MARKER_TEXT
           expect(marker, `${y.year} marker`).not.toBeNull()
           expect(marker!.getAttribute('title')).toBe(text)
           expect(marker!.querySelector('[aria-hidden="true"]')?.textContent).toBe('†')
@@ -407,7 +403,7 @@ describe('the ACA premium credit marker and the column copy', () => {
       }
       const explainer = [...page.container.querySelectorAll('#year-table .ss-explainer li')].map((li) => li.textContent ?? '')
       expect(explainer).toContain(
-        "† beside the gains room marks a year with an ACA premium credit. Realizing gains that year can also shrink the credit; if it was paid in advance, the part you lose is paid back as federal tax when you file. The room does not include that. In 2027 the credit uses that year's published Marketplace figures, while the income it is measured on uses projected tax brackets.",
+        "† beside the gains room marks a year with an ACA premium credit. Realizing gains that year can also shrink the credit; if it was paid in advance, the part you lose is paid back as federal tax when you file. The room does not include that.",
       )
     } finally {
       await page.unmount()

@@ -14,7 +14,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { createEmptyPlan, CURRENT_PLAN_SCHEMA_VERSION, type Plan } from './plan.js'
-import { simulatePlan } from '../projection/simulate.js'
+import { simulatePlan as simulateCurrentPlan } from '../projection/simulate.js'
+import { PARAMETER_COMPONENTS, withParameterComponents } from '../params/index.js'
 import { cashAccount, productionTaxCalculator, recurringOrdinaryIncome } from '../testing/planFixtures.js'
 import { migratePlanToCurrent, migratePlanV5ToV6 } from './migrations.js'
 import { applyScenarioPatch } from '../scenarios/scenarios.js'
@@ -889,3 +890,17 @@ describe('migratePlanV5ToV6', () => {
     })
   })
 })
+
+// These historical v5-engine characterizations compare migration behavior on
+// a fixed parameter vintage, not the current annual tax/Medicare release.
+// Preserve the original publisher tables so every original dollar comparison
+// remains a check of migration compatibility; current 2027 behavior is tested
+// by params/data/year2027.federal.test.ts.
+const historicalComponents = Object.fromEntries(Object.entries(PARAMETER_COMPONENTS).map(([key, component]) => [
+  key, ['irsIncomeTax', 'ssaProgram', 'cmsMedicare'].includes(key)
+    ? { ...component, years: component.years.filter((record) => record.year <= 2026) }
+    : component,
+])) as typeof PARAMETER_COMPONENTS
+function simulatePlan(...args: Parameters<typeof simulateCurrentPlan>) {
+  return withParameterComponents(historicalComponents, () => simulateCurrentPlan(...args))
+}

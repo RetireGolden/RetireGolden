@@ -1,6 +1,8 @@
 /**
  * Official SSA series for wage indexing, bend points, family maximum bend
- * points, and taxable maximum.
+ * points, and taxable maximum. The 2025 AWI, 2027 bend points and wage base,
+ * and December 2026 COLA are from SSA 91 FR 67380:
+ * https://www.govinfo.gov/content/pkg/FR-2026-10-26/html/2026-21796.htm
  * @see https://www.ssa.gov/oact/COLA/awiseries.html
  * @see https://www.ssa.gov/oact/COLA/bendpoints.html
  * @see https://www.ssa.gov/oact/COLA/cbb.html
@@ -82,6 +84,7 @@ export const AWI_BY_YEAR: Readonly<Record<number, number>> = {
   2022: 63795.13,
   2023: 66621.8,
   2024: 69846.57,
+  2025: 72800.33,
 } as const
 
 /** PIA formula bend points by year of eligibility (attain age 62 / disability / death). */
@@ -134,6 +137,7 @@ export const PIA_BEND_POINTS: Readonly<Record<number, { first: number; second: n
   2024: { first: 1174, second: 7078 },
   2025: { first: 1226, second: 7391 },
   2026: { first: 1286, second: 7749 },
+  2027: { first: 1340, second: 8077 },
 } as const
 
 /** Retirement/survivor family-maximum formula bend points by year of eligibility. */
@@ -186,12 +190,13 @@ export const FAMILY_MAXIMUM_BEND_POINTS: Readonly<Record<number, { first: number
   2024: { first: 1500, second: 2166, third: 2825 },
   2025: { first: 1567, second: 2262, third: 2950 },
   2026: { first: 1643, second: 2371, third: 3093 },
+  2027: { first: 1712, second: 2471, third: 3223 },
 } as const
 
 /**
  * OASDI contribution and benefit base (taxable maximum), dollars, for every year
- * from 1937, when Social Security taxes began, through 2026: SSA's
- * "Contribution and benefit bases, 1937-2026" (ssa.gov/oact/cola/cbb.html).
+ * from 1937, when Social Security taxes began, through 2027: SSA's
+ * "Contribution and benefit bases, 1937-2027" (ssa.gov/oact/cola/cbb.html).
  * 42 U.S.C. 415(e)(1) excludes a year's earnings above its base from the
  * computation: $3,600 for 1951-54, $4,200 for 1955-58, $4,800 for 1959-65,
  * $6,600 for 1966-67, $7,800 for 1968-71, $9,000 for 1972, $10,800 for 1973,
@@ -288,6 +293,7 @@ export const WAGE_BASE_BY_YEAR: Readonly<Record<number, number>> = {
   2024: 168600,
   2025: 176100,
   2026: 184500,
+  2027: 192300,
 } as const
 
 /**
@@ -350,6 +356,7 @@ export const COLA_PCT_BY_YEAR: Readonly<Record<number, number>> = {
   2023: 3.2,
   2024: 2.5,
   2025: 2.8,
+  2026: 3.6,
 } as const
 
 /**

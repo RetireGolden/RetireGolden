@@ -469,8 +469,9 @@ describe('social security', () => {
 
   // SGA suspends disability benefits (425(a)), not the old-age months before
   // the first disability month. The worksheet worker starts in 2029 and earns
-  // 21,000 that year: above 12 x the 1,690 SGA amount (20,280), so the June to
-  // December DIB is suspended, and below the 24,480 exempt amount, so the
+  // 22,000 that year: above 12 x the 1,770 SGA amount (21,240)
+  // from SSA 91 FR 67380, so the June to
+  // December DIB is suspended, and below the 25,560 exempt amount, so the
   // earnings test takes nothing from the January to May old-age months:
   // 5 x 1,400 = 7,000, SSDI 0. With no wages in 2030 the DIB is paid:
   // 12 x 1,558.33 = 18,700.
@@ -483,7 +484,7 @@ describe('social security', () => {
     note: 'SGA in the first disability year',
   }, ({ accepted }) => {
     it('keeps the old-age months before the first disability month when SGA suspends the DIB', () => {
-      const result = priorClaimRun(priorClaimPlan({ wagesAnnual: 21_000, wagesEndAge: 66 }), 2029)
+      const result = priorClaimRun(priorClaimPlan({ wagesAnnual: 22_000, wagesEndAge: 66 }), 2029)
       expect({
         y2029: cents(socialSecurityIncomeIn(result, 2029)),
         ssdi2029: cents(yearOf(result, 2029).ssdiPaid),
@@ -510,7 +511,7 @@ describe('social security', () => {
     note: 'spouse under SGA in the first disability year',
   }, ({ accepted }) => {
     it('suspends the spouse benefit on his record only from his first disability month', () => {
-      const plan = priorClaimPlan({ wagesAnnual: 21_000, wagesEndAge: 66 })
+      const plan = priorClaimPlan({ wagesAnnual: 22_000, wagesEndAge: 66 })
       plan.household.filingStatus = 'marriedFilingJointly'
       plan.household.people.push(priorClaimPerson('p2', 'Sam', '1964-01-15', 90))
       plan.incomes.push({ type: 'socialSecurity', id: testIds(), personId: 'p2', piaMonthly: 0, earnings: null, claimAge: { years: 62, months: 0 } })
@@ -1463,9 +1464,9 @@ describe('social security', () => {
   // months before the FRA month, 7,000.
   describeRule('usc-42-403-f-3-retirement-earnings-test', {
     readings: {
-      statutoryRates: { belowFra: 7_760, fraYear: 3_280 },
-      fraYearTreatmentAppliedEarly: { belowFra: 0, fraYear: 3_280 },
-      flatHalfRate: { belowFra: 7_760, fraYear: 4_920 },
+      statutoryRates: { belowFra: 7_760, fraYear: 2_360 },
+      fraYearTreatmentAppliedEarly: { belowFra: 0, fraYear: 2_360 },
+      flatHalfRate: { belowFra: 7_760, fraYear: 3_540 },
       noFraYearWithholding: { belowFra: 7_760, fraYear: 0 },
       wholeYearWagesInTheFraYear: { belowFra: 7_760, fraYear: 7_000 },
     },
@@ -1513,9 +1514,10 @@ describe('social security', () => {
       expect(observed.fraYear).not.toBeCloseTo(readings.flatHalfRate.fraYear, 6)
       expect(observed.fraYear).not.toBeCloseTo(readings.noFraYearWithholding.fraYear, 6)
       expect(observed.fraYear).not.toBeCloseTo(readings.wholeYearWagesInTheFraYear.fraYear, 6)
-      // Three crediting months take the benefit from 1,400 to 1,425 from July:
-      // 7,000 - 3,280 = 3,720 in January-May and 7 x 1,425 = 9,975 after.
-      expect(fraYearObserved.incomes.socialSecurity).toBeCloseTo(13_695, 6)
+      // SSA 91 FR 67380: five pre-FRA wage months earn $75,000;
+      // (75,000 - 67,920)/3 = 2,360, two deduction months.
+      // 7,000 - 2,360 + 7 × (1,400 + 2×(2,000/1200×5)) = 14,556 2/3.
+      expect(fraYearObserved.incomes.socialSecurity).toBeCloseTo(14_556.6666666667, 6)
     })
   })
 
@@ -1862,15 +1864,17 @@ describe('social security', () => {
   // PIA floorToDime(0.9×1,174 + 0.32×(1,542−1,174)) = 1,174.30 (delta 7.70
   // ≥ $1). Both PIAs are raised by the published 2024 and 2025 cost-of-living
   // increases, 2.5% and 2.8% floored to the dime each time (415(i)(2)(A)), and
-  // by the plan's zero inflation for the unannounced 2026-2029 increases:
+  // then by SSA 91 FR 67380's published December 2026 increase of 3.6%
+  // (each floored to the dime), and zero assumed COLA for 2027-2029:
   // 1,166.60 → 1,195.70 → 1,229.10 and 1,174.30 → 1,203.60 → 1,237.30. January
-  // 2031 therefore pays 1,237.30×12 = 14,847.60. The engine resolves PIA once
-  // pre-loop and ignores the post-claim wage, so it observably pays
-  // 1,229.10×12 = 14,749.20.
+  // With the now-published2026 COLA, recomputed2031 PIA is1,281.80.
+  // The engine resolves PIA once pre-loop and ignores the post-claim wage:
+  // 1,229.10 → 1,273.30 and 1,237.30 → 1,281.80, so
+  // resolved-once pays 15,279.60 and recomputation would pay 15,381.60.
   describeRule('usc-42-415-f-2-post-entitlement-pia-recomputation', {
     readings: {
-      mandatoryHigherPiaFromPostFraEntitlementYearWages: 14_847.6,
-      piaResolvedOnceBeforeProjection: 14_749.2,
+      mandatoryHigherPiaFromPostFraEntitlementYearWages: 15_381.6,
+      piaResolvedOnceBeforeProjection: 15_279.6,
     },
     accepted: 'mandatoryHigherPiaFromPostFraEntitlementYearWages',
     produced: 'piaResolvedOnceBeforeProjection',

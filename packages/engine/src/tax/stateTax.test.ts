@@ -368,20 +368,20 @@ describe('a caller-supplied local rate cannot reach a state that levies no incom
 //
 // `inflationScale: 2` stands for a doubling of the price level. It is chosen so
 // the statutory rounding is a no-op and cannot be quietly wrong: the increase is
-// 16,100 dollars, already a multiple of 50, so rounding it to the next lowest
-// multiple of 50 leaves 32,200 either way.
+// 16,600 dollars (Rev. Proc. 2026-35 §3.15), already a multiple of 50, so
+// rounding it to the next lowest multiple of 50 leaves 33,200 either way.
 describe('a conformed state standard deduction in a stand-in year', () => {
   const PROJECTED_YEAR = 2046
   const DOUBLED = 2
   const calc = createStateTaxCalculator()
 
-  // North Dakota, single: 16,100 conformed deduction, then the commissioner's
+  // North Dakota, single: 16,600 federal deduction, then the commissioner's
   // published 2026 schedule — 0% to 49,575, 1.95% to 250,400. 180,675 of
   // ordinary income:
-  //   tracks federal   taxable 148,475 -> 1.95% x  98,900            = 1,928.5500
+  //   tracks federal   taxable 147,475 -> 1.95% x  97,900            = 1,909.0500
   //   frozen at pack   taxable 164,575 -> 1.95% x 115,000            = 2,242.5000
-  //   deduction and    taxable 148,475, 0% band doubled to 99,150
-  //     brackets both  -> 1.95% x 49,325                             =   961.8375
+  //   deduction and    taxable 147,475, 0% band doubled to 99,150
+  //     brackets both  -> 1.95% x 48,325                             =   942.3375
   // The third reading is the one worth naming. Indexing the brackets alongside
   // the deduction is the plausible over-correction, and it is wrong for a reason
   // the deduction case does not share: a state bracket is a state dollar figure
@@ -391,7 +391,7 @@ describe('a conformed state standard deduction in a stand-in year', () => {
   // 57-38-30.3(1)(g) rather than by the engine's inflation scale — which is why
   // they are a pack-refresh figure and not something to index here.
   describeRule('irc-63-c-7-B-ii-conformed-state-deduction-tracks-federal', {
-    readings: { statute: 1_928.55, frozenAtThePackYear: 2_242.5, bracketsIndexedToo: 961.8375 },
+    readings: { statute: 1_909.05, frozenAtThePackYear: 2_242.5, bracketsIndexedToo: 942.3375 },
     accepted: 'statute',
   }, ({ accepted, readings }) => {
     it('measures nominal income against the federal deduction prescribed for that year', () => {
@@ -430,11 +430,11 @@ describe('a conformed state standard deduction in a stand-in year', () => {
       inflationScale: DOUBLED,
     })
     const nd = computeStateTaxDetail(
-      conformStateStandardDeduction(pack('ND'), FEDERAL_AGE65_ADDITION, DOUBLED),
+      conformStateStandardDeduction(pack('ND'), FEDERAL_AGE65_ADDITION, DOUBLED, packForYear(PROJECTED_YEAR).pack.federalTax.standardDeduction),
       input({ state: 'ND', year: PROJECTED_YEAR, ordinaryIncome: 180_675, inflationScale: DOUBLED }),
     )
 
-    expect(federal.deduction).toBeCloseTo(32_200, 6)
+    expect(federal.deduction).toBeCloseTo(33_200, 6)
     expect(180_675 - nd.taxableIncome).toBeCloseTo(federal.deduction, 6)
   })
 
@@ -442,12 +442,12 @@ describe('a conformed state standard deduction in a stand-in year', () => {
     // 1(f)(3)(A) floors the adjustment against the BASE year only, so an indexed
     // amount can fall below the prior year's. The federal figure comes down; a
     // copy of it that refused to would under-tax the household at the state
-    // rate. At half the price level Colorado's conformed deduction is 8,050:
-    // 60,000 of income -> 51,950 taxable -> 4.4% = 2,285.80.
+    // rate. At half the price level the 2027 federal deduction is 8,300:
+    // 60,000 of income -> 51,700 taxable -> 4.4% = 2,274.80.
     const tax = calc.compute(input({
       state: 'CO', year: PROJECTED_YEAR, ordinaryIncome: 60_000, inflationScale: 0.5,
     }))
-    expect(tax).toBeCloseTo((60_000 - 8_050) * 0.044, 6)
+    expect(tax).toBeCloseTo((60_000 - 8_300) * 0.044, 6)
     expect(tax).not.toBeCloseTo((60_000 - 16_100) * 0.044, 6)
   })
 
@@ -468,7 +468,7 @@ describe('a conformed state standard deduction in a stand-in year', () => {
   it('does not sweep the state retirement-exclusion cap along with the deduction', () => {
     // Colorado's 24,000 pension subtraction is a Colorado dollar amount that
     // Colorado does not index. Only the borrowed federal deduction moves:
-    // 100,000 - 24,000 - 32,200 = 43,800 at 4.4%.
+    // 100,000 - 24,000 - 33,200 = 42,800 at 4.4%.
     const tax = calc.compute(input({
       state: 'CO',
       year: PROJECTED_YEAR,
@@ -477,8 +477,8 @@ describe('a conformed state standard deduction in a stand-in year', () => {
       agesAlive: [70],
       inflationScale: DOUBLED,
     }))
-    expect(tax).toBeCloseTo((100_000 - 24_000 - 32_200) * 0.044, 6)
-    expect(tax).not.toBeCloseTo((100_000 - 48_000 - 32_200) * 0.044, 6)
+    expect(tax).toBeCloseTo((100_000 - 24_000 - 33_200) * 0.044, 6)
+    expect(tax).not.toBeCloseTo((100_000 - 48_000 - 33_200) * 0.044, 6)
   })
 })
 
@@ -526,14 +526,15 @@ describe('the age-65 additional standard deduction in a conformed state', () => 
   })
 
   it('travels with the conformed deduction into a stand-in year', () => {
-    // At a doubled price level the addition is 4,100, not 2,050: it is one of
+    // Rev. Proc. 2026-35 §3.15: doubling makes the addition 4,200, not
+    // 2,100. It is one of
     // the federal figures `indexFederalTaxPack` moves, so a copy that moved the
     // basic amount alone would drift apart from the original all over again.
     const tax = calc.compute(input({
       state: 'CO', year: 2046, ordinaryIncome: 100_000, peopleAged65Plus: 1, inflationScale: 2,
     }))
-    expect(tax).toBeCloseTo((100_000 - 32_200 - 4_100) * CO_RATE, 6)
-    expect(tax).not.toBeCloseTo((100_000 - 32_200 - 2_050) * CO_RATE, 6)
+    expect(tax).toBeCloseTo((100_000 - 33_200 - 4_200) * CO_RATE, 6)
+    expect(tax).not.toBeCloseTo((100_000 - 33_200 - 2_100) * CO_RATE, 6)
   })
 
   it('gives a part-year resident a prorated addition, not a full one', () => {

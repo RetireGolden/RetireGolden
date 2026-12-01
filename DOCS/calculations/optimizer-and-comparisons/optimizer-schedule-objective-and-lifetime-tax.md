@@ -102,3 +102,10 @@ Reviewed by: Codex (GPT-6-Sol), 2026-10-10, the sentences changed after RetireGo
 Restated 2026-10-11 by claude (Opus 5.5), after the retiregolden.org#151 review: the record's statement said that `c_DL` is `c_D` times one minus the heir rate, which can read as the written `c_D`, eight decimal places, times `(1 − L)`. `#buildOptimizerModel` computes the weight as `deflate * (1 - liquidationRate)` from the unrounded deflator and writes that product with `fmt`, as the record's formula, `c_DL = fmt8((1 / f) × (1 − L))`, already says. The statement and the Claim above now say so: the unrounded deflator times one minus the heir rate, then written to at most eight decimal places. No figure changes: every weight above was computed that way (case 2's `0.975609756… × 0.9 = 0.878048780…`, written `0.87804878`), and the evidence is as it was. Codex's review of this restatement also found a sentence from the D-MCP-OPTIMIZER-SCHEDULE text saying RetireGolden-MCP returns the two figures "without running the projection of that schedule"; the Claim, the record's statement and its first limit now say that when the schedule has conversions `optimizePlan` projects them to clean them, and that it runs its tournament on the full projection, while these two figures remain the solver's. The provenance above is kept as it was; the restated text is unreviewed until Codex's review of the restatement.
 
 Restatement reviewed by: Codex (GPT-6-Sol), 2026-10-11, `DOCS/calculations/reviews/REVIEW-2026-10-11-site151-restatements-codex.md` (approved in the second round, after the projection sentence was corrected).
+
+2027 parameter landing: the explicitly measured2026-10-10 library example is
+now run with the three later agency records excluded through the parameter
+test seam. Its historical dollar characterizations and all formula/output
+assertions remain unchanged; current2027 IRS/SSA/CMS publications are covered
+by separate annual-parameter evidence. Cases1–4 remain the fixed2026 inputs
+specified above and require no data update.

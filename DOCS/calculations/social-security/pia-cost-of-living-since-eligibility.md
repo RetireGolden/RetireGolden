@@ -26,7 +26,11 @@ Case A. Eligible 2022, first year 2026, so the December 2022 to 2025 increases a
 
 Case B. Eight increases, 2018 to 2025: 2,623.30, 2,665.20, 2,699.80, 2,859.00, 3,107.70, 3,207.10, 3,287.20, **3,379.20**.
 
-Case C. The first year is 2028, so 2026 and 2027 are needed and not announced: the plan's 2% stands in, \(3364.40\times1.02=3431.69\to3{,}431.60\), \(\times1.02=3500.23\to\) **3,500.20**, and 2028 pays \(3500.20\times12=\) **$42,002.40** with the warning that unannounced increases use the plan's COLA assumption.
+Case C. The first year is2028, requiring December2026 and2027 increases.
+SSA91 FR67380 publishes2026 at3.6%: floorDime(3,364.40×1.036)=3,485.50.
+Only2027 is unannounced and uses the fixed2% assumption:
+floorDime(3,485.50×1.02)=**3,555.20**. The2028 annual benefit is
+3,555.20×12=**$42,662.40**; the projection warns for assumed2027 COLA.
 
 ## Expected
 
@@ -35,8 +39,8 @@ Case C. The first year is 2028, so 2026 and 2027 are needed and not announced: t
 | A, start-year PIA | 2,846.40 | **3,364.40** |
 | A, 2027 | 34,156.80 | **40,372.80** |
 | B, start-year PIA | 2,551.90 | **3,379.20** |
-| C, start-year PIA | 2,846.40 | **3,500.20** |
-| C, 2028 | 34,156.80 | **42,002.40** |
+| C, start-year PIA | 2,846.40 | **3,555.20** |
+| C, 2028 | 34,156.80 | **42,662.40** |
 
 `YearResult.incomes.socialSecurity` for the years named; the start-year PIAs are the helper's result. Fixture tolerance: absolute $0.005.
 
@@ -60,3 +64,9 @@ The defect and case A (34,156.80 against 40,372.80) are from the independent che
 Revision 2026-09-27 (B2-P1 slice 4): the planner no longer resolves the PIA itself. The projection, the claim-milestone insight and the Social Security pages call `socialSecurity/piaFromEarnings.ts#resolveStreamPiaMonthly` (`social-security-pia-resolution`), which applies this increase; the record's limit is restated to say so. No value changes.
 
 Reviewed by: Codex (GPT-6-Sol), 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-codex-1-social-security.md`.
+
+Revision for SSA 91 FR 67380 (2026-10-26): December2026 COLA is now
+published at3.6% (https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf).
+Case C replaces its assumed2026 increase: floorDime(3,364.40×1.036)=3,485.50;
+then the unannounced2027 increase uses2%: floorDime(3,485.50×1.02)=3,555.20;
+2028 annual benefit3,555.20×12=$42,662.40. Only2027 is a stand-in COLA year.

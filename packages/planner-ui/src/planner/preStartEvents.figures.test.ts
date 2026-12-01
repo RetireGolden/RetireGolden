@@ -1,3 +1,5 @@
+// 2026-12-01: long-horizon surface characterization values refreshed for the
+// published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /**
  * The sizes the pre-start records state, rerunnable from the repository
  * (decision D-2027-ROLLOVER, review L7 and H1, 2026-09-29).
@@ -20,11 +22,11 @@
  * - U1 (the derivation's household): a $30,000 car and a $50,000 inheritance
  *   in 2026, a Roth window 2026-2030, a move to Florida in November 2026, and
  *   a $100,000 non-qualified annuity bought in 2026 from the brokerage paying
- *   $550 a month from 67. The annuity's effect: -$151,691.59 from 2026,
- *   +$455,159.49 from 2027.
+ *   $550 a month from 67. The annuity's effect: -$151,008.40 from 2026,
+ *   +$456,148.93 from 2027.
  * - T1 (the check's TIPS case): a bridge ladder paying $30,000 a year in real
- *   terms from 2028 to 2031, bought in 2026 from the brokerage: -$14,871.56
- *   from 2026, +$702,077.94 from 2027.
+ *   terms from 2028 to 2031, bought in 2026 from the brokerage: -$14,656.96
+ *   from 2026, +$702,768.22 from 2027.
  *
  * The 2027-start sizes moved when main's #761 (D-EXAMPLE-SOURCE-SWITCH)
  * merged: a plan saved from an example now prices its 2027 premium tax credit
@@ -64,8 +66,8 @@ import { buildExampleCouple } from './examples/buildExampleCouple'
 const BROKERAGE = 'example-couple--brokerage'
 const HOME = 'example-couple--home'
 const MORTGAGE = 'example-couple--mortgage'
-const S1_ENDING_2026 = 6_371_674.18
-const S1_ENDING_2027 = 5_661_785.81
+const S1_ENDING_2026 = 6_400_257.65
+const S1_ENDING_2027 = 5_690_254.79
 
 type Variant = {
   car?: boolean
@@ -136,14 +138,14 @@ describe('the double count the already-paid convention allows, rerunnable here (
   const u1: Variant = { car: true, inheritance: true, roth: true, annuity: true, move: true }
   const u1WithoutAnnuity: Variant = { ...u1, annuity: false }
 
-  it('U1: the annuity costs $151,691.59 from a 2026 start and gains $455,159.49 from a 2027 start', () => {
-    expect(effect(u1, u1WithoutAnnuity, 2026)).toBeCloseTo(-151_691.59, 2)
-    expect(effect(u1, u1WithoutAnnuity, 2027)).toBeCloseTo(455_159.49, 2)
+  it('U1: the annuity costs $151,008.40 from a 2026 start and gains $456,148.93 from a 2027 start', () => {
+    expect(effect(u1, u1WithoutAnnuity, 2026)).toBeCloseTo(-151_008.40, 2)
+    expect(effect(u1, u1WithoutAnnuity, 2027)).toBeCloseTo(456_148.93, 2)
   })
 
-  it('T1: the TIPS ladder costs $14,871.56 from a 2026 start and gains $702,077.94 from a 2027 start', () => {
-    expect(effect({ tips: true }, {}, 2026)).toBeCloseTo(-14_871.56, 2)
-    expect(effect({ tips: true }, {}, 2027)).toBeCloseTo(702_077.94, 2)
+  it('T1: the TIPS ladder costs $14,656.96 from a 2026 start and gains $702,768.22 from a 2027 start', () => {
+    expect(effect({ tips: true }, {}, 2026)).toBeCloseTo(-14_656.96, 2)
+    expect(effect({ tips: true }, {}, 2027)).toBeCloseTo(702_768.22, 2)
   })
 })
 

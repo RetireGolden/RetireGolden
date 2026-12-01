@@ -1,3 +1,4 @@
+import { PARAMETER_COMPONENTS } from './components.js'
 /**
  * The four readers the PR #768 review found still on the base pack's year,
  * each held to its own publisher when one publisher's 2027 figures land alone
@@ -22,7 +23,7 @@
  *
  * Each test failed before its reader moved.
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it as test } from 'vitest'
 
 import { lawPackDrift } from '../insights/detectors/lawPackDrift.js'
 import { irmaaTierEdge } from '../insights/detectors/irmaaTierEdge.js'
@@ -32,7 +33,7 @@ import { formatWholeUsd } from '../internal/evidenceFormat.js'
 import type { Plan } from '../model/plan.js'
 import { buildOptimizerInput } from '../projection/optimizePlan.js'
 import { computeFederalTax } from '../tax/federalTax.js'
-import { landedComponents } from '../testing/parameterLanding.js'
+import { landedComponents as latestLandedComponents } from '../testing/parameterLanding.js'
 import {
   couplePlan,
   productionTaxCalculator,
@@ -230,3 +231,24 @@ describe('the optimizer LP scales IRMAA by the CMS component’s factor', () => 
     })
   })
 })
+
+// These mechanism fixtures model the table before the three official 2027
+// landings. Keeping that explicit synthetic baseline preserves the original
+// discriminator: one publisher lands while the others still project. Current
+// official figures are covered separately by data/year2027.federal.test.ts.
+const historicalComponents = Object.fromEntries(Object.entries(PARAMETER_COMPONENTS).map(([key, component]) => [
+  key, ['irsIncomeTax', 'ssaProgram', 'cmsMedicare'].includes(key)
+    ? { ...component, years: component.years.filter((record) => record.year <= 2026) }
+    : component,
+])) as typeof PARAMETER_COMPONENTS
+function landedComponents(...args: Parameters<typeof latestLandedComponents>) {
+  const table = latestLandedComponents(...args)
+  return Object.fromEntries(Object.entries(table).map(([key, component]) => [
+    key, ['irsIncomeTax', 'ssaProgram', 'cmsMedicare'].includes(key)
+      ? { ...component, years: component.years.filter((record) => record.year <= 2026 || record.source.startsWith('illustrative')) }
+      : component,
+  ])) as typeof PARAMETER_COMPONENTS
+}
+function it(name: string, body: () => void) {
+  test(name, () => withParameterComponents(historicalComponents, body))
+}

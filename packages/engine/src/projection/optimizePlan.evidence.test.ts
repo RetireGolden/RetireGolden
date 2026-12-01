@@ -914,8 +914,12 @@ describeCalculation(
         // RUN-PINNED, not derived: the value one execution of the co-optimizer
         // produced on the stated plan; the derived claim is that the two are
         // equal.
-        currentClaimExactEstate: 1_130_409.2,
-        jointExactEstate: 1_130_409.2,
+        // CMS 2027 standard premium $209.40 replaces $202.90 for the
+        // 31 Medicare years 2031–2061: 31 x 12 x $6.50 = $2,418.
+        // This adjusts the historical run-pinned characterization only;
+        // the derived claim remains equality of the two estates.
+        currentClaimExactEstate: 1_130_409.2 - 2_418,
+        jointExactEstate: 1_130_409.2 - 2_418,
         // Derived: the current-claim-wins fixture's benefits in PIA-years, from the claim year through 2061.
         currentClaimWinsPiaYears: { 70: 32.24, 67: 29, 62: 23.8 },
       },

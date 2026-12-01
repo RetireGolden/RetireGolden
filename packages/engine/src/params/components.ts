@@ -30,8 +30,8 @@
  * figure the engine publishes for 2026 is unchanged (the equivalence corpus
  * and the example goldens hold it). The first later year landed in the pack's
  * own components is the IRS's 2027 retirement-plan limits (Notice 2026-66,
- * data/year2027.ts); every other component the pack holds still has 2026 as
- * its latest year. Two components resolve their figures in modules of their
+ * data/year2027.ts); income-tax, SSA and Medicare now also have published
+ * 2027 records. HUD remains at 2026. Two components resolve their figures in modules of their
  * own and already list 2027: the HSA limits (hsaLimitYears.ts, Rev. Proc.
  * 2026-24) and the premium tax credit's coverage years. A year's view says
  * which of its figures are projected, and landing one agency's figures is one
@@ -92,7 +92,7 @@
 
 import { ACA_COVERAGE_YEARS } from './acaCoverageYears.js'
 import { HSA_LIMIT_YEARS } from './hsaLimitYears.js'
-import { irsRetirementPlanLimits2027 } from './data/year2027.js'
+import { irsIncomeTax2027, ssaProgram2027, cmsMedicare2027, irsRetirementPlanLimits2027 } from './data/year2027.js'
 import type { ParameterPack } from './types.js'
 
 /** Who publishes a figure, as a component key. */
@@ -167,7 +167,7 @@ export const PARAMETER_COMPONENTS: Readonly<Record<ParameterComponentKey, Parame
       'capitalGains',
       'transferTax',
     ],
-    years: [{ year: BASE_YEAR, source: 'Rev. Proc. 2025-32' }],
+    years: [{ year: BASE_YEAR, source: 'Rev. Proc. 2025-32' }, irsIncomeTax2027],
   },
   irsRetirementPlanLimits: {
     key: 'irsRetirementPlanLimits',
@@ -212,7 +212,7 @@ export const PARAMETER_COMPONENTS: Readonly<Record<ParameterComponentKey, Parame
     projectedWhenUnpublished: true,
     label: 'Social Security figures',
     fields: ['socialSecurity'],
-    years: [{ year: BASE_YEAR, source: 'SSA 2026 COLA fact sheet; 90 FR 49047' }],
+    years: [{ year: BASE_YEAR, source: 'SSA 2026 COLA fact sheet; 90 FR 49047' }, ssaProgram2027],
   },
   cmsMedicare: {
     key: 'cmsMedicare',
@@ -221,7 +221,7 @@ export const PARAMETER_COMPONENTS: Readonly<Record<ParameterComponentKey, Parame
     projectedWhenUnpublished: true,
     label: 'Medicare premiums',
     fields: ['medicare'],
-    years: [{ year: BASE_YEAR, source: 'CMS 2026 Medicare Parts A & B premiums and deductibles' }],
+    years: [{ year: BASE_YEAR, source: 'CMS 2026 Medicare Parts A & B premiums and deductibles' }, cmsMedicare2027],
   },
   hudHecm: {
     key: 'hudHecm',

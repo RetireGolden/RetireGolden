@@ -41,7 +41,8 @@ describe('the named-QCD gate', () => {
   })
 
   it('opens for 2027 with the notice landed while the brackets are still projected', () => {
-    const lookup = { components: parameterComponentsForYear(2027) }
+    // Illustrative publisher divergence: exact QCD limit, projected brackets.
+    const lookup = lookupsWith(2027, { irsIncomeTax: 2026 })
     expect(lookup.components.irsIncomeTax.standIn).toBe(true)
     expect(qcdLimitPublishedFor(lookup, 2027)).toBe(true)
   })

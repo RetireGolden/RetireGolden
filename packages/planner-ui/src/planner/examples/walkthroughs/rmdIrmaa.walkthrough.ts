@@ -70,79 +70,61 @@ const IRA_END = (1_850_000 - RMD) * 1.05 // 1,869,198.11
 const BROKERAGE_END = 400_000 * 1.05 // 420,000
 const INVESTABLE = CASH_END + IRA_END + BROKERAGE_END // 2,317,376.78
 
-// ---- 2027, the bridge to 2028 (DOCS/walkthroughs/rmd-irmaa.md, part II §2–§3) ----
-// Every indexed figure measures from 2026, the pack year and the start year:
-// the federal brackets, the standard deduction and its age-65 addition, the
-// capital-gain breakpoints and the AMT figures at 1.025 a year; the Social
-// Security taxation thresholds, the NIIT threshold and the senior deduction's
-// 6,000 and 75,000 not at all; the QCD, base spending and the COLA factor at
-// general inflation; Part B and the Medicare extras at the health rate
-// 1 + 0.025 + 0.03 a year, Part B from the pack year and the extras from the
-// start year (the same base here); the IRMAA floors at general inflation.
-// In 2027 the 85% cap on taxable Social Security binds, nothing is sold, and
-// the cash draw of 21,851.71 leaves 6,453.50 after growth.
+// Published 2027 IRS/CMS values apply unscaled. For 2028 they grow one
+// year; spending, QCD, COLA and Medicare extras grow two years from 2026.
+// Current source worksheet: DOCS/walkthroughs/rmd-irmaa.md, part III.
 const INFL_2027 = 1.025
-const INFL_2028 = 1.025 * 1.025 // 1.050625
-const HEALTH_2028 = 1.055 * 1.055 // 1.113025
-const RMD_2027 = IRA_END / 25.5 // 73,301.89 on the 2026 close, divisor at 74
-const QCD_2027 = 15_000 * INFL_2027 // 15,375
-const SOCIAL_SECURITY_2027 = SOCIAL_SECURITY * INFL_2027 // 51,955.20
-const AGI_2027 = RMD_2027 - QCD_2027 + 0.85 * SOCIAL_SECURITY_2027 // 102,088.81
-const SENIOR_2027 = 6_000 - 0.06 * (AGI_2027 - 75_000) // 4,374.67
-const TAXABLE_INCOME_2027 = AGI_2027 - STANDARD_DEDUCTION * INFL_2027 - SENIOR_2027 // 79,110.39
+const INFL_2028 = 1.025 * 1.025
+const HEALTH_2028 = 1.055 * 1.055
+const RMD_2027 = IRA_END / 25.5
+const QCD_2027 = 15_000 * INFL_2027
+const SOCIAL_SECURITY_2027 = SOCIAL_SECURITY * INFL_2027
+const AGI_2027 = RMD_2027 - QCD_2027 + 0.85 * SOCIAL_SECURITY_2027
+const SENIOR_2027 = 6_000 - 0.06 * (AGI_2027 - 75_000)
+const TAXABLE_INCOME_2027 = AGI_2027 - (16_600 + 2_100) - SENIOR_2027
 const TAX_2027 =
-  12_400 * INFL_2027 * 0.1 + (50_400 - 12_400) * INFL_2027 * 0.12 + (TAXABLE_INCOME_2027 - 50_400 * INFL_2027) * 0.22 // 11,984.08
-const SPENDING_2027 = BASE_SPENDING * INFL_2027 + HEALTHCARE * 1.055 // 112,750 + 6,999.71
-const CASH_DRAW_2027 = SPENDING_2027 + TAX_2027 - SOCIAL_SECURITY_2027 - (RMD_2027 - QCD_2027) // 21,851.71
-const CASH_END_2027 = (CASH_END - CASH_DRAW_2027) * 1.02 // 6,453.50
-const IRA_END_2027 = (IRA_END - RMD_2027) * 1.05 // 1,885,691.04
-const BROKERAGE_END_2027 = BROKERAGE_END * 1.05 // 441,000
+  12_800 * 0.1 + (52_025 - 12_800) * 0.12 + (TAXABLE_INCOME_2027 - 52_025) * 0.22
+const SPENDING_2027 = BASE_SPENDING * INFL_2027 + 209.4 * 12 + MEDICARE_EXTRAS * 1.055
+const CASH_DRAW_2027 = SPENDING_2027 + TAX_2027 - SOCIAL_SECURITY_2027 - (RMD_2027 - QCD_2027)
+const CASH_END_2027 = (CASH_END - CASH_DRAW_2027) * 1.02
+const IRA_END_2027 = (IRA_END - RMD_2027) * 1.05
+const BROKERAGE_END_2027 = BROKERAGE_END * 1.05
 
-// ---- 2028 ----
-// Dana is 75: the divisor is 24.6 on the 2027 close. The premium is the first
-// to read a projected MAGI, 2026's 97,896.12, against the indexed floor.
-const SOCIAL_SECURITY_2028 = SOCIAL_SECURITY * INFL_2028 // 53,254.08
-const RMD_2028 = IRA_END_2027 / 24.6 // 76,654.11
-const QCD_2028 = 15_000 * INFL_2028 // 15,759.375
-const NET_RMD_CASH_2028 = RMD_2028 - QCD_2028 // 60,894.73
-const TAXABLE_SS_2028 = 0.85 * SOCIAL_SECURITY_2028 // 45,265.97: the cap binds with or without the gain
-const STANDARD_DEDUCTION_2028 = STANDARD_DEDUCTION * INFL_2028 // 19,068.84
-const BRACKET_10_TOP_2028 = 12_400 * INFL_2028 // 13,027.75
-const BRACKET_12_TOP_2028 = 50_400 * INFL_2028 // 52,951.50
+const SOCIAL_SECURITY_2028 = SOCIAL_SECURITY * INFL_2028
+const RMD_2028 = IRA_END_2027 / 24.6
+const QCD_2028 = 15_000 * INFL_2028
+const NET_RMD_CASH_2028 = RMD_2028 - QCD_2028
+const TAXABLE_SS_2028 = 0.85 * SOCIAL_SECURITY_2028
+const STANDARD_DEDUCTION_2028 = (16_600 + 2_100) * 1.025
+const BRACKET_10_TOP_2028 = 12_800 * 1.025
+const BRACKET_12_TOP_2028 = 52_025 * 1.025
 const ordinaryTax2028 = (ordinaryTaxable: number) =>
   BRACKET_10_TOP_2028 * 0.1 + (BRACKET_12_TOP_2028 - BRACKET_10_TOP_2028) * 0.12 + (ordinaryTaxable - BRACKET_12_TOP_2028) * 0.22
-const PART_B_2028 = 202.9 * 12 * HEALTH_2028 // 2,709.99
-const HEALTHCARE_2028 = HEALTHCARE * HEALTH_2028 // 7,384.70: Part B plus the extras
-const BASE_SPENDING_2028 = BASE_SPENDING * INFL_2028 // 115,568.75
-const TOTAL_SPENDING_2028 = BASE_SPENDING_2028 + HEALTHCARE_2028 // 122,953.45
-const IRMAA_FLOOR_2028 = 109_000 * INFL_2028 // 114,518.125: tier 1's floor, unrounded
+const PART_B_2028 = 209.4 * 12 * 1.055
+const HEALTHCARE_2028 = PART_B_2028 + MEDICARE_EXTRAS * HEALTH_2028
+const BASE_SPENDING_2028 = BASE_SPENDING * INFL_2028
+const TOTAL_SPENDING_2028 = BASE_SPENDING_2028 + HEALTHCARE_2028
+const IRMAA_FLOOR_2028 = 112_000 * 1.025
 
-// The brokerage sale is sized inside the funding fixed point. The gap after
-// Social Security and the net RMD cash is drawn from cash first (all 6,453.50
-// of it), then from the brokerage, whose sale realizes gain at the basis
-// ratio 1 − 280,000 / 441,000 = 23/63 of each dollar sold; each gain dollar
-// costs 15% plus 6% × 22% of senior deduction (0.1632), so the sale grows by
-// exactly its own tax: sale = (pre-tax gap + tax with no gain − cash) /
-// (1 − 0.1632 × 23/63). The gain leaves taxable Social Security at its cap.
 const GAIN_SHARE = 23 / 63
-const TAX_PER_GAIN_DOLLAR = 0.15 + 0.06 * 0.22 // 0.1632
-const AGI_NO_GAIN_2028 = NET_RMD_CASH_2028 + TAXABLE_SS_2028 // 106,160.70
+const TAX_PER_GAIN_DOLLAR = 0.15 + 0.06 * 0.22
+const AGI_NO_GAIN_2028 = NET_RMD_CASH_2028 + TAXABLE_SS_2028
 const TAX_NO_GAIN_2028 = ordinaryTax2028(
   AGI_NO_GAIN_2028 - STANDARD_DEDUCTION_2028 - (6_000 - 0.06 * (AGI_NO_GAIN_2028 - 75_000)),
-) // 12,695.82
-const PRE_TAX_GAP_2028 = TOTAL_SPENDING_2028 - (SOCIAL_SECURITY_2028 + NET_RMD_CASH_2028) // 8,804.64
+)
+const PRE_TAX_GAP_2028 = TOTAL_SPENDING_2028 - (SOCIAL_SECURITY_2028 + NET_RMD_CASH_2028)
 const CASH_DRAW_2028 = CASH_END_2027 // all of it
-const SALE_2028 = (PRE_TAX_GAP_2028 + TAX_NO_GAIN_2028 - CASH_DRAW_2028) / (1 - TAX_PER_GAIN_DOLLAR * GAIN_SHARE) // 16,000.28
-const GAIN_2028 = SALE_2028 * GAIN_SHARE // 5,841.37
-const AGI_2028 = NET_RMD_CASH_2028 + GAIN_2028 + TAXABLE_SS_2028 // 112,002.07
-const SENIOR_2028 = 6_000 - 0.06 * (AGI_2028 - 75_000) // 3,779.88: the deduction's last year
-const TAXABLE_INCOME_2028 = AGI_2028 - STANDARD_DEDUCTION_2028 - SENIOR_2028 // 89,153.35
-const TAX_2028 = ordinaryTax2028(TAXABLE_INCOME_2028 - GAIN_2028) + GAIN_2028 * 0.15 // 13,649.14: the gain stacks wholly at 15%
-const NET_PORTFOLIO_NEED_2028 = TOTAL_SPENDING_2028 + TAX_2028 - SOCIAL_SECURITY_2028 // 83,348.50
-const WITHDRAWALS_TOTAL_2028 = CASH_DRAW_2028 + SALE_2028 + RMD_2028 // 99,107.88
-const IRA_END_2028 = (IRA_END_2027 - RMD_2028) * 1.05 // 1,899,488.78
-const BROKERAGE_END_2028 = (BROKERAGE_END_2027 - SALE_2028) * 1.05 // 446,249.71
-const INVESTABLE_2028 = 0 + IRA_END_2028 + BROKERAGE_END_2028 // 2,345,738.49
+const SALE_2028 = (PRE_TAX_GAP_2028 + TAX_NO_GAIN_2028 - CASH_DRAW_2028) / (1 - TAX_PER_GAIN_DOLLAR * GAIN_SHARE)
+const GAIN_2028 = SALE_2028 * GAIN_SHARE
+const AGI_2028 = NET_RMD_CASH_2028 + GAIN_2028 + TAXABLE_SS_2028
+const SENIOR_2028 = 6_000 - 0.06 * (AGI_2028 - 75_000)
+const TAXABLE_INCOME_2028 = AGI_2028 - STANDARD_DEDUCTION_2028 - SENIOR_2028
+const TAX_2028 = ordinaryTax2028(TAXABLE_INCOME_2028 - GAIN_2028) + GAIN_2028 * 0.15
+const NET_PORTFOLIO_NEED_2028 = TOTAL_SPENDING_2028 + TAX_2028 - SOCIAL_SECURITY_2028
+const WITHDRAWALS_TOTAL_2028 = CASH_DRAW_2028 + SALE_2028 + RMD_2028
+const IRA_END_2028 = (IRA_END_2027 - RMD_2028) * 1.05
+const BROKERAGE_END_2028 = (BROKERAGE_END_2027 - SALE_2028) * 1.05
+const INVESTABLE_2028 = 0 + IRA_END_2028 + BROKERAGE_END_2028
 
 /**
  * The rows the sale feeds are held to 0.006 rather than 0.005: the published
@@ -179,7 +161,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'social-security',
       label: 'Social Security, gross for the year',
       hand: SOCIAL_SECURITY_2028,
-      derivation: "50,688 × 1.025²: the COLA factor under matchInflation compounds from the start year at the plan's general rate; the parameter set's 2.8% is never read",
+      derivation: "50,688 × 1.025². The retained matchInflation assumption applies even though SSA has announced 3.6% for 2027.",
       contract: 'worksheets social-security-benefit-annual, social-security-cola-factor; YearIncomes.socialSecurity',
       select: (year) => year.incomes.socialSecurity,
     },
@@ -219,7 +201,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'magi',
       label: 'Modified adjusted gross income',
       hand: AGI_2028,
-      derivation: '60,894.73 net RMD cash + 5,841.37 realized gain + 45,265.97 taxable Social Security; the 85% cap binds with or without the gain, so the gain adds nothing to taxable Social Security',
+      derivation: "Net RMD 60,894.732225 + gain 5,749.113838 + capped taxable Social Security 45,265.968 = 111,909.814063.",
       contract: 'worksheets federal-taxable-social-security-tiers, medicare-magi-composition; YearResult.magi',
       select: (year) => year.magi,
     },
@@ -227,7 +209,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'tax',
       label: 'Income tax (federal plus Florida)',
       hand: TAX_2028,
-      derivation: 'taxable income 112,002.07 − 19,068.84 (standard deduction with the age-65 addition, indexed) − 3,779.88 (senior deduction, its last year, phased out at 6% of MAGI over an unindexed 75,000) = 89,153.35; ordinary 83,311.98 on the indexed brackets 13,027.75 and 52,951.50 = 12,772.93; the 5,841.37 gain stacks above the indexed 15% breakpoint 51,953.41, so 876.21 at 15%; Florida 0',
+      derivation: "AGI − (16,600 + 2,100) × 1.025 − senior deduction 3,785.411156 gives taxable income 88,956.902907. Ordinary taxable income is that amount less the gain; use 2027 brackets 12,800/52,025 grown by 1.025, then tax the gain at 15%. Florida: zero.",
       contract: 'worksheets federal-ordinary-bracket-tax, federal-ltcg-stacking, tax-total-annual; tax/federalTax.ts#seniorDeductionAmount; params/index.ts#indexFederalTaxPack',
       select: (year) => year.tax,
     },
@@ -235,7 +217,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'amt',
       label: 'Alternative minimum tax',
       hand: 0,
-      derivation: 'AMTI 112,002.07 less the indexed exemption 94,661.31 leaves an excess of 17,340.76, of which 5,841.37 is the gain; the ordinary remainder 17,340.76 − 5,841.37 = 11,499.39 is taxed at 26% = 2,989.84, and the gain, taxed at capital-gain rates stacked above that remainder, ends at 17,340.76, inside the 0% band (below the indexed 51,953.41), so it adds nothing; the tentative minimum tax 2,989.84 is below the regular tax 13,649.14',
+      derivation: "AMTI less 93,000 × 1.025 is the AMT excess. Remove the gain, tax the ordinary remainder at 26%; the gain stacks inside the 0% band. Tentative minimum tax is below regular tax.",
       contract: 'worksheet federal-amt-screen',
       select: (year) => year.amt,
     },
@@ -251,7 +233,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'realized-gains',
       label: 'Realized capital gains',
       hand: GAIN_2028,
-      derivation: 'the brokerage sale × 23/63, the gain share 1 − basis 280,000 / value 441,000 (recovered basis 10,158.91)',
+      derivation: 'the brokerage sale × 23/63, the gain share 1 − basis 280,000 / value 441,000 (recovered basis 9,998.46)',
       contract: 'worksheet tax-realized-gains-annual; tax/aggregateBasisSale.ts (basis-ratio model)',
       select: (year) => year.realizedGains,
     },
@@ -285,7 +267,7 @@ const TABLE_2028: WalkthroughTable = {
       label: 'IRMAA tier',
       hand: 0,
       unit: 'count',
-      derivation: '97,896.12 is not above the first-tier floor 109,000 × 1.025² = 114,518.13 (the floor indexed at general inflation from the year of the published parameters, unrounded)',
+      derivation: "2026 MAGI 97,896.120755 is below 112,000 × 1.025 = 114,800, the 2028 tier-one floor projected from published 2027.",
       contract: 'worksheet medicare-irmaa-first-tier-boundary; params/index.ts#irmaaTierThreshold',
       select: (year) => year.irmaaTier,
     },
@@ -301,7 +283,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'irmaa-next-threshold',
       label: 'Next IRMAA threshold',
       hand: IRMAA_FLOOR_2028,
-      derivation: "109,000 × 1.025² = 114,518.125, tier 1's floor, unrounded: the statute's nearest-1,000 rounding of the lower rows is deliberately not reproduced (it would give 115,000), and this is the one row that can tell the two apart",
+      derivation: "112,000 × 1.025 = 114,800; later-year lower floors are projected without statutory rounding.",
       contract: 'YearResult.irmaaNextTierThreshold; rule record usc-42-1395r-i-5-C-top-irmaa-threshold-frozen (the lower rows index without rounding)',
       select: (year) => year.irmaaNextTierThreshold ?? undefined,
     },
@@ -309,7 +291,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'medicare-premiums',
       label: 'Medicare premiums',
       hand: PART_B_2028,
-      derivation: '202.90 × 12 × 1.055², Part B at the health rate from the year of the published parameters; no surcharge',
+      derivation: "Published 2027 standard Part B 209.40 × 12 × 1.055 for 2028. No surcharge.",
       contract: 'worksheet medicare-base-part-b-premium; tax/medicare.ts#medicareAnnualPremiumPerPerson',
       select: (year) => year.medicarePremiums,
     },
@@ -325,7 +307,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'healthcare',
       label: 'Healthcare',
       hand: HEALTHCARE_2028,
-      derivation: '(2,434.80 + 4,200) × 1.055²: Part B from the year of the published parameters and the extras from the start year, the same base here',
+      derivation: "209.40 × 12 × 1.055 + 4,200 × 1.055². Part B grows from published 2027; extras grow from the 2026 plan start.",
       contract: 'worksheet spending-healthcare-annual',
       select: (year) => year.expenses.healthcare,
     },
@@ -333,7 +315,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'spending-total',
       label: 'Total spending',
       hand: TOTAL_SPENDING_2028,
-      derivation: '115,568.75 + 7,384.70',
+      derivation: "110,000 × 1.025² + healthcare 7,325.709 = 122,894.459.",
       contract: 'worksheet spending-total-annual',
       select: (year) => year.expenses.total,
     },
@@ -341,7 +323,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'portfolio-need',
       label: 'Portfolio need after income',
       hand: NET_PORTFOLIO_NEED_2028,
-      derivation: '122,953.45 + tax 13,649.14 − Social Security 53,254.08',
+      derivation: "Total spending + tax − Social Security; the fixed-point algebra gives 83,213.497171.",
       contract: 'worksheet portfolio-need-annual',
       select: (year) => year.netPortfolioNeed,
     },
@@ -349,7 +331,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'withdrawal-cash',
       label: 'Withdrawn from cash',
       hand: CASH_DRAW_2028,
-      derivation: 'all of the 2027 close, 6,453.50: cash is first in the sequential order and runs out',
+      derivation: "The 2027 close, independently derived as 6,571.192258; cash is first and is exhausted.",
       contract: 'worksheet withdrawals-by-category-annual; withdrawalStrategySchema sequential order',
       select: (year) => year.withdrawals.cash,
     },
@@ -358,7 +340,7 @@ const TABLE_2028: WalkthroughTable = {
       label: 'Withdrawn from the brokerage',
       hand: SALE_2028,
       tolerance: FIXED_POINT_TOLERANCE,
-      derivation: '(pre-tax gap 8,804.64 + tax with no gain 12,695.82 − cash 6,453.50) ÷ (1 − 0.1632 × 23/63) = 16,000.28: each dollar sold realizes 23/63 of gain, each gain dollar costs 15% plus 6% × 22% of senior deduction, so the sale grows by exactly its own tax, 953.31',
+      derivation: "(Pre-tax gap 8,745.646775 + tax with no gain 12,634.862792 − cash 6,571.192258) / (1 − 0.1632 × 23/63) = 15,747.572688. Gain costs 15% plus 6% × 22% of senior deduction.",
       contract: 'worksheet withdrawals-by-category-annual; annualFundingFixedPoint.ts (the accepted fixed point within 0.005 of its residual)',
       select: (year) => year.withdrawals.taxable,
     },
@@ -375,7 +357,7 @@ const TABLE_2028: WalkthroughTable = {
       label: 'Total withdrawals',
       hand: WITHDRAWALS_TOTAL_2028,
       tolerance: FIXED_POINT_TOLERANCE,
-      derivation: '6,453.50 + 16,000.28 + 76,654.11, which equals need 83,348.50 + QCD 15,759.38',
+      derivation: "Cash 6,571.192258 + sale 15,747.572688 + gross RMD 76,654.107225 = 98,972.872171.",
       contract: 'worksheet withdrawals-total-annual',
       select: (year) => year.withdrawals.total,
     },
@@ -383,7 +365,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'surplus',
       label: 'Surplus invested',
       hand: 0,
-      derivation: 'inflows 114,148.81 (income plus net RMD cash) − spending 122,953.45 − tax 13,649.14 is negative; draws are not inflows',
+      derivation: "Income plus net RMD cash is below spending plus tax; a withdrawal funds the gap and is not surplus.",
       contract: 'worksheet surplus-invested-annual',
       select: (year) => year.surplusInvested,
     },
@@ -399,7 +381,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'balance-cash',
       label: 'Cash, year end',
       hand: 0,
-      derivation: '6,453.50 − 6,453.50, grown at 2%: nothing left',
+      derivation: "The 2027 cash close is fully drawn, leaving zero to grow.",
       contract: 'worksheet accounts-balance-per-account-annual',
       select: (year, plan) => year.balances[accountIdOfType(plan, 'cash')],
     },
@@ -416,7 +398,7 @@ const TABLE_2028: WalkthroughTable = {
       label: 'Brokerage, year end',
       hand: BROKERAGE_END_2028,
       tolerance: FIXED_POINT_TOLERANCE,
-      derivation: '(441,000 − 16,000.28) × 1.05; basis after the sale 269,841.09',
+      derivation: "(441,000 − 15,747.572688 hand-derived sale) × 1.05 = 446,515.048678. The sale recovers basis in the existing 40/63 ratio.",
       contract: 'worksheet accounts-balance-per-account-annual',
       select: (year, plan) => year.balances[accountIdOfType(plan, 'taxable')],
     },
@@ -425,7 +407,7 @@ const TABLE_2028: WalkthroughTable = {
       label: 'Investable total',
       hand: INVESTABLE_2028,
       tolerance: FIXED_POINT_TOLERANCE,
-      derivation: '0 + 1,899,488.78 + 446,249.71',
+      derivation: "IRA 1,899,488.777036 + brokerage 446,515.048678 = 2,346,003.825714; cash is zero.",
       contract: 'worksheet accounts-investable-total-annual',
       select: (year) => year.investableTotal,
     },
@@ -434,7 +416,7 @@ const TABLE_2028: WalkthroughTable = {
       label: 'Net worth',
       hand: INVESTABLE_2028,
       tolerance: FIXED_POINT_TOLERANCE,
-      derivation: 'investable only',
+      derivation: "Investable total only; no home or other asset in this example.",
       contract: 'worksheet accounts-net-worth-annual',
       select: (year) => year.netWorth,
     },

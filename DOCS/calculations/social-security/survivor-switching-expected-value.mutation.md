@@ -1,5 +1,10 @@
 # Mutation receipt: survivor-switching-expected-value
 
+Line references reanchored on 2026-12-01 after the 2027 parameter landing;
+the historical failing assertions below are unchanged. This is a mechanical
+source-location update, not a claim that the mutant was re-executed.
+
+
 Executed 2026-09-27 against RetireGolden base `20b95c74` (branch `claude/b2p1-slice4-ss-models`; no pull request is open yet), and re-executed 2026-09-28 against RetireGolden base `df4b4cbf` (branch `claude/b2p1-slice4-ss-models`; no pull request is open yet), and re-executed 2026-09-28 against RetireGolden base `c7edd464` (branch `claude/life-table-2023`; no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `8ccc9f8f` (branch `claude/ss-analysis-earnings-test`; no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `22f6f755` (branch `claude/ss-analysis-earnings-test`; no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `c74ae372` (branch `claude/ss-analysis-earnings-test`; no pull request is open yet) in `packages/engine`.
 
 ## Mutation applied to `packages/engine/src/socialSecurity/analysis/survivorSwitching.ts`
@@ -72,14 +77,14 @@ AssertionError: case A: expected [ 'Survivor only, at 62', …(10) ] to deeply e
     "Own only, at 62",
   ]
 
- ❯ expectRanking src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:82:73
-     80|   const expected = expectedRanking(caseLabel)
-     81|   const ranked = rankSwitchStrategies(input, options)
-     82|   expect(ranked.map((row) => label(row.strategy)), `case ${caseLabel}`…
+ ❯ expectRanking src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:83:73
+     81|   const expected = expectedRanking(caseLabel)
+     82|   const ranked = rankSwitchStrategies(input, options)
+     83|   expect(ranked.map((row) => label(row.strategy)), `case ${caseLabel}`…
        |                                                                         ^
-     83|   ranked.forEach((row, index) => {
-     84|     const value = expected[index]!.expectedPv
- ❯ src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:110:7
+     84|   ranked.forEach((row, index) => {
+     85|     const value = expected[index]!.expectedPv
+ ❯ src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:111:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
 
@@ -103,14 +108,14 @@ AssertionError: case B: expected [ …(11) ] to deeply equal [ …(7) ]
     "Own only, at 70",
   ]
 
- ❯ expectRanking src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:82:73
-     80|   const expected = expectedRanking(caseLabel)
-     81|   const ranked = rankSwitchStrategies(input, options)
-     82|   expect(ranked.map((row) => label(row.strategy)), `case ${caseLabel}`…
+ ❯ expectRanking src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:83:73
+     81|   const expected = expectedRanking(caseLabel)
+     82|   const ranked = rankSwitchStrategies(input, options)
+     83|   expect(ranked.map((row) => label(row.strategy)), `case ${caseLabel}`…
        |                                                                         ^
-     83|   ranked.forEach((row, index) => {
-     84|     const value = expected[index]!.expectedPv
- ❯ src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:114:7
+     84|   ranked.forEach((row, index) => {
+     85|     const value = expected[index]!.expectedPv
+ ❯ src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:115:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
 
@@ -134,14 +139,14 @@ AssertionError: case C: expected [ …(11) ] to deeply equal [ …(6) ]
     "Own only, at 65",
   ]
 
- ❯ expectRanking src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:82:73
-     80|   const expected = expectedRanking(caseLabel)
-     81|   const ranked = rankSwitchStrategies(input, options)
-     82|   expect(ranked.map((row) => label(row.strategy)), `case ${caseLabel}`…
+ ❯ expectRanking src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:83:73
+     81|   const expected = expectedRanking(caseLabel)
+     82|   const ranked = rankSwitchStrategies(input, options)
+     83|   expect(ranked.map((row) => label(row.strategy)), `case ${caseLabel}`…
        |                                                                         ^
-     83|   ranked.forEach((row, index) => {
-     84|     const value = expected[index]!.expectedPv
- ❯ src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:122:7
+     84|   ranked.forEach((row, index) => {
+     85|     const value = expected[index]!.expectedPv
+ ❯ src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:123:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
 
@@ -165,14 +170,14 @@ AssertionError: case D: expected [ …(11) ] to deeply equal [ …(6) ]
     "Own only, at 62",
   ]
 
- ❯ expectRanking src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:82:73
-     80|   const expected = expectedRanking(caseLabel)
-     81|   const ranked = rankSwitchStrategies(input, options)
-     82|   expect(ranked.map((row) => label(row.strategy)), `case ${caseLabel}`…
+ ❯ expectRanking src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:83:73
+     81|   const expected = expectedRanking(caseLabel)
+     82|   const ranked = rankSwitchStrategies(input, options)
+     83|   expect(ranked.map((row) => label(row.strategy)), `case ${caseLabel}`…
        |                                                                         ^
-     83|   ranked.forEach((row, index) => {
-     84|     const value = expected[index]!.expectedPv
- ❯ src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:131:7
+     84|   ranked.forEach((row, index) => {
+     85|     const value = expected[index]!.expectedPv
+ ❯ src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:132:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
 
@@ -196,14 +201,14 @@ AssertionError: case E: expected [ …(11) ] to deeply equal [ …(6) ]
     "Own only, at 62",
   ]
 
- ❯ expectRanking src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:82:73
-     80|   const expected = expectedRanking(caseLabel)
-     81|   const ranked = rankSwitchStrategies(input, options)
-     82|   expect(ranked.map((row) => label(row.strategy)), `case ${caseLabel}`…
+ ❯ expectRanking src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:83:73
+     81|   const expected = expectedRanking(caseLabel)
+     82|   const ranked = rankSwitchStrategies(input, options)
+     83|   expect(ranked.map((row) => label(row.strategy)), `case ${caseLabel}`…
        |                                                                         ^
-     83|   ranked.forEach((row, index) => {
-     84|     const value = expected[index]!.expectedPv
- ❯ src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:156:7
+     84|   ranked.forEach((row, index) => {
+     85|     const value = expected[index]!.expectedPv
+ ❯ src/socialSecurity/analysis/survivorSwitching.evidence.test.ts:157:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
 ```

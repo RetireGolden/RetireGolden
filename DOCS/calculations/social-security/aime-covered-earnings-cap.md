@@ -1,6 +1,6 @@
 ## Claim
 
-Kind: composition. `socialSecurity/piaFromEarnings.ts#computePiaFromEarnings` counts each computation base year's covered earnings only up to that year's contribution and benefit base, `socialSecurity/ssaWageData.ts#WAGE_BASE_BY_YEAR` (SSA's bases for every year from 1937 through 2026, read through `#wageBaseForYearOrLatest`, which uses the latest base only for a later year SSA has not set), wage-indexes the capped amount, and takes its window of years from 1951 (`#FIRST_COMPUTATION_BASE_YEAR`) or the year the worker turns 22, whichever is later, through the year before 62. The five lowest indexed years are dropped and the rest averaged over their months (the AIME); `#piaMonthlyFromAime` gives the PIA.
+Kind: composition. `socialSecurity/piaFromEarnings.ts#computePiaFromEarnings` counts each computation base year's covered earnings only up to that year's contribution and benefit base, `socialSecurity/ssaWageData.ts#WAGE_BASE_BY_YEAR` (SSA's bases for every year from 1937 through 2027, read through `#wageBaseForYearOrLatest`, which uses the latest base only for a later year SSA has not set), wage-indexes the capped amount, and takes its window of years from 1951 (`#FIRST_COMPUTATION_BASE_YEAR`) or the year the worker turns 22, whichever is later, through the year before 62. The five lowest indexed years are dropped and the rest averaged over their months (the AIME); `#piaMonthlyFromAime` gives the PIA.
 
 New 2026-09-27 (decision D-SS-LAW-2, problem 5 of the B2-P1 slice 4 derivation, confirmed by its independent check). Until then the base table started at 1979, so every earlier year was capped at the latest base, $184,500, and the window was not floored at 1951.
 
@@ -60,3 +60,9 @@ feeds: `social-security-benefit-annual`.
 Case A, its before-figures and the fix are from the B2-P1 slice 4 derivation (problem 5) and its independent check (A4, including the note to keep computation years after 1950), RetireGolden-Docs `calculations/bidirectional-validation-plan-2026-09-13/evidence/b2p1-slice4-derivation.md` and `b2p1-slice4-check.md`; the statute and SSA's bases are as saved by that check (the deriver's copy agrees row for row). Case B was added for the 1951 start. The after-figures were recomputed by a script that does not import the engine, with exact fractions, and the before-figures by running the engine at RetireGolden `4a80669e`. Implemented by: claude (opus 5.5), 2026-09-27. Reviewed by: not yet reviewed at the time; see the review below.
 
 Reviewed by: Codex (GPT-6-Sol), 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-codex-1-social-security.md`.
+
+2027 annual update: SSA91 FR67380 publishes the2027 contribution/benefit
+base$192,300 (https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf).
+The wage-base series now includes2027; a later unpublished year such as2030
+uses192,300 as its disclosed stand-in. Historical worksheet cases A/B and
+their1951 computation-window bounds remain unchanged.

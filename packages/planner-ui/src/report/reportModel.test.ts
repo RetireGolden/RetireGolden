@@ -189,11 +189,8 @@ describe('buildReportModel', () => {
     expect(html).not.toContain('projected tax brackets')
   })
 
-  it('says under the ACA ledger which priced years rest on projected tax brackets', () => {
-    // 2027 is priced on its published credit figures while its income-tax
-    // figures are projected from 2026 (decision D-ACA-2027-TABLE). The
-    // downloadable report carries the sentence the on-screen status line
-    // carries, so a printed "Actionable" row does not read as fully published.
+  it('has no projected tax bracket note for published 2027 figures', () => {
+    // Both Marketplace and income-tax parameters are published for 2027.
     const plan = validatePlan(
       (() => {
         const candidate = singlePersonPlan({ planningAge: 62 })
@@ -212,9 +209,8 @@ describe('buildReportModel', () => {
       [2026, 'actionable'],
       [2027, 'actionable'],
     ])
-    const note = '2027 is priced on published Marketplace figures, with income from projected tax brackets.'
-    expect(block.projectedIncomeTaxNote).toBe(note)
-    expect(renderStandaloneReportHtml(model)).toContain(`<p class="muted">${note}</p></section>`)
+    expect(block.projectedIncomeTaxNote).toBeNull()
+    expect(renderStandaloneReportHtml(model)).not.toContain('projected tax brackets')
   })
 
   it('leaves modeled findings and advisor content null unless supplied', () => {
