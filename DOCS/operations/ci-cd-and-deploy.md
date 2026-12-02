@@ -394,6 +394,22 @@ its blob pin in the helper together. The broker uses a repository-wide sweep so 
 GitHub events cannot lose a ready PR, skips expensive review checks when Azure is ineligible,
 and has a ten-minute job limit so a stuck sweep releases the queue.
 
+#### Temporary size-only partial exception
+
+`SIZE_PARTIAL_CI_EXCEPTIONS` in the helper lists PRs whose maintainer accepted a
+`partial` review caused only by the diff embed budget (`max_diff_kb`). It currently holds
+only #880; remove each entry after its PR merges. For a listed PR, `authorize` accepts the
+newest trusted OpenRouter review when it is a full-PR `partial` whose only partial notice is
+the canonical size truncation. The review must be on the live head, or on an ancestor
+commit of the same PR that a trusted, successful `openrouter-first-pass` status carries
+forward. Its linked run must pass the existing provenance checks for a default-branch
+dispatch, or for a `pull_request_target` run on the live head. The run may conclude
+`failure`, because the review action fails every run whose profile is unsatisfied.
+`run-ci`, the live-PR checks, and the final label recheck still apply. Profile proof is
+waived only on this path, because a size-truncated review cannot satisfy the profile
+consumer; the `openrouter-profile` status stays failed. Every other PR and verdict keeps
+the clean-ledger and profile rules above.
+
 ## Build and SPA routing
 
 - The web app lives under **`app/`** (the engine package under `packages/engine/`); production output

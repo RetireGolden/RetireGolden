@@ -27,6 +27,7 @@ import {
   hasOnlySkippedExpensiveAzureJobs,
   isCiRequested,
   isDependabotPullRequest,
+  isAllowlistedSizePartialReview,
   isExpensiveAzureJob,
   ledgerWorkflowRunUrlsFromReview,
   newestAzureSourceCheck,
@@ -37,6 +38,9 @@ import {
   pullRequestSkipReason,
   reviewDispatchRunSkipReason,
   reviewRunSkipReason,
+  SIZE_PARTIAL_CI_EXCEPTIONS,
+  sizeOnlyPartialReview,
+  sizePartialCiException,
   sourceWorkflowHasLegacyClose,
   sourceWorkflowHasLegacyDeploy,
   terminalSameRepositoryWorkflowRunUrl,
@@ -2031,6 +2035,443 @@ describe('OpenRouter CI authorization contract', () => {
     expect(result).toMatchObject({
       authorized: true,
       reason: 'fixture profile authorized',
+    })
+  })
+})
+
+describe('temporary size-only partial CI exception', () => {
+  const allowlistedPr = 880
+  const ancestorSha = 'c'.repeat(40)
+  const partialReviewId = 6142524093
+  const partialRunId = 46774606979
+  const partialRunUrl = `https://github.com/RetireGolden/RetireGolden/actions/runs/${partialRunId}`
+  const truncationLine =
+    '> This is a **partial** review. The embedded diff was truncated. It must not be treated as a clean review.'
+  const sizeNotice =
+    'The diff is 1044.0 KB against a 600 KB embed budget (max_diff_kb). Diff-budget triage embedded ' +
+    '595.1 KB; 2 file(s) kept only a stub — diff header, +/- counts, and a first-hunk reference, with no ' +
+    "reviewable hunks: `DOCS/a.json`, `packages/b.html`. Each stubbed file's content may be available " +
+    'through the read-only tools, but stub accounting does not establish readable content or full coverage. ' +
+    'This review is a partial verdict and must not be treated as clean.'
+  const coverageWarning = [
+    '> [!WARNING]',
+    "> `z-ai/glm-5.3-flash`: coverage claims 1 finding(s) in 'DOCS/operations/rule-coverage.md' but 0 were reported",
+    '',
+  ]
+  const sizeNotices = [truncationLine, '', sizeNotice, '', ...coverageWarning]
+  const staleNotices = [
+    '> [!WARNING]',
+    "> The PR head advanced after this review's diff was collected. This review is pinned to commit " +
+      'cccccccccccc and does not cover the newest push.',
+    '',
+  ]
+  const environmentNotices = [
+    '> [!WARNING]',
+    '> One or more lanes reported that the supplied review environment could not be inspected: ' +
+      '`openai/gpt-6.1-sol` (timeout). This review is partial and must not be treated as a clean pass.',
+    '',
+  ]
+
+  function sizePartialBody({
+    commit = sha,
+    prNumber = allowlistedPr,
+    verdict = 'partial',
+    plan = {},
+    notices = sizeNotices,
+    runUrl = partialRunUrl,
+  }: {
+    commit?: string
+    prNumber?: number
+    verdict?: string
+    plan?: Record<string, unknown>
+    notices?: readonly string[]
+    runUrl?: string
+  } = {}) {
+    const receipt = encodePayload({
+      version: 1,
+      repository: repository.full_name,
+      pr_number: prNumber,
+      head_sha: commit,
+      run_url: runUrl,
+      scope: 'full-pr',
+      verdict,
+      profile_satisfied: false,
+      required_models: ['openai/gpt-6.1-sol'],
+      successful_models: ['openai/gpt-6.1-sol', 'z-ai/glm-5.3-flash'],
+      ...plan,
+    })
+    return [
+      '## OpenRouter pull-request review',
+      '',
+      `**Verdict:** \`${verdict}\``,
+      '**Scope:** `full-pr` (full-pr)',
+      '**Mode:** `initial`',
+      `**Commit:** \`${commit}\``,
+      `<!-- openrouter-review-plan:v1:${receipt} -->`,
+      '**Review plan:** `code/standard` · panel `degraded` · profile unsatisfied',
+      '**Judge:** `openai/gpt-5.6-luna`',
+      '**Cost:** $0.5881 (lanes $0.5781 + judge $0.0100)',
+      '**Review policy:** `code/standard` · `08053463c60d6896775d11f6ee0c9004548f04856f0c7670c3973c3083cf21d2`',
+      '**Policy source:** `d3371671ec1eb7bc71169dda6a84c2d20e5bd2d2` · 3 guidance file(s)',
+      '',
+      '### Lanes',
+      '',
+      '- `openai/gpt-6.1-sol`: ok (1 finding(s), 215.8s)',
+      '- `z-ai/glm-5.3-flash`: ok (1 finding(s), 876.7s)',
+      '',
+      ...notices,
+      '### Findings',
+      '',
+      '#### 🔵 Issue 1 — Example finding',
+      '',
+      'Example finding text.',
+      '',
+      '',
+      `[Workflow run](${runUrl})`,
+    ].join('\n')
+  }
+
+  function partialReview(overrides: Record<string, unknown> = {}, bodyOptions: Parameters<typeof sizePartialBody>[0] = {}) {
+    const commit = (overrides.commit_id as string | undefined) ?? sha
+    return review({
+      id: partialReviewId,
+      commit_id: commit,
+      submitted_at: '2026-12-02T00:13:31Z',
+      body: sizePartialBody({ commit, ...bodyOptions }),
+      ...overrides,
+    })
+  }
+
+  function firstPassStatus(overrides: Record<string, unknown> = {}) {
+    return {
+      id: 1,
+      context: 'openrouter-first-pass',
+      state: 'success',
+      description: 'OpenRouter first-pass completed; carried forward',
+      target_url: `https://github.com/RetireGolden/RetireGolden/pull/${allowlistedPr}#pullrequestreview-${partialReviewId}`,
+      created_at: '2026-12-02T01:16:35Z',
+      creator: { login: 'github-actions[bot]', id: 41898282, type: 'Bot' },
+      ...overrides,
+    }
+  }
+
+  // The profile consumer here always denies: a size-truncated review cannot produce profile proof.
+  const denyingProfileConsumer = [
+    'export async function authorizeProfileReceipt() {',
+    '  return { authorized: false, reason: "OpenRouter profile proof unavailable" }',
+    '}',
+    'export async function verifyTargetBase() { return [] }',
+  ].join('\n')
+
+  function sizePartialGithub({
+    number = allowlistedPr,
+    reviews = [partialReview()],
+    labels = [{ name: 'run-ci' }],
+    finalLabels,
+    commits = [ancestorSha, sha],
+    comparison = { status: 'ahead', behind_by: 0, merge_base_commit: { sha: ancestorSha } },
+    statuses = [firstPassStatus()],
+    run = {},
+    runError,
+    headRuns = [trustedRun()],
+    profileConsumer = denyingProfileConsumer,
+  }: {
+    number?: number
+    reviews?: readonly unknown[]
+    labels?: readonly { name: string }[]
+    finalLabels?: readonly { name: string }[]
+    commits?: readonly string[]
+    comparison?: Record<string, unknown>
+    statuses?: readonly unknown[]
+    run?: Record<string, unknown>
+    runError?: unknown
+    headRuns?: readonly unknown[]
+    profileConsumer?: string
+  } = {}) {
+    const pr = {
+      state: 'open',
+      number,
+      base: { ref: 'main' },
+      user: { login: 'FlyOverCoderKY' },
+      head: { sha, ref: 'feature', repo: repository },
+      labels,
+    }
+    let prReads = 0
+    const profileConsumerReads: GetContentRequest[] = []
+    const github = mockGithub({
+      paginate: async (request: PaginatedRequest, params: PaginatedRequestParameters) => {
+        if (request.name.includes('listPullRequestsAssociatedWithCommit')) return [pr]
+        if (request.name.includes('listReviews')) return reviews
+        if (request.name.includes('listCommits')) {
+          expect(params.pull_number).toBe(number)
+          return commits.map((commit) => ({ sha: commit }))
+        }
+        if (request.name.includes('listWorkflowRuns')) {
+          expect(params.head_sha).toBe(sha)
+          return headRuns
+        }
+        throw new Error(`unexpected paginate ${request.name}`)
+      },
+      rest: {
+        pulls: {
+          get: async () => {
+            prReads += 1
+            return { data: prReads > 1 && finalLabels ? { ...pr, labels: finalLabels } : pr }
+          },
+          listCommits: async function listCommits() {},
+        },
+        repos: {
+          getContent: async (request: GetContentRequest) => {
+            if (isTrustedProfileConsumerRequest(request)) {
+              profileConsumerReads.push(request)
+              return { data: profileConsumerContent(profileConsumer) }
+            }
+            if (request.path === '.github/workflows/openrouter-code-review.yml') {
+              return { data: { type: 'file', sha: 'default-blob' } }
+            }
+            throw new Error(`unexpected getContent path ${request.path}`)
+          },
+          compareCommitsWithBasehead: async ({ basehead }: { basehead: string }) => {
+            expect(basehead).toBe(`${ancestorSha}...${sha}`)
+            return { data: comparison }
+          },
+          listCommitStatusesForRef: async ({ ref }: { ref: string }) => {
+            expect(ref).toBe(sha)
+            return { data: statuses }
+          },
+        },
+        actions: {
+          getWorkflowRun: async ({ run_id }: { run_id: number }) => {
+            if (runError) throw runError
+            return {
+              data: trustedRun({
+                id: run_id,
+                name: `OpenRouter PR #${number}: auto`,
+                event: 'workflow_dispatch',
+                head_branch: 'main',
+                head_sha: 'b'.repeat(40),
+                conclusion: 'failure',
+                ...run,
+              }),
+            }
+          },
+        },
+      },
+    })
+    return { github, profileConsumerReads }
+  }
+
+  async function authorizeSizePartial(github: ReturnType<typeof mockGithub>, number = allowlistedPr) {
+    const info: string[] = []
+    const result = await authorizeExactHeadPullRequest(
+      github,
+      { setFailed: () => undefined, info: (message: string) => { info.push(message) } },
+      {
+        owner: 'RetireGolden',
+        repo: 'RetireGolden',
+        repository,
+        defaultBranch: 'main',
+        eventPr: { number, head: { sha }, labels: [{ name: 'run-ci' }] },
+        runAttempt: 1,
+      },
+    )
+    return { result, info }
+  }
+
+  it('allowlists only PR 880, with a dated reason and a removal instruction', () => {
+    expect(SIZE_PARTIAL_CI_EXCEPTIONS).toEqual([{
+      pullNumber: 880,
+      reason: expect.stringMatching(/2026-12-01.*remove this entry after #880 merges/),
+    }])
+    expect(sizePartialCiException(880)).toBe(SIZE_PARTIAL_CI_EXCEPTIONS[0])
+    expect(sizePartialCiException(881)).toBeUndefined()
+    expect(sizePartialCiException(undefined)).toBeUndefined()
+  })
+
+  it('detects only a trusted, size-only partial review for the allowlisted PR', () => {
+    const context = { repository, pullNumber: allowlistedPr }
+    expect(sizeOnlyPartialReview(partialReview(), context)).toEqual({ commitId: sha, workflowRunUrl: partialRunUrl })
+    expect(isAllowlistedSizePartialReview(partialReview(), context)).toBe(true)
+
+    // Identical size-only partial on any other PR is not allowlisted.
+    const otherPr = partialReview({}, { prNumber: 881 })
+    expect(sizeOnlyPartialReview(otherPr, { repository, pullNumber: 881 })).toBeDefined()
+    expect(isAllowlistedSizePartialReview(otherPr, { repository, pullNumber: 881 })).toBe(false)
+
+    const rejected = [
+      partialReview({}, { notices: staleNotices }),
+      partialReview({}, { notices: environmentNotices }),
+      partialReview({}, { notices: [...sizeNotices, ...environmentNotices] }),
+      partialReview({}, { notices: [...sizeNotices, truncationLine, '', sizeNotice, ''] }),
+      partialReview({}, {
+        notices: [truncationLine, '', sizeNotice.replace('1044.0 KB against a 600 KB', '500.0 KB against a 600 KB'), ''],
+      }),
+      partialReview({}, { notices: [truncationLine, '', 'Diff truncated for an unknown reason.', ''] }),
+      partialReview({}, { verdict: 'issues', plan: { verdict: 'issues' } }),
+      partialReview({}, { verdict: 'clean', plan: { verdict: 'clean' } }),
+      partialReview({}, { plan: { verdict: 'clean' } }),
+      partialReview({}, { prNumber: 881 }),
+      partialReview({}, { plan: { head_sha: ancestorSha } }),
+      partialReview({}, { plan: { run_url: workflowUrl } }),
+      partialReview({}, { plan: { successful_models: ['z-ai/glm-5.3-flash'] } }),
+      partialReview({ body: sizePartialBody().replace(/<!-- openrouter-review-plan:v1:[^ ]+ -->/, '<!-- malformed -->') }),
+      partialReview({ body: sizePartialBody().replace('- `z-ai/glm-5.3-flash`: ok (', '- `z-ai/glm-5.3-flash`: failed (') }),
+      partialReview({ body: sizePartialBody().replace('**Scope:** `full-pr` (full-pr)', '**Scope:** `incremental` (incremental)') }),
+      partialReview({ body: sizePartialBody().replace('### Findings', 'This is not a full-PR review.\n\n### Findings') }),
+      partialReview({ body: `${sizePartialBody()}\n\n[Workflow run](https://github.com/Other/Repo/actions/runs/1)` }),
+      partialReview({ user: { login: 'someone', id: 1, type: 'User' } }),
+      partialReview({ state: 'APPROVED' }),
+    ]
+    for (const candidate of rejected) {
+      expect(isAllowlistedSizePartialReview(candidate, context)).toBe(false)
+    }
+  })
+
+  it('authorizes #880 on an exact-head size-only partial and waives only the profile proof', async () => {
+    const { github, profileConsumerReads } = sizePartialGithub()
+    const { result } = await authorizeSizePartial(github)
+    expect(result).toMatchObject({ authorized: true, failJob: false })
+    expect(result.reason).toContain(`size-only partial OpenRouter review exception for #880 at ${sha}`)
+    expect(result.reason).toContain('openrouter-profile proof waived')
+    expect(result.reason).not.toContain('carried forward')
+    expect(profileConsumerReads).toEqual([])
+  })
+
+  it('authorizes #880 when a proven ancestor size-only partial is carried forward', async () => {
+    const { github } = sizePartialGithub({
+      reviews: [partialReview({ commit_id: ancestorSha })],
+    })
+    const { result } = await authorizeSizePartial(github)
+    expect(result).toMatchObject({ authorized: true, failJob: false })
+    expect(result.reason).toContain(`carried forward from ${ancestorSha}`)
+  })
+
+  it.each([
+    ['the reviewed commit is not in the PR', { commits: ['d'.repeat(40), sha] }, /not an earlier commit of this PR/],
+    ['the reviewed commit has diverged', {
+      comparison: { status: 'diverged', behind_by: 1, merge_base_commit: { sha: 'e'.repeat(40) } },
+    }, /not an ancestor/],
+    ['no first-pass status exists', { statuses: [] }, /first-pass status/],
+    ['first-pass status points elsewhere', {
+      statuses: [firstPassStatus({ target_url: 'https://github.com/RetireGolden/RetireGolden/pull/880#pullrequestreview-1' })],
+    }, /first-pass status/],
+    ['first-pass status is not carried forward', {
+      statuses: [firstPassStatus({ description: 'OpenRouter first-pass completed' })],
+    }, /first-pass status/],
+    ['the newest first-pass status failed', {
+      statuses: [
+        firstPassStatus(),
+        firstPassStatus({ id: 2, state: 'failure', created_at: '2026-12-02T02:00:00Z' }),
+      ],
+    }, /first-pass status/],
+    ['first-pass status is not from the trusted bot', {
+      statuses: [firstPassStatus({ creator: { login: 'someone', id: 1, type: 'User' } })],
+    }, /first-pass status/],
+  ])('fails closed on a carried-forward partial when %s', async (_label, options, infoReason) => {
+    const { github } = sizePartialGithub({
+      reviews: [partialReview({ commit_id: ancestorSha })],
+      ...options,
+    })
+    const { result, info } = await authorizeSizePartial(github)
+    expect(result).toMatchObject({ authorized: false, failJob: true })
+    expect(info.join('\n')).toMatch(infoReason)
+  })
+
+  it('does not authorize #880 on a partial that is not size-only', async () => {
+    const { github } = sizePartialGithub({
+      reviews: [partialReview({}, { notices: staleNotices })],
+    })
+    const { result, info } = await authorizeSizePartial(github)
+    expect(result).toMatchObject({ authorized: false, failJob: true })
+    expect(info.join('\n')).toMatch(/not a size-only partial verdict/)
+  })
+
+  it('does not authorize #880 when a newer OpenRouter review supersedes the size-only partial', async () => {
+    const { github } = sizePartialGithub({
+      reviews: [
+        partialReview(),
+        partialReview({ id: partialReviewId + 1, submitted_at: '2026-12-02T03:00:00Z' }, {
+          verdict: 'issues',
+          plan: { verdict: 'issues' },
+        }),
+      ],
+    })
+    const { result, info } = await authorizeSizePartial(github)
+    expect(result).toMatchObject({ authorized: false, failJob: true })
+    expect(info.join('\n')).toMatch(/not a size-only partial verdict/)
+  })
+
+  it('keeps the existing run-ci requirement for #880', async () => {
+    const { github } = sizePartialGithub({ labels: [] })
+    const { result } = await authorizeSizePartial(github)
+    expect(result).toEqual({ authorized: false, failJob: true, reason: 'live PR does not have run-ci' })
+  })
+
+  it('rechecks run-ci after the #880 exception is proven', async () => {
+    const { github } = sizePartialGithub({ finalLabels: [] })
+    const { result } = await authorizeSizePartial(github)
+    expect(result).toEqual({
+      authorized: false,
+      failJob: true,
+      reason: 'PR head/state/repository/label changed during authorization',
+    })
+  })
+
+  it.each([
+    ['the run cannot be inspected', { runError: Object.assign(new Error('boom'), { status: 500 }) },
+      /cannot inspect the linked OpenRouter workflow run/],
+    ['the run was cancelled', { run: { conclusion: 'cancelled' } }, /did not complete a review/],
+    ['the run is not the trusted workflow', { run: { workflow_id: 1 } }, /trusted default-branch dispatch/],
+    ['the dispatch is not from the default branch', { run: { head_branch: 'feature' } }, /trusted default-branch dispatch/],
+    ['the ancestor run is a pull_request_target run', {
+      reviews: [partialReview({ commit_id: ancestorSha })],
+      run: { event: 'pull_request_target', head_branch: 'feature', head_sha: ancestorSha },
+    }, /not trusted for this exception/],
+    ['an exact-head review run is still active', {
+      headRuns: [trustedRun({ status: 'in_progress', conclusion: null })],
+    }, /still active/],
+  ])('fails closed on #880 when %s', async (_label, options, infoReason) => {
+    const { github } = sizePartialGithub(options)
+    const { result, info } = await authorizeSizePartial(github)
+    expect(result).toMatchObject({ authorized: false, failJob: true })
+    expect(info.join('\n')).toMatch(infoReason)
+  })
+
+  it('does not extend the exception to any other PR with an identical size-only partial', async () => {
+    const { github } = sizePartialGithub({
+      number: 881,
+      reviews: [partialReview({}, { prNumber: 881 })],
+      run: { conclusion: 'success' },
+    })
+    const { result, info } = await authorizeSizePartial(github, 881)
+    expect(result).toEqual({
+      authorized: false,
+      failJob: true,
+      reason: 'latest exact current-head OpenRouter bot review is not a clean authoritative ledger',
+    })
+    expect(info).toEqual([])
+  })
+
+  it('still requires profile proof for a clean ledger on #880', async () => {
+    const cleanBody = cleanReviewBody
+      .replace(encodedPayload, encodePayload({ ...payload, pr: allowlistedPr }))
+      .replace(`[Workflow run](${workflowUrl})`, `[Workflow run](${partialRunUrl})`)
+    const { github } = sizePartialGithub({
+      reviews: [review({ id: 1, body: cleanBody })],
+      run: { conclusion: 'success' },
+    })
+    const { result } = await authorizeSizePartial(github)
+    expect(result).toEqual({ authorized: false, failJob: true, reason: 'OpenRouter profile proof unavailable' })
+
+    const { github: provenGithub } = sizePartialGithub({
+      reviews: [review({ id: 1, body: cleanBody })],
+      run: { conclusion: 'success' },
+      profileConsumer: profileConsumerFixture,
+    })
+    expect((await authorizeSizePartial(provenGithub)).result).toEqual({
+      authorized: true,
+      failJob: false,
+      reason: `exact-head trusted clean review for ${sha}`,
     })
   })
 })
