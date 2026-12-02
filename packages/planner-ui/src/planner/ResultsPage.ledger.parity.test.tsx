@@ -1,3 +1,5 @@
+import { PARAMETER_COMPONENTS } from '@retiregolden/engine/params'
+import { withAsyncParameterComponents } from '@retiregolden/engine/testing/parameterLanding'
 // 2026-12-01: long-horizon surface characterization values refreshed for the
 // published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /** @vitest-environment jsdom */
@@ -376,6 +378,26 @@ describe('Layer miss gates on each engine figure, not on the sum of four shortfa
 })
 
 describe('the ACA premium credit marker and the column copy', () => {
+  it('renders the positive projected-income marker and explainer at the component seam', async () => {
+    const table = { ...PARAMETER_COMPONENTS, irsIncomeTax: {
+      ...PARAMETER_COMPONENTS.irsIncomeTax,
+      years: PARAMETER_COMPONENTS.irsIncomeTax.years.filter((entry) => entry.year <= 2026),
+    } }
+    await withAsyncParameterComponents(table, async () => {
+      const plan = getExampleById('early-retiree-aca')!.build()
+      const page = await mountPlanPage(plan, <ResultsPage />)
+      try {
+        const marker = yearTable(page.container).cell(2027, 'Tax-free gains room').querySelector<HTMLElement>('.gains-room-aca-marker')!
+        expect(marker).not.toBeNull()
+        expect(marker.title).toContain('projected 2027 tax brackets')
+        expect(marker.querySelector('.sr-only')?.textContent).toContain('projected 2027 tax brackets')
+        expect(page.container.textContent).toContain("In 2027 the credit uses that year's published Marketplace figures, while the income it is measured on uses projected tax brackets.")
+      } finally {
+        await page.unmount()
+      }
+    })
+  })
+
   it('early-retiree-aca: the 2026 and 2027 credit years carry the marker, both use published income-tax figures, and the explainer says what it means', async () => {
     // Published 2027 income-tax parameters eliminate the former projected-income note.
     const plan = getExampleById('early-retiree-aca')!.build()

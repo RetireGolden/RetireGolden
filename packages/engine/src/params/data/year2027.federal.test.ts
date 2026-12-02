@@ -16,7 +16,7 @@ import { basePlan, cash, noTax, validate, socialSecurityIncomeIn } from '../../p
 const pack = packForYear(2027).pack
 
 describeRule('irs-rev-proc-2026-35-income-tax-parameters-2027', {
-  readings: { published: 16_600, previous: 16_100, projected: 16_502.5 }, accepted: 'published',
+  readings: { published: 16_600, previous: 16_100, historicalPreLandingProjection: 16_502.5 }, accepted: 'published',
 }, ({ accepted }) => {
   it('reads all modeled income-tax dollars from the revenue procedure', () => {
     expect(pack.federalTax.standardDeduction).toEqual({ single: accepted, marriedFilingJointly: 33_200 })

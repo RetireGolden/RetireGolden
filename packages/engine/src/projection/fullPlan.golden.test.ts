@@ -187,15 +187,15 @@ describe('full-plan golden fixtures', () => {
     const survivorYear = result.years.find((y) => y.year === 2036)!
 
     // Independent worksheet, 2035:
-    // Federal tax uses the 2026 stand-in pack because no 2035 pack exists.
+    // Federal tax uses the published 2027 income-tax figures at zero inflation.
     // The OBBBA senior deduction is absent because it expires after 2028.
     // Both spouses are alive. Low earner's own SS is 12,000, but the spousal
     // benefit is 50% * 3,000 * 12 = 18,000, i.e. a 6,000 top-up over the low
     // earner's own benefit. High earner receives 36,000.
     // Pension pays 4,000 * 12 = 48,000. Provisional income = 48,000 + 27,000.
     // Taxable SS (MFJ) = 0.85 * (75,000 - 44,000) + 6,000 = 32,350.
-    // AGI =80,350. Rev.Proc.2026-35 deduction33,200+2×1,700=36,600.
-    // Taxable43,750; tax2,560+12%×18,150=$4,738.
+    // AGI =80,350. Rev. Proc. 2026-35 deduction 33,200+2×1,700=36,600.
+    // Taxable 43,750; tax 2,560+12%×18,150=$4,738.
     expect(bothAlive.people).toEqual([
       { personId: 'p1', ageAttained: 73, alive: true, lifeAge: 95 },
       { personId: 'p2', ageAttained: 75, alive: true, lifeAge: 75 },
@@ -203,18 +203,16 @@ describe('full-plan golden fixtures', () => {
     expectMoney(bothAlive.incomes.socialSecurity, 54_000)
     expectMoney(bothAlive.incomes.pension, 48_000)
     expectMoney(bothAlive.magi, 80_350)
-    // Rev. Proc.2026-35: deduction33,200+2×1,700=36,600;
-    // taxable43,750; 2,560+.12×18,150=$4,738.
     expectMoney(bothAlive.tax, 4_738)
 
     // Independent worksheet, 2036:
-    // Federal tax uses the published2027 figures at zero inflation; senior deduction expired.
+    // Federal tax uses the published 2027 figures at zero inflation; senior deduction expired.
     // High earner is no longer alive. Low earner steps up to the deceased
     // spouse's 36,000 survivor benefit and receives 50% pension survivor pay.
     // Provisional income = 24,000 + 18,000 = 42,000.
     // Taxable SS (single) = 0.85 * (42,000 - 34,000) + 4,500 = 11,300.
-    // AGI35,300; deduction16,600+2,100=18,700; taxable16,600.
-    // Tax1,280+12%×3,800=$1,736.
+    // AGI 35,300; deduction 16,600+2,100=18,700; taxable 16,600.
+    // Tax 1,280+12%×3,800=$1,736.
     expect(survivorYear.people).toEqual([
       { personId: 'p1', ageAttained: 74, alive: true, lifeAge: 95 },
       { personId: 'p2', ageAttained: 76, alive: false, lifeAge: 75 },
@@ -222,8 +220,6 @@ describe('full-plan golden fixtures', () => {
     expectMoney(survivorYear.incomes.socialSecurity, 36_000)
     expectMoney(survivorYear.incomes.pension, 24_000)
     expectMoney(survivorYear.magi, 35_300)
-    // Rev. Proc.2026-35: deduction16,600+2,100=18,700;
-    // taxable16,600; 1,280+.12×3,800=$1,736.
     expectMoney(survivorYear.tax, 1_736)
   })
 
@@ -238,15 +234,15 @@ describe('full-plan golden fixtures', () => {
     const afterMove = result.years[1]!
 
     // Independent worksheet:
-    // Federal tax in2026:
+    // Federal tax in 2026:
     // 100,000 - 16,100 standard deduction = 83,900 taxable.
     // Tax = 1,240 + 12% * 38,000 + 22% * 33,500 = 13,170.
     // FL has no income tax. KY taxes 100,000 - 3,360 standard deduction
-    // at3.5%, so KY component is3,382.40 in the move year.
+    // at 3.5%, so KY component is 3,382.40 in the move year.
     // 2027 federal tax uses the newer published brackets/deduction below.
     expectMoney(beforeMove.tax, 13_170)
-    // 2027 federal: taxable83,400; 1,280+4,707+6,902.5=12,889.50.
-    // Kentucky3,382.40 gives total16,271.90.
+    // 2027 federal: taxable 83,400; 1,280+4,707+6,902.5=12,889.50.
+    // Kentucky 3,382.40 gives total 16,271.90.
     expectMoney(afterMove.tax, 16_271.9)
     expectMoney(afterMove.tax - beforeMove.tax, 3_101.9)
   })

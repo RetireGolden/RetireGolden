@@ -391,8 +391,8 @@ describe('FINDING 2 (closed): a 72(t) SEPP debit reaches the strategy channel', 
 
     // The ledger's own answer: $100k leaves cash in the purchase year.
     expect(Number(ledger.years[0]!.balances['a-cash'])).toBeGreaterThan(290_000)
-    // CMS91 FR74570 replaces projected2026 PartB202.90×1.03 with209.40:
-    // annual extra12×(209.40−202.90×1.03)=4.956, reducing cash by that amount.
+    // CMS 91 FR 74570 replaces projected 2026 Part B 202.90×1.03 with 209.40:
+    // annual extra 12×(209.40−202.90×1.03)=4.956, reducing cash by that amount.
     expect(Number(ledger.years[1]!.balances['a-cash'])).toBeCloseTo(195_052.4, 2)
 
     // Purchase year only, on the strategy channel, in the tax-free bucket the

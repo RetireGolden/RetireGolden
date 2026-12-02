@@ -1944,3 +1944,11 @@ are 565,510.298805375 and 380,314.062001125; investable 979,410.7381924618.
 The existing closed-root and fixed-point tolerances remain unchanged. Tax/SS/CMS
 parameter source changes, rather than a characterization regeneration, explain
 all later-year differences.
+
+Copy check (2026-12-01 correction): the taxable-income excess over the
+22% ceiling is the accepted extra draw, with the conversion cent residual.
+In 2027, 88,263.55367546869 need less 15,648.3263671064 opening cash
+is about 72,615.23; in 2028 it is about 95,153.27. In 2029,
+386,928.5871546052 − 38,452.875 − 229,298.90625 = 119,176.8059046052.
+The whole-dollar copy therefore reads $72,615, $95,153 and $119,177.
+The income-tax scale is k above, not cumulative inflation i from 2026.

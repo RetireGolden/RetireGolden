@@ -32,8 +32,9 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/socialSecur
 
 Re-executed 2026-12-01 against the 2027 parameter landing in progress, based
 on `de3363dd`, because the published 2027 records changed the fixture's title
-and inputs. The documented production mutation is unchanged. The named suite
-passed before restoration was verified and passed again after restoration.
+and inputs. The documented production mutation is unchanged. The mutant failed with exit code 1 and the failed tests captured below.
+After the original production bytes were restored and compared, the named
+suite passed with exit code 0.
 The failing output below was captured with NO_COLOR=1 and FORCE_COLOR=0;
 only volatile timing summary lines and the local checkout path were removed.
 Exit code: 1.

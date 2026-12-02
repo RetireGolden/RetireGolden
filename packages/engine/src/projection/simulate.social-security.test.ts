@@ -1867,7 +1867,7 @@ describe('social security', () => {
   // then by SSA 91 FR 67380's published December 2026 increase of 3.6%
   // (each floored to the dime), and zero assumed COLA for 2027-2029:
   // 1,166.60 → 1,195.70 → 1,229.10 and 1,174.30 → 1,203.60 → 1,237.30. January
-  // With the now-published2026 COLA, recomputed2031 PIA is1,281.80.
+  // With the now-published 2026 COLA, recomputed 2031 PIA is 1,281.80.
   // The engine resolves PIA once pre-loop and ignores the post-claim wage:
   // 1,229.10 → 1,273.30 and 1,237.30 → 1,281.80, so
   // resolved-once pays 15,279.60 and recomputation would pay 15,381.60.

@@ -1,6 +1,6 @@
 # Mutation receipt: display-tax-free-gains-room-annual
 
-Line references reanchored on 2026-12-01 after the 2027 parameter landing;
+Line references reanchored on 2026-12-01 after PR #880 follow-up test imports moved;
 the historical failing assertions below are unchanged. This is a mechanical
 source-location update, not a claim that the mutant was re-executed.
 
@@ -53,53 +53,53 @@ RUN  v5.0.0 packages/engine
 
  FAIL  src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts > display-tax-free-gains-room-annual — Tax-free gains room: extra long-term gain at no extra federal tax > household A: the room at no extra federal tax, and the segment ends
 AssertionError: A: 0 is below 7000 - 0.01: expected 0 to be greater than or equal to 6999.99
- ❯ inBracket src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:142:72
-    140|     const inBracket = (value: number | null, root: number, label: stri…
-    141|       expect(value, label).not.toBeNull()
-    142|       expect(value!, `${label}: ${value} is below ${root} - ${below}`)…
+ ❯ inBracket src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:143:72
+    141|     const inBracket = (value: number | null, root: number, label: stri…
+    142|       expect(value, label).not.toBeNull()
+    143|       expect(value!, `${label}: ${value} is below ${root} - ${below}`)…
        |                                                                        ^
-    143|       expect(value!, `${label}: ${value} is above ${root} + ${above}`)…
-    144|     }
- ❯ src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:150:9
+    144|       expect(value!, `${label}: ${value} is above ${root} + ${above}`)…
+    145|     }
+ ❯ src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:151:9
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
 
  FAIL  src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts > display-tax-free-gains-room-annual — Tax-free gains room: extra long-term gain at no extra federal tax > household B: the room at no extra federal tax, and the segment ends
 AssertionError: B: 1500 is below 8500 - 0.01: expected 1500 to be greater than or equal to 8499.99
- ❯ inBracket src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:142:72
-    140|     const inBracket = (value: number | null, root: number, label: stri…
-    141|       expect(value, label).not.toBeNull()
-    142|       expect(value!, `${label}: ${value} is below ${root} - ${below}`)…
+ ❯ inBracket src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:143:72
+    141|     const inBracket = (value: number | null, root: number, label: stri…
+    142|       expect(value, label).not.toBeNull()
+    143|       expect(value!, `${label}: ${value} is below ${root} - ${below}`)…
        |                                                                        ^
-    143|       expect(value!, `${label}: ${value} is above ${root} + ${above}`)…
-    144|     }
- ❯ src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:150:9
+    144|       expect(value!, `${label}: ${value} is above ${root} + ${above}`)…
+    145|     }
+ ❯ src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:151:9
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
 
  FAIL  src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts > display-tax-free-gains-room-annual — Tax-free gains room: extra long-term gain at no extra federal tax > household C: the room at no extra federal tax, and the segment ends
 AssertionError: C: 58550 is below 65550 - 0.01: expected 58550 to be greater than or equal to 65549.99
- ❯ inBracket src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:142:72
-    140|     const inBracket = (value: number | null, root: number, label: stri…
-    141|       expect(value, label).not.toBeNull()
-    142|       expect(value!, `${label}: ${value} is below ${root} - ${below}`)…
+ ❯ inBracket src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:143:72
+    141|     const inBracket = (value: number | null, root: number, label: stri…
+    142|       expect(value, label).not.toBeNull()
+    143|       expect(value!, `${label}: ${value} is below ${root} - ${below}`)…
        |                                                                        ^
-    143|       expect(value!, `${label}: ${value} is above ${root} + ${above}`)…
-    144|     }
- ❯ src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:150:9
+    144|       expect(value!, `${label}: ${value} is above ${root} + ${above}`)…
+    145|     }
+ ❯ src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:151:9
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
 
  FAIL  src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts > display-tax-free-gains-room-annual — Tax-free gains room: extra long-term gain at no extra federal tax > nets the extra gain through the pool when the year has a gain or a loss of its own (G, H)
 AssertionError: G: 0 is below 3000 - 0.01: expected 0 to be greater than or equal to 2999.99
- ❯ inBracket src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:142:72
-    140|     const inBracket = (value: number | null, root: number, label: stri…
-    141|       expect(value, label).not.toBeNull()
-    142|       expect(value!, `${label}: ${value} is below ${root} - ${below}`)…
+ ❯ inBracket src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:143:72
+    141|     const inBracket = (value: number | null, root: number, label: stri…
+    142|       expect(value, label).not.toBeNull()
+    143|       expect(value!, `${label}: ${value} is below ${root} - ${below}`)…
        |                                                                        ^
-    143|       expect(value!, `${label}: ${value} is above ${root} + ${above}`)…
-    144|     }
- ❯ src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:184:7
+    144|       expect(value!, `${label}: ${value} is above ${root} + ${above}`)…
+    145|     }
+ ❯ src/projection/yearFigures.taxFreeGainsRoom.evidence.test.ts:185:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
 ```

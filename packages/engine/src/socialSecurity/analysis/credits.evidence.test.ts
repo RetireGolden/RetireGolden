@@ -1,3 +1,4 @@
+import { taxRule } from '../../rules/taxRuleRegistry.js'
 import { expect, it } from 'vitest'
 
 import { describeCalculation, worksheetExpectedRows, worksheetNumber } from '../../rules/describeCalculation.js'
@@ -60,18 +61,22 @@ describeCalculation(
       // cut from the captured QC.html), not the worksheet's copy of it.
       const page = ssaQuarterOfCoverageAmounts()
       // The captured SSA table ends at 2026; preserve that historical artifact.
-      // Add the separate official 2027 determination, SSA 91 FR 67384.
-      page.set(2027, 1_970)
+      // Read the separate SSA 91 FR 67384 determination from its registered,
+      // quote-verified source span; do not extend the archived table in memory.
+      const quote = taxRule('ssa-91-fr-67380-quarter-of-coverage-2027').authority[0]!.quotedText
+      const match = quote.match(/earnings required for a quarter of coverage in 2027 is \$([\d,]+)/)
+      expect(match).not.toBeNull()
+      const published2027 = Number(match![1]!.replaceAll(',', ''))
       const years = Object.keys(QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR).map(Number).sort((a, b) => a - b)
-      expect(years).toEqual([...page.keys()].sort((a, b) => a - b))
+      expect(years).toEqual([...page.keys(), 2027].sort((a, b) => a - b))
       expect(years).toHaveLength(50)
-      expect(years.filter((year) => QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR[year] !== page.get(year))).toEqual([])
+      expect(years.filter((year) => year <= 2026 && QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR[year] !== page.get(year))).toEqual([])
       expect(page.get(1978)).toBe(250)
       expect(QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR[2026]).toBe(1_890)
-      expect(QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR[2027]).toBe(1_970)
-      // The worksheet's QC rows are a copy of the same page.
+      expect(QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR[2027]).toBe(published2027)
+      // Historical worksheet rows copy the SSA page; 2027 uses the separate determination.
       const sheet = [...rows].filter(([key]) => key.startsWith('QC ')).map(([key, cells]) => [Number(key.slice(3)), worksheetNumber(cells[0]!)] as const)
-      expect(sheet.filter(([year, amount]) => page.get(year) !== amount)).toEqual([])
+      expect(sheet.filter(([year, amount]) => (year === 2027 ? published2027 : page.get(year)) !== amount)).toEqual([])
       // A later year uses the latest published amount.
       expect(creditsForYear(2030, 7_880)).toBe(4)
       expect(creditsForYear(2030, 7_879)).toBe(3)

@@ -1,3 +1,4 @@
+import { PARAMETER_COMPONENTS, withParameterComponents } from '@retiregolden/engine/params'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -211,6 +212,25 @@ describe('buildReportModel', () => {
     ])
     expect(block.projectedIncomeTaxNote).toBeNull()
     expect(renderStandaloneReportHtml(model)).not.toContain('projected tax brackets')
+  })
+
+  it('retains the projected-income disclosure for a priced ACA year at the component seam', () => {
+    // Illustrative publisher divergence: Marketplace 2027 is priced while
+    // the income-tax component still ends at 2026. Production now has both.
+    const plan = singlePersonPlan({ planningAge: 62 })
+    plan.accounts.push(taxableAccount('acct-taxable', 500_000, 250_000))
+    plan.incomes = [recurringOrdinaryIncome('income', 30_000, 2026)]
+    setAcaYearContract(plan, { year: 2027, monthlyEnrollment: 1_000, monthlySlcsp: 1_000, coveredPersonIds: ['p1'] })
+    plan.expenses.healthcare.pre65MonthlyPremiumPerPerson = 0
+    const table = { ...PARAMETER_COMPONENTS, irsIncomeTax: {
+      ...PARAMETER_COMPONENTS.irsIncomeTax,
+      years: PARAMETER_COMPONENTS.irsIncomeTax.years.filter((entry) => entry.year <= 2026),
+    } }
+    const model = withParameterComponents(table, () => modelFor(validatePlan(plan)))
+    expect(model.blocks['aca-ledger'].rows.find((row) => row.year === 2027)?.readiness).toBe('actionable')
+    const note = '2027 is priced on published Marketplace figures, with income from projected tax brackets.'
+    expect(model.blocks['aca-ledger'].projectedIncomeTaxNote).toBe(note)
+    expect(renderStandaloneReportHtml(model)).toContain(note)
   })
 
   it('leaves modeled findings and advisor content null unless supplied', () => {

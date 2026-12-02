@@ -1,3 +1,4 @@
+import { withAsyncParameterComponents } from '../testing/parameterLanding.js'
 import { PARAMETER_COMPONENTS } from './components.js'
 /**
  * One publisher's 2027 figures, landed end to end through the component table
@@ -213,6 +214,22 @@ function landedComponents(...args: Parameters<typeof latestLandedComponents>) {
       : component,
   ])) as typeof PARAMETER_COMPONENTS
 }
-function it(name: string, body: () => void) {
-  test(name, () => withParameterComponents(historicalComponents, body))
+function it(name: string, body: () => void | Promise<void>) {
+  test(name, () => withAsyncParameterComponents(historicalComponents, body))
 }
+
+// Regression: a historical table must survive an asynchronous test continuation.
+it('keeps the historical parameter vintage active across await', async () => {
+  await Promise.resolve()
+  expect(packForYear(2027).components.irsIncomeTax.baseYear).toBe(2026)
+})
+
+test('restores the published table and cached views when an async body rejects', async () => {
+  expect(packForYear(2027).components.irsIncomeTax.baseYear).toBe(2027)
+  await expect(withAsyncParameterComponents(historicalComponents, async () => {
+    await Promise.resolve()
+    expect(packForYear(2027).components.irsIncomeTax.baseYear).toBe(2026)
+    throw new Error('fixture rejection')
+  })).rejects.toThrow('fixture rejection')
+  expect(packForYear(2027).components.irsIncomeTax.baseYear).toBe(2027)
+})

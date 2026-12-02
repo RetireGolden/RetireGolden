@@ -1,6 +1,6 @@
 # Mutation receipt: social-security-claim-break-even
 
-Line references reanchored on 2026-12-01 after the 2027 parameter landing;
+Line references reanchored on 2026-12-01 after PR #880 follow-up test imports moved;
 the historical failing assertions below are unchanged. This is a mechanical
 source-location update, not a claim that the mutant was re-executed.
 
@@ -63,14 +63,14 @@ AssertionError: B 62/62: 21000 against the worksheet's 46278.89569322881: expect
 - true
 + false
 
- ❯ expectDollars src/socialSecurity/analysis/breakEven.evidence.test.ts:54:119
-     52|
-     53| function expectDollars(actual: number, expected: number, label: string…
-     54|   expect(withinTolerance(actual, expected, { rel: 1e-9 }), `${label}: …
+ ❯ expectDollars src/socialSecurity/analysis/breakEven.evidence.test.ts:55:119
+     53|
+     54| function expectDollars(actual: number, expected: number, label: string…
+     55|   expect(withinTolerance(actual, expected, { rel: 1e-9 }), `${label}: …
        |                                                                                                                       ^
-     55| }
-     56|
- ❯ src/socialSecurity/analysis/breakEven.evidence.test.ts:104:7
+     56| }
+     57|
+ ❯ src/socialSecurity/analysis/breakEven.evidence.test.ts:105:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
 
@@ -83,14 +83,14 @@ AssertionError: D 67/67: 38422.01195136 against the worksheet's 36930.0384000000
 - true
 + false
 
- ❯ expectDollars src/socialSecurity/analysis/breakEven.evidence.test.ts:54:119
-     52|
-     53| function expectDollars(actual: number, expected: number, label: string…
-     54|   expect(withinTolerance(actual, expected, { rel: 1e-9 }), `${label}: …
+ ❯ expectDollars src/socialSecurity/analysis/breakEven.evidence.test.ts:55:119
+     53|
+     54| function expectDollars(actual: number, expected: number, label: string…
+     55|   expect(withinTolerance(actual, expected, { rel: 1e-9 }), `${label}: …
        |                                                                                                                       ^
-     55| }
-     56|
- ❯ src/socialSecurity/analysis/breakEven.evidence.test.ts:124:7
+     56| }
+     57|
+ ❯ src/socialSecurity/analysis/breakEven.evidence.test.ts:125:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 ```

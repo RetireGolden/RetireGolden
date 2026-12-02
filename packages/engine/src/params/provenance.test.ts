@@ -21,7 +21,7 @@ type SeniorDeductionParams = NonNullable<typeof latest.federalTax.seniorDeductio
 function requiredSeniorDeduction(): SeniorDeductionParams {
   const value = latest.federalTax.seniorDeduction
   if (value === null) {
-    throw new Error(`${START_YEAR} parameter pack must include federal senior deduction figures`)
+    throw new Error(`2027 parameter view must include federal senior deduction figures`)
   }
   return value
 }

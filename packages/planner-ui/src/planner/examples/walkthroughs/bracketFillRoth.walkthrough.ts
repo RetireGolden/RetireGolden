@@ -119,9 +119,8 @@ const BISECTION_TOLERANCE = 0.01
  */
 const CONVERSION_CENT_TOLERANCE = 0.01
 
-// project those figures one/two years. Spending, QCD, COLA and Medicare
-
-// close independently from the stated bisection and fixed-point contracts.
+// Bridge the 2026 closes to 2029 using the bisection and fixed-point
+// contracts derived independently in DOCS/walkthroughs/bracket-fill-roth.md, part V.
 // Published 2027 tax/CMS parameters project two years to 2029. Cash flows
 // and Medicare extras grow three years from 2026. The independently derived
 // numerical traces and bridge closes are in the source worksheet, part V.

@@ -209,7 +209,7 @@ describe('family maximum eligibility year after a disability', () => {
   //   3,528.26, decreased to the next lower dime, 3,528.20.
   // The contrary reading takes the year he attains 62, 2032, which falls back
   // to the latest table on file (2027, SSA 91 FR 67380: 1,712/2,471/3,223):
-  //   1.50×1,712 + 2.72×(2,000-1,712) =3,351.36, floored3,351.30.
+  //   1.50×1,712 + 2.72×(2,000-1,712) =3,351.36, floored 3,351.30.
   // 20 CFR 404.403(g)(3) computes the maximum after the conversion without
   // regard to the disability maximum, so in his FRA month (June 2037) the
   // retirement and survivor maximum on the 2025 bend points governs.

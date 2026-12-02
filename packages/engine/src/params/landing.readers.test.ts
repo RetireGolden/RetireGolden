@@ -1,3 +1,4 @@
+import { withAsyncParameterComponents } from '../testing/parameterLanding.js'
 import { PARAMETER_COMPONENTS } from './components.js'
 /**
  * The four readers the PR #768 review found still on the base pack's year,
@@ -249,6 +250,6 @@ function landedComponents(...args: Parameters<typeof latestLandedComponents>) {
       : component,
   ])) as typeof PARAMETER_COMPONENTS
 }
-function it(name: string, body: () => void) {
-  test(name, () => withParameterComponents(historicalComponents, body))
+function it(name: string, body: () => void | Promise<void>) {
+  test(name, () => withAsyncParameterComponents(historicalComponents, body))
 }

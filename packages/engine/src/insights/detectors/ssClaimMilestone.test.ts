@@ -3783,11 +3783,11 @@ describe('a spouse on a disabled worker\'s record under the disability maximum',
   //   Fourteen years (the earnings worksheet of
   //   simulate.social-security.test.ts): maximum 1,978.80, room 488.00, paid
   //   her from July 2026, so by 2031 her spouse benefit is already paying.
-  // SSA 91 FR 67380 adds December2026 COLA 3.6% before a 2030/2031
+  // SSA 91 FR 67380 adds December 2026 COLA 3.6% before a 2030/2031
   // start: floorDime(448.20×1.036)=464.30. Retirement maximum
-  // floorDime(1.5×464.30)=696.40, room232.10; seven months=$1,624.70.
-  // Fourteen years: PIA1490.80→1544.40; disability max1978.80→2050.00;
-  // room505.60×12=$6,067.20. Unannounced increases use zero assumption.
+  // floorDime(1.5×464.30)=696.40, room 232.10; seven months=$1,624.70.
+  // Fourteen years: PIA 1490.80→1544.40; disability max 1978.80→2050.00;
+  // room 505.60×12=$6,067.20. Unannounced increases use zero assumption.
   function household(years: number): Plan {
     const plan = basePlan()
     plan.household.filingStatus = 'marriedFilingJointly'
@@ -3871,8 +3871,8 @@ describe('a spouse on a disabled worker\'s record under the disability maximum',
   })
 
   it('stays silent when the maximum left her room before the start', () => {
-    // 2030 after published3.6% COLA: maximum2,050.00−PIA1,544.40
-    // leaves505.60/month, or6,067.20 already paid.
+    // 2030 after published 3.6% COLA: maximum 2,050.00−PIA 1,544.40
+    // leaves 505.60/month, or 6,067.20 already paid.
     const ctx = simulatedContext(household(14), 2031)
     expect(ssClaimMilestone.screen(ctx)).toBeNull()
     expect(spouseActivity(simulatedContext(household(14), 2030), 2030).annualAmount).toBeCloseTo(6_067.2, 6)

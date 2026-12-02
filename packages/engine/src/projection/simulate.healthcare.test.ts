@@ -1131,11 +1131,11 @@ describe('healthcare and penalties', () => {
       }
       expect(observed).toEqual(accepted)
       expect(observed).not.toEqual(readings.sameYearIncome)
-      const healthInfl = (y: number) => Math.pow(1.03, y - 2026) // inflation 0 + 3% healthcare extra
-      expect(baselineYear.expenses.healthcare).toBeCloseTo(209.4 * 12 * healthInfl(2027), 4)
+      const healthInflFromPublished2027 = (premiumYear: number) => Math.pow(1.03, premiumYear - 2027) // inflation 0 + 3% healthcare extra
+      expect(baselineYear.expenses.healthcare).toBeCloseTo(209.4 * 12 * healthInflFromPublished2027(baselineYear.year), 4)
       // CMS 2027 fact sheet: tier 4 is $670 Part B + $88.30 Part D;
       // 2029 premiums grow two years from the published 2027 record.
-      expect(twoYearsLater.expenses.healthcare).toBeCloseTo((670 + 88.3) * 12 * healthInfl(2028), 4)
+      expect(twoYearsLater.expenses.healthcare).toBeCloseTo((670 + 88.3) * 12 * healthInflFromPublished2027(twoYearsLater.year), 4)
     })
   })
 

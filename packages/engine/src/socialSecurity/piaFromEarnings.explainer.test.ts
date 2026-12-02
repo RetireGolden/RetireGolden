@@ -32,9 +32,9 @@ describe('zeroYearSampleEarnings', () => {
 })
 
 describe('bendTierForAime', () => {
-  // SSA91 FR67380: 2028 uses latest2027 bendpoints1,340/8,077.
-  // Rounding worksheet above: indexed earnings sum2,185,087 /420 gives
-  // AIME5,202; add1,000 in2027 gives5,204. PIAs floor to2,441.8/2,442.4.
+  // SSA 91 FR 67380: 2028 uses latest 2027 bendpoints 1,340/8,077.
+  // Rounding worksheet above: indexed earnings sum 2,185,087 /420 gives
+  // AIME 5,202; add 1,000 in 2027 gives 5,204. PIAs floor to 2,441.8/2,442.4.
   it('credits the next dollar at 90% below the first bend point, 32% from it and 15% from the second', () => {
     expect(bendTierForAime(0, 2028)).toMatchObject({ label: '90%', marginalRate: 0.9, first: 1_340, second: 8_077 })
     expect(bendTierForAime(1_339, 2028).marginalRate).toBe(0.9)

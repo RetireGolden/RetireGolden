@@ -57,6 +57,6 @@ https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf.
 Cap each historical year at its own SSA contribution base first (notably
 1988–1993 earnings above their then-lower caps). Using this latest index for the future 2026 indexing-year stand-in and flooring
 each indexed year to dollars, the largest 35 annual amounts sum 3,277,637 (A),
-4,389,994 (B), and 347,200 (C). Divide each by 420 and floor to get 7,803,
-10,452,826. These were recomputed with independent decimal arithmetic on
+4,389,994 (B), and 347,200 (C). Divide each by 420 and floor to get A 7,803,
+B 10,452, and C 826. These were recomputed with independent decimal arithmetic on
 SSA table rows; zero-year counts 5/0/30 and computation length 35 are unchanged.

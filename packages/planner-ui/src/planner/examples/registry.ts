@@ -320,7 +320,7 @@ export const EXAMPLE_PLANS: ExamplePlan[] = [
     id: 'all-401k-no-bridge',
     title: 'All-in 401(k) (no bridge)',
     summary: 'Control version of "401(k) plus brokerage bridge": same couple retiring at 52, same wages and $45,000/yr gross savings budget, but every dollar saved goes into pre-tax 401(k)s.',
-    teaches: 'A-B comparison: load with "401(k) plus brokerage bridge" and Compare. With nearly all wealth pre-tax at 52, the bridge years to 59½ force penalized traditional withdrawals (or a SEPP program, see "Bridge to 59½"): $82,896 of early-withdrawal penalties from 2042 to 2045, both versions now deplete in 2069, but the bridge avoids these penalties.',
+    teaches: 'A-B comparison: load with "401(k) plus brokerage bridge" and Compare. With nearly all wealth pre-tax at 52, the bridge years to 59½ force penalized traditional withdrawals (or a SEPP program, see "Bridge to 59½"): $82,896 of early-withdrawal penalties from 2042 to 2045, both versions deplete in 2069, but the bridge avoids these penalties.',
     themeTags: ['fire', 'accumulation'],
     learnSlug: 'example-all-401k-no-bridge',
     lookFor: 'Early-withdrawal penalties in Results from 2042 to 2045, once cash and the small brokerage run dry, and compare the taxes and penalties with the bridge version.',

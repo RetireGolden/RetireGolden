@@ -22193,6 +22193,80 @@
           "citation": "Notice 2026-66, section 401(a)(17) compensation limitation"
         }
       ]
+    },
+    {
+      "on": "2026-12-01",
+      "note": "Scoped 2027 income-tax/SSA/CMS refresh on 2026-12-01, including the separate quarter-of-coverage verification: 10 new authority rows checked against primary publications (6 PDF-WORD-LEVEL, 2 EXACT, 2 ELISION-EXACT). Seven existing statute rows were re-fetched and returned HTTP 404, so their earlier 4 EXACT and 3 ELISION-EXACT verdicts became UNFETCHABLE (15 to 22). No rows were deleted; after the new rows the net verdict-count changes are EXACT -2 and ELISION-EXACT -1. Unrelated observations and the original full-run timestamp are preserved. See quote-fidelity.md for the scoped-run procedure and the new QC quotation verification.",
+      "entries": [
+        {
+          "id": "irs-rev-proc-2026-35-income-tax-parameters-2027",
+          "citation": "Rev. Proc. 2026-35 §3.01, Tables 1 and 3"
+        },
+        {
+          "id": "irs-rev-proc-2026-35-income-tax-parameters-2027",
+          "citation": "Rev. Proc. 2026-35 §3.03"
+        },
+        {
+          "id": "irs-rev-proc-2026-35-income-tax-parameters-2027",
+          "citation": "Rev. Proc. 2026-35 §3.11"
+        },
+        {
+          "id": "irs-rev-proc-2026-35-income-tax-parameters-2027",
+          "citation": "Rev. Proc. 2026-35 §3.15(1), (3)"
+        },
+        {
+          "id": "irs-rev-proc-2026-35-income-tax-parameters-2027",
+          "citation": "Rev. Proc. 2026-35 §§3.44, 3.46(1)"
+        },
+        {
+          "id": "cms-2027-medicare-parameters",
+          "citation": "CMS 2027 Medicare fact sheet, full Part B coverage"
+        },
+        {
+          "id": "cms-2027-medicare-parameters",
+          "citation": "CMS 2027 Medicare fact sheet, Part D IRMAA"
+        },
+        {
+          "id": "cms-2027-medicare-parameters",
+          "citation": "CMS CY 2027 Rate Announcement, Table V-2"
+        },
+        {
+          "id": "ssa-91-fr-67380-program-parameters-2027",
+          "citation": "SSA 91 FR 67380, summary and program determinations"
+        },
+        {
+          "id": "irc-1-j-2-progressive-ordinary-rate-schedule",
+          "citation": "IRC 1(j)(1)"
+        },
+        {
+          "id": "irc-1-j-2-progressive-ordinary-rate-schedule",
+          "citation": "IRC 1(j)(2)(C)"
+        },
+        {
+          "id": "irc-1-j-2-progressive-ordinary-rate-schedule",
+          "citation": "Amendment note to IRC 1, P.L. 119-21 sec. 70101(a)(1), (b)"
+        },
+        {
+          "id": "irc-415-d-cost-of-living-adjustment-anchor",
+          "citation": "IRC 415(d)(1), (d)(2), (d)(3)(D), (d)(4)(B)"
+        },
+        {
+          "id": "usc-42-1395r-a-3-part-b-standard-premium",
+          "citation": "42 USC 1395r(a)(1), (a)(3)"
+        },
+        {
+          "id": "usc-42-403-f-8-earnings-test-exempt-amounts",
+          "citation": "42 USC 403(f)(8)(B)"
+        },
+        {
+          "id": "usc-42-430-b-contribution-and-benefit-base",
+          "citation": "42 USC 430(b)"
+        },
+        {
+          "id": "ssa-91-fr-67380-quarter-of-coverage-2027",
+          "citation": "SSA 91 FR 67384, Quarter of Coverage Amount"
+        }
+      ]
     }
   ]
 }

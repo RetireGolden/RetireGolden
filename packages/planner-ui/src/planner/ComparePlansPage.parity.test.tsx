@@ -214,7 +214,8 @@ describe('Compare page on library examples (B2-P1 slice 3)', () => {
     expect(estate.label).toBe('After-tax estate (2026 $)')
     expect(estate.delta).toBe('−$466k')
     expect(estate.deltaClass).toBe('delta-neg')
-    // −$331k when the worksheet measured it; the published 2027 HSA limit moves it to −$330k.
+    // The historical −$331k became −$332k with the HSA-only refresh.
+    // The December 2026 IRS/SSA/CMS parameter refresh gives −$330k.
     expect(row('Ending net worth').delta).toBe('−$330k')
     for (const label of ['Ending net worth', 'Ending investable', 'After-tax estate', 'Lifetime tax + penalties']) {
       expect(row(label).label, label).toBe(`${label} (2026 $)`)

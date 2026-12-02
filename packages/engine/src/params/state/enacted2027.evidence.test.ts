@@ -32,8 +32,8 @@ describeCalculation(
   {
     example: {
       inputs: {
-        // Rev. Proc.2026-35 raises the joint deduction to33,200: MT183,200
-        // and ME133,200 preserve the worksheet taxable150,000/100,000.
+        // Rev. Proc. 2026-35 raises the joint deduction to 33,200: MT 183,200
+        // and ME 133,200 preserve the worksheet taxable 150,000/100,000.
         // The state standard deduction plus the state taxable income, joint,
         // both 61: 100,000 of taxable income in the first five states and
         // Hawaii, Virginia and Maine (Montana 150,000); 3,000,000 in New York,

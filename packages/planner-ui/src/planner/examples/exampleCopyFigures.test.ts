@@ -196,7 +196,7 @@ describe('example copy figures', () => {
     const planEnd = bridge.result.years.at(-1)!.year
     expect(bridgeDepletion).toBe(controlDepletion)
     expect(bridgeDepletion).toBeLessThan(planEnd)
-    expect(controlTeaches).toContain(`both versions now deplete in ${controlDepletion}`)
+    expect(controlTeaches).toContain(`both versions deplete in ${controlDepletion}`)
     expect(controlLookFor).toContain('compare the taxes and penalties with the bridge version')
     expect(controlBody).toContain(`Both versions run out of money in ${controlDepletion}`)
     expect(controlBody).toContain(`both deplete in ${controlDepletion}`)
@@ -266,8 +266,13 @@ describe('example copy figures', () => {
     const cashId = plan.accounts.find((account) => account.type === 'cash')!.id
     const cashGone = yearsWhere(view, (year) => (year.balances[cashId] ?? 0) === 0)[0]!
     // Rev. Proc. 2025-32 (2026) and Rev. Proc. 2026-35 §3.01 (2027).
-    // inflationScale is measured from the landed income-tax component year.
-    const brackets = (year: number, scale: number) => ({ top22: (year >= 2027 ? 218_250 : 211_400) * scale, top24: (year >= 2027 ? 416_650 : 403_550) * scale })
+    // inflationScale is cumulative from the 2026 projection start.
+    // Rev. Proc. 2026-35 applies unscaled in 2027; later brackets grow
+    // from that publication year, as the independent worksheet part V states.
+    const brackets = (year: number, cumulativeScale: number) => {
+      const scale = year >= 2027 ? cumulativeScale / 1.025 : cumulativeScale
+      return { top22: (year >= 2027 ? 218_250 : 211_400) * scale, top24: (year >= 2027 ? 416_650 : 403_550) * scale }
+    }
     const over = yearsWhere(view, (year) => (year.advisoryFederalTax?.detail.taxableIncome ?? 0) > brackets(year.year, year.inflationScale ?? 1).top22)
     contiguous(over)
     expect(over[0]).toBe(cashGone)

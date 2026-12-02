@@ -28,10 +28,9 @@
  *
  * Every year through 2026 reads the 2026 pack exactly as before, so every
  * figure the engine publishes for 2026 is unchanged (the equivalence corpus
- * and the example goldens hold it). The first later year landed in the pack's
- * own components is the IRS's 2027 retirement-plan limits (Notice 2026-66,
- * data/year2027.ts); income-tax, SSA and Medicare now also have published
- * 2027 records. HUD remains at 2026. Two components resolve their figures in modules of their
+ * and the example goldens hold it). Published 2027 records now cover the IRS
+ * retirement-plan limits (Notice 2026-66, data/year2027.ts), income tax, SSA
+ * and Medicare. HUD remains at 2026. Two components resolve their figures in modules of their
  * own and already list 2027: the HSA limits (hsaLimitYears.ts, Rev. Proc.
  * 2026-24) and the premium tax credit's coverage years. A year's view says
  * which of its figures are projected, and landing one agency's figures is one

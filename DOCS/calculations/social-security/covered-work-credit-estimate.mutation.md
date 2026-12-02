@@ -30,10 +30,12 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/socialSecur
 
 ## Captured failing output
 
-Re-executed 2026-12-01 against the PR #880 credit correction in progress, based
-on `b6c74e90`, because the published 2027 records changed the fixture's title
-and inputs. The documented production mutation is unchanged. The named suite
-passed before restoration was verified and passed again after restoration.
+Re-executed 2026-12-01 against PR #880 follow-up 3, based on `b8715bea`,
+after separating the historical SSA table from the registered 2027
+determination. The documented production mutation is unchanged. The mutant
+failed with exit code 1 and the failed tests captured below. After the
+original production bytes were restored and compared, the named suite
+passed with exit code 0.
 The failing output below was captured with NO_COLOR=1 and FORCE_COLOR=0;
 only volatile timing summary lines and the local checkout path were removed.
 Exit code: 1.
@@ -62,13 +64,13 @@ AssertionError: expected { credits: 5, eligible: false, …(1) } to deeply equal
     "estimated": true,
   }
 
- ❯ src/socialSecurity/analysis/credits.evidence.test.ts:35:24
-     33|     it('case A: each year at its own quarter-of-coverage amount (11, w…
-     34|       const estimate = estimateCredits(caseA, null)
-     35|       expect(estimate).toEqual({ credits: credits('A'), eligible: elig…
+ ❯ src/socialSecurity/analysis/credits.evidence.test.ts:36:24
+     34|     it('case A: each year at its own quarter-of-coverage amount (11, w…
+     35|       const estimate = estimateCredits(caseA, null)
+     36|       expect(estimate).toEqual({ credits: credits('A'), eligible: elig…
        |                        ^
-     36|       expect(estimate.credits).not.toBe(worksheetNumber(rows.get('A')!…
-     37|     })
+     37|       expect(estimate.credits).not.toBe(worksheetNumber(rows.get('A')!…
+     38|     })
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
 
@@ -85,13 +87,13 @@ AssertionError: expected { credits: 5, eligible: false, …(1) } to deeply equal
     "estimated": true,
   }
 
- ❯ src/socialSecurity/analysis/credits.evidence.test.ts:40:44
-     38|
-     39|     it('case B: a year before 1978 counts at most one credit per $50, …
-     40|       expect(estimateCredits(caseB, null)).toEqual({ credits: credits(…
+ ❯ src/socialSecurity/analysis/credits.evidence.test.ts:41:44
+     39|
+     40|     it('case B: a year before 1978 counts at most one credit per $50, …
+     41|       expect(estimateCredits(caseB, null)).toEqual({ credits: credits(…
        |                                            ^
-     41|       expect(creditsForYear(1975, 900)).toBe(4)
-     42|       expect(creditsForYear(1975, 120)).toBe(2)
+     42|       expect(creditsForYear(1975, 900)).toBe(4)
+     43|       expect(creditsForYear(1975, 120)).toBe(2)
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
 
@@ -104,13 +106,13 @@ AssertionError: expected 4 to be 3 // Object.is equality
 - 3
 + 4
 
- ❯ src/socialSecurity/analysis/credits.evidence.test.ts:77:43
-     75|       // A later year uses the latest published amount.
-     76|       expect(creditsForYear(2030, 7_880)).toBe(4)
-     77|       expect(creditsForYear(2030, 7_879)).toBe(3)
+ ❯ src/socialSecurity/analysis/credits.evidence.test.ts:82:43
+     80|       // A later year uses the latest published amount.
+     81|       expect(creditsForYear(2030, 7_880)).toBe(4)
+     82|       expect(creditsForYear(2030, 7_879)).toBe(3)
        |                                           ^
-     78|     })
-     79|   },
+     83|     })
+     84|   },
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
 

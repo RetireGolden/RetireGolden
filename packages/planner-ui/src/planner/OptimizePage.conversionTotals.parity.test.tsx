@@ -148,7 +148,9 @@ describe('the Optimize page reads the published totals (B2-P1 slice 3)', () => {
     // owner, born 2004, converts before 59 and a half; Michigan now counts a
     // conversion toward its retirement deduction only from 59 and a half
     // (mi-treasury-roth-conversion-at-59-and-a-half), so 2027's conversion
-    // executes $13,180.74 where it executed $16,465.61. Nothing else moves.
+    // executes $13,180.74 where it executed $16,465.61. The December 2026
+    // landing of published 2027 IRS/SSA/CMS parameters moves the current
+    // cleaned total again, to $4,082,650.
     ['trump-account-head-start', '$4,082,650'],
   ] as const) {
     it(`${id}: the mismatch sentence prints the cleaned schedule's total, and the hero names the unpriced credit`, async () => {

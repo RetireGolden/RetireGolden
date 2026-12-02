@@ -37,7 +37,7 @@ function aliveYears(household: PathHousehold, lastYear: number): number[] {
   return [...paths.alive.explicit.map((year) => cents(year.get('p') ?? 0)), cents(paths.alive.steady.get('p') ?? 0)]
 }
 
-// SSA 91 FR 67380 publishes lower $25,560/higher $67,920 for2027.
+// SSA 91 FR 67380 publishes lower $25,560/higher $67,920 for 2027.
 // 2027 lower: 17,220 -floor((41,000-25,560)/2)=9,500 nominal;
 // /1.025=9,268.29268 today. The former proxy below is the rejected reading.
 // Gap PA08: born 1964-01-15, PIA 2,000, claims at 62, $40,000 of wages in 2026
@@ -62,8 +62,8 @@ describeRule('usc-42-403-f-8-earnings-test-exempt-amounts', {
 })
 
 // 2027 higher: floor((75,000-67,920)/3)=2,360, two deduction months.
-// July benefit1,400 +2×(2,000×5/1200)=1,416 2/3; annual14,540,
-// thereafter17,000.
+// July benefit 1,400 +2×(2,000×5/1200)=1,416 2/3; annual 14,540,
+// thereafter 17,000.
 // Gap PA12: a path whose only wages before full retirement age fall in the year
 // it is reached. Born 1960-07-15 (FRA month July 2027), claimed at 62 in 2022
 // (1,400 a month), $150,000 of wages in 2027 only. The six months before July
