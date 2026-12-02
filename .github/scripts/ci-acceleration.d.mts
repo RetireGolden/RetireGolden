@@ -38,6 +38,7 @@ export interface WorkflowRun {
   readonly id?: number
   readonly workflow_id?: number
   readonly name?: string
+  readonly display_title?: string
   readonly event?: string
   readonly head_sha?: string
   readonly head_branch?: string
@@ -137,7 +138,8 @@ export interface ListWorkflowRunsRequest {
   readonly owner: string
   readonly repo: string
   readonly workflow_id: string
-  readonly head_sha: string
+  readonly head_sha?: string
+  readonly status?: string
   readonly per_page: number
 }
 
@@ -157,6 +159,33 @@ export type NamedRequest<TRequest> = ((request: TRequest) => Promise<unknown>) &
   readonly name: string
 }
 
+export interface ListPullRequestCommitsRequest extends GetPullRequestRequest {
+  readonly per_page: number
+}
+
+export interface CompareCommitsRequest {
+  readonly owner: string
+  readonly repo: string
+  readonly basehead: string
+}
+
+export interface ListCommitStatusesRequest {
+  readonly owner: string
+  readonly repo: string
+  readonly ref: string
+  readonly per_page: number
+}
+
+export interface CommitStatus {
+  readonly id?: number
+  readonly context?: string
+  readonly state?: string
+  readonly description?: string | null
+  readonly target_url?: string | null
+  readonly created_at?: string
+  readonly creator?: ReviewUser | null
+}
+
 export interface PaginatedRequestParameters {
   readonly owner: string
   readonly repo: string
@@ -165,22 +194,38 @@ export interface PaginatedRequestParameters {
   readonly pull_number?: number
   readonly workflow_id?: string
   readonly head_sha?: string
+  readonly status?: string
+  readonly ref?: string
 }
 
 export type PaginatedRequest =
   | NamedRequest<ListPullRequestsAssociatedWithCommitRequest>
   | NamedRequest<ListPullRequestReviewsRequest>
   | NamedRequest<ListWorkflowRunsRequest>
+  | NamedRequest<ListPullRequestCommitsRequest>
+  | NamedRequest<ListCommitStatusesRequest>
 
 export interface GitHubLike {
   readonly rest: {
     readonly repos: {
       getContent: (request: GetContentRequest) => Promise<WorkflowContentResponse>
       listPullRequestsAssociatedWithCommit: NamedRequest<ListPullRequestsAssociatedWithCommitRequest>
+      /** Required only to prove a carried-forward size-only partial review. */
+      compareCommitsWithBasehead?: (request: CompareCommitsRequest) => Promise<{
+        readonly data: {
+          readonly status?: string
+          readonly behind_by?: number
+          readonly merge_base_commit?: { readonly sha?: string }
+        }
+      }>
+      /** Required only to prove a carried-forward size-only partial review. */
+      listCommitStatusesForRef?: NamedRequest<ListCommitStatusesRequest>
     }
     readonly pulls: {
       get: (request: GetPullRequestRequest) => Promise<{ readonly data: PullRequest }>
       listReviews: NamedRequest<ListPullRequestReviewsRequest>
+      /** Required only to prove a carried-forward size-only partial review. */
+      listCommits?: NamedRequest<ListPullRequestCommitsRequest>
     }
     readonly actions: {
       listWorkflowRuns: NamedRequest<ListWorkflowRunsRequest>
@@ -199,6 +244,12 @@ export interface GitHubLike {
 
 export interface CoreLike {
   setFailed: (message: string) => void
+  info?: (message: string) => void
+}
+
+export interface SizePartialCiException {
+  readonly pullNumber: number
+  readonly reason: string
 }
 
 export const CI_ACCELERATION_HELPER_PATH: string
@@ -220,6 +271,10 @@ export const TRUSTED_PROFILE_CONSUMER_PATH: string
 export const PROFILE_CONSUMER_MAX_BYTES: number
 export const TRUSTED_LEGACY_AZURE_SOURCE_WORKFLOW_BLOB_SHA: string
 export const TRUSTED_STAGED_AZURE_SOURCE_WORKFLOW_BLOB_SHAS: ReadonlySet<string>
+/** Temporary allowlist; remove each entry after its PR merges. */
+export const SIZE_PARTIAL_CI_EXCEPTIONS: readonly SizePartialCiException[]
+export const OPENROUTER_FIRST_PASS_STATUS_CONTEXT: string
+export const OPENROUTER_FIRST_PASS_CARRIED_FORWARD_DESCRIPTION: string
 export const EXPENSIVE_AZURE_JOB_NAMES: ReadonlySet<string>
 export const REQUIRED_EXPENSIVE_AZURE_JOB_NAMES: ReadonlySet<string>
 export const REQUIRED_AZURE_CONTROLLER_JOB_NAMES: ReadonlySet<string>
@@ -316,6 +371,18 @@ export function collectProvenanceReviewRuns(
   readonly defaultCaller: WorkflowContentResponse | undefined
   readonly error: string | undefined
 }>
+export function sizePartialCiException(
+  pullNumber: number | undefined,
+  exceptions?: readonly SizePartialCiException[],
+): SizePartialCiException | undefined
+export function sizeOnlyPartialReview(
+  review: PullRequestReview,
+  context: { readonly repository: RepositoryRef; readonly pullNumber: number },
+): { readonly commitId: string; readonly workflowRunUrl: string } | undefined
+export function isAllowlistedSizePartialReview(
+  review: PullRequestReview,
+  context: { readonly repository: RepositoryRef; readonly pullNumber: number },
+): boolean
 export function authorizeExactHeadPullRequest(
   github: GitHubLike,
   core: CoreLike,

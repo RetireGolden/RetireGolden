@@ -26,6 +26,19 @@ export const TRUSTED_LEGACY_AZURE_SOURCE_WORKFLOW_BLOB_SHA =
 // A controller-staging PR may add the exact blob for one planned source-workflow
 // follow-up. Remove the entry after that source change reaches the default branch.
 export const TRUSTED_STAGED_AZURE_SOURCE_WORKFLOW_BLOB_SHAS = new Set()
+// Temporary, maintainer-accepted CI authorization for one PR whose only review
+// gap is a size-truncated OpenRouter diff. Remove each entry after its PR merges.
+export const SIZE_PARTIAL_CI_EXCEPTIONS = Object.freeze([
+  Object.freeze({
+    pullNumber: 880,
+    reason:
+      'Nathan accepted the size-only partial OpenRouter review on #880 on 2026-12-01 so CI can run; ' +
+      'remove this entry after #880 merges.',
+  }),
+])
+export const OPENROUTER_FIRST_PASS_STATUS_CONTEXT = 'openrouter-first-pass'
+// Written by the first-pass gate when it carries an ancestor review onto a new head.
+export const OPENROUTER_FIRST_PASS_CARRIED_FORWARD_DESCRIPTION = 'OpenRouter first-pass completed; carried forward'
 /** Primary ledger producer: openrouter-pr-review-action@0d6a05e41616281368c1f6bb7fb5a47ddf41375d. */
 const LEDGER_FINDING_ID_RE = /^r\p{Decimal_Number}{1,3}-\p{Decimal_Number}{1,3}$/u
 // Mirrors Python str.strip(); U+FEFF (BOM) is not whitespace there (schema.py valid_review_path).
@@ -701,6 +714,296 @@ export async function authorizeReviewProfile(
   }
 }
 
+// Producer: openrouter-pr-review-action@0d6a05e41616281368c1f6bb7fb5a47ddf41375d
+// publish.py truncation block and collect.py Truncation.notice (stub-only branch).
+const SIZE_PARTIAL_TRUNCATION_LINE =
+  '> This is a **partial** review. The embedded diff was truncated. It must not be treated as a clean review.'
+const SIZE_PARTIAL_NOTICE_RE = new RegExp(
+  '^The diff is (\\d+\\.\\d) KB against a (\\d+) KB embed budget \\(max_diff_kb\\)\\. ' +
+  'Diff-budget triage embedded (\\d+\\.\\d) KB; [1-9]\\d* file\\(s\\) kept only a stub — diff header, ' +
+  '\\+/- counts, and a first-hunk reference, with no reviewable hunks: .+\\. ' +
+  "Each stubbed file's content may be available through the read-only tools, but stub accounting " +
+  'does not establish readable content or full coverage\\. This review is a partial verdict and must ' +
+  'not be treated as clean\\.$',
+  'u',
+)
+// Lane coverage-count mismatches are informational; they never force a partial verdict.
+const COVERAGE_WARNING_RE =
+  /^> `[^`\r\n]+`: coverage claims \d+ finding\(s\) in '[^'\r\n]+' but \d+ were reported$/u
+const REVIEW_PLAN_MARKER_RE = /^<!-- openrouter-review-plan:v1:([A-Za-z0-9+/=]+) -->$/
+const REVIEW_HEADER_DETAIL_RE = /^\*\*(?:Judge|Cost|Review policy|Policy source):\*\* /
+
+function isTrustedReviewAuthor(review) {
+  return review?.user?.login === TRUSTED_REVIEW_AUTHOR &&
+    review.user.id === TRUSTED_REVIEW_AUTHOR_ID &&
+    review.user.type === TRUSTED_REVIEW_AUTHOR_TYPE
+}
+
+function sizeOnlyTruncationNotice(line) {
+  const match = SIZE_PARTIAL_NOTICE_RE.exec(line ?? '')
+  if (!match) return false
+  const [originalKb, budgetKb, embeddedKb] = [Number(match[1]), Number(match[2]), Number(match[3])]
+  return budgetKb > 0 && originalKb > budgetKb && embeddedKb <= budgetKb
+}
+
+export function sizePartialCiException(pullNumber, exceptions = SIZE_PARTIAL_CI_EXCEPTIONS) {
+  return exceptions.find((entry) => entry.pullNumber === pullNumber)
+}
+
+/**
+ * Returns the reviewed commit and workflow run when the review is a trusted
+ * full-PR OpenRouter `partial` whose only partial cause is the diff embed
+ * budget. Any other partial cause, verdict, or unknown header line fails closed.
+ */
+export function sizeOnlyPartialReview(review, { repository, pullNumber }) {
+  if (!isTrustedReviewAuthor(review) || review.state !== 'COMMENTED' ||
+    !Number.isSafeInteger(review.id)) return undefined
+  const commitId = review.commit_id
+  if (typeof commitId !== 'string' || !/^[a-f0-9]{40}$/.test(commitId)) return undefined
+  const workflowRunUrl = terminalSameRepositoryWorkflowRunUrl(review, repository)
+  if (!workflowRunUrl) return undefined
+
+  const lines = review.body.split(/\r?\n/)
+  if (lines.at(-1) === '') lines.pop()
+  if (lines[0] !== REVIEW_LEDGER_HEADING || lines[1] !== '' ||
+    lines[2] !== '**Verdict:** `partial`' ||
+    lines[3] !== '**Scope:** `full-pr` (full-pr)' ||
+    !lines[4]?.startsWith('**Mode:** `') ||
+    lines[5] !== `**Commit:** \`${commitId}\``) return undefined
+
+  const marker = REVIEW_PLAN_MARKER_RE.exec(lines[6] ?? '')
+  const plan = marker && decodeLedgerPayload(marker[1])
+  if (!plan || plan.version !== 1 || plan.verdict !== 'partial' ||
+    plan.repository !== repository.full_name || plan.pr_number !== pullNumber ||
+    plan.head_sha !== commitId || plan.run_url !== workflowRunUrl || plan.scope !== 'full-pr' ||
+    !Array.isArray(plan.required_models) || plan.required_models.length === 0 ||
+    !Array.isArray(plan.successful_models) ||
+    !plan.required_models.every((model) => typeof model === 'string' && plan.successful_models.includes(model))) {
+    return undefined
+  }
+  if (!lines[7]?.startsWith('**Review plan:** ')) return undefined
+
+  let truncationNotices = 0
+  for (let index = 8; index < lines.length; index += 1) {
+    const line = lines[index]
+    if (line === '### Findings' || line === 'No structured findings from the successful lane(s).') {
+      return truncationNotices === 1 ? { commitId, workflowRunUrl } : undefined
+    }
+    if (line === '' || line === '### Lanes' || REVIEW_HEADER_DETAIL_RE.test(line)) continue
+    if (line.startsWith('- `')) {
+      if (!/^- `[^`]+`: ok \(/.test(line)) return undefined
+      continue
+    }
+    if (line === SIZE_PARTIAL_TRUNCATION_LINE) {
+      if (lines[index + 1] !== '' || !sizeOnlyTruncationNotice(lines[index + 2])) return undefined
+      truncationNotices += 1
+      index += 2
+      continue
+    }
+    if (line === '> [!WARNING]') {
+      if (!COVERAGE_WARNING_RE.test(lines[index + 1] ?? '')) return undefined
+      index += 1
+      continue
+    }
+    return undefined
+  }
+  return undefined
+}
+
+/** True only for an allowlisted PR whose review is a size-only partial verdict. */
+export function isAllowlistedSizePartialReview(review, context) {
+  return Boolean(sizePartialCiException(context.pullNumber) && sizeOnlyPartialReview(review, context))
+}
+
+function newestOpenRouterBotReview(reviews) {
+  let newest
+  reviews.forEach((review, index) => {
+    if (!isTrustedReviewAuthor(review) || typeof review.body !== 'string' ||
+      !review.body.startsWith(REVIEW_LEDGER_HEADING)) return
+    if (newest) {
+      const newestTime = Date.parse(newest.review.submitted_at ?? '') || -Infinity
+      const candidateTime = Date.parse(review.submitted_at ?? '') || -Infinity
+      if (candidateTime < newestTime) return
+      if (candidateTime === newestTime) {
+        const newestId = newest.review.id ?? -Infinity
+        const candidateId = review.id ?? -Infinity
+        if (candidateId < newestId || (candidateId === newestId && index < newest.index)) return
+      }
+    }
+    newest = { review, index }
+  })
+  return newest?.review
+}
+
+async function sizePartialLineageFailure(github, { owner, repo, repository, pullNumber, headSha, review }) {
+  if (review.commit_id === headSha) return undefined
+  if (typeof github.rest.pulls.listCommits !== 'function' ||
+    typeof github.rest.repos.compareCommitsWithBasehead !== 'function' ||
+    typeof github.rest.repos.listCommitStatusesForRef !== 'function') {
+    return 'cannot inspect carried-forward lineage'
+  }
+  try {
+    const commits = await github.paginate(github.rest.pulls.listCommits, {
+      owner, repo, pull_number: pullNumber, per_page: 100,
+    })
+    const commitShas = commits.map((commit) => commit?.sha)
+    if (!commitShas.includes(review.commit_id) || commitShas.at(-1) !== headSha) {
+      return 'reviewed commit is not an earlier commit of this PR'
+    }
+    const { data: comparison } = await github.rest.repos.compareCommitsWithBasehead({
+      owner, repo, basehead: `${review.commit_id}...${headSha}`,
+    })
+    if (comparison?.status !== 'ahead' || comparison.behind_by !== 0 ||
+      comparison.merge_base_commit?.sha !== review.commit_id) {
+      return 'reviewed commit is not an ancestor of the live head'
+    }
+    const statuses = await github.paginate(github.rest.repos.listCommitStatusesForRef, {
+      owner, repo, ref: headSha, per_page: 100,
+    })
+    const firstPass = statuses
+      .filter((status) => status?.context === OPENROUTER_FIRST_PASS_STATUS_CONTEXT)
+      .sort((left, right) =>
+        ((Date.parse(right.created_at ?? '') || -Infinity) - (Date.parse(left.created_at ?? '') || -Infinity)) ||
+        ((right.id ?? -Infinity) - (left.id ?? -Infinity)))[0]
+    if (firstPass?.creator?.login !== TRUSTED_REVIEW_AUTHOR || firstPass.creator.id !== TRUSTED_REVIEW_AUTHOR_ID ||
+      firstPass.state !== 'success' ||
+      firstPass.target_url !== `https://github.com/${repository.full_name}/pull/${pullNumber}#pullrequestreview-${review.id}` ||
+      firstPass.description !== OPENROUTER_FIRST_PASS_CARRIED_FORWARD_DESCRIPTION) {
+      return 'live head has no trusted first-pass status carrying this review forward'
+    }
+    return undefined
+  } catch {
+    return 'cannot inspect carried-forward lineage'
+  }
+}
+
+const ACTIVE_WORKFLOW_RUN_STATUSES = ['queued', 'in_progress', 'waiting', 'pending', 'requested']
+
+// Mirrors the recovery workflow's active-review guard. Dispatch runs report the
+// default-branch SHA, so match the run title too, and wait for any dispatch whose
+// title names no PR and for any active recovery forwarder.
+async function activeOpenRouterReviewFailure(github, { owner, repo, pullNumber, headSha }) {
+  const prefix = `OpenRouter PR #${pullNumber}: `
+  try {
+    for (const workflowId of ['openrouter-code-review.yml', 'openrouter-review-recovery.yml']) {
+      for (const status of ACTIVE_WORKFLOW_RUN_STATUSES) {
+        const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+          owner, repo, workflow_id: workflowId, status, per_page: 100,
+        })
+        // GitHub caps filtered searches at 1,000; truncation is not absence.
+        if (runs.length >= 1000) return 'active OpenRouter review search reached its safety limit'
+        if (runs.some((run) => {
+          if (run.status === 'completed') return false
+          if (workflowId === 'openrouter-review-recovery.yml') return true
+          const titles = [run.name, run.display_title].filter((value) => typeof value === 'string')
+          const hasPrTitle = titles.some((value) => /^OpenRouter PR #[1-9][0-9]*: /.test(value))
+          return run.head_sha === headSha || titles.some((value) => value.startsWith(prefix)) ||
+            (['workflow_dispatch', 'repository_dispatch'].includes(run.event) && !hasPrTitle)
+        })) return 'an OpenRouter review for this PR is still active'
+      }
+    }
+  } catch {
+    return 'cannot list active OpenRouter review runs'
+  }
+  return undefined
+}
+
+async function sizePartialReviewRunFailure(
+  github,
+  { owner, repo, repository, defaultBranch, headSha, pullNumber, review, workflowRunUrl: runUrl },
+) {
+  const runId = parseWorkflowRunIdFromUrl(runUrl)
+  if (!Number.isSafeInteger(runId)) return 'review does not link a workflow run'
+  let run
+  try {
+    ;({ data: run } = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: runId }))
+  } catch {
+    return 'cannot inspect the linked OpenRouter workflow run'
+  }
+  // The review action exits non-zero whenever the profile is unsatisfied, which
+  // every partial verdict is, so a completed failure is the expected conclusion.
+  if (run?.id !== runId || run.status !== 'completed' || !['success', 'failure'].includes(run.conclusion)) {
+    return 'linked OpenRouter workflow run did not complete a review'
+  }
+  try {
+    if (['workflow_dispatch', 'repository_dispatch'].includes(run.event)) {
+      if (reviewDispatchRunSkipReason(run, repository) || run.head_branch !== defaultBranch) {
+        return 'linked OpenRouter run is not a trusted default-branch dispatch'
+      }
+      const defaultCaller = await readDefaultBranchCaller(github, owner, repo, defaultBranch)
+      return (await proveCallerBlobMatchesDefault(github, owner, repo, run, defaultCaller))
+        ? undefined
+        : 'linked OpenRouter run caller does not match the default branch'
+    }
+    if (run.event === 'pull_request_target' && review.commit_id === headSha) {
+      return !reviewRunSkipReason(run, repository) && (await proveTargetRunBase(github, {
+        owner, repo, repository, defaultBranch, expectedHeadSha: headSha, pullNumber, run,
+      }))
+        ? undefined
+        : 'linked OpenRouter pull_request_target run is not provenance-valid'
+    }
+  } catch {
+    return 'cannot verify the linked OpenRouter workflow run provenance'
+  }
+  return 'linked OpenRouter run event is not trusted for this exception'
+}
+
+async function authorizeSizePartialCiException(
+  github,
+  { owner, repo, repository, defaultBranch, headSha, pullNumber, reviews },
+) {
+  const exception = sizePartialCiException(pullNumber)
+  if (!exception) return undefined
+  const deny = (reason) => ({
+    authorized: false,
+    reason: `size-only partial exception for #${pullNumber} not applied: ${reason}`,
+  })
+
+  const review = newestOpenRouterBotReview(reviews)
+  const partial = review && sizeOnlyPartialReview(review, { repository, pullNumber })
+  if (!partial) return deny('newest OpenRouter review is not a size-only partial verdict')
+
+  const lineageFailure = await sizePartialLineageFailure(github, {
+    owner, repo, repository, pullNumber, headSha, review,
+  })
+  if (lineageFailure) return deny(lineageFailure)
+
+  const runFailure = await sizePartialReviewRunFailure(github, {
+    owner, repo, repository, defaultBranch, headSha, pullNumber, review, workflowRunUrl: partial.workflowRunUrl,
+  })
+  if (runFailure) return deny(runFailure)
+
+  const activeFailure = await activeOpenRouterReviewFailure(github, { owner, repo, pullNumber, headSha })
+  if (activeFailure) return deny(activeFailure)
+
+  // Refresh the review list and carry-forward evidence after the slower checks,
+  // so a review or status published meanwhile cannot be bypassed.
+  let freshReviews
+  try {
+    freshReviews = await github.paginate(github.rest.pulls.listReviews, {
+      owner, repo, pull_number: pullNumber, per_page: 100,
+    })
+  } catch {
+    return deny('cannot refresh pull-request reviews')
+  }
+  if (newestOpenRouterBotReview(freshReviews)?.id !== review.id) {
+    return deny('a newer OpenRouter review was published during authorization')
+  }
+  const freshLineageFailure = await sizePartialLineageFailure(github, {
+    owner, repo, repository, pullNumber, headSha, review,
+  })
+  if (freshLineageFailure) return deny(freshLineageFailure)
+
+  const carried = partial.commitId === headSha ? '' : ` carried forward from ${partial.commitId}`
+  return {
+    authorized: true,
+    reason:
+      `allowlisted size-only partial OpenRouter review exception for #${pullNumber} at ${headSha}` +
+      ` (review ${review.id}${carried}); openrouter-profile proof waived because a size-truncated` +
+      ` review cannot satisfy the profile consumer. ${exception.reason}`,
+  }
+}
+
 export async function authorizeExactHeadPullRequest(
   github,
   core,
@@ -748,6 +1051,27 @@ export async function authorizeExactHeadPullRequest(
     owner, repo, pull_number: pr.number, per_page: 100,
   })
 
+  const sizePartial = await authorizeSizePartialCiException(github, {
+    owner,
+    repo,
+    repository,
+    defaultBranch,
+    headSha: expectedHeadSha,
+    pullNumber: pr.number,
+    reviews,
+  })
+  if (sizePartial?.authorized) {
+    const { data: finalPr } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number })
+    if (pullRequestSkipReason(finalPr, repository, expectedHeadSha) ||
+      !(finalPr.labels ?? []).some((entry) => entry.name === 'run-ci')) {
+      return authorizationResult(false, 'PR head/state/repository/label changed during authorization')
+    }
+    return authorizationResult(true, sizePartial.reason)
+  }
+  // When the exception was considered and denied, surface why on every later failure.
+  const denied = (reason) =>
+    authorizationResult(false, sizePartial ? `${reason}; ${sizePartial.reason}` : reason)
+
   const { provenanceReviewRuns, error } = await collectProvenanceReviewRuns(github, {
     owner,
     repo,
@@ -759,13 +1083,13 @@ export async function authorizeExactHeadPullRequest(
     allowDispatch: true,
   })
   if (error) {
-    return authorizationResult(false, error)
+    return denied(error)
   }
 
   const authoritativeReviewRun = newestWorkflowRun(provenanceReviewRuns)
   if (!authoritativeReviewRun || authoritativeReviewRun.status !== 'completed' ||
     authoritativeReviewRun.conclusion !== 'success') {
-    return authorizationResult(false, 'newest provenance-valid exact-head OpenRouter run is not successful')
+    return denied('newest provenance-valid exact-head OpenRouter run is not successful')
   }
 
   const authoritativeRunUrl = workflowRunUrl(owner, repo, authoritativeReviewRun.id)
@@ -776,7 +1100,7 @@ export async function authorizeExactHeadPullRequest(
     workflowRunUrl: authoritativeRunUrl,
   })
   if (!trustedCleanReview) {
-    return authorizationResult(false, 'latest exact current-head OpenRouter bot review is not a clean authoritative ledger')
+    return denied('latest exact current-head OpenRouter bot review is not a clean authoritative ledger')
   }
 
   const profileAuthorization = await authorizeReviewProfile(github, {
@@ -790,13 +1114,13 @@ export async function authorizeExactHeadPullRequest(
     reviewRun: authoritativeReviewRun,
   })
   if (!profileAuthorization.authorized) {
-    return authorizationResult(false, profileAuthorization.reason)
+    return denied(profileAuthorization.reason)
   }
 
   const { data: finalPr } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number })
   if (pullRequestSkipReason(finalPr, repository, expectedHeadSha) ||
     !(finalPr.labels ?? []).some((entry) => entry.name === 'run-ci')) {
-    return authorizationResult(false, 'PR head/state/repository/label changed during authorization')
+    return denied('PR head/state/repository/label changed during authorization')
   }
 
   return authorizationResult(true, `exact-head trusted clean review for ${expectedHeadSha}`)

@@ -215,6 +215,7 @@ Code, Codex, Cursor, the Grok and OpenRouter review bots, and any other tool.
 - Check `OpenRouter profile completion` and the `openrouter-profile` status for the current head in addition to the existing review and CI requirements. The profile gate rechecks current base policy. A missing/failed required lane or pending deep request is not clean.
 - Profile evidence is bounded to PRs younger than 25 days. For older work, open a replacement PR; do not bypass the profile gate or delete request evidence.
 - Recovery now forwards to the normal trusted review workflow on `main`. Wait for that review and its profile completion; the forwarding run does not publish a review itself. The existing caller-pin migration procedure applies until this revision is on `main`.
+- Temporary exception: `SIZE_PARTIAL_CI_EXCEPTIONS` in `.github/scripts/ci-acceleration.mjs` lets `authorize` accept #880's maintainer-accepted `partial` review, whose only partial cause is the `max_diff_kb` truncation, without profile proof. `run-ci` is still required. The broker does not apply the exception, so #880's exact-head Azure workflow is rerun by hand. Every other PR still needs a clean ledger and current profile proof. Remove the entry after #880 merges. See the CI/CD runbook.
 
 ### Notification delivery recovery
 
