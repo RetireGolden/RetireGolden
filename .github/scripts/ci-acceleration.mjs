@@ -37,6 +37,8 @@ export const SIZE_PARTIAL_CI_EXCEPTIONS = Object.freeze([
   }),
 ])
 export const OPENROUTER_FIRST_PASS_STATUS_CONTEXT = 'openrouter-first-pass'
+// Written by the first-pass gate when it carries an ancestor review onto a new head.
+export const OPENROUTER_FIRST_PASS_CARRIED_FORWARD_DESCRIPTION = 'OpenRouter first-pass completed; carried forward'
 /** Primary ledger producer: openrouter-pr-review-action@0d6a05e41616281368c1f6bb7fb5a47ddf41375d. */
 const LEDGER_FINDING_ID_RE = /^r\p{Decimal_Number}{1,3}-\p{Decimal_Number}{1,3}$/u
 // Mirrors Python str.strip(); U+FEFF (BOM) is not whitespace there (schema.py valid_review_path).
@@ -754,7 +756,8 @@ export function sizePartialCiException(pullNumber, exceptions = SIZE_PARTIAL_CI_
  * budget. Any other partial cause, verdict, or unknown header line fails closed.
  */
 export function sizeOnlyPartialReview(review, { repository, pullNumber }) {
-  if (!isTrustedReviewAuthor(review) || review.state !== 'COMMENTED') return undefined
+  if (!isTrustedReviewAuthor(review) || review.state !== 'COMMENTED' ||
+    !Number.isSafeInteger(review.id)) return undefined
   const commitId = review.commit_id
   if (typeof commitId !== 'string' || !/^[a-f0-9]{40}$/.test(commitId)) return undefined
   const workflowRunUrl = terminalSameRepositoryWorkflowRunUrl(review, repository)
@@ -854,10 +857,10 @@ async function sizePartialLineageFailure(github, { owner, repo, repository, pull
       comparison.merge_base_commit?.sha !== review.commit_id) {
       return 'reviewed commit is not an ancestor of the live head'
     }
-    const { data: statuses } = await github.rest.repos.listCommitStatusesForRef({
+    const statuses = await github.paginate(github.rest.repos.listCommitStatusesForRef, {
       owner, repo, ref: headSha, per_page: 100,
     })
-    const firstPass = (Array.isArray(statuses) ? statuses : [])
+    const firstPass = statuses
       .filter((status) => status?.context === OPENROUTER_FIRST_PASS_STATUS_CONTEXT)
       .sort((left, right) =>
         ((Date.parse(right.created_at ?? '') || -Infinity) - (Date.parse(left.created_at ?? '') || -Infinity)) ||
@@ -865,13 +868,44 @@ async function sizePartialLineageFailure(github, { owner, repo, repository, pull
     if (firstPass?.creator?.login !== TRUSTED_REVIEW_AUTHOR || firstPass.creator.id !== TRUSTED_REVIEW_AUTHOR_ID ||
       firstPass.state !== 'success' ||
       firstPass.target_url !== `https://github.com/${repository.full_name}/pull/${pullNumber}#pullrequestreview-${review.id}` ||
-      typeof firstPass.description !== 'string' || !firstPass.description.includes('carried forward')) {
+      firstPass.description !== OPENROUTER_FIRST_PASS_CARRIED_FORWARD_DESCRIPTION) {
       return 'live head has no trusted first-pass status carrying this review forward'
     }
     return undefined
   } catch {
     return 'cannot inspect carried-forward lineage'
   }
+}
+
+const ACTIVE_WORKFLOW_RUN_STATUSES = ['queued', 'in_progress', 'waiting', 'pending', 'requested']
+
+// Mirrors the recovery workflow's active-review guard. Dispatch runs report the
+// default-branch SHA, so match the run title too, and wait for any dispatch whose
+// title names no PR and for any active recovery forwarder.
+async function activeOpenRouterReviewFailure(github, { owner, repo, pullNumber, headSha }) {
+  const prefix = `OpenRouter PR #${pullNumber}: `
+  try {
+    for (const workflowId of ['openrouter-code-review.yml', 'openrouter-review-recovery.yml']) {
+      for (const status of ACTIVE_WORKFLOW_RUN_STATUSES) {
+        const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+          owner, repo, workflow_id: workflowId, status, per_page: 100,
+        })
+        // GitHub caps filtered searches at 1,000; truncation is not absence.
+        if (runs.length >= 1000) return 'active OpenRouter review search reached its safety limit'
+        if (runs.some((run) => {
+          if (run.status === 'completed') return false
+          if (workflowId === 'openrouter-review-recovery.yml') return true
+          const titles = [run.name, run.display_title].filter((value) => typeof value === 'string')
+          const hasPrTitle = titles.some((value) => /^OpenRouter PR #[1-9][0-9]*: /.test(value))
+          return run.head_sha === headSha || titles.some((value) => value.startsWith(prefix)) ||
+            (['workflow_dispatch', 'repository_dispatch'].includes(run.event) && !hasPrTitle)
+        })) return 'an OpenRouter review for this PR is still active'
+      }
+    }
+  } catch {
+    return 'cannot list active OpenRouter review runs'
+  }
+  return undefined
 }
 
 async function sizePartialReviewRunFailure(
@@ -939,17 +973,26 @@ async function authorizeSizePartialCiException(
   })
   if (runFailure) return deny(runFailure)
 
+  const activeFailure = await activeOpenRouterReviewFailure(github, { owner, repo, pullNumber, headSha })
+  if (activeFailure) return deny(activeFailure)
+
+  // Refresh the review list and carry-forward evidence after the slower checks,
+  // so a review or status published meanwhile cannot be bypassed.
+  let freshReviews
   try {
-    const headRuns = await github.paginate(github.rest.actions.listWorkflowRuns, {
-      owner, repo, workflow_id: 'openrouter-code-review.yml', head_sha: headSha, per_page: 100,
+    freshReviews = await github.paginate(github.rest.pulls.listReviews, {
+      owner, repo, pull_number: pullNumber, per_page: 100,
     })
-    if (headRuns.some((run) => run.head_sha === headSha && !reviewRunSkipReason(run, repository) &&
-      run.status !== 'completed')) {
-      return deny('an exact-head OpenRouter review run is still active')
-    }
   } catch {
-    return deny('cannot list exact-head OpenRouter review runs')
+    return deny('cannot refresh pull-request reviews')
   }
+  if (newestOpenRouterBotReview(freshReviews)?.id !== review.id) {
+    return deny('a newer OpenRouter review was published during authorization')
+  }
+  const freshLineageFailure = await sizePartialLineageFailure(github, {
+    owner, repo, repository, pullNumber, headSha, review,
+  })
+  if (freshLineageFailure) return deny(freshLineageFailure)
 
   const carried = partial.commitId === headSha ? '' : ` carried forward from ${partial.commitId}`
   return {
@@ -1025,7 +1068,9 @@ export async function authorizeExactHeadPullRequest(
     }
     return authorizationResult(true, sizePartial.reason)
   }
-  if (sizePartial) core?.info?.(sizePartial.reason)
+  // When the exception was considered and denied, surface why on every later failure.
+  const denied = (reason) =>
+    authorizationResult(false, sizePartial ? `${reason}; ${sizePartial.reason}` : reason)
 
   const { provenanceReviewRuns, error } = await collectProvenanceReviewRuns(github, {
     owner,
@@ -1038,13 +1083,13 @@ export async function authorizeExactHeadPullRequest(
     allowDispatch: true,
   })
   if (error) {
-    return authorizationResult(false, error)
+    return denied(error)
   }
 
   const authoritativeReviewRun = newestWorkflowRun(provenanceReviewRuns)
   if (!authoritativeReviewRun || authoritativeReviewRun.status !== 'completed' ||
     authoritativeReviewRun.conclusion !== 'success') {
-    return authorizationResult(false, 'newest provenance-valid exact-head OpenRouter run is not successful')
+    return denied('newest provenance-valid exact-head OpenRouter run is not successful')
   }
 
   const authoritativeRunUrl = workflowRunUrl(owner, repo, authoritativeReviewRun.id)
@@ -1055,7 +1100,7 @@ export async function authorizeExactHeadPullRequest(
     workflowRunUrl: authoritativeRunUrl,
   })
   if (!trustedCleanReview) {
-    return authorizationResult(false, 'latest exact current-head OpenRouter bot review is not a clean authoritative ledger')
+    return denied('latest exact current-head OpenRouter bot review is not a clean authoritative ledger')
   }
 
   const profileAuthorization = await authorizeReviewProfile(github, {
@@ -1069,13 +1114,13 @@ export async function authorizeExactHeadPullRequest(
     reviewRun: authoritativeReviewRun,
   })
   if (!profileAuthorization.authorized) {
-    return authorizationResult(false, profileAuthorization.reason)
+    return denied(profileAuthorization.reason)
   }
 
   const { data: finalPr } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number })
   if (pullRequestSkipReason(finalPr, repository, expectedHeadSha) ||
     !(finalPr.labels ?? []).some((entry) => entry.name === 'run-ci')) {
-    return authorizationResult(false, 'PR head/state/repository/label changed during authorization')
+    return denied('PR head/state/repository/label changed during authorization')
   }
 
   return authorizationResult(true, `exact-head trusted clean review for ${expectedHeadSha}`)

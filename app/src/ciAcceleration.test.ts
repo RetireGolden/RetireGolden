@@ -13,6 +13,7 @@ import profileCompletionCaller from '../../.github/workflows/openrouter-profile-
 import ciRunbook from '../../DOCS/operations/ci-cd-and-deploy.md?raw'
 import readme from '../../README.md?raw'
 import openrouterProducerFixture from './fixtures/openrouter-producer.json'
+import sizePartialProducerFixture from './fixtures/openrouter-size-partial-880.json'
 import {
   azureControllerPrResultSuccess,
   azureSourceWorkflowBlobAllowed,
@@ -2142,6 +2143,14 @@ describe('temporary size-only partial CI exception', () => {
     })
   }
 
+  // Verbatim producer output: the live #880 review this exception exists for.
+  const producerReview = () => review({
+    id: sizePartialProducerFixture.reviewId,
+    commit_id: sizePartialProducerFixture.commitId,
+    submitted_at: sizePartialProducerFixture.submittedAt,
+    body: sizePartialProducerFixture.body,
+  })
+
   function firstPassStatus(overrides: Record<string, unknown> = {}) {
     return {
       id: 1,
@@ -2155,6 +2164,16 @@ describe('temporary size-only partial CI exception', () => {
     }
   }
 
+  function activeRun(overrides: Record<string, unknown> = {}) {
+    return trustedRun({
+      id: 9000,
+      status: 'in_progress',
+      conclusion: null,
+      workflowFile: 'openrouter-code-review.yml',
+      ...overrides,
+    })
+  }
+
   // The profile consumer here always denies: a size-truncated review cannot produce profile proof.
   const denyingProfileConsumer = [
     'export async function authorizeProfileReceipt() {',
@@ -2162,31 +2181,47 @@ describe('temporary size-only partial CI exception', () => {
     '}',
     'export async function verifyTargetBase() { return [] }',
   ].join('\n')
+  const denyingProfileConsumerWithTargetBase = [
+    'export async function authorizeProfileReceipt() {',
+    '  return { authorized: false, reason: "OpenRouter profile proof unavailable" }',
+    '}',
+    'export async function verifyTargetBase(_github, _input, headBranch) {',
+    `  return headBranch === "feature" ? [${allowlistedPr}] : []`,
+    '}',
+  ].join('\n')
 
   function sizePartialGithub({
     number = allowlistedPr,
     reviews = [partialReview()],
+    refreshedReviews,
     labels = [{ name: 'run-ci' }],
     finalLabels,
-    commits = [ancestorSha, sha],
-    comparison = { status: 'ahead', behind_by: 0, merge_base_commit: { sha: ancestorSha } },
+    reviewedCommit = ancestorSha,
+    commits = [reviewedCommit, sha],
+    comparison = { status: 'ahead', behind_by: 0, merge_base_commit: { sha: reviewedCommit } },
     statuses = [firstPassStatus()],
+    refreshedStatuses,
     run = {},
     runError,
-    headRuns = [trustedRun()],
+    activeRuns = [],
     profileConsumer = denyingProfileConsumer,
+    pulls = {},
   }: {
     number?: number
     reviews?: readonly unknown[]
+    refreshedReviews?: readonly unknown[]
     labels?: readonly { name: string }[]
     finalLabels?: readonly { name: string }[]
+    reviewedCommit?: string
     commits?: readonly string[]
     comparison?: Record<string, unknown>
     statuses?: readonly unknown[]
+    refreshedStatuses?: readonly unknown[]
     run?: Record<string, unknown>
     runError?: unknown
-    headRuns?: readonly unknown[]
+    activeRuns?: readonly Record<string, unknown>[]
     profileConsumer?: string
+    pulls?: Record<string, unknown>
   } = {}) {
     const pr = {
       state: 'open',
@@ -2197,18 +2232,32 @@ describe('temporary size-only partial CI exception', () => {
       labels,
     }
     let prReads = 0
+    let reviewReads = 0
+    let statusReads = 0
     const profileConsumerReads: GetContentRequest[] = []
     const github = mockGithub({
       paginate: async (request: PaginatedRequest, params: PaginatedRequestParameters) => {
         if (request.name.includes('listPullRequestsAssociatedWithCommit')) return [pr]
-        if (request.name.includes('listReviews')) return reviews
+        if (request.name.includes('listReviews')) {
+          reviewReads += 1
+          return reviewReads > 1 && refreshedReviews ? refreshedReviews : reviews
+        }
         if (request.name.includes('listCommits')) {
           expect(params.pull_number).toBe(number)
           return commits.map((commit) => ({ sha: commit }))
         }
+        if (request.name.includes('listCommitStatusesForRef')) {
+          expect(params.ref).toBe(sha)
+          statusReads += 1
+          return statusReads > 1 && refreshedStatuses ? refreshedStatuses : statuses
+        }
         if (request.name.includes('listWorkflowRuns')) {
+          if (params.status) {
+            return activeRuns.filter((candidate) =>
+              candidate.workflowFile === params.workflow_id && candidate.status === params.status)
+          }
           expect(params.head_sha).toBe(sha)
-          return headRuns
+          return [trustedRun()]
         }
         throw new Error(`unexpected paginate ${request.name}`)
       },
@@ -2219,6 +2268,7 @@ describe('temporary size-only partial CI exception', () => {
             return { data: prReads > 1 && finalLabels ? { ...pr, labels: finalLabels } : pr }
           },
           listCommits: async function listCommits() {},
+          ...pulls,
         },
         repos: {
           getContent: async (request: GetContentRequest) => {
@@ -2232,13 +2282,10 @@ describe('temporary size-only partial CI exception', () => {
             throw new Error(`unexpected getContent path ${request.path}`)
           },
           compareCommitsWithBasehead: async ({ basehead }: { basehead: string }) => {
-            expect(basehead).toBe(`${ancestorSha}...${sha}`)
+            expect(basehead).toBe(`${reviewedCommit}...${sha}`)
             return { data: comparison }
           },
-          listCommitStatusesForRef: async ({ ref }: { ref: string }) => {
-            expect(ref).toBe(sha)
-            return { data: statuses }
-          },
+          listCommitStatusesForRef: async function listCommitStatusesForRef() {},
         },
         actions: {
           getWorkflowRun: async ({ run_id }: { run_id: number }) => {
@@ -2262,20 +2309,14 @@ describe('temporary size-only partial CI exception', () => {
   }
 
   async function authorizeSizePartial(github: ReturnType<typeof mockGithub>, number = allowlistedPr) {
-    const info: string[] = []
-    const result = await authorizeExactHeadPullRequest(
-      github,
-      { setFailed: () => undefined, info: (message: string) => { info.push(message) } },
-      {
-        owner: 'RetireGolden',
-        repo: 'RetireGolden',
-        repository,
-        defaultBranch: 'main',
-        eventPr: { number, head: { sha }, labels: [{ name: 'run-ci' }] },
-        runAttempt: 1,
-      },
-    )
-    return { result, info }
+    return authorizeExactHeadPullRequest(github, { setFailed: () => undefined }, {
+      owner: 'RetireGolden',
+      repo: 'RetireGolden',
+      repository,
+      defaultBranch: 'main',
+      eventPr: { number, head: { sha }, labels: [{ name: 'run-ci' }] },
+      runAttempt: 1,
+    })
   }
 
   it('allowlists only PR 880, with a dated reason and a removal instruction', () => {
@@ -2286,6 +2327,24 @@ describe('temporary size-only partial CI exception', () => {
     expect(sizePartialCiException(880)).toBe(SIZE_PARTIAL_CI_EXCEPTIONS[0])
     expect(sizePartialCiException(881)).toBeUndefined()
     expect(sizePartialCiException(undefined)).toBeUndefined()
+  })
+
+  it('accepts the verbatim producer body of the accepted #880 size-only partial', () => {
+    expect(sizePartialProducerFixture.producerSha).toBe('0d6a05e41616281368c1f6bb7fb5a47ddf41375d')
+    expect(sizeOnlyPartialReview(producerReview(), { repository, pullNumber: allowlistedPr })).toEqual({
+      commitId: sizePartialProducerFixture.commitId,
+      workflowRunUrl: partialRunUrl,
+    })
+    expect(isAllowlistedSizePartialReview(producerReview(), { repository, pullNumber: allowlistedPr })).toBe(true)
+    expect(sizeOnlyPartialReview(producerReview(), { repository, pullNumber: 881 })).toBeUndefined()
+    const timeoutPartial = review({
+      ...producerReview(),
+      body: sizePartialProducerFixture.body.replace(
+        '\n### Findings',
+        `\n${environmentNotices.join('\n')}\n### Findings`,
+      ),
+    })
+    expect(isAllowlistedSizePartialReview(timeoutPartial, { repository, pullNumber: allowlistedPr })).toBe(false)
   })
 
   it('detects only a trusted, size-only partial review for the allowlisted PR', () => {
@@ -2321,6 +2380,7 @@ describe('temporary size-only partial CI exception', () => {
       partialReview({ body: `${sizePartialBody()}\n\n[Workflow run](https://github.com/Other/Repo/actions/runs/1)` }),
       partialReview({ user: { login: 'someone', id: 1, type: 'User' } }),
       partialReview({ state: 'APPROVED' }),
+      partialReview({ id: undefined }),
     ]
     for (const candidate of rejected) {
       expect(isAllowlistedSizePartialReview(candidate, context)).toBe(false)
@@ -2329,7 +2389,7 @@ describe('temporary size-only partial CI exception', () => {
 
   it('authorizes #880 on an exact-head size-only partial and waives only the profile proof', async () => {
     const { github, profileConsumerReads } = sizePartialGithub()
-    const { result } = await authorizeSizePartial(github)
+    const result = await authorizeSizePartial(github)
     expect(result).toMatchObject({ authorized: true, failJob: false })
     expect(result.reason).toContain(`size-only partial OpenRouter review exception for #880 at ${sha}`)
     expect(result.reason).toContain('openrouter-profile proof waived')
@@ -2337,13 +2397,41 @@ describe('temporary size-only partial CI exception', () => {
     expect(profileConsumerReads).toEqual([])
   })
 
+  it('authorizes #880 on an exact-head pull_request_target partial through the base verifier', async () => {
+    const { github, profileConsumerReads } = sizePartialGithub({
+      run: { event: 'pull_request_target', head_branch: 'feature', head_sha: sha },
+      profileConsumer: denyingProfileConsumerWithTargetBase,
+    })
+    const result = await authorizeSizePartial(github)
+    expect(result).toMatchObject({ authorized: true, failJob: false })
+    expect(result.reason).toContain('openrouter-profile proof waived')
+    // Loaded once for verifyTargetBase; authorizeProfileReceipt (which denies) is never consulted.
+    expect(profileConsumerReads).toHaveLength(1)
+
+    const { github: unboundGithub } = sizePartialGithub({
+      run: { event: 'pull_request_target', head_branch: 'feature', head_sha: sha },
+    })
+    expect((await authorizeSizePartial(unboundGithub)).reason)
+      .toMatch(/linked OpenRouter pull_request_target run is not provenance-valid/)
+  })
+
   it('authorizes #880 when a proven ancestor size-only partial is carried forward', async () => {
     const { github } = sizePartialGithub({
       reviews: [partialReview({ commit_id: ancestorSha })],
     })
-    const { result } = await authorizeSizePartial(github)
+    const result = await authorizeSizePartial(github)
     expect(result).toMatchObject({ authorized: true, failJob: false })
     expect(result.reason).toContain(`carried forward from ${ancestorSha}`)
+  })
+
+  it('authorizes #880 from the verbatim producer review carried forward onto the live head', async () => {
+    const { github } = sizePartialGithub({
+      reviews: [producerReview()],
+      reviewedCommit: sizePartialProducerFixture.commitId,
+    })
+    const result = await authorizeSizePartial(github)
+    expect(result).toMatchObject({ authorized: true, failJob: false })
+    expect(result.reason).toContain(`carried forward from ${sizePartialProducerFixture.commitId}`)
   })
 
   it.each([
@@ -2358,6 +2446,9 @@ describe('temporary size-only partial CI exception', () => {
     ['first-pass status is not carried forward', {
       statuses: [firstPassStatus({ description: 'OpenRouter first-pass completed' })],
     }, /first-pass status/],
+    ['first-pass status negates carrying forward', {
+      statuses: [firstPassStatus({ description: 'OpenRouter first-pass completed; not carried forward' })],
+    }, /first-pass status/],
     ['the newest first-pass status failed', {
       statuses: [
         firstPassStatus(),
@@ -2367,50 +2458,70 @@ describe('temporary size-only partial CI exception', () => {
     ['first-pass status is not from the trusted bot', {
       statuses: [firstPassStatus({ creator: { login: 'someone', id: 1, type: 'User' } })],
     }, /first-pass status/],
-  ])('fails closed on a carried-forward partial when %s', async (_label, options, infoReason) => {
+    ['the first-pass status changes during authorization', {
+      refreshedStatuses: [firstPassStatus({ id: 2, state: 'failure', created_at: '2026-12-02T02:00:00Z' })],
+    }, /first-pass status/],
+    ['the lineage APIs are unavailable', { pulls: { listCommits: undefined } }, /cannot inspect carried-forward lineage/],
+  ])('fails closed on a carried-forward partial when %s', async (_label, options, reason) => {
     const { github } = sizePartialGithub({
       reviews: [partialReview({ commit_id: ancestorSha })],
       ...options,
     })
-    const { result, info } = await authorizeSizePartial(github)
+    const result = await authorizeSizePartial(github)
     expect(result).toMatchObject({ authorized: false, failJob: true })
-    expect(info.join('\n')).toMatch(infoReason)
+    expect(result.reason).toMatch(reason)
+  })
+
+  it('finds the newest first-pass status beyond the first status page', async () => {
+    const otherStatuses = Array.from({ length: 150 }, (_, index) => ({
+      id: 100 + index,
+      context: `other-${index}`,
+      state: 'success',
+      created_at: '2026-12-02T03:00:00Z',
+      creator: { login: 'github-actions[bot]', id: 41898282, type: 'Bot' },
+    }))
+    const { github } = sizePartialGithub({
+      reviews: [partialReview({ commit_id: ancestorSha })],
+      statuses: [...otherStatuses, firstPassStatus()],
+    })
+    expect(await authorizeSizePartial(github)).toMatchObject({ authorized: true })
   })
 
   it('does not authorize #880 on a partial that is not size-only', async () => {
     const { github } = sizePartialGithub({
       reviews: [partialReview({}, { notices: staleNotices })],
     })
-    const { result, info } = await authorizeSizePartial(github)
+    const result = await authorizeSizePartial(github)
     expect(result).toMatchObject({ authorized: false, failJob: true })
-    expect(info.join('\n')).toMatch(/not a size-only partial verdict/)
+    expect(result.reason).toMatch(/size-only partial exception for #880 not applied: .*not a size-only partial verdict/)
   })
 
   it('does not authorize #880 when a newer OpenRouter review supersedes the size-only partial', async () => {
-    const { github } = sizePartialGithub({
-      reviews: [
-        partialReview(),
-        partialReview({ id: partialReviewId + 1, submitted_at: '2026-12-02T03:00:00Z' }, {
-          verdict: 'issues',
-          plan: { verdict: 'issues' },
-        }),
-      ],
+    const newerIssues = partialReview({ id: partialReviewId + 1, submitted_at: '2026-12-02T03:00:00Z' }, {
+      verdict: 'issues',
+      plan: { verdict: 'issues' },
     })
-    const { result, info } = await authorizeSizePartial(github)
-    expect(result).toMatchObject({ authorized: false, failJob: true })
-    expect(info.join('\n')).toMatch(/not a size-only partial verdict/)
+    const { github } = sizePartialGithub({ reviews: [partialReview(), newerIssues] })
+    expect((await authorizeSizePartial(github)).reason).toMatch(/not a size-only partial verdict/)
+
+    const { github: racedGithub } = sizePartialGithub({ refreshedReviews: [partialReview(), newerIssues] })
+    const raced = await authorizeSizePartial(racedGithub)
+    expect(raced).toMatchObject({ authorized: false, failJob: true })
+    expect(raced.reason).toMatch(/a newer OpenRouter review was published during authorization/)
   })
 
   it('keeps the existing run-ci requirement for #880', async () => {
     const { github } = sizePartialGithub({ labels: [] })
-    const { result } = await authorizeSizePartial(github)
-    expect(result).toEqual({ authorized: false, failJob: true, reason: 'live PR does not have run-ci' })
+    expect(await authorizeSizePartial(github)).toEqual({
+      authorized: false,
+      failJob: true,
+      reason: 'live PR does not have run-ci',
+    })
   })
 
   it('rechecks run-ci after the #880 exception is proven', async () => {
     const { github } = sizePartialGithub({ finalLabels: [] })
-    const { result } = await authorizeSizePartial(github)
-    expect(result).toEqual({
+    expect(await authorizeSizePartial(github)).toEqual({
       authorized: false,
       failJob: true,
       reason: 'PR head/state/repository/label changed during authorization',
@@ -2427,14 +2538,50 @@ describe('temporary size-only partial CI exception', () => {
       reviews: [partialReview({ commit_id: ancestorSha })],
       run: { event: 'pull_request_target', head_branch: 'feature', head_sha: ancestorSha },
     }, /not trusted for this exception/],
-    ['an exact-head review run is still active', {
-      headRuns: [trustedRun({ status: 'in_progress', conclusion: null })],
+    ['an exact-head pull_request_target review is active', {
+      activeRuns: [activeRun()],
     }, /still active/],
-  ])('fails closed on #880 when %s', async (_label, options, infoReason) => {
+    ['a default-branch dispatch review of #880 is queued', {
+      activeRuns: [activeRun({
+        status: 'queued', event: 'workflow_dispatch', head_branch: 'main', head_sha: 'b'.repeat(40),
+        name: 'OpenRouter PR #880: auto', display_title: 'OpenRouter PR #880: auto',
+      })],
+    }, /still active/],
+    ['a same-branch dispatch review runs at the exact head', {
+      activeRuns: [activeRun({ event: 'workflow_dispatch', name: 'OpenRouter code review', display_title: 'x' })],
+    }, /still active/],
+    ['an unattributable dispatch review is active', {
+      activeRuns: [activeRun({
+        event: 'repository_dispatch', head_branch: 'main', head_sha: 'b'.repeat(40),
+        name: 'OpenRouter code review', display_title: 'OpenRouter code review',
+      })],
+    }, /still active/],
+    ['a recovery forwarder is active', {
+      activeRuns: [activeRun({
+        workflowFile: 'openrouter-review-recovery.yml', event: 'workflow_dispatch', head_branch: 'main',
+        head_sha: 'b'.repeat(40), name: 'OpenRouter review recovery', display_title: 'OpenRouter PR #12: auto',
+      })],
+    }, /still active/],
+    ['the active-run search is capped', {
+      activeRuns: Array.from({ length: 1000 }, (_, index) => activeRun({
+        id: 10_000 + index, head_sha: 'b'.repeat(40), name: 'OpenRouter PR #12: auto', display_title: 'OpenRouter PR #12: auto',
+      })),
+    }, /safety limit/],
+  ])('fails closed on #880 when %s', async (_label, options, reason) => {
     const { github } = sizePartialGithub(options)
-    const { result, info } = await authorizeSizePartial(github)
+    const result = await authorizeSizePartial(github)
     expect(result).toMatchObject({ authorized: false, failJob: true })
-    expect(info.join('\n')).toMatch(infoReason)
+    expect(result.reason).toMatch(reason)
+  })
+
+  it('ignores an active review that belongs to another PR', async () => {
+    const { github } = sizePartialGithub({
+      activeRuns: [activeRun({
+        event: 'workflow_dispatch', head_branch: 'main', head_sha: 'b'.repeat(40),
+        name: 'OpenRouter PR #12: auto', display_title: 'OpenRouter PR #12: auto',
+      })],
+    })
+    expect(await authorizeSizePartial(github)).toMatchObject({ authorized: true })
   })
 
   it('does not extend the exception to any other PR with an identical size-only partial', async () => {
@@ -2443,13 +2590,11 @@ describe('temporary size-only partial CI exception', () => {
       reviews: [partialReview({}, { prNumber: 881 })],
       run: { conclusion: 'success' },
     })
-    const { result, info } = await authorizeSizePartial(github, 881)
-    expect(result).toEqual({
+    expect(await authorizeSizePartial(github, 881)).toEqual({
       authorized: false,
       failJob: true,
       reason: 'latest exact current-head OpenRouter bot review is not a clean authoritative ledger',
     })
-    expect(info).toEqual([])
   })
 
   it('still requires profile proof for a clean ledger on #880', async () => {
@@ -2460,15 +2605,18 @@ describe('temporary size-only partial CI exception', () => {
       reviews: [review({ id: 1, body: cleanBody })],
       run: { conclusion: 'success' },
     })
-    const { result } = await authorizeSizePartial(github)
-    expect(result).toEqual({ authorized: false, failJob: true, reason: 'OpenRouter profile proof unavailable' })
+    const result = await authorizeSizePartial(github)
+    expect(result).toMatchObject({ authorized: false, failJob: true })
+    expect(result.reason).toMatch(
+      /^OpenRouter profile proof unavailable; size-only partial exception for #880 not applied: /,
+    )
 
     const { github: provenGithub } = sizePartialGithub({
       reviews: [review({ id: 1, body: cleanBody })],
       run: { conclusion: 'success' },
       profileConsumer: profileConsumerFixture,
     })
-    expect((await authorizeSizePartial(provenGithub)).result).toEqual({
+    expect(await authorizeSizePartial(provenGithub)).toEqual({
       authorized: true,
       failJob: false,
       reason: `exact-head trusted clean review for ${sha}`,

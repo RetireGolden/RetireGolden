@@ -38,6 +38,7 @@ export interface WorkflowRun {
   readonly id?: number
   readonly workflow_id?: number
   readonly name?: string
+  readonly display_title?: string
   readonly event?: string
   readonly head_sha?: string
   readonly head_branch?: string
@@ -137,7 +138,8 @@ export interface ListWorkflowRunsRequest {
   readonly owner: string
   readonly repo: string
   readonly workflow_id: string
-  readonly head_sha: string
+  readonly head_sha?: string
+  readonly status?: string
   readonly per_page: number
 }
 
@@ -192,6 +194,8 @@ export interface PaginatedRequestParameters {
   readonly pull_number?: number
   readonly workflow_id?: string
   readonly head_sha?: string
+  readonly status?: string
+  readonly ref?: string
 }
 
 export type PaginatedRequest =
@@ -199,6 +203,7 @@ export type PaginatedRequest =
   | NamedRequest<ListPullRequestReviewsRequest>
   | NamedRequest<ListWorkflowRunsRequest>
   | NamedRequest<ListPullRequestCommitsRequest>
+  | NamedRequest<ListCommitStatusesRequest>
 
 export interface GitHubLike {
   readonly rest: {
@@ -214,9 +219,7 @@ export interface GitHubLike {
         }
       }>
       /** Required only to prove a carried-forward size-only partial review. */
-      listCommitStatusesForRef?: (
-        request: ListCommitStatusesRequest,
-      ) => Promise<{ readonly data: readonly CommitStatus[] }>
+      listCommitStatusesForRef?: NamedRequest<ListCommitStatusesRequest>
     }
     readonly pulls: {
       get: (request: GetPullRequestRequest) => Promise<{ readonly data: PullRequest }>
@@ -271,6 +274,7 @@ export const TRUSTED_STAGED_AZURE_SOURCE_WORKFLOW_BLOB_SHAS: ReadonlySet<string>
 /** Temporary allowlist; remove each entry after its PR merges. */
 export const SIZE_PARTIAL_CI_EXCEPTIONS: readonly SizePartialCiException[]
 export const OPENROUTER_FIRST_PASS_STATUS_CONTEXT: string
+export const OPENROUTER_FIRST_PASS_CARRIED_FORWARD_DESCRIPTION: string
 export const EXPENSIVE_AZURE_JOB_NAMES: ReadonlySet<string>
 export const REQUIRED_EXPENSIVE_AZURE_JOB_NAMES: ReadonlySet<string>
 export const REQUIRED_AZURE_CONTROLLER_JOB_NAMES: ReadonlySet<string>

@@ -398,17 +398,37 @@ and has a ten-minute job limit so a stuck sweep releases the queue.
 
 `SIZE_PARTIAL_CI_EXCEPTIONS` in the helper lists PRs whose maintainer accepted a
 `partial` review caused only by the diff embed budget (`max_diff_kb`). It currently holds
-only #880; remove each entry after its PR merges. For a listed PR, `authorize` accepts the
-newest trusted OpenRouter review when it is a full-PR `partial` whose only partial notice is
-the canonical size truncation. The review must be on the live head, or on an ancestor
-commit of the same PR that a trusted, successful `openrouter-first-pass` status carries
-forward. Its linked run must pass the existing provenance checks for a default-branch
-dispatch, or for a `pull_request_target` run on the live head. The run may conclude
-`failure`, because the review action fails every run whose profile is unsatisfied.
+only #880; remove each entry after its PR merges.
+
+For a listed PR, `authorize` selects the newest trusted bot review whose body starts with
+the OpenRouter review heading. It accepts that review only when all of these hold:
+
+- It is a full-PR `partial` whose plan receipt binds this repository, PR, commit, and
+  linked run, and every required model succeeded.
+- Every lane line reports `ok`, and the only partial notice is the canonical size
+  truncation. The only other notices allowed are lane coverage-count warnings. Any other
+  notice or unknown header line fails closed.
+- It is on the live head, or on an ancestor commit of the same PR that the newest trusted,
+  successful `openrouter-first-pass` status (`OpenRouter first-pass completed; carried
+  forward`) carries onto the live head.
+- Its linked run passes the existing provenance checks for a default-branch dispatch, or
+  for a `pull_request_target` run on the live head. The run may conclude `failure`,
+  because the review action fails every run whose profile is unsatisfied.
+- No OpenRouter review or recovery run that may belong to the PR is active. This uses the
+  recovery workflow's matching rules. The review list and carry-forward status are read
+  again before success.
+
 `run-ci`, the live-PR checks, and the final label recheck still apply. Profile proof is
 waived only on this path, because a size-truncated review cannot satisfy the profile
 consumer; the `openrouter-profile` status stays failed. Every other PR and verdict keeps
 the clean-ledger and profile rules above.
+
+The broker does not apply this exception. It still requires a clean ledger and profile
+proof, so it never adds `run-ci` or reruns CI for a listed PR, and a profile-completion or
+broker dispatch does not help. After the helper reaches `main`, confirm the PR's live head
+and its accepted review, and confirm no Azure CI is already active. Make sure `run-ci` is
+present, then rerun the existing exact-head Azure source workflow by hand. Repeat that
+after any new push.
 
 ## Build and SPA routing
 
