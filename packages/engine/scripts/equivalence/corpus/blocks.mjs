@@ -5451,6 +5451,19 @@ function lateZ() {
   return out
 }
 
+// #882: explicit unknown activity still withholds the HSA collection even
+// when callers supply modeled deduction rows (including an empty list).
+function lateHsa() {
+  const plan = singlePersonPlan({ state: 'NJ', planningAge: 80 })
+  plan.stateTaxFacts.annualEvidenceCompleteness = [{
+    taxYear: START_YEAR, state: 'NJ', hsa: 'unknown',
+    provenance: { source: 'equivalence corpus', asOf: `${START_YEAR}-12-31` },
+  }]
+  return [member('hsa-unknown-annual-activity',
+    'AF: unavailable HSA input on an explicitly unknown annual activity year',
+    plan, { horizonEndYear: START_YEAR })]
+}
+
 /** @returns {Promise<object[]>} every member in this tier, in a stable order. */
 export async function blockMembers() {
   fixtures = await import('@retiregolden/engine/testing/planFixtures')
@@ -5491,5 +5504,6 @@ export async function blockMembers() {
     ...lateR(),
     ...lateU(),
     ...lateZ(),
+    ...lateHsa(),
   ]
 }

@@ -270,7 +270,7 @@
       "file": "projection/internal/annualFundingApplicationAndClosePhase.ts",
       "lines": [
         940,
-        1003
+        1002
       ],
       "note": "EXCLUDED on 2026-09-30, as unreachable from any plan that parses: line 990 (`? {}`), the `? {}` arm for an undefined `facts.stateRetirementDistributions`, which simulatePlan always passes as an array literal. No direct test pins it. The undefined-`facts.stateQcdEventFacts` arm below this range (`? { stateQcdEventFacts: undefined }`) is not excluded: since PR #813 it runs for every year the plan marks QCD unknown, the corpus member af1-qcdWithheldYear takes it, and the measured range covers it (see AF.helper.tax). Also line 1016 (`: { stateQcdYearFacts: facts.stateQcdYearFacts }),`), the defined arm for `facts.stateQcdYearFacts`, which simulatePlan never sets. No direct test pins it. Line numbers are this file's on 2026-09-30; the ranges are content-located by their anchors.",
       "anchors": [
@@ -283,11 +283,11 @@
           "text": "const fundingCandidateEvaluationContext:"
         },
         {
-          "line": 985,
+          "line": 984,
           "text": "taxInputBase: Object.freeze({"
         },
         {
-          "line": 1003,
+          "line": 1002,
           "text": "...(facts.stateRetirementDistributions === undefined"
         }
       ]
@@ -297,13 +297,13 @@
       "label": "immutable annual tax, ACA, HSA, and withdrawal-effect context snapshot (continued)",
       "file": "projection/internal/annualFundingApplicationAndClosePhase.ts",
       "lines": [
-        1005,
+        1004,
         1036
       ],
       "note": "Continues AF.callsite.context past its excluded line 990 (`? {}`); see that entry's note.",
       "anchors": [
         {
-          "line": 1010,
+          "line": 1009,
           "text": "return household === undefined ? {} : { stateHouseholdFacts: household }"
         },
         {
