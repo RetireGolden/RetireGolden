@@ -113,6 +113,7 @@ interface AnnualAggregateRothConversionPhaseFacts {
   readonly inflFactorFrom: (packYear: number, projectionYear: number) => number
   readonly stateRetirementDistributions?: TaxYearInput['stateRetirementDistributions']
   readonly stateHouseholdFacts?: TaxYearInput['stateHouseholdFacts']
+  readonly stateHsaContributions?: ReadonlyMap<string, number>
   readonly stateHsaAccountYearFacts?: TaxYearInput['stateHsaAccountYearFacts']
   readonly stateHsaYearFacts?: TaxYearInput['stateHsaYearFacts']
   readonly stateQcdEventFacts?: TaxYearInput['stateQcdEventFacts']
@@ -614,7 +615,8 @@ export function annualAggregateRothConversionPhase(
             ...(() => {
               const hsa =
                 facts.stateHsaAccountYearFacts ??
-                hsaAccountYearFactsForYear(plan, year, residenceState)
+                hsaAccountYearFactsForYear(plan, year, residenceState, plan.accounts.flatMap(account => account.type === 'hsa'
+                  ? [{ accountId: account.id, ownerPersonId: account.ownerPersonId ?? primary.id, federalHsaDeduction: facts.stateHsaContributions?.get(account.id) ?? 0 }] : []))
               return hsa === undefined ? {} : { stateHsaAccountYearFacts: hsa }
             })(),
             ...(() => {

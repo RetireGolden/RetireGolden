@@ -2661,6 +2661,7 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
         taxCalculator: annualTaxCalculator,
         ordinaryIncome,
         preTaxContributions,
+        stateHsaContributions,
         oneTimeGains,
         rebalanceRealizedGains,
         privateRetirementOrdinary,

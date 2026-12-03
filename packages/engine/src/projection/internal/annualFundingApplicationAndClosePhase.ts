@@ -961,9 +961,8 @@ export function annualFundingApplicationAndClosePhase(
             if (account.type !== 'hsa') return []
             const withdrawal = rows.find((row) => row.sourceAccountId === account.id)
             return [{ accountId: account.id, ownerPersonId: account.ownerPersonId ?? primary.id,
-              // 0 here means this candidate did not model a contribution. The
-              // adapter keeps an asserted federal deduction. A positive modeled
-              // contribution replaces it.
+              // This is the deduction actually netted from ordinary income,
+              // including zero when no contribution was modeled.
               federalHsaDeduction: facts.stateHsaContributions?.get(account.id) ?? 0,
               // No withdrawal row is not a measured zero. A characterized
               // withdrawal passes its amounts, including a genuine zero in a
@@ -1010,7 +1009,8 @@ export function annualFundingApplicationAndClosePhase(
             return household === undefined ? {} : { stateHouseholdFacts: household }
           })(),
           ...(() => {
-            const hsa = hsaAccountYearFactsForYear(plan, year, residenceState)
+            const hsa = hsaAccountYearFactsForYear(plan, year, residenceState, plan.accounts.flatMap(account => account.type === 'hsa'
+              ? [{ accountId: account.id, ownerPersonId: account.ownerPersonId ?? primary.id, federalHsaDeduction: facts.stateHsaContributions?.get(account.id) ?? 0 }] : []))
             return hsa === undefined ? {} : { stateHsaAccountYearFacts: hsa }
           })(),
           ...(() => {

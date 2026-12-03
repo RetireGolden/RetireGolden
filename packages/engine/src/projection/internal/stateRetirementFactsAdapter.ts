@@ -297,11 +297,10 @@ export function householdFactsForYear(
  *   asserted row is returned rather than dropped.
  * - No rows at all -> `[]` (known empty) when a runtime list was passed or
  *   the plan marks the year complete; else undefined (unavailable).
- * The funding caller passes `federalHsaDeduction: 0` when it did not model a
- * contribution. That default does not replace an asserted deduction. A
- * present non-zero deduction does. Every other present runtime amount,
- * including a measured zero from a characterized withdrawal, replaces
- * evidence. Omitted runtime members stay evidence-backed or `{ known: false }`.
+ * Every present runtime amount, including a zero deduction, replaces evidence.
+ * The deduction is what projection actually netted from ordinary income; a
+ * differing assertion is retained only for diagnostics. Omitted categories stay
+ * evidence-backed or unknown.
  * Basis asserted for another state is never reused. No New Jersey
  * cash-withdrawal income category.
  */
@@ -337,17 +336,12 @@ export function hsaAccountYearFactsForYear(
   for (const actual of projected ?? []) {
     const index = rows.findIndex((row) => row.accountId === actual.accountId && row.ownerPersonId === actual.ownerPersonId)
     const evidence = index < 0 ? undefined : rows[index]
-    // Present runtime fields replace evidence, including a measured zero.
-    // federalHsaDeduction is the exception: the funding caller passes 0 for
-    // every account whose contribution was not modeled, and that default is
-    // not a finding that an asserted federal deduction is zero. An omitted
-    // runtime category stays evidence-backed or unknown, never fabricated.
-    const present = Object.fromEntries(Object.entries(actual).filter(([key, value]) => {
-      if (value === undefined) return false
-      if (key !== 'federalHsaDeduction' || value !== 0 || evidence === undefined) return true
-      return typeof evidence.federalHsaDeduction !== 'number'
-    }))
+    const present = Object.fromEntries(Object.entries(actual).filter(([, value]) => value !== undefined))
+    const assertedDeduction = evidence?.federalHsaDeduction
     const merged = { ...(evidence ?? {}), ...present,
+      ...(actual.federalHsaDeduction !== undefined && typeof assertedDeduction === 'number' &&
+        actual.federalHsaDeduction !== assertedDeduction
+        ? { assertedFederalHsaDeduction: assertedDeduction } : {}),
       accountId: actual.accountId, ownerPersonId: actual.ownerPersonId }
     if (index < 0) rows.push(merged)
     else rows[index] = merged
@@ -362,6 +356,8 @@ export function hsaAccountYearFactsForYear(
       accountId: row.accountId,
       ownerPersonId: row.ownerPersonId,
       federalHsaDeduction: optionalKnownMoney(row.federalHsaDeduction),
+      ...('assertedFederalHsaDeduction' in row && typeof row.assertedFederalHsaDeduction === 'number'
+        ? { assertedFederalHsaDeduction: row.assertedFederalHsaDeduction } : {}),
       employerContributionExcludedFederally: optionalKnownMoney(
         row.employerContributionExcludedFederally,
       ),

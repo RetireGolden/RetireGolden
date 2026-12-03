@@ -281,6 +281,8 @@ export interface StateHsaAccountYearFacts {
   accountId: string
   ownerPersonId: string
   federalHsaDeduction: KnownMoney
+  /** Differing evidence retained for diagnostics only; runtime deduction prices income. */
+  assertedFederalHsaDeduction?: number
   employerContributionExcludedFederally: KnownMoney
   /**
    * Portion of the employer/salary-reduction contribution already present in

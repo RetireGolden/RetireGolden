@@ -247,3 +247,5 @@
   `taxRuleRegistry.conformance.test.ts` holds permanently inadmissible as authority, so a state figure whose
   only source is that page cannot be registered as a rule. See
   [state-tax-research/TEMPLATE.md](../state-tax-research/TEMPLATE.md) § Sourcing rules.
+
+CA and NJ HSA adjustments add back only the federal employee deduction actually netted from projection ordinary income. Runtime deductions, including zero, override asserted evidence; conflicts remain diagnostic. Incomplete annual evidence still produces a zero adjustment and an incomplete result. See [NJ research](../state-tax-research/NJ.md) and `state-hsa-evidence-runtime-merge-and-completeness`.

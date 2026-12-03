@@ -834,3 +834,5 @@ need.
 [roth-and-withdrawals.md](roth-and-withdrawals.md) (conversions that drive most of the tax planning) ·
 [optimizer.md](optimizer.md) (which co-optimizes against this engine) ·
 [social-security.md](social-security.md) (benefit taxation).
+
+CA and NJ HSA adjustments add back only the federal employee deduction actually netted from projection ordinary income. Runtime deductions, including zero, override asserted evidence; conflicts remain diagnostic. Incomplete annual evidence still produces a zero adjustment and an incomplete result. See [NJ research](../domain/state-tax-research/NJ.md) and `state-hsa-evidence-runtime-merge-and-completeness`.
