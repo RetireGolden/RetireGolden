@@ -1009,8 +1009,8 @@ export function annualFundingApplicationAndClosePhase(
             return household === undefined ? {} : { stateHouseholdFacts: household }
           })(),
           ...(() => {
-            const hsa = hsaAccountYearFactsForYear(plan, year, residenceState, plan.accounts.flatMap(account => account.type === 'hsa'
-              ? [{ accountId: account.id, ownerPersonId: account.ownerPersonId ?? primary.id, federalHsaDeduction: facts.stateHsaContributions?.get(account.id) ?? 0 }] : []))
+            // Candidate evaluation replaces these with runtime-characterized HSA facts before pricing.
+            const hsa = hsaAccountYearFactsForYear(plan, year, residenceState)
             return hsa === undefined ? {} : { stateHsaAccountYearFacts: hsa }
           })(),
           ...(() => {
