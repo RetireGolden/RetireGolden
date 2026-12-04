@@ -17,8 +17,8 @@ minimumReleaseAge: 10080
 # and GHSA-3924-r96c-gp9w. Remove once both patched releases are older
 # than seven days (approximately 2026-12-07).
 minimumReleaseAgeExclude:
-  - cross-spawn
-  - minimatch
+  - cross-spawn@7.1.2
+  - minimatch@11.0.10
 trustPolicy: no-downgrade
 
 # Reviewed 2026-11-20: rolldown@1.2.19's optional wasm32-wasi binding adds

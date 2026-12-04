@@ -4,6 +4,12 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
+const expiry = Date.parse('2026-12-08T00:00:00Z')
+
+function allowedExemptions(entries: unknown[], now: number): boolean {
+  return (now < expiry || entries.length === 0) &&
+    entries.every((entry) => ['cross-spawn@7.1.2', 'minimatch@11.0.10'].includes(String(entry)))
+}
 
 describe('dependency security', () => {
   it('excludes vulnerable lockfile versions', () => {
@@ -29,8 +35,14 @@ describe('dependency security', () => {
     const entries: unknown = output.trim() ? JSON.parse(output) : []
     if (entries == null) return
     expect(Array.isArray(entries)).toBe(true)
-    for (const entry of entries as unknown[]) {
-      expect(['cross-spawn', 'minimatch']).toContain(entry)
-    }
+    expect(allowedExemptions(entries as unknown[], Date.now()), 'Unapproved or expired release-age exemptions').toBe(true)
+  })
+
+  it('permits early removal and rejects exemptions after expiry', () => {
+    expect(allowedExemptions([], expiry - 1)).toBe(true)
+    expect(allowedExemptions(['cross-spawn@7.1.2'], expiry - 1)).toBe(true)
+    expect(allowedExemptions(['other'], expiry - 1)).toBe(false)
+    expect(allowedExemptions(['minimatch@11.0.10'], expiry)).toBe(false)
+    expect(allowedExemptions([], expiry)).toBe(true)
   })
 })
