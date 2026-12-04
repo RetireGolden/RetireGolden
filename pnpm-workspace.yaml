@@ -135,13 +135,15 @@ trustPolicyExclude:
 #   Reason: GHSA-g3hv-75wg-m249 (moderate; denial of service through
 #   globparts amplification) has no patched 10.x; the first fix is 11.0.1
 #   (2026-10-27). minimatch 11 keeps the CommonJS and ESM exports. The
-#   resolved 11.0.5 declares `node: 20 || >=22`,
+#   resolved 11.0.10 declares `node: 20 || >=22`,
 #   inside the root `engines.node` floor; lint and the build pass on it
-#   (2026-11-13).
+#   (2026-12-04).
 #   Drop when eslint and the other dependents above declare a minimatch
 #   range whose floor is 11.0.1 or later.
 #   The target is pinned to 11.0.10 for GHSA-3924-r96c-gp9w; pnpm does
 #   not apply the separate 11.x override recursively to this override.
+#   The exact pin limits the temporary release-age exemption to the reviewed
+#   version in this dependency path; future patch upgrades require a pin edit.
 #
 # cross-spawn@>=7.0.0 <7.1.1: 7.1.2
 #   eslint declares ^7.0.6; the pin excludes the affected releases in
