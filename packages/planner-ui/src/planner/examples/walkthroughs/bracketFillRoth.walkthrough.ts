@@ -264,6 +264,7 @@ export const BRACKET_FILL_ROTH_WALKTHROUGH: Walkthrough = {
   inputs:
     'Morgan (born 1953-01-01, planning to 92) and Riley (born 1955-01-01, planning to 94), married filing jointly, Florida. Cash reserve 80,000 at 2%; Morgan\'s traditional IRA 700,000, Riley\'s traditional IRA 400,000, Morgan\'s Roth IRA 50,000 and Riley\'s Roth IRA 0, all at the plan default return of 5%. Social Security PIAs of 2,500 (Morgan) and 1,800 (Riley) a month, each claimed at 67. Roth conversions filled to the top of the 22% bracket from 2026 to 2034 and a 10,000 qualified charitable distribution each year. Spending 90,000 a year, cut to 85% from Morgan\'s age 80, plus 250 a month of Medicare extras each. Inflation 2.5%, healthcare inflation 5.5%; no market series.',
   contractNotes: [
+    'This historical hand worksheet explicitly uses fixed 2.5% COLA. The current library example uses matchInflation, including the announced 3.6% step into 2027; its later-year figures differ.',
     'The conversion is sized once for the household, then split between the owners in proportion to their traditional balances after the RMD, in exact cents; each share can convert only into that owner\'s own Roth IRA. Both spouses hold one, so both shares convert (in 2026, Morgan 115,098.46 and Riley 68,349.78) and taxable income ends a cent under the top of the 22% bracket the strategy targets. Until decision D-BRACKET-FILL-ROTH-EXAMPLE Riley held no Roth IRA, her share was dropped, and the bracket was never filled.',
     'Riley\'s full retirement age is 66y0m because a January-1 birth counts as the prior calendar year (1954); read as 1955 it would be 66y2m and her benefit 23,040 instead of 23,328. Age attained, the RMD start and the Medicare months use the calendar year.',
     'The 2026 senior deduction of 6,000 is phased out per person at 6% of the joint MAGI over 150,000, so a couple loses both at 250,000 of MAGI, not 350,000; at 247,232.13 only 332.14 is left.',
@@ -320,5 +321,10 @@ export const BRACKET_FILL_ROTH_WALKTHROUGH: Walkthrough = {
       { key: 'net-worth', label: 'Net worth', hand: INVESTABLE, derivation: 'investable only', contract: 'worksheet accounts-net-worth-annual; ' + CENTS_SOURCE, select: (year) => year.netWorth },
     ],
   }, TABLE_2029],
-  build: buildBracketFillRoth,
+  build: () => {
+    const plan = buildBracketFillRoth()
+    // Preserve the independently derived worksheet; leave the library default unchanged.
+    plan.assumptions.ssCola = { mode: 'fixed', annualPct: 2.5 }
+    return plan
+  },
 }

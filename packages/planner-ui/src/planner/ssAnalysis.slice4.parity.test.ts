@@ -121,7 +121,15 @@ function retiredExpectedPvSingle(currentAge: number, dob: { year: number; month:
 }
 
 // ---------------------------------------------------------------- the examples
-const examples: { id: string; plan: Plan }[] = EXAMPLE_PLANS.map((example) => ({ id: example.id, plan: example.build() }))
+// Keep the retired-formula comparison on its historical rates. Current
+// matchInflation behavior is covered by engine tests and UI characterization.
+const examples: { id: string; plan: Plan }[] = EXAMPLE_PLANS.map((example) => {
+  const plan = example.build()
+  if (plan.assumptions.ssCola.mode === 'matchInflation') {
+    plan.assumptions.ssCola = { mode: 'fixed', annualPct: plan.assumptions.inflationPct }
+  }
+  return { id: example.id, plan }
+})
 
 describe('B2-P1 slice 4 on the 29 example plans', () => {
   it('break-even: the callouts are unchanged and every dollar is the retired one in the plan\'s dollars', () => {

@@ -1,3 +1,4 @@
+// 2026-12-04: display characterization refreshed for the announced 2027 COLA.
 // 2026-12-01: long-horizon surface characterization values refreshed for the
 // published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /**
@@ -168,15 +169,15 @@ describe('comparePlanHeadlines on every ordered pair of the example library', ()
     expect(differentEnd).toBeGreaterThan(0)
   })
 
-  it('pins the worksheet sample: example-couple against hsa-stealth-retirement flips from +$342k to −$466k', () => {
+  it('pins the worksheet sample: example-couple against hsa-stealth-retirement flips from +$320k to −$483k', () => {
     const a = sides.find((s) => s.id === 'example-couple')!
     const b = sides.find((s) => s.id === 'hsa-stealth-retirement')!
     const headline = compared(a, b)
     expect(headline.endYear).toEqual({ baseline: 2059, proposal: 2076, delta: 17 })
     // The worksheet measured +$330k; the HSA-only refresh lowered the
     // proposal's nominal estate by $240 and rounded the gap to +$329k.
-    // The December 2026 IRS/SSA/CMS parameter refresh now gives +$342k.
-    expect(formatDelta(b.view.summary.endingAfterTaxEstate - a.view.summary.endingAfterTaxEstate, 'money')).toBe('+$342k')
-    expect(formatDelta(headline.endingAfterTaxEstate.delta, 'money')).toBe('−$466k')
+    // The December 2026 IRS/SSA/CMS parameter refresh now gives +$320k.
+    expect(formatDelta(b.view.summary.endingAfterTaxEstate - a.view.summary.endingAfterTaxEstate, 'money')).toBe('+$320k')
+    expect(formatDelta(headline.endingAfterTaxEstate.delta, 'money')).toBe('−$483k')
   })
 })

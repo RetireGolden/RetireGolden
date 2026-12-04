@@ -35,6 +35,7 @@ describe('claim-age co-optimization gain on library examples (B2-P1 slice 3)', (
     const draft = createEmptyPlan({ newId: (() => { let n = 0; return () => `gain-${++n}` })() })
     draft.household.people[0] = { id: 'p1', name: 'Pat', dob: '1966-01-01', sex: 'average', retirementAge: 60, longevity: { planningAge: 72, source: 'manual' } }
     draft.assumptions.inflationPct = 0
+    draft.assumptions.ssCola = { mode: 'fixed', annualPct: 0 } // flat-dollar worksheet
     draft.assumptions.defaultReturnPct = 0
     draft.expenses.baseAnnual = 0
     draft.accounts = [{ type: 'cash', id: 'cash', name: 'Cash', ownerPersonId: null, annualReturnPct: null, balance: 200_000, annualContribution: 0 }]

@@ -1,3 +1,4 @@
+// 2026-12-04: refreshed display characterization for the announced 2027 3.6% COLA.
 // 2026-12-01: long-horizon surface characterization values refreshed for the
 // published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /** @vitest-environment jsdom */
@@ -10,7 +11,7 @@
  *   the four money cells are the retired nominal subtraction, and the sentence
  *   and row labels say the rows are nominal.
  * - example-couple against hsa-stealth-retirement (2059 and 2076): the rows
- *   are in 2026 dollars (R13); the estate cell reads "−$466k" in red where the
+ *   are in 2026 dollars (R13); the estate cell reads "−$483k" in red where the
  *   retired subtraction originally printed "+$330k" in green. The HSA-only
  *   refresh later gave +$329k; the December 2027-parameter refresh gives
  *   +$342k (asserted below). Both
@@ -208,15 +209,15 @@ describe('Compare page on library examples (B2-P1 slice 3)', () => {
     // The retired subtraction of nominal figures of 2059 and 2076.
     // The historical worksheet measured +$330k; the HSA-only refresh lowered
     // that to +$329k (a $240 decrease in the proposal's nominal estate).
-    // The December 2026 refresh of 2027 IRS/SSA/CMS parameters now gives +$342k.
-    expect(formatDelta(r.endingAfterTaxEstate - l.endingAfterTaxEstate, 'money')).toBe('+$342k')
+    // The December 2026 refresh of 2027 IRS/SSA/CMS parameters gave +$342k; the announced 2027 COLA now gives +$320k.
+    expect(formatDelta(r.endingAfterTaxEstate - l.endingAfterTaxEstate, 'money')).toBe('+$320k')
     const estate = row('After-tax estate')
     expect(estate.label).toBe('After-tax estate (2026 $)')
-    expect(estate.delta).toBe('−$466k')
+    expect(estate.delta).toBe('−$483k')
     expect(estate.deltaClass).toBe('delta-neg')
     // The historical −$331k became −$332k with the HSA-only refresh.
-    // The December 2026 IRS/SSA/CMS parameter refresh gives −$330k.
-    expect(row('Ending net worth').delta).toBe('−$330k')
+    // The December 2026 IRS/SSA/CMS parameter refresh gave −$330k; the announced COLA now gives −$345k.
+    expect(row('Ending net worth').delta).toBe('−$345k')
     for (const label of ['Ending net worth', 'Ending investable', 'After-tax estate', 'Lifetime tax + penalties']) {
       expect(row(label).label, label).toBe(`${label} (2026 $)`)
     }
@@ -239,7 +240,7 @@ describe('Compare page on library examples (B2-P1 slice 3)', () => {
   for (const [a, b, what, expected] of [
     ['example-couple', 'under-saved-single', 'only Plan B depletes', { lasts: '≤ −14 yrs', success: '−100 pp', age: '—', ageLabel: 'Depletion age (Alex in A, Jordan in B)' }],
     ['under-saved-single', 'ltc-shock', 'both deplete, in different years', { lasts: '−13 yrs', success: '0 pp', age: 'different people', ageLabel: 'Depletion age (Jordan in A, Quinn in B)' }],
-    ['hsa-property-depth', 'brokerage-no-hsa', 'both deplete in the same year', { lasts: 'same', success: '0 pp', age: 'same', ageLabel: 'Depletion age (Harper)' }],
+    ['hsa-property-depth', 'brokerage-no-hsa', 'both deplete one year apart', { lasts: '−1 yr', success: '0 pp', age: '−1 yr', ageLabel: 'Depletion age (Harper)' }],
   ] as const) {
     it(`prints the retired non-money rows when ${what} (${a} against ${b})`, async () => {
       const planA = appExamplePlanById(a)
