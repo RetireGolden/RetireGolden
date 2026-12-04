@@ -1,5 +1,10 @@
 # Mutation receipt: optimizer-schedule-year-solution
 
+Line references reanchored on 2026-12-01 after the historical-fixture wrapper
+added one import line to the evidence test. The failing capture is historical;
+this mechanical source-location update does not claim a new mutation run.
+
+
 First executed 2026-10-10 on the uncommitted work of branch `claude/census-optimizer-schedule` on RetireGolden `429bbca7` (RetireGolden#791's head `claude/census-completion`), before the slice was rebased onto main and squashed into RetireGolden#792. Re-executed 2026-10-10 on RetireGolden#792's branch after its first review pinned the library example's measured dollars in the evidence file, which moved the line numbers below; and re-executed again 2026-10-10 against RetireGolden `f2c5db07` (branch `claude/optimizer-solver-output`, decision D-OPTIMIZER-SOLVER-OUTPUT; no pull request is open yet) in `packages/engine`. Re-executed once more 2026-10-10 against the code of RetireGolden `440d37f4` (RetireGolden#793), after its first review moved the lines below; the mutation is unchanged. Re-executed 2026-10-24 against RetireGolden#822 (highs 1.15.4's persistent model API), whose reader rewrite moved the lines below; the mutation is unchanged.
 
 ## Mutation applied to `packages/engine/src/strategies/optimizer.ts`
@@ -55,14 +60,14 @@ AssertionError: 2026 endTaxable: actual 400000, worksheet 420000: expected false
 - true
 + false
 
- ❯ expectYears src/strategies/optimizer.schedule.evidence.test.ts:199:13
-    197|             withinTolerance(row[column], want.values[column], example.…
-    198|             `${want.year} ${column}: actual ${row[column]}, worksheet …
-    199|           ).toBe(true)
+ ❯ expectYears src/strategies/optimizer.schedule.evidence.test.ts:200:13
+    198|             withinTolerance(row[column], want.values[column], example.…
+    199|             `${want.year} ${column}: actual ${row[column]}, worksheet …
+    200|           ).toBe(true)
        |             ^
-    200|         }
-    201|       }
- ❯ src/strategies/optimizer.schedule.evidence.test.ts:213:7
+    201|         }
+    202|       }
+ ❯ src/strategies/optimizer.schedule.evidence.test.ts:214:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
 
@@ -75,14 +80,14 @@ AssertionError: 2026 endTaxable: actual 400000, worksheet 357792.56: expected fa
 - true
 + false
 
- ❯ expectYears src/strategies/optimizer.schedule.evidence.test.ts:199:13
-    197|             withinTolerance(row[column], want.values[column], example.…
-    198|             `${want.year} ${column}: actual ${row[column]}, worksheet …
-    199|           ).toBe(true)
+ ❯ expectYears src/strategies/optimizer.schedule.evidence.test.ts:200:13
+    198|             withinTolerance(row[column], want.values[column], example.…
+    199|             `${want.year} ${column}: actual ${row[column]}, worksheet …
+    200|           ).toBe(true)
        |             ^
-    200|         }
-    201|       }
- ❯ src/strategies/optimizer.schedule.evidence.test.ts:219:7
+    201|         }
+    202|       }
+ ❯ src/strategies/optimizer.schedule.evidence.test.ts:220:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 ```

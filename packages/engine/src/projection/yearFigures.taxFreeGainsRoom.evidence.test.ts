@@ -1,4 +1,6 @@
-import { expect, it } from 'vitest'
+import { withAsyncParameterComponents } from '../testing/parameterLanding.js'
+import { expect, it as test } from 'vitest'
+import { PARAMETER_COMPONENTS } from '../params/index.js'
 
 import { describeCalculation } from '../rules/describeCalculation.js'
 import { applyCapitalLossCarryforward, computeFederalTax } from '../tax/federalTax.js'
@@ -236,3 +238,13 @@ describeCalculation(
     })
   },
 )
+
+// This worksheet deliberately scales the published 2026 IRS amounts in its
+// future-year counterexamples (NIIT and senior-deduction interactions). Keep
+// that fixture basis explicit; current 2027 dollars have separate annual tests.
+function it(name: string, body: () => void | Promise<void>) {
+  test(name, () => withAsyncParameterComponents({
+    ...PARAMETER_COMPONENTS,
+    irsIncomeTax: { ...PARAMETER_COMPONENTS.irsIncomeTax, years: PARAMETER_COMPONENTS.irsIncomeTax.years.filter((record) => record.year <= 2026) },
+  }, body))
+}

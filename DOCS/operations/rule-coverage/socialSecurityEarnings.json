@@ -284,11 +284,11 @@
           "functions": [
             {
               "name": "WAGE_BASE_BY_YEAR",
-              "line": 200
+              "line": 205
             },
             {
               "name": "wageBaseForYearOrLatest",
-              "line": 520
+              "line": 529
             }
           ]
         }
@@ -388,7 +388,7 @@
           "functions": [
             {
               "name": "COLA_PCT_BY_YEAR",
-              "line": 301
+              "line": 307
             }
           ]
         }

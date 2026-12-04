@@ -92,11 +92,11 @@ describe('the convert-early lever', () => {
     expect(page).toContain('required spending covered')
   }, 120_000)
 
-  it('adds to the plan\'s conversions where the fill is larger: annuity-purchases-estate gains +$135k', async () => {
+  it('adds to the plan\'s conversions where the fill is larger: annuity-purchases-estate gains +$147k', async () => {
     await mount(example('annuity-purchases-estate'))
     const cells = [...container.querySelectorAll('td span.delta-pos')].map((s) => s.textContent)
-    expect(cells).toContain('+$135k')
-    expect(cells).toContain('+$105k')
+    expect(cells).toContain('+$147k')
+    expect(cells).toContain('+$114k')
     expect(text()).not.toContain('no added conversions')
     const windows = [...container.querySelectorAll('[data-lever-window]')].map((cell) => (cell.textContent ?? '').replace(/\s+/gu, ' '))
     expect(windows).toContain(

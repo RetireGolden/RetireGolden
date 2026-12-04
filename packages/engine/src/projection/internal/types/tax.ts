@@ -353,6 +353,8 @@ export interface StateHsaAccountYearFactsInput {
   accountId: string
   ownerPersonId: string
   federalHsaDeduction: KnownMoneyInput
+  /** Evidence differing from the runtime deduction by more than half a cent; diagnostic only, runtime prices income. */
+  assertedFederalHsaDeduction?: number
   employerContributionExcludedFederally: KnownMoneyInput
   employerContributionAlreadyInStateWages: KnownMoneyInput
   interest: KnownMoneyInput

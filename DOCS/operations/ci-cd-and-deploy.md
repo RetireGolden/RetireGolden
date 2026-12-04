@@ -397,8 +397,9 @@ and has a ten-minute job limit so a stuck sweep releases the queue.
 #### Temporary size-only partial exception
 
 `SIZE_PARTIAL_CI_EXCEPTIONS` in the helper lists PRs whose maintainer accepted a
-`partial` review caused only by the diff embed budget (`max_diff_kb`). It currently holds
-only #880; remove each entry after its PR merges.
+`partial` review caused only by the diff embed budget (`max_diff_kb`). It is empty now
+that #880 has merged; the mechanism stays available for a future maintainer-approved
+entry, which is removed in turn after its PR merges.
 
 For a listed PR, `authorize` selects the newest trusted bot review whose body starts with
 the OpenRouter review heading. It accepts that review only when all of these hold:

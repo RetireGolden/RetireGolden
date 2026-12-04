@@ -53,7 +53,7 @@ describeCalculation(
         caseA: { dob: '1960-05-01', earnings: '50,000 each year 1982 through 2021', claimAge: '67y0m', eligibilityPia: 2_846.4, eligibilityYear: 2022, startYear: 2026 },
         caseB: { eligibilityPia: 2_551.9, eligibilityYear: 2018, startYear: 2026 },
         caseC: { startYear: 2028, fixedColaPct: 2 },
-        publishedColaPct: { 2018: 2.8, 2019: 1.6, 2020: 1.3, 2021: 5.9, 2022: 8.7, 2023: 3.2, 2024: 2.5, 2025: 2.8 },
+        publishedColaPct: { 2018: 2.8, 2019: 1.6, 2020: 1.3, 2021: 5.9, 2022: 8.7, 2023: 3.2, 2024: 2.5, 2025: 2.8, 2026: 3.6 },
       },
       expected: {
         caseAPia: after('A, start-year PIA'),
@@ -72,10 +72,10 @@ describeCalculation(
     const expected = example.expected as Record<string, number>
     const inputs = example.inputs as Record<string, Record<string, number>>
 
-    it('carries SSA\'s published increases through 2025', () => {
+    it('carries SSA\'s published increases through 2026', () => {
       for (const [year, pct] of Object.entries(inputs.publishedColaPct!)) expect(COLA_PCT_BY_YEAR[Number(year)], year).toBe(pct)
       expect(COLA_PCT_BY_YEAR[1999]).toBe(2.5)
-      expect(LATEST_PUBLISHED_COLA_YEAR).toBe(2025)
+      expect(LATEST_PUBLISHED_COLA_YEAR).toBe(2026)
     })
 
     it('cases A and B: the published chain, floored to the dime each year (3,364.40 and 3,379.20)', () => {
@@ -97,10 +97,10 @@ describeCalculation(
       expect(result.warnings.join(' ')).not.toContain('COLA assumption')
     })
 
-    it('case C: unannounced years use the plan\'s COLA assumption, with a warning (42,002.40 in 2028)', () => {
+    it('case C: unannounced years use the plan\'s COLA assumption, with a warning (42,662.40 in 2028)', () => {
       const c = inputs.caseC!
       expectWithin(piaWithCostOfLivingIncreases(2_846.4, 2022, c.startYear! - 1, c.fixedColaPct!).piaMonthly, expected.caseCPia!, 'caseC PIA')
-      expect(piaWithCostOfLivingIncreases(2_846.4, 2022, c.startYear! - 1, c.fixedColaPct!).standInYears).toEqual([2026, 2027])
+      expect(piaWithCostOfLivingIncreases(2_846.4, 2022, c.startYear! - 1, c.fixedColaPct!).standInYears).toEqual([2027])
       const result = projection(c.startYear!, c.fixedColaPct!)
       expectWithin(result.years.find((row) => row.year === 2028)!.incomes.socialSecurity, expected.caseC2028!, 'caseC 2028')
       expect(result.warnings.join(' ')).toContain('COLA assumption')

@@ -208,9 +208,8 @@ describe('family maximum eligibility year after a disability', () => {
   //   1.50 x 1,567 = 2,350.50; 2.72 x (2,000 - 1,567) = 1,177.76;
   //   3,528.26, decreased to the next lower dime, 3,528.20.
   // The contrary reading takes the year he attains 62, 2032, which falls back
-  // to the latest table on file (2026: 1,643 / 2,371 / 3,093):
-  //   1.50 x 1,643 = 2,464.50; 2.72 x (2,000 - 1,643) = 971.04;
-  //   3,435.54, decreased to 3,435.50.
+  // to the latest table on file (2027, SSA 91 FR 67380: 1,712/2,471/3,223):
+  //   1.50×1,712 + 2.72×(2,000-1,712) =3,351.36, floored 3,351.30.
   // 20 CFR 404.403(g)(3) computes the maximum after the conversion without
   // regard to the disability maximum, so in his FRA month (June 2037) the
   // retirement and survivor maximum on the 2025 bend points governs.
@@ -219,7 +218,7 @@ describe('family maximum eligibility year after a disability', () => {
   const disability = { onsetYear: 2025, firstPayableMonthIndex: 2025 * 12 + 5, fraMonthIndex, disabilityMaximumMonthly: 2_400 }
 
   describeRule('usc-42-403-a-2-D-family-maximum-eligibility-after-disability', {
-    readings: { statute: 3_528.2, yearOfAttainingSixtyTwo: 3_435.5 },
+    readings: { statute: 3_528.2, yearOfAttainingSixtyTwo: 3_351.3 },
     accepted: 'statute',
     note: 'a worker disabled in 2025, after his disability benefit converts',
   }, ({ accepted, readings }) => {
@@ -310,16 +309,16 @@ describe('disability family maximum (42 U.S.C. 403(a)(6); 20 CFR 404.403(d-1))',
 
   it('leaves the maximum unrounded through a year with no increase', () => {
     // The rounding of 415(i)(2)(A)(ii) applies to "any amount so increased";
-    // a year with no increase raises nothing. Eligibility 2026, first projected
-    // year 2027: the December 2026 increase is unannounced, so the plan's
+    // a year with no increase raises nothing. Eligibility 2027, first projected
+    // year 2028: the December 2027 increase is unannounced, so the plan's
     // assumption stands in for it.
     //   AIME 2,161, PIA 1,437.40: 85% = 1,836.85 (below 150%, 2,156.10).
     //   A 0 percent assumption: 1,836.85 stays 1,836.85, not 1,836.80.
     //   A 2 percent assumption: 1,836.85 x 1.02 = 1,873.587, to the dime 1,873.50.
-    const detail = { aime: 2_161, piaMonthly: 1_437.4, eligibilityYear: 2026 } as PiaFromEarningsResult
-    const resolved = { status: 'fromEarnings' as const, piaMonthly: 1_437.4, detail, standInColaYears: [2026] }
-    expect(disabilityFamilyMaximumAtStart(resolved, { startYear: 2027, colaAssumptionPct: 0 })).toBeCloseTo(1_836.85, 9)
-    expect(disabilityFamilyMaximumAtStart(resolved, { startYear: 2027, colaAssumptionPct: 0 })).not.toBeCloseTo(1_836.8, 9)
-    expect(disabilityFamilyMaximumAtStart(resolved, { startYear: 2027, colaAssumptionPct: 2 })).toBeCloseTo(1_873.5, 9)
+    const detail = { aime: 2_161, piaMonthly: 1_437.4, eligibilityYear: 2027 } as PiaFromEarningsResult
+    const resolved = { status: 'fromEarnings' as const, piaMonthly: 1_437.4, detail, standInColaYears: [2027] }
+    expect(disabilityFamilyMaximumAtStart(resolved, { startYear: 2028, colaAssumptionPct: 0 })).toBeCloseTo(1_836.85, 9)
+    expect(disabilityFamilyMaximumAtStart(resolved, { startYear: 2028, colaAssumptionPct: 0 })).not.toBeCloseTo(1_836.8, 9)
+    expect(disabilityFamilyMaximumAtStart(resolved, { startYear: 2028, colaAssumptionPct: 2 })).toBeCloseTo(1_873.5, 9)
   })
 })

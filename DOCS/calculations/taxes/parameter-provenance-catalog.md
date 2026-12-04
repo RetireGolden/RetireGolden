@@ -64,3 +64,8 @@ Revision, 2026-10-08: the `state-enacted-dc` row and the District of Columbia se
 Reviewed by: Codex (GPT-6-Sol), 2026-10-08, the District of Columbia revision above, `DOCS/calculations/reviews/REVIEW-2026-10-08-dc-standard-deduction-codex.md` and the re-check `DOCS/calculations/reviews/REVIEW-2026-10-08-dc-standard-deduction-recheck-codex.md`.
 
 Revision, 2026-11-30: `retirement-plan-limits-2027` (after `contribution-limits`) names the 2027 retirement-plan limits that Notice 2026-66 publishes and the engine now loads, $25,500 with $8,500 at 50 and $11,750 at 60 to 63, the $155,000 Roth catch-up wage threshold on 2026 wages, the unchanged $7,500 and $1,100 IRA amounts, $75,000 of annual additions and the $375,000 compensation limit, and links the notice (https://www.irs.gov/pub/irs-drop/n-26-66.pdf). The same row carries the 2027 QCD limit ($114,000) and QLAC premium cap ($220,000) and is the source a 2027 QCD's evidence cites (`qcdLimitParameterSource`); the `rmd-qcd` and `annuity-purchase` summaries name their 2026 figures as 2026's (Notice 2025-67). The catalog has 41 IDs; the digest is the SHA-256 of the new ordered 41-ID array (`a4697350...`). Revised by claude (opus 5.5); unreviewed.
+
+Revision, 2026-12-01: the existing federal-brackets, capital-gains-niit,
+social-security and medicare-irmaa entries now summarize published 2027
+figures and link their primary publications. The ordered 41 IDs and their
+ID-only digest do not change. The data vintage is December 2026.

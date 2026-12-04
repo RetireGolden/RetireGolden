@@ -115,9 +115,10 @@ describe('the spending solver page reads the engine on every example', () => {
       })
       if (example.id === 'under-saved-single') {
         const smile = rows.find((row) => row.shape === 'smile')!
-        // R5: the table printed "+$5,063/yr" beside a $5,100 gap; it now prints the gap.
-        expect(smile.deltaVsFlatDollars).toBe(5_100)
-        expect(solves[1]!.result.feasibleBaseAnnual! - solves[0]!.result.feasibleBaseAnnual!).toBe(5_063)
+        // Characterization after published 2027 parameters: printed amounts
+        // differ by $4,800; exact feasible probes retain their own delta.
+        expect(smile.deltaVsFlatDollars).toBe(4_800)
+        expect(solves[1]!.result.feasibleBaseAnnual! - solves[0]!.result.feasibleBaseAnnual!).toBe(4_781)
       }
     }
     expect(answered).toBeGreaterThan(0)

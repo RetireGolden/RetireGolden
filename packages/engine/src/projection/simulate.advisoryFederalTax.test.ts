@@ -1,3 +1,4 @@
+import { componentPackView } from '../params/index.js'
 import { describe, expect, it } from 'vitest'
 
 import { createEmptyPlan, parsePlan, type Plan } from '../model/plan.js'
@@ -90,7 +91,8 @@ describe('simulatePlan advisoryFederalTax publication', () => {
       expect(year.irmaaLookbackMagiSource).toBeDefined()
       expect(year.irmaaLookbackMagiYear).toBeTypeOf('number')
       expect(year.irmaaNextTierThreshold).toBeDefined()
-      const { pack } = packForYear(year.year)
+      const lookup = packForYear(year.year)
+      const pack = componentPackView(lookup, 'cmsMedicare')
       const filingStatus =
         year.filingStatus === 'qualifyingSurvivingSpouse'
           ? 'single'
@@ -99,6 +101,7 @@ describe('simulatePlan advisoryFederalTax publication', () => {
       const at = {
         premiumYear: year.year,
         inflationFactorToYear: () => 1,
+        inflationFactorBetween: () => 1,
       }
       expect(irmaaTierForMagi(pack, year.irmaaLookbackMagi!, filingStatus, at)).toBe(
         year.irmaaTier,
@@ -197,7 +200,8 @@ describe('simulatePlan advisoryFederalTax publication', () => {
       if (year.irmaaNextTierThreshold === undefined) continue
       if (year.irmaaNextTierThreshold === null) continue
 
-      const { pack } = packForYear(year.year)
+      const lookup = packForYear(year.year)
+      const pack = componentPackView(lookup, 'cmsMedicare')
       const filingStatus =
         year.filingStatus === 'qualifyingSurvivingSpouse'
           ? 'single'
@@ -301,6 +305,7 @@ describe('simulatePlan advisoryFederalTax publication', () => {
       const at = {
         premiumYear: year.year,
         inflationFactorToYear: () => 1,
+        inflationFactorBetween: () => 1,
       }
       // POMS HI 01101.020: QSS prices on the single IRMAA table, not joint.
       expect(year.irmaaNextTierThreshold).toBe(

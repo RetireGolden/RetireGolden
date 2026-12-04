@@ -455,7 +455,7 @@ describe('charitable and section 68 rules', () => {
       }, 'single', nextYear))
 
       expect(engineNextYear.itemized).toBe(false)
-      expect(engineNextYear.deduction).toBe(16_100)
+      expect(engineNextYear.deduction).toBe(16_600) // Rev. Proc. 2026-35 §3.15
       // The carryforward is synthesised by routing it through the charitable
       // input, so the floor bites it here as well. Whether 170(d)(1)(C)(i)
       // would floor a carryover a second time in its own right is a separate

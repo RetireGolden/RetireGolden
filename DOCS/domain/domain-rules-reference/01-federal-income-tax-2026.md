@@ -90,3 +90,17 @@ Seven rates: 10/12/22/24/32/35/37%. 2026 thresholds (taxable income):
   reverting to $10,000 from 2030. The high-MAGI SALT phasedown is not modeled
   (`irc-164-b-7-B-magi-phasedown`).
 - Sources: [Tax Foundation 2026 brackets](https://taxfoundation.org/data/all/federal/2026-tax-brackets/), [IRS 2026 inflation adjustments](https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill), [IRS Rev. Proc. 2025-32](https://www.irs.gov/pub/irs-drop/rp-25-32.pdf), [IRS final return / qualifying surviving spouse](https://www.irs.gov/newsroom/filing-a-final-federal-tax-return-for-someone-who-has-died), [Bipartisan Policy Center 2026 explainer](https://bipartisanpolicy.org/explainer/2026-federal-income-tax-brackets-and-interactive-calculator/).
+
+### Published 2027 component
+
+Rev. Proc. 2026-35 §§3.01, 3.03, 3.11, 3.15, 3.44 and 3.46
+(https://www.irs.gov/pub/irs-drop/rp-26-35.pdf) supplies the 2027 income-tax
+component. Single/joint ordinary bracket starts are 0, 12,800/25,600,
+52,025/104,050, 109,125/218,250, 208,325/416,650, 264,550/529,100,
+and 661,375/793,650. Standard deductions are $16,600/$33,200; aged/blind
+additions $2,100/$1,700 per person. LTCG maximum 0% amounts are
+$51,050/$102,100 and maximum 15% amounts $563,200/$633,600. AMT exemptions
+are $93,000/$144,700, phaseouts start at $515,950/$1,031,900, and the 28%
+rate starts above $252,500. Gift exclusion $20,000; basic exclusion $15,480,000.
+These are published, unscaled amounts; 2028 projects from 2027. Statute
+component amounts, including SALT and the $6,000 senior deduction, are unchanged.

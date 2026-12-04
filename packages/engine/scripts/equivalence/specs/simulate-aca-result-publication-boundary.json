@@ -171,17 +171,37 @@
       ]
     },
     {
-      "id": "AN.helper.result",
-      "label": "complete ACA result, convergence diagnostics, fallback warning, and fresh return",
+      "id": "AN.helper.result.supportCodes",
+      "label": "ACA result header and support-code condition",
       "file": "projection/internal/annualAcaResultPublication.ts",
       "lines": [
         211,
-        278
+        220
       ],
       "anchors": [
         {
           "line": 211,
           "text": "const yearAcaResult: YearAcaResult = {"
+        },
+        {
+          "line": 220,
+          "text": "...(input.incomeTaxParametersProjected"
+        }
+      ],
+      "note": "2026-12-01 publication horizon: line 221 (the projected-income informational code) cannot be reached by any parsed plan while all published ACA coverage years (2026/2027) also have published IRS income-tax records, and later ACA years fail closed before pricing. Only that cold line is excluded per DOCS/testing.md. The direct unit annualAcaResultPublication.test.ts, \"appends income-tax-parameters-projected to a priced year only, after the other informational codes\", still asserts the true arm and the false/unpriced arms. Restore line 221 and move blocks:an1 to the next ACA-published/IRS-unpublished year when such a coverage block lands."
+    },
+    {
+      "id": "AN.helper.result.fields",
+      "label": "complete ACA result, convergence diagnostics, fallback warning, and fresh return",
+      "file": "projection/internal/annualAcaResultPublication.ts",
+      "lines": [
+        222,
+        278
+      ],
+      "anchors": [
+        {
+          "line": 222,
+          "text": ": []),"
         },
         {
           "line": 246,
@@ -199,7 +219,8 @@
           "line": 278,
           "text": "return { yearAcaResult, warnings }"
         }
-      ]
+      ],
+      "note": "2026-12-01 publication horizon: line 221 (the projected-income informational code) cannot be reached by any parsed plan while all published ACA coverage years (2026/2027) also have published IRS income-tax records, and later ACA years fail closed before pricing. Only that cold line is excluded per DOCS/testing.md. The direct unit annualAcaResultPublication.test.ts, \"appends income-tax-parameters-projected to a priced year only, after the other informational codes\", still asserts the true arm and the false/unpriced arms. Restore line 221 and move blocks:an1 to the next ACA-published/IRS-unpublished year when such a coverage block lands."
     },
     {
       "id": "AN.callsite.snapshots",

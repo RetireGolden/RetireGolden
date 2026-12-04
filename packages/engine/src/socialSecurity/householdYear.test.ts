@@ -107,15 +107,15 @@ describeRule('usc-42-403-b-1-worker-excess-charged-to-family', {
 
 // Worksheet E2: born 1960-07-15 (full retirement age 67 in July 2027), claimed at
 // 62 in 2022 (1,400 a month), $100,000 of wages in 2026 and 2027. 2026 is withheld
-// in full, 12 crediting months. In 2027 January-June earn 50,000, under 65,160:
+// in full, 12 crediting months. In 2027 January-June earn 50,000, under 67,920 (SSA 91 FR 67380):
 // nothing is withheld; from July she is paid 48 months early, 1,500: 2027 pays
-// 8,400 + 9,000 = 17,400. E2b, $150,000: floor((75,000 - 65,160)/3) = 3,280, charged
-// January-March, 3 more months: 5,120 + 6 x 1,525 = 14,270. E2c, born 1960-01-15
+// 8,400 + 9,000 = 17,400. E2b, $150,000: floor((75,000 - 67,920)/3) = 2,360, charged
+// January-February, 2 more months: 6,040 + 6 x 1,516 2/3 = 15,140. E2c, born 1960-01-15
 // (FRA month January 2027): no month before it, no FRA-year test, 18,000. Testing
 // the whole year's wages (the engine to 2026-09-29): 6,386.67, 0 and 6,386.67.
 describeRule('usc-42-403-f-3-fra-year-months-before-fra', {
   readings: {
-    monthsBeforeTheFraMonth: { e2: 17_400, e2b: 14_270, e2c: 18_000 },
+    monthsBeforeTheFraMonth: { e2: 17_400, e2b: 15_140, e2c: 18_000 },
     wholeYearsWagesInTheFraYear: { e2: 6_386.67, e2b: 0, e2c: 6_386.67 },
   },
   accepted: 'monthsBeforeTheFraMonth',
@@ -445,6 +445,10 @@ describeRule('poms-rs-00615-482-arf-crediting-months', {
   })
 })
 
+// SSA 91 FR 67380: 2027 exemptions are 25,560 and 67,920.
+// At 2.5% plan inflation, lower: 12×1,435 - floor((41,000-25,560)/2)=9,500.
+// Higher: floor((76,875-67,920)/3)=2,985, charged in three months;
+// 6×1,435 -2,985 +6×1,563.125 =15,003.75. The former proxy below differs.
 // The implementation review's gaps HY12 and HY26: after the latest published
 // year the exempt amounts grow at the plan's inflation (the recorded stand-in).
 // At 2.5% inflation with the COLA matching it: born 1964-01-15, PIA 2,000,
@@ -457,14 +461,15 @@ describeRule('poms-rs-00615-482-arf-crediting-months', {
 // = 1,563.13: 2027 pays 6 x 1,435 - 3,362 + 6 x 1,563.13 = 14,626.75 (at 65,160:
 // 14,083.75).
 describeRule('usc-42-403-f-8-earnings-test-exempt-amounts', {
-  note: 'carried past the latest published year at the plan\'s inflation, in the ledger',
+  note: 'published 2027 exemptions override the plan inflation proxy, in the ledger',
   readings: {
+    published2027: { lower2027: 9_500, higher2027: 15_003.75 },
     carriedAtThePlansInflation: { lower2027: 9_266, higher2027: 14_626.75 },
     heldAtThe2026Amounts: { lower2027: 8_960, higher2027: 14_083.75 },
   },
-  accepted: 'carriedAtThePlansInflation',
+  accepted: 'published2027',
 }, ({ accepted, readings }) => {
-  it('tests 2027 against the 2026 amounts grown at the plan\'s inflation', () => {
+  it('tests 2027 against the published 2027 amounts', () => {
     const lower = paidBy([person('P', '1964-01-15')], [ss('P', 2_000, 62), wages('P', 40_000, 64)], 2.5)
     const higher = paidBy([person('P', '1960-07-15')], [ss('P', 2_000, 62), wages('P', 150_000, 68)], 2.5)
     const observed = { lower2027: lower('P', 2027), higher2027: higher('P', 2027) }

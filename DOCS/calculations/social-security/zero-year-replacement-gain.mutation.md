@@ -30,23 +30,28 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/socialSecur
 
 ## Captured failing output
 
-Re-executed 2026-11-23 because the disability computation added lines above or beside its hunk in `packages/engine/src/socialSecurity/piaFromEarnings.ts`; the mutation is unchanged, and the hunk, capture, blob hashes and revert note are refreshed against this head. The baseline is green (piaFromEarnings.zeroYear.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0` under Node 24; stdout precedes stderr. Start time, duration, module-transform timing and worker-isolation lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
+Re-executed 2026-12-01 against the 2027 parameter landing in progress, based
+on `de3363dd`, because the published 2027 records changed the fixture's title
+and inputs. The documented production mutation is unchanged. The mutant failed with exit code 1 and the failed tests captured below.
+After the original production bytes were restored and compared, the named
+suite passed with exit code 0.
+The failing output below was captured with NO_COLOR=1 and FORCE_COLOR=0;
+only volatile timing summary lines and the local checkout path were removed.
+Exit code: 1.
 
 ```
-RUN  v5.1.0 packages/engine
+RUN  v5.1.1 packages/engine
 
- ❯ src/socialSecurity/piaFromEarnings.zeroYear.evidence.test.ts (5 tests | 4 failed) 13ms
+ ❯ src/socialSecurity/piaFromEarnings.zeroYear.evidence.test.ts (5 tests | 4 failed) 6ms
    ❯ zero-year-replacement-gain — PIA gain from replacing a year with no earnings (5)
-     × case A: 2027 at $60,000, unindexed, adds $45.70 (3,141.70 to 3,187.40) 8ms
-     × case B: $300,000 is capped at the base and crosses the second bend point: $110.40, not $228.57 1ms
-     × case C: above the second bend point the capped year adds $66.00 1ms
-     × case O: past 61 the latest $0 year, 2019, has passed; its 17.90 for 2020 is 22.50 in 2026 dollars 1ms
+     × case A: 2027 at $60,000, unindexed, adds $45.80 (3,274.10 to 3,319.90) 4ms
+     × case B: $300,000 is capped at the base and crosses the second bend point: $115.30, not $228.57 0ms
+     × case C: above the second bend point the capped year adds $68.50 0ms
+     × case O: past 61 the latest $0 year, 2019, has passed; its 17.90 for 2020 is 22.50 in 2026 dollars 0ms
 
- Test Files  1 failed (1)
-      Tests  4 failed | 1 passed (5)
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  src/socialSecurity/piaFromEarnings.zeroYear.evidence.test.ts > zero-year-replacement-gain — PIA gain from replacing a year with no earnings > case A: 2027 at $60,000, unindexed, adds $45.70 (3,141.70 to 3,187.40)
+ FAIL  src/socialSecurity/piaFromEarnings.zeroYear.evidence.test.ts > zero-year-replacement-gain — PIA gain from replacing a year with no earnings > case A: 2027 at $60,000, unindexed, adds $45.80 (3,274.10 to 3,319.90)
 AssertionError: expected 1988 to be 2027 // Object.is equality
 
 - Expected
@@ -66,7 +71,7 @@ AssertionError: expected 1988 to be 2027 // Object.is equality
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
 
- FAIL  src/socialSecurity/piaFromEarnings.zeroYear.evidence.test.ts > zero-year-replacement-gain — PIA gain from replacing a year with no earnings > case B: $300,000 is capped at the base and crosses the second bend point: $110.40, not $228.57
+ FAIL  src/socialSecurity/piaFromEarnings.zeroYear.evidence.test.ts > zero-year-replacement-gain — PIA gain from replacing a year with no earnings > case B: $300,000 is capped at the base and crosses the second bend point: $115.30, not $228.57
 AssertionError: expected 1988 to be 2027 // Object.is equality
 
 - Expected
@@ -86,7 +91,7 @@ AssertionError: expected 1988 to be 2027 // Object.is equality
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
 
- FAIL  src/socialSecurity/piaFromEarnings.zeroYear.evidence.test.ts > zero-year-replacement-gain — PIA gain from replacing a year with no earnings > case C: above the second bend point the capped year adds $66.00
+ FAIL  src/socialSecurity/piaFromEarnings.zeroYear.evidence.test.ts > zero-year-replacement-gain — PIA gain from replacing a year with no earnings > case C: above the second bend point the capped year adds $68.50
 AssertionError: expected 1988 to be 2027 // Object.is equality
 
 - Expected
@@ -125,8 +130,14 @@ AssertionError: expected 1980 to be 2019 // Object.is equality
  ❯ src/socialSecurity/piaFromEarnings.zeroYear.evidence.test.ts:57:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
 ```
 
 ## Revert
 
-The original bytes of `packages/engine/src/socialSecurity/piaFromEarnings.ts` were written back and compared byte for byte in the harness, and `git diff --quiet -- packages/engine/src/socialSecurity/piaFromEarnings.ts` then exited 0, confirming no production change remained. Re-ran the named command after restoration: the suite returned to its baseline state, green (exit 0).
+The original production bytes were restored in a `finally` block and compared
+byte for byte. The named command was rerun after restoration and passed
+(exit 0). No mutation remains in the production file.

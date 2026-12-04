@@ -93,8 +93,9 @@ $250,000–$260,000 (joint).
 - **PLESA facts are not inputs.** SECURE 2.0 section 127, not section 115, enacted the optional
   pension-linked emergency savings account (PLESA) feature. A PLESA is generally a designated-Roth subaccount,
   but the Plan has no separate PLESA account, participant-contribution balance, sponsor cap, earnings allocation,
-  or withdrawal/action vocabulary. It therefore neither applies the lesser-of-indexed-$2,500-or-sponsor-cap
-  contribution ceiling, prices the section 72(t) withdrawal exception, nor gives a PLESA distribution its
+  or withdrawal/action vocabulary. The published clause-(i) amount is $2,600 for 2026 ([Notice 2025-67](https://www.irs.gov/pub/irs-drop/n-25-67.pdf))
+  and $2,700 for 2027 ([Notice 2026-66](https://www.irs.gov/pub/irs-drop/n-26-66.pdf)). The Plan produces
+  no result for the lesser-of-indexed-amount-or-sponsor-cap contribution ceiling, nor does it price the section 72(t) withdrawal exception or give a PLESA distribution its
   qualified designated-Roth treatment (`irc-402A-e-1-A-plesa-optional-designated-roth-subaccount`,
   `irc-402A-e-3-A-plesa-participant-contribution-cap`,
   `irc-72-t-2-J-plesa-withdrawal-early-distribution-exception`, and

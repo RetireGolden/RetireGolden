@@ -1,5 +1,11 @@
 # Walkthrough reference: "Bracket-fill Roth conversions", year 2026 by hand
 
+The current 2027-and-later worksheet is part V, added on 2026-12-01 for
+the published 2027 parameter landing. Earlier 2027-and-later calculations below
+are retained as historical derivations and are superseded by that part; the
+2026 calculations remain current.
+
+
 **Read this first (2026-09-28, decision D-PEOPLE-ORDER, plan schema v7).** The spending phases now name the person
 whose age they follow: the example writes `expenses.phasesAgeOf: Morgan` (`buildBracketFillRoth.ts` line 60), and the
 engine reads that field, not `people[0]`. Wherever a row below says the age-80 phase keys on "the primary (first)
@@ -1868,3 +1874,81 @@ handle.
 - **Page copy points:** the per-owner split and both shares landing; the cent the landing leaves open; the IRMAA
   consequence two years later (tier 1 in 2028, tier 2 in 2029), which is the cost side of filling the bracket; the need
   taxed at 24%; the traditional money nearly gone by the end of 2029.
+
+## Part V — Published 2027 parameters and independent bridge (2026-12-01)
+
+Source basis: [Rev. Proc. 2026-35 §§3.01, 3.03, 3.11, 3.15](https://www.irs.gov/pub/irs-drop/rp-26-35.pdf)
+for tax parameters; [CMS 91 FR 74570](https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23601.pdf)
+and [the official 2027 fact sheet](https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles)
+for premiums and IRMAA. These amounts apply unscaled in 2027; subsequent
+parameter years project from 2027. Plan spending, QCD, COLA assumptions and
+user-entered Medicare extras still grow from the 2026 plan start. The retained
+matchInflation COLA mode does not substitute SSA's announced 3.6% for plan inflation.
+
+The 2026 closes and cents remain unchanged. Define, for year y >= 2027:
+k=1.025^(y−2027), i=1.025^(y−2026), h=1.055^(y−2026). Joint deduction,
+including two aged additions, is D=36,600k; the 22% ceiling is C=218,250k;
+10%/12% upper bounds are 25,600k and 104,050k. RMDs use each prior close
+and that owner's Uniform Lifetime divisor. QCD is 10,000i; net RMD is RMD−QCD;
+SS=55,728i. At the conversion root, taxable SS is .85SS and the senior
+deduction has fully phased out (AGI>250,000). Thus conversion root = C+D−.85SS−netRMD.
+
+For the independent cent trace, evaluate the full section 86 joint taxable-SS
+formula even below the root: zero through provisional income 32,000;
+50% of the excess through 44,000; then 85% of the excess above 44,000 plus
+min(6,000, .5SS), capped at .85SS. Apply two senior deductions of
+max(0,6,000−.06max(0,AGI−150,000)) through 2028. Bracket-fill taxable income
+is AGI−D−senior. Starting [0,max(C−metric(0),1000)], double the upper
+endpoint until it exceeds C; bisect until width <= .01, taking the lower
+endpoint, then round half up to cents. The two-owner largest-remainder
+weights are post-RMD IRA balances rounded to cents. This trace is a separate
+worksheet over the statutory formulas; it does not call the engine.
+
+| Year | Closed conversion root | Traced lower endpoint | Executed total | Morgan slice | Riley slice |
+|---|---:|---:|---:|---:|---:|
+|2027|193,550.4792963374|193,550.47883838415|193,550.48|119,617.68|73,932.80|
+|2028|195,249.0598415855|195,249.0532569587|195,249.05|112,132.40|83,116.65|
+|2029|212,138.68050909232|212,138.6796831898|212,138.68|97,841.62|114,297.06|
+
+The funding trace is independently evaluated from the marginal tax worksheet.
+Let n be need after SS and net RMD cash; extra IRA draw=max(0,n−openingCash),
+AGI=netRMD+conversion+.85SS+extraDraw, and requirement(n)=spending+tax(AGI)−SS−netRMD.
+Start n=spending−SS−netRMD; evaluate up to eight direct iterations, then bracket
+from zero to max(1,last n,last requirement), doubling the upper bound if
+necessary, and bisect until abs(requirement(n)−n)<=.005. This is the existing
+explicit half-cent acceptance convention, not a new law or a relaxed assertion.
+Tax uses the seven published 2027 brackets multiplied by k.
+
+Medicare: 2027 standard premiums 2×209.4×12=5,025.6. In 2028, 2026 MAGI
+puts both people in tier 1: 2×(293.1+15.4)×12×1.055=7,811.22. In 2029,
+2027 MAGI puts them in tier 2: 2×(418.8+39.7)×12×1.055²=12,247.7271.
+Extras remain 6,000h. Spending is 90,000i plus premiums plus extras.
+
+|Year|Spending|Accepted need n|Morgan IRA close|Riley IRA close|Morgan Roth close|Riley Roth close|
+|---|---:|---:|---:|---:|---:|---:|
+|2027|103,605.6|88,263.55367546869|389,740.4279279399|288,014.92755|307,619.61615|152,985.07245|
+|2028|109,045.62|95,153.27953478883|174,942.22364515267|203,731.27920382083|440,739.6169575|247,906.8085725|
+
+These traces pin the same numerical-convention inputs that the earlier worksheet
+pinned; the asserted 2029 MAGI and draw remain closed-form answers with the
+original .005/.76 tolerance. In 2029, RMD is 15,370.990353407706; net RMD
+4,602.084103407709; SS 60,012.96075; deduction 38,452.875; ceiling 229,298.90625;
+tax at the ceiling 38,976.08625. Healthcare is 19,293.17535 and spending 116,213.3316.
+
+Let X be executed conversion. Exact fixed-point MAGI is
+(X+spending−SS+.85SS+taxAtCeiling−.24(D+C))/.76 = 386,928.5871546052.
+Tax=taxAtCeiling+.24(MAGI−D−C)=67,578.51966710525. Total traditional withdrawals
+are MAGI−X−.85SS+QCD=134,547.7967671052. Morgan's IRA empties; Riley's close
+is (both opening IRAs−X−withdrawals)×1.05=33,586.37738596172. The two Roth closes
+are 565,510.298805375 and 380,314.062001125; investable 979,410.7381924618.
+The existing closed-root and fixed-point tolerances remain unchanged. Tax/SS/CMS
+parameter source changes, rather than a characterization regeneration, explain
+all later-year differences.
+
+Copy check (2026-12-01 correction): the taxable-income excess over the
+22% ceiling is the accepted extra draw, with the conversion cent residual.
+In 2027, 88,263.55367546869 need less 15,648.3263671064 opening cash
+is about 72,615.23; in 2028 it is about 95,153.27. In 2029,
+386,928.5871546052 − 38,452.875 − 229,298.90625 = 119,176.8059046052.
+The whole-dollar copy therefore reads $72,615, $95,153 and $119,177.
+The income-tax scale is k above, not cumulative inflation i from 2026.

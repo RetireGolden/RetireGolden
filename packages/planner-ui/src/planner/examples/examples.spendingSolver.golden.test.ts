@@ -81,37 +81,42 @@ function span(first: number, last: number): number[] {
   return Array.from({ length: last - first + 1 }, (_, i) => first + i)
 }
 
+  // Re-pinned 2026-12-01 for the official 2027 income-tax, SSA and CMS
+  // components (Rev. Proc. 2026-35, SSA 91 FR 67380, CMS 91 FR 74570 and
+  // CMS CY 2027 Rate Announcement). Later years now project from 2027.
+  // These library outputs are observed characterization, not legal oracles;
+  // the source-derived atomic worksheets live in the engine tests.
 const EXPECTED: Record<string, SolverGolden> = {
-  'example-couple': { maxBaseAnnual: 117_000, displayed: 117_000, probes: 10, acaYears: span(2028, 2029), reasons: [PARAMS] },
-  'under-saved-single': { maxBaseAnnual: 65_250, displayed: 65_200, probes: 10, acaYears: null, reasons: [] },
-  'bracket-fill-roth': { maxBaseAnnual: 100_899, displayed: 100_800, probes: 10, acaYears: null, reasons: [] },
-  'early-retiree-aca': { maxBaseAnnual: 45_625, displayed: 45_600, probes: 9, acaYears: [2028], reasons: [PARAMS] },
+  'example-couple': { maxBaseAnnual: 117375, displayed: 117300, probes: 10, acaYears: [2028, 2029], reasons: [PARAMS] },
+  'under-saved-single': { maxBaseAnnual: 65532, displayed: 65500, probes: 10, acaYears: null, reasons: [] },
+  'bracket-fill-roth': { maxBaseAnnual: 101250, displayed: 101200, probes: 10, acaYears: null, reasons: [] },
+  'early-retiree-aca': { maxBaseAnnual: 45938, displayed: 45900, probes: 9, acaYears: [2028], reasons: [PARAMS] },
   'rmd-irmaa': { maxBaseAnnual: 131_485, displayed: 131_400, probes: 10, acaYears: null, reasons: [] },
-  'inherited-ira-beneficiary': { maxBaseAnnual: 26_438, displayed: 26_400, probes: 10, acaYears: null, reasons: [] },
+  'inherited-ira-beneficiary': { maxBaseAnnual: 26719, displayed: 26700, probes: 10, acaYears: null, reasons: [] },
   'survivor-years': { maxBaseAnnual: 59_063, displayed: 59_000, probes: 10, acaYears: null, reasons: [] },
-  'moving-state-tax': { maxBaseAnnual: 107_657, displayed: 107_600, probes: 10, acaYears: span(2028, 2030), reasons: [PARAMS] },
+  'moving-state-tax': { maxBaseAnnual: 107911, displayed: 107900, probes: 10, acaYears: span(2028, 2030), reasons: [PARAMS] },
   'ltc-shock': { maxBaseAnnual: null, displayed: null, probes: 2, acaYears: span(2026, 2028), reasons: [BELOW_FPL, PARAMS] },
   'early-career-match': { maxBaseAnnual: 59_766, displayed: 59_700, probes: 9, acaYears: span(2028, 2065), reasons: [PARAMS] },
   'aggressive-saver': { maxBaseAnnual: 90_352, displayed: 90_300, probes: 11, acaYears: span(2028, 2060), reasons: [PARAMS] },
   'coast-fire': { maxBaseAnnual: 66_407, displayed: 66_400, probes: 9, acaYears: span(2028, 2060), reasons: [PARAMS] },
   'barista-fire': { maxBaseAnnual: 52_032, displayed: 52_000, probes: 9, acaYears: span(2028, 2060), reasons: [PARAMS] },
-  'bridge-early-retirement': { maxBaseAnnual: 70_704, displayed: 70_700, probes: 9, acaYears: span(2028, 2045), reasons: [PARAMS] },
+  'bridge-early-retirement': { maxBaseAnnual: 71094, displayed: 71000, probes: 9, acaYears: span(2028, 2045), reasons: [PARAMS] },
   'lean-fat-fire': { maxBaseAnnual: 74_532, displayed: 74_500, probes: 9, acaYears: span(2028, 2055), reasons: [PARAMS] },
   'hsa-stealth-retirement': { maxBaseAnnual: 54_688, displayed: 54_600, probes: 9, acaYears: span(2028, 2050), reasons: [PARAMS] },
   'salary-growth-escalation': { maxBaseAnnual: 68_204, displayed: 68_200, probes: 9, acaYears: span(2028, 2060), reasons: [PARAMS] },
   'guardrails-flex-goals': { maxBaseAnnual: null, displayed: null, probes: 2, acaYears: span(2026, 2028), reasons: [GUARDRAIL, PARAMS] },
-  'annuity-purchases-estate': { maxBaseAnnual: 114_259, displayed: 114_200, probes: 10, acaYears: null, reasons: [] },
-  'glidepath-allocation': { maxBaseAnnual: 75_563, displayed: 75_500, probes: 9, acaYears: null, reasons: [] },
+  'annuity-purchases-estate': { maxBaseAnnual: 114563, displayed: 114500, probes: 10, acaYears: null, reasons: [] },
+  'glidepath-allocation': { maxBaseAnnual: 76048, displayed: 76000, probes: 9, acaYears: null, reasons: [] },
   'hsa-property-depth': { maxBaseAnnual: 29_087, displayed: 29_000, probes: 9, acaYears: [2026, 2028, 2029], reasons: [BELOW_FPL, PARAMS] },
   'fixed-target-spending': { maxBaseAnnual: 30_813, displayed: 30_800, probes: 9, acaYears: span(2026, 2028), reasons: [BELOW_FPL, PARAMS] },
-  'no-annuity-brokerage': { maxBaseAnnual: 116_391, displayed: 116_300, probes: 10, acaYears: null, reasons: [] },
+  'no-annuity-brokerage': { maxBaseAnnual: 116696, displayed: 116600, probes: 10, acaYears: null, reasons: [] },
   'static-allocation-control': { maxBaseAnnual: 71_688, displayed: 71_600, probes: 9, acaYears: null, reasons: [] },
   'brokerage-no-hsa': { maxBaseAnnual: 28_290, displayed: 28_200, probes: 9, acaYears: span(2026, 2029), reasons: [BELOW_FPL, PARAMS] },
   // Restated 2026-09-28 (D-2027-PUBLISHED-FIGURES): North Carolina's enacted
   // rates (S.L. 2026-41: 3.49% from 2027, 3.24% from 2030, 2.99% after 2032)
   // raise both answers from 71,250 (71,200 shown) to 71,844 (71,800 shown).
-  'all-401k-no-bridge': { maxBaseAnnual: 71_844, displayed: 71_800, probes: 10, acaYears: span(2028, 2051), reasons: [PARAMS] },
-  'brokerage-bridge-401k': { maxBaseAnnual: 71_844, displayed: 71_800, probes: 10, acaYears: span(2028, 2051), reasons: [PARAMS] },
+  'all-401k-no-bridge': { maxBaseAnnual: 72141, displayed: 72100, probes: 10, acaYears: span(2028, 2051), reasons: [PARAMS] },
+  'brokerage-bridge-401k': { maxBaseAnnual: 72141, displayed: 72100, probes: 10, acaYears: span(2028, 2051), reasons: [PARAMS] },
   'no-head-start-grad': { maxBaseAnnual: 55_000, displayed: 55_000, probes: 9, acaYears: span(2028, 2069), reasons: [PARAMS] },
   'trump-account-head-start': { maxBaseAnnual: 64_282, displayed: 64_200, probes: 9, acaYears: span(2028, 2069), reasons: [PARAMS] },
 }
@@ -197,8 +202,8 @@ describe('the unpriced years come from the run the answer rests on', () => {
     expect(seedRun.years.find((year) => year.year === 2026)?.aca?.readiness).toBe('actionable')
 
     const solved = runSpendingSolveRequest({ plan, startYear: EXAMPLE_FIXED_YEAR })
-    expect(solved.feasibleBaseAnnual).toBe(29_063)
-    expect(solved.maxBaseAnnual).toBe(29_000)
+    expect(solved.feasibleBaseAnnual).toBe(29_375)
+    expect(solved.maxBaseAnnual).toBe(29_300)
     expect(solved.acaGrossPremiumYears).toEqual([2026, 2028, 2029])
     expect(solved.acaGrossPremiumReasons).toContain(BELOW_FPL)
   }, 120_000)
@@ -206,7 +211,8 @@ describe('the unpriced years come from the run the answer rests on', () => {
 
 describe('guardrail feasibility is not monotone in the base amount', () => {
   it('depletes at a lower base and not at a higher one, with no Marketplace year', () => {
-    // The counterexample the sustainable-spending-bisection record cites.
+    // Characterization counterexample refreshed for published 2027 inputs:
+    // the lower amount still depletes while the higher amount survives.
     const example = EXAMPLE_PLANS.find((candidate) => candidate.id === 'example-couple')!
     const plan = example.build()
     plan.expenses.healthcare = { ...plan.expenses.healthcare, pre65MonthlyPremiumPerPerson: 0, applyAcaCredit: false }
@@ -218,8 +224,8 @@ describe('guardrail feasibility is not monotone in the base amount', () => {
       return simulatePlan(variant, { startYear: EXAMPLE_FIXED_YEAR, taxCalculator: taxCalculatorFor(variant) })
     }
 
-    const lower = run(164_391)
-    const higher = run(166_971)
+    const lower = run(165_000)
+    const higher = run(167_300)
     expect(lower.years.some((year) => year.aca !== undefined)).toBe(false)
     expect(lower.depletionYear).toBe(2059)
     expect(higher.depletionYear).toBeNull()
@@ -227,27 +233,27 @@ describe('guardrail feasibility is not monotone in the base amount', () => {
 })
 
 describe('under guardrails a rounded amount that fails is not published', () => {
-  it('publishes the exact $76,641 for lean-fat-fire under withdrawal-rate guardrails, because $76,600 runs out', () => {
-    // Found by the independent review of B2-P1 slice 2 (2026-09-27): the
-    // example under withdrawal-rate guardrails (upper 150) with a $40,500
-    // required floor passes at $76,641 and depletes at $76,600, the amount
+  it('publishes the exact $80,860 for lean-fat-fire under withdrawal-rate guardrails, because $80,800 runs out', () => {
+    // Characterization refreshed 2026-12-01 after the published parameters:
+    // the example under withdrawal-rate guardrails (upper 150) with a $31,500
+    // required floor passes at $80,860 and depletes at $80,800, the amount
     // rounded down to the hundred, so the solver publishes the exact amount.
     const example = EXAMPLE_PLANS.find((candidate) => candidate.id === 'lean-fat-fire')!
     const plan = stampDemo(example)
     plan.expenses.spendingPolicy = { mode: 'withdrawalRateGuardrails', upperGuardrailPct: 150 }
-    plan.expenses.requiredAnnual = 40_500
+    plan.expenses.requiredAnnual = 31_500
     const solved = runSpendingSolveRequest({ plan, startYear: EXAMPLE_FIXED_YEAR })
-    expect(solved.feasibleBaseAnnual).toBe(76_641)
-    expect(solved.maxBaseAnnual).toBe(76_641)
+    expect(solved.feasibleBaseAnnual).toBe(80_860)
+    expect(solved.maxBaseAnnual).toBe(80_860)
     expect(solved.maxBaseAnnualRounding).toBe('none')
-    expect(solved.spendingSlackDollars).toBe(76_641 - plan.expenses.baseAnnual)
-    expect(solved.diagnostics.some((message) => message.includes('not rounded down to $76,600/yr'))).toBe(true)
+    expect(solved.spendingSlackDollars).toBe(80_860 - plan.expenses.baseAnnual)
+    expect(solved.diagnostics.some((message) => message.includes('not rounded down to $80,800/yr'))).toBe(true)
 
     const run = (baseAnnual: number) => {
       const variant = { ...plan, expenses: { ...plan.expenses, baseAnnual } }
       return simulatePlan(variant, { startYear: EXAMPLE_FIXED_YEAR, taxCalculator: taxCalculatorFor(variant) })
     }
-    expect(run(76_641).depletionYear).toBeNull()
-    expect(run(76_600).depletionYear).toBe(2085)
+    expect(run(80_860).depletionYear).toBeNull()
+    expect(run(80_800).depletionYear).toBe(2083)
   }, 120_000)
 })

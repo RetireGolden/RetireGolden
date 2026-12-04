@@ -1,3 +1,5 @@
+// 2026-12-01: long-horizon surface characterization values refreshed for the
+// published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /**
  * One rule for the household's later retirement on every surface (the
  * independent review's M4 and N3), on the reviewer's cases.
@@ -99,7 +101,7 @@ describe('one household retirement rule on every surface (review M4, N3)', () =>
     const [a, b] = [figures(noAge), figures(age)]
     expect(a.ledger).toBe(b.ledger)
     expect(a.fi).toEqual(b.fi)
-    expect(Math.round(b.fi[0]!)).toBe(3_377_120)
+    expect(Math.round(b.fi[0]!)).toBe(3_374_007)
   })
 
   it('starts every surface in the first year without wages paid past a retirement age (review of #765, issues 1 and 3)', () => {

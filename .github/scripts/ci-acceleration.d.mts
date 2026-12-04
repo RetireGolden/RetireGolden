@@ -381,7 +381,11 @@ export function sizeOnlyPartialReview(
 ): { readonly commitId: string; readonly workflowRunUrl: string } | undefined
 export function isAllowlistedSizePartialReview(
   review: PullRequestReview,
-  context: { readonly repository: RepositoryRef; readonly pullNumber: number },
+  context: {
+    readonly repository: RepositoryRef
+    readonly pullNumber: number
+    readonly exceptions?: readonly SizePartialCiException[]
+  },
 ): boolean
 export function authorizeExactHeadPullRequest(
   github: GitHubLike,
@@ -393,6 +397,7 @@ export function authorizeExactHeadPullRequest(
     readonly defaultBranch: string
     readonly eventPr: PullRequest
     readonly runAttempt: number
+    readonly sizePartialCiExceptions?: readonly SizePartialCiException[]
   },
 ): Promise<AuthorizationResult>
 export function authorizeReviewProfile(

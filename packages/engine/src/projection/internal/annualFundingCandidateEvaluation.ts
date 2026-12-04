@@ -117,7 +117,7 @@ export interface AnnualFundingCandidateHsaInput {
 }
 
 export interface AnnualFundingCandidateEvaluationContext {
-  readonly characterizeStateHsaWithdrawals?: (rows: AnnualFundingWithdrawalEffectsResult['hsa']['rows']) => TaxYearInput['stateHsaAccountYearFacts']
+  readonly characterizeStateHsaWithdrawals?: (rows: AnnualFundingWithdrawalEffectsResult['hsa']['rows'], discardedOrdinary: number) => TaxYearInput['stateHsaAccountYearFacts']
   readonly characterizeStateWithdrawals?: (amounts: ReadonlyMap<string, number>, grossAmounts: ReadonlyMap<string, number>) => NonNullable<TaxYearInput['stateRetirementDistributions']>
   readonly withdrawalEffectAccounts:
     readonly AnnualFundingWithdrawalEffectAccount[]
@@ -268,15 +268,15 @@ export function annualFundingCandidateEvaluation<
   // excluded from the qualified-expense cap, so this is normally stable after
   // one refresh; the bounded loop retains the prior defensive behavior.
   for (let hsaPass = 0; hsaPass < 16; hsaPass++) {
-    const realizedCapitalResult =
-      input.preWithdrawalCapitalResult + withdrawalPlan.realizedGains
+    const realizedCapitalResult = input.preWithdrawalCapitalResult + withdrawalPlan.realizedGains
+    const signedOrdinaryProbe = input.ordinaryIncomeBase + withdrawalPlan.byCategory.traditional - iraCharacter.nontaxable + withdrawalEffectsProbe.roth.taxableOrdinary + withdrawalEffectsProbe.hsa.taxableOrdinary
     const nettedProbe = applyCapitalLossCarryforward(
       input.capitalLossCarryforward,
-      input.ordinaryIncomeBase +
-        withdrawalPlan.byCategory.traditional -
-        iraCharacter.nontaxable +
-        withdrawalEffectsProbe.roth.taxableOrdinary +
-        withdrawalEffectsProbe.hsa.taxableOrdinary,
+      // Signed ordinary income. The zero floor's discard is the part of the
+      // year's HSA deductions that never netted from the starting point, so
+      // their state addback excludes it (#882, projectedHsaDeductionRows in
+      // the HSA characterization below).
+      signedOrdinaryProbe,
       realizedCapitalResult,
       input.capitalLossOrdinaryOffsetLimit,
     )
@@ -332,7 +332,7 @@ export function annualFundingCandidateEvaluation<
         : { stateNjIraOwnerPools: taxInputBase.stateNjIraOwnerPools }),
     }
     if (input.characterizeStateHsaWithdrawals !== undefined) {
-      taxInput.stateHsaAccountYearFacts = input.characterizeStateHsaWithdrawals(withdrawalEffectsProbe.hsa.rows)
+      taxInput.stateHsaAccountYearFacts = input.characterizeStateHsaWithdrawals(withdrawalEffectsProbe.hsa.rows, nettedProbe.ordinaryAfter - signedOrdinaryProbe)
     }
     if (input.characterizeStateWithdrawals !== undefined) {
       const taxableByAccount = new Map<string, number>()

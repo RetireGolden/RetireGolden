@@ -1,4 +1,8 @@
 /**
+ * 2026-12-01: report characterization snapshots refreshed for published 2027
+ * income-tax, SSA and Medicare components, December data vintage, provenance
+ * and projection disclosures. Legal correctness is held by engine worksheets.
+ *
  * Golden fixtures for the report pipeline over the reference cases from the
  * advisor-branding plan: single/couple, accumulation/retirement, survivor,
  * failure path, and incomplete data.

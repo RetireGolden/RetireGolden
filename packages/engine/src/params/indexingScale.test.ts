@@ -74,7 +74,7 @@ describe('statutory indexing scale', () => {
     // `packForYear(year).pack.year` and the detector LATEST_PACK_YEAR; every
     // reader now passes its publisher's own year (`componentScale`). The base
     // pack still resolves every stand-in year to the latest pack.
-    for (const year of [LATEST_PACK_YEAR + 1, LATEST_PACK_YEAR + 5, LATEST_PACK_YEAR + 60]) {
+    for (const year of [LATEST_PACK_YEAR + 2, LATEST_PACK_YEAR + 5, LATEST_PACK_YEAR + 60]) {
       const lookup = packForYear(year)
       expect(lookup.isStandIn).toBe(true)
       expect(lookup.pack.year).toBe(LATEST_PACK_YEAR)

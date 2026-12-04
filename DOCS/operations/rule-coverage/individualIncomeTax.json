@@ -15,8 +15,8 @@
       "volatility": "annuallyIndexed",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-03",
-      "dueOn": "2026-12-01",
+      "verifiedOn": "2026-12-01",
+      "dueOn": "2027-03-31",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
         "packages/engine/src/strategies/optimizer.ts",
@@ -154,20 +154,20 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2460,
+          "line": 2443,
           "note": null,
           "tests": [
             {
               "title": "prices nominal wages on the rate tables prescribed for that year",
-              "line": 2469
+              "line": 2452
             },
             {
               "title": "leaves a published year exactly as published",
-              "line": 2484
+              "line": 2467
             },
             {
               "title": "starts the 15% layer at the breakpoint prescribed for that year",
-              "line": 2493
+              "line": 2475
             }
           ]
         }
@@ -369,12 +369,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2533,
+          "line": 2515,
           "note": null,
           "tests": [
             {
               "title": "holds the amount and the phase-out threshold flat in a projected year",
-              "line": 2537
+              "line": 2519
             }
           ]
         }
@@ -1653,6 +1653,84 @@
           "kind": "statute",
           "citation": "IRC 86(c)",
           "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section86&num=0&edition=prelim"
+        }
+      ]
+    },
+    {
+      "id": "irs-rev-proc-2026-35-income-tax-parameters-2027",
+      "title": "Published 2027 income-tax parameters",
+      "classification": "settled",
+      "errorDirection": null,
+      "approximation": null,
+      "conventionRationale": "Published amounts apply at scale one in 2027; unannounced indexed years project from 2027 under D-2027-ROLLOVER. The supported filing statuses are single and joint.",
+      "contraryReading": null,
+      "jurisdiction": "federal",
+      "volatility": "annuallyIndexed",
+      "effectiveFrom": 2027,
+      "effectiveThrough": 2027,
+      "verifiedOn": "2026-12-01",
+      "dueOn": "2027-03-31",
+      "implementedBy": [
+        "packages/engine/src/params/data/year2027.ts"
+      ],
+      "implementations": [
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "irsIncomeTax2027",
+              "line": 65
+            }
+          ]
+        }
+      ],
+      "fixtureFiles": [
+        "packages/engine/src/params/data/year2027.federal.test.ts"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/engine/src/params/data/year2027.federal.test.ts",
+          "line": 18,
+          "note": null,
+          "tests": [
+            {
+              "title": "reads all modeled income-tax dollars from the revenue procedure",
+              "line": 21
+            },
+            {
+              "title": "taxes the dollar above the first bracket start at 12%, for single and joint",
+              "line": 31
+            }
+          ]
+        }
+      ],
+      "refusalFixtureFiles": [],
+      "refusalFixtures": [],
+      "authorities": [
+        {
+          "kind": "irsNotice",
+          "citation": "Rev. Proc. 2026-35 §3.01, Tables 1 and 3",
+          "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Rev. Proc. 2026-35 §3.03",
+          "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Rev. Proc. 2026-35 §3.11",
+          "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Rev. Proc. 2026-35 §3.15(1), (3)",
+          "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Rev. Proc. 2026-35 §§3.44, 3.46(1)",
+          "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf"
         }
       ]
     }

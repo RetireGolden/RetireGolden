@@ -102,7 +102,7 @@
           "functions": [
             {
               "name": "irsRetirementPlanLimits2027",
-              "line": 34
+              "line": 31
             }
           ]
         },
@@ -201,7 +201,7 @@
           "functions": [
             {
               "name": "irsRetirementPlanLimits2027",
-              "line": 34
+              "line": 31
             }
           ]
         },
@@ -596,7 +596,7 @@
           "functions": [
             {
               "name": "irsRetirementPlanLimits2027",
-              "line": 34
+              "line": 31
             }
           ]
         },
@@ -1162,7 +1162,7 @@
           "functions": [
             {
               "name": "irsRetirementPlanLimits2027",
-              "line": 34
+              "line": 31
             }
           ]
         },
@@ -1776,7 +1776,7 @@
           "functions": [
             {
               "name": "irsRetirementPlanLimits2027",
-              "line": 34
+              "line": 31
             }
           ]
         },
@@ -2162,7 +2162,7 @@
           "functions": [
             {
               "name": "irsRetirementPlanLimits2027",
-              "line": 34
+              "line": 31
             }
           ]
         },
@@ -2477,7 +2477,7 @@
           "functions": [
             {
               "name": "irsRetirementPlanLimits2027",
-              "line": 34
+              "line": 31
             }
           ]
         },
@@ -2594,7 +2594,7 @@
           "functions": [
             {
               "name": "irsRetirementPlanLimits2027",
-              "line": 34
+              "line": 31
             }
           ]
         },
@@ -2660,8 +2660,8 @@
       "volatility": "annuallyIndexed",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-03",
-      "dueOn": "2026-12-01",
+      "verifiedOn": "2026-12-01",
+      "dueOn": "2027-03-31",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
         "packages/engine/src/params/data/year2027.ts",
@@ -2683,7 +2683,7 @@
           "functions": [
             {
               "name": "irsRetirementPlanLimits2027",
-              "line": 34
+              "line": 31
             }
           ]
         },
@@ -3268,7 +3268,7 @@
           "functions": [
             {
               "name": "irsRetirementPlanLimits2027",
-              "line": 34
+              "line": 31
             }
           ]
         },

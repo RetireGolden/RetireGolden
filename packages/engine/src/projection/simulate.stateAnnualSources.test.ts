@@ -240,11 +240,8 @@ it('keeps a withheld QCD year incomplete in a state pack without a QCD policy', 
   expect(codes).toContain('state-qcd-annual-activity-unavailable')
 })
 
-it('keeps an asserted CA HSA deduction when candidate scoring supplies only zero defaults', () => {
-  // Same Schedule CA worksheet as the adapter fixture: asserted federal HSA
-  // deduction $4,300, every other category an explicit known zero, addition
-  // $4,300. annualContribution is 0, so the candidate row's federal deduction
-  // is the `?? 0` default (issue #803), not a modeled contribution.
+it('uses the netted zero HSA deduction when evidence asserts an unmodeled contribution', () => {
+  // #882: asserted $4,300 was never deducted; the runtime zero must win.
   const plan = singlePersonPlan({ dob: '1966-01-01', planningAge: 80, state: 'CA' })
   plan.accounts = [{
     type: 'hsa',
@@ -283,11 +280,11 @@ it('keeps an asserted CA HSA deduction when candidate scoring supplies only zero
   expect(scored.length).toBeGreaterThan(0)
   for (const input of scored) {
     const fact = input.stateHsaAccountYearFacts?.[0]
-    expect(fact?.federalHsaDeduction).toEqual({ known: true, amount: 4_300 })
+    expect(fact?.federalHsaDeduction).toEqual({ known: true, amount: 0 })
     expect(fact?.annualActivityComplete).toBe(true)
     const addition = californiaHsaAccountAdjustment(fact!)
     expect(addition.warnings).toEqual([])
-    expect(addition.taxableIncomeDelta).toBe(4_300)
+    expect(addition.taxableIncomeDelta).toBe(0)
   }
 })
 

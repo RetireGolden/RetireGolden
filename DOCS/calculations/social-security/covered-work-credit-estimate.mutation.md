@@ -30,23 +30,24 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/socialSecur
 
 ## Captured failing output
 
-PR #757 review 4 moved the evidence tests off the worksheets onto the committed BLS and SSA source files, so the tests' titles, counts and lines changed; the mutations are unchanged. The baseline is green (credits.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
+Re-executed 2026-12-01 against PR #880 follow-up 3, based on `b8715bea`,
+after separating the historical SSA table from the registered 2027
+determination. The documented production mutation is unchanged. The mutant
+failed with exit code 1 and the failed tests captured below. After the
+original production bytes were restored and compared, the named suite
+passed with exit code 0.
+The failing output below was captured with NO_COLOR=1 and FORCE_COLOR=0;
+only volatile timing summary lines and the local checkout path were removed.
+Exit code: 1.
 
 ```
-RUN  v5.0.0 packages/engine
+RUN  v5.1.1 packages/engine
 
- ❯ src/socialSecurity/analysis/credits.evidence.test.ts (6 tests | 3 failed) 18ms
+ ❯ src/socialSecurity/analysis/credits.evidence.test.ts (6 tests | 3 failed) 7ms
    ❯ covered-work-credit-estimate — Covered-work credit estimate (6)
-     × case A: each year at its own quarter-of-coverage amount (11, where one 2025 amount gave 5) 12ms
+     × case A: each year at its own quarter-of-coverage amount (11, where one 2025 amount gave 5) 4ms
      × case B: a year before 1978 counts at most one credit per $50, up to four (15) 1ms
-     × carries SSA's quarter-of-coverage amount for every year 1978 to 2026, 2026's $1,890 included 2ms
-
- Test Files  1 failed (1)
-      Tests  3 failed | 3 passed (6)
-
-             persist transforms across runs with fsModuleCache: true
-             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
-
+     × carries SSA's quarter-of-coverage amount for every year 1978 to 2027, 2027's $1,970 included 1ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -63,13 +64,13 @@ AssertionError: expected { credits: 5, eligible: false, …(1) } to deeply equal
     "estimated": true,
   }
 
- ❯ src/socialSecurity/analysis/credits.evidence.test.ts:35:24
-     33|     it('case A: each year at its own quarter-of-coverage amount (11, w…
-     34|       const estimate = estimateCredits(caseA, null)
-     35|       expect(estimate).toEqual({ credits: credits('A'), eligible: elig…
+ ❯ src/socialSecurity/analysis/credits.evidence.test.ts:36:24
+     34|     it('case A: each year at its own quarter-of-coverage amount (11, w…
+     35|       const estimate = estimateCredits(caseA, null)
+     36|       expect(estimate).toEqual({ credits: credits('A'), eligible: elig…
        |                        ^
-     36|       expect(estimate.credits).not.toBe(worksheetNumber(rows.get('A')!…
-     37|     })
+     37|       expect(estimate.credits).not.toBe(worksheetNumber(rows.get('A')!…
+     38|     })
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
 
@@ -86,17 +87,17 @@ AssertionError: expected { credits: 5, eligible: false, …(1) } to deeply equal
     "estimated": true,
   }
 
- ❯ src/socialSecurity/analysis/credits.evidence.test.ts:40:44
-     38|
-     39|     it('case B: a year before 1978 counts at most one credit per $50, …
-     40|       expect(estimateCredits(caseB, null)).toEqual({ credits: credits(…
+ ❯ src/socialSecurity/analysis/credits.evidence.test.ts:41:44
+     39|
+     40|     it('case B: a year before 1978 counts at most one credit per $50, …
+     41|       expect(estimateCredits(caseB, null)).toEqual({ credits: credits(…
        |                                            ^
-     41|       expect(creditsForYear(1975, 900)).toBe(4)
-     42|       expect(creditsForYear(1975, 120)).toBe(2)
+     42|       expect(creditsForYear(1975, 900)).toBe(4)
+     43|       expect(creditsForYear(1975, 120)).toBe(2)
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
 
- FAIL  src/socialSecurity/analysis/credits.evidence.test.ts > covered-work-credit-estimate — Covered-work credit estimate > carries SSA's quarter-of-coverage amount for every year 1978 to 2026, 2026's $1,890 included
+ FAIL  src/socialSecurity/analysis/credits.evidence.test.ts > covered-work-credit-estimate — Covered-work credit estimate > carries SSA's quarter-of-coverage amount for every year 1978 to 2027, 2027's $1,970 included
 AssertionError: expected 4 to be 3 // Object.is equality
 
 - Expected
@@ -105,17 +106,23 @@ AssertionError: expected 4 to be 3 // Object.is equality
 - 3
 + 4
 
- ❯ src/socialSecurity/analysis/credits.evidence.test.ts:73:43
-     71|       // A later year uses the latest published amount.
-     72|       expect(creditsForYear(2030, 7_560)).toBe(4)
-     73|       expect(creditsForYear(2030, 7_559)).toBe(3)
+ ❯ src/socialSecurity/analysis/credits.evidence.test.ts:82:43
+     80|       // A later year uses the latest published amount.
+     81|       expect(creditsForYear(2030, 7_880)).toBe(4)
+     82|       expect(creditsForYear(2030, 7_879)).toBe(3)
        |                                           ^
-     74|     })
-     75|   },
+     83|     })
+     84|   },
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)
 ```
 
 ## Revert
 
-The original bytes of `packages/engine/src/socialSecurity/analysis/credits.ts` were written back and compared byte for byte in the harness, and `git diff --quiet -- packages/engine/src/socialSecurity/analysis/credits.ts` then exited 0, confirming no production change remained. Re-ran the named command after restoration: the suite returned to its baseline state, green (exit 0).
+The original production bytes were restored in a `finally` block and compared
+byte for byte. The named command was rerun after restoration and passed
+(exit 0). No mutation remains in the production file.

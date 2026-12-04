@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, afterEach, describe, expect, it } from 'vitest'
+import { PARAMETER_COMPONENTS, withParameterComponents } from '../params/index.js'
+import { activeParameterComponents, swapActiveParameterComponents } from '../params/components.js'
 
 import { applyScenarioPatch } from '../scenarios/scenarios.js'
 import type { Account, Plan } from '../model/plan.js'
@@ -249,6 +251,25 @@ describe('equivalent: the promoted candidate is the recommendation', () => {
 })
 
 describe('repriced: published on its own pricing, the aggregate beside it', () => {
+  // These contract fixtures intentionally amplify the old bracket-fill schedule's
+  // fractional-cent allocation residue. Keep its historical IRS vintage so
+  // the repriced/withheld branches stay discriminated after annual landings.
+  // Hooks retain the seam across the solver's await, with cache reset at both
+  // boundaries; every source-data test elsewhere uses the production table.
+  let previous = activeParameterComponents()
+  beforeEach(() => {
+    previous = activeParameterComponents()
+    const historical = { ...PARAMETER_COMPONENTS, irsIncomeTax: {
+      ...PARAMETER_COMPONENTS.irsIncomeTax,
+      years: PARAMETER_COMPONENTS.irsIncomeTax.years.filter((record) => record.year <= 2026),
+    } }
+    swapActiveParameterComponents(historical)
+    withParameterComponents(historical, () => {})
+  })
+  afterEach(() => {
+    swapActiveParameterComponents(previous)
+    withParameterComponents(previous, () => {})
+  })
   it('publishes the promoted candidate and keeps the aggregate schedule as diagnostic', () => {
     // The same household over a longer horizon. The aggregate ledger drains in
     // Plan dollars while the promoted request moves exact cents, so a sub-cent

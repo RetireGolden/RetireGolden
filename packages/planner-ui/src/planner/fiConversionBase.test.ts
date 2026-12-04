@@ -35,7 +35,7 @@ describe('FI base after an earlier conversion (review M1)', () => {
     const more = fi([2026, 2028])
     expect(once.fiBasis).toMatchObject({ spendingYear: 2028, spendingSource: 'conversionFreeProjection' })
     expect(none.fiBasis).toMatchObject({ spendingYear: 2028, spendingSource: 'projection' })
-    expect(Math.round(once.fiNumber!)).toBe(2_792_288)
+    expect(Math.round(once.fiNumber!)).toBe(2_789_117)
     expect(once.fiNumber).toBe(none.fiNumber)
     expect(more.fiNumber).toBe(none.fiNumber)
     expect(more.fiNumber).toBeGreaterThanOrEqual(once.fiNumber!)

@@ -10,12 +10,13 @@ import {
 } from './ssaWageData.js'
 
 // Every row of the two SSA series the engine carries, transcribed from the
-// pages as read on 2026-09-27: the contribution and benefit base
-// (ssa.gov/oact/cola/cbb.html, 1937-2026) and the cost-of-living adjustments
-// (ssa.gov/oact/cola/colaseries.html, 1975-2025, by the year of the December
+// pages as read on 2026-09-27, extended by SSA 91 FR 67380
+// (https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf):
+// the contribution and benefit base
+// (ssa.gov/oact/cola/cbb.html, 1937-2027) and the cost-of-living adjustments
+// (ssa.gov/oact/cola/colaseries.html, 1975-2026, by the year of the December
 // increase; 1999 is the corrected 2.5 of P.L. 106-554). A changed, missing or
-// extra row fails here. Adding a year's row (the 2026 COLA, announced in
-// October 2026, or the 2027 base) means adding it here from the same page.
+// extra row fails here. Each new row must be transcribed from primary SSA authority.
 
 /** [first year, last year, base] for each run of years with one base. */
 const SSA_CONTRIBUTION_AND_BENEFIT_BASE: readonly (readonly [number, number, number])[] = [
@@ -77,6 +78,8 @@ const SSA_CONTRIBUTION_AND_BENEFIT_BASE: readonly (readonly [number, number, num
   [2024, 2024, 168_600],
   [2025, 2025, 176_100],
   [2026, 2026, 184_500],
+  // SSA 91 FR 67380, effective calendar year 2027.
+  [2027, 2027, 192_300],
 ]
 
 const SSA_COLA_PCT: Readonly<Record<number, number>> = {
@@ -89,6 +92,8 @@ const SSA_COLA_PCT: Readonly<Record<number, number>> = {
   2011: 3.6, 2012: 1.7, 2013: 1.5, 2014: 1.7, 2015: 0, 2016: 0.3,
   2017: 2, 2018: 2.8, 2019: 1.6, 2020: 1.3, 2021: 5.9, 2022: 8.7,
   2023: 3.2, 2024: 2.5, 2025: 2.8,
+  // SSA 91 FR 67380: December 2026 increase, January 2027 payment.
+  2026: 3.6,
 }
 
 function expandedBases(): Record<number, number> {
@@ -100,16 +105,16 @@ function expandedBases(): Record<number, number> {
 }
 
 describe('SSA data tables', () => {
-  it('carries every contribution and benefit base from 1937 through 2026, and no other year', () => {
+  it('carries every contribution and benefit base from 1937 through 2027, and no other year', () => {
     expect({ ...WAGE_BASE_BY_YEAR }).toEqual(expandedBases())
-    expect(Object.keys(WAGE_BASE_BY_YEAR)).toHaveLength(90)
-    expect(LATEST_PUBLISHED_WAGE_BASE_YEAR).toBe(2026)
+    expect(Object.keys(WAGE_BASE_BY_YEAR)).toHaveLength(91)
+    expect(LATEST_PUBLISHED_WAGE_BASE_YEAR).toBe(2027)
   })
 
-  it('carries every cost-of-living adjustment from 1975 through 2025, and no other year', () => {
+  it('carries every cost-of-living adjustment from 1975 through 2026, and no other year', () => {
     expect({ ...COLA_PCT_BY_YEAR }).toEqual(SSA_COLA_PCT)
-    expect(Object.keys(COLA_PCT_BY_YEAR)).toHaveLength(51)
-    expect(LATEST_PUBLISHED_COLA_YEAR).toBe(2025)
+    expect(Object.keys(COLA_PCT_BY_YEAR)).toHaveLength(52)
+    expect(LATEST_PUBLISHED_COLA_YEAR).toBe(2026)
   })
 
   it('reads the $3,000 base for 1937-1950 and no base before 1937', () => {
@@ -121,7 +126,7 @@ describe('SSA data tables', () => {
   })
 
   it('reads the latest base for a year SSA has not published', () => {
-    expect(wageBaseForYearOrLatest(2027)).toBe(WAGE_BASE_BY_YEAR[2026])
-    expect(wageBaseForYearOrLatest(2040)).toBe(WAGE_BASE_BY_YEAR[2026])
+    expect(wageBaseForYearOrLatest(2028)).toBe(WAGE_BASE_BY_YEAR[2027])
+    expect(wageBaseForYearOrLatest(2040)).toBe(WAGE_BASE_BY_YEAR[2027])
   })
 })

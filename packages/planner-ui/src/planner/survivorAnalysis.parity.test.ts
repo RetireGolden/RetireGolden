@@ -1,3 +1,5 @@
+// 2026-12-01: long-horizon surface characterization values refreshed for the
+// published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /**
  * B2-P1 slice 5 parity on the 29 example plans: the survivor-transition page
  * now reads the engine's analysis (@retiregolden/engine/projection/
@@ -71,8 +73,8 @@ const couples = examples.filter(({ plan }) => plan.household.filingStatus === 'm
 const LEVER = {
   'example-couple': { estate: ['$0'], tax: ['$0'] },
   'bracket-fill-roth': { estate: ['$0'], tax: ['$0'] },
-  'annuity-purchases-estate': { estate: ['+$135k', '+$105k'], tax: ['−$32k'] },
-  'no-annuity-brokerage': { estate: ['+$104k', '+$81k'], tax: ['−$20k'] },
+  'annuity-purchases-estate': { estate: ['+$147k', '+$114k'], tax: ['−$31k'] },
+  'no-annuity-brokerage': { estate: ['+$103k', '+$80k'], tax: ['−$20k'] },
 } as const
 
 /**

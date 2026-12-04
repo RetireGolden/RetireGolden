@@ -66,11 +66,11 @@ describe('bracket-fill-roth moved to Washington', () => {
 })
 
 describe('early-retiree-aca moved to Washington', () => {
-  it('keeps the solve’s 2026 and 2027 conversions near 10,500 and 10,763', async () => {
+  it('keeps the solve’s 2026 and 2027 conversions near 10,500 and 10,950', async () => {
     const plan = examplePlan('early-retiree-aca', 'WA')
     const result = await optimizePlan(plan, options(plan))
     const schedule = result.schedule.schedule
     expect(Math.abs(schedule[0]!.conversion - 10_500)).toBeLessThan(50)
-    expect(Math.abs(schedule[1]!.conversion - 10_763)).toBeLessThan(50)
+    expect(Math.abs(schedule[1]!.conversion - 10_950)).toBeLessThan(50)
   }, 300_000)
 })

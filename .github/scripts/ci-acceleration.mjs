@@ -26,16 +26,9 @@ export const TRUSTED_LEGACY_AZURE_SOURCE_WORKFLOW_BLOB_SHA =
 // A controller-staging PR may add the exact blob for one planned source-workflow
 // follow-up. Remove the entry after that source change reaches the default branch.
 export const TRUSTED_STAGED_AZURE_SOURCE_WORKFLOW_BLOB_SHAS = new Set()
-// Temporary, maintainer-accepted CI authorization for one PR whose only review
+// Temporary, maintainer-accepted CI authorization for a PR whose only review
 // gap is a size-truncated OpenRouter diff. Remove each entry after its PR merges.
-export const SIZE_PARTIAL_CI_EXCEPTIONS = Object.freeze([
-  Object.freeze({
-    pullNumber: 880,
-    reason:
-      'Nathan accepted the size-only partial OpenRouter review on #880 on 2026-12-01 so CI can run; ' +
-      'remove this entry after #880 merges.',
-  }),
-])
+export const SIZE_PARTIAL_CI_EXCEPTIONS = Object.freeze([])
 export const OPENROUTER_FIRST_PASS_STATUS_CONTEXT = 'openrouter-first-pass'
 // Written by the first-pass gate when it carries an ancestor review onto a new head.
 export const OPENROUTER_FIRST_PASS_CARRIED_FORWARD_DESCRIPTION = 'OpenRouter first-pass completed; carried forward'
@@ -811,8 +804,8 @@ export function sizeOnlyPartialReview(review, { repository, pullNumber }) {
 }
 
 /** True only for an allowlisted PR whose review is a size-only partial verdict. */
-export function isAllowlistedSizePartialReview(review, context) {
-  return Boolean(sizePartialCiException(context.pullNumber) && sizeOnlyPartialReview(review, context))
+export function isAllowlistedSizePartialReview(review, { exceptions = SIZE_PARTIAL_CI_EXCEPTIONS, ...context }) {
+  return Boolean(sizePartialCiException(context.pullNumber, exceptions) && sizeOnlyPartialReview(review, context))
 }
 
 function newestOpenRouterBotReview(reviews) {
@@ -950,9 +943,9 @@ async function sizePartialReviewRunFailure(
 
 async function authorizeSizePartialCiException(
   github,
-  { owner, repo, repository, defaultBranch, headSha, pullNumber, reviews },
+  { owner, repo, repository, defaultBranch, headSha, pullNumber, reviews, exceptions = SIZE_PARTIAL_CI_EXCEPTIONS },
 ) {
-  const exception = sizePartialCiException(pullNumber)
+  const exception = sizePartialCiException(pullNumber, exceptions)
   if (!exception) return undefined
   const deny = (reason) => ({
     authorized: false,
@@ -1014,6 +1007,7 @@ export async function authorizeExactHeadPullRequest(
   defaultBranch,
   eventPr,
   runAttempt,
+  sizePartialCiExceptions = SIZE_PARTIAL_CI_EXCEPTIONS,
 },
 ) {
   const eventHasRunCi = (eventPr.labels ?? []).some((entry) => entry.name === 'run-ci')
@@ -1059,6 +1053,7 @@ export async function authorizeExactHeadPullRequest(
     headSha: expectedHeadSha,
     pullNumber: pr.number,
     reviews,
+    exceptions: sizePartialCiExceptions,
   })
   if (sizePartial?.authorized) {
     const { data: finalPr } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number })

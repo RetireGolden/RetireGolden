@@ -340,8 +340,8 @@
       "volatility": "annuallyIndexed",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-03",
-      "dueOn": "2026-12-01",
+      "verifiedOn": "2026-12-01",
+      "dueOn": "2027-03-31",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
         "packages/engine/src/tax/federalTax.ts"
@@ -1906,12 +1906,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2649,
+          "line": 2629,
           "note": "2027 positive indexation is a phantom OID character",
           "tests": [
             {
               "title": "records positive inflation accretion as OID in the cash-flow ledger",
-              "line": 2657
+              "line": 2637
             }
           ]
         }
@@ -2007,12 +2007,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2717,
+          "line": 2697,
           "note": "paired positive-inflation then deflation path; 2027 non-maturity",
           "tests": [
             {
               "title": "pins the engine output while distinguishing the deflation reading",
-              "line": 2726
+              "line": 2706
             }
           ]
         }
@@ -2236,7 +2236,7 @@
           "functions": [
             {
               "name": "mapPensionSourceToStateKind",
-              "line": 56
+              "line": 57
             }
           ]
         },

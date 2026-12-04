@@ -67,15 +67,15 @@ describe('an example names its year where a user plan says today (A07)', () => {
 })
 
 describe('a year with one publisher still projected is marked (I01)', () => {
-  it('marks 2027 while CMS alone is projected, and not once CMS lands too', () => {
-    const allButMedicare = landedComponents(['irsIncomeTax', 'irsRetirementPlanLimits', 'irsHsaLimits', 'ssaProgram'], 2027)
+  it('marks 2028 while CMS alone is projected, and not once CMS lands too', () => {
+    const allButMedicare = landedComponents(['irsIncomeTax', 'irsRetirementPlanLimits', 'irsHsaLimits', 'ssaProgram'], 2028)
     withParameterComponents(allButMedicare, () => {
-      expect(projectedComponentsIn(2027).map((component) => component.key)).toEqual(['cmsMedicare'])
-      expect(isParameterYearProjected(2027)).toBe(true)
+      expect(projectedComponentsIn(2028).map((component) => component.key)).toEqual(['cmsMedicare'])
+      expect(isParameterYearProjected(2028)).toBe(true)
     })
-    const all = landedComponents(['irsIncomeTax', 'irsRetirementPlanLimits', 'irsHsaLimits', 'ssaProgram', 'cmsMedicare'], 2027)
+    const all = landedComponents(['irsIncomeTax', 'irsRetirementPlanLimits', 'irsHsaLimits', 'ssaProgram', 'cmsMedicare'], 2028)
     withParameterComponents(all, () => {
-      expect(isParameterYearProjected(2027)).toBe(false)
+      expect(isParameterYearProjected(2028)).toBe(false)
     })
   })
 })
@@ -105,7 +105,8 @@ describe('the surfaces print it', () => {
       const table = yearTable(page.container)
       const yearCell = (year: number) => table.cell(year, table.headers[0]!)
       expect(yearCell(2026).classList.contains('year-table-year--projected')).toBe(false)
-      expect(yearCell(2027).classList.contains('year-table-year--projected')).toBe(true)
+      expect(yearCell(2027).classList.contains('year-table-year--projected')).toBe(false)
+      expect(yearCell(2028).classList.contains('year-table-year--projected')).toBe(true)
     } finally {
       await page.unmount()
     }

@@ -13,21 +13,22 @@ import { stateEnactedYearFor, stateParamsFor } from './state/index.js'
 import type { StateTaxParams } from './state/types.js'
 
 const pack = packForYear(2026).pack
+const latest = packForYear(2027).pack
 const START_YEAR = 2026
 
-type SeniorDeductionParams = NonNullable<typeof pack.federalTax.seniorDeduction>
+type SeniorDeductionParams = NonNullable<typeof latest.federalTax.seniorDeduction>
 
 function requiredSeniorDeduction(): SeniorDeductionParams {
-  const value = pack.federalTax.seniorDeduction
+  const value = latest.federalTax.seniorDeduction
   if (value === null) {
-    throw new Error(`${START_YEAR} parameter pack must include federal senior deduction figures`)
+    throw new Error(`2027 parameter view must include federal senior deduction figures`)
   }
   return value
 }
 
 function requiredIrmaaTier(position: 'first' | 'last') {
   const tier =
-    position === 'first' ? pack.medicare.irmaaTiers[0] : pack.medicare.irmaaTiers.at(-1)
+    position === 'first' ? latest.medicare.irmaaTiers[0] : latest.medicare.irmaaTiers.at(-1)
   if (!tier) {
     throw new Error(`${START_YEAR} parameter pack must include IRMAA tiers`)
   }
@@ -192,7 +193,7 @@ function wvRateBreakpointClause(wv: StateTaxParams): string {
 }
 
 function federalBracketClauses(): FigureClause[] {
-  const brackets = pack.federalTax.brackets.single
+  const brackets = latest.federalTax.brackets.single
   const firstRate = brackets[0]!.ratePct
   const lastRate = brackets.at(-1)!.ratePct
   return [
@@ -206,11 +207,11 @@ function federalBracketClauses(): FigureClause[] {
     },
     {
       label: 'standard deduction single/joint',
-      clause: `Standard deduction ${usd(pack.federalTax.standardDeduction.single)} single / ${usd(pack.federalTax.standardDeduction.marriedFilingJointly)} joint`,
+      clause: `Standard deduction ${usd(latest.federalTax.standardDeduction.single)} single / ${usd(latest.federalTax.standardDeduction.marriedFilingJointly)} joint`,
     },
     {
       label: 'age-65 addition single/joint',
-      clause: `+${usd(pack.federalTax.age65Addition.single)} / ${usd(pack.federalTax.age65Addition.marriedFilingJointly)} each at 65+`,
+      clause: `+${usd(latest.federalTax.age65Addition.single)} / ${usd(latest.federalTax.age65Addition.marriedFilingJointly)} each at 65+`,
     },
   ]
 }
@@ -237,11 +238,11 @@ function capitalGainsNiitClauses(): FigureClause[] {
   return [
     {
       label: '15% LTCG threshold single/joint',
-      clause: `15% above ${usd(pack.capitalGains.rate15StartsAbove.single)} / ${usd(pack.capitalGains.rate15StartsAbove.marriedFilingJointly)}`,
+      clause: `15% above ${usd(latest.capitalGains.rate15StartsAbove.single)} / ${usd(latest.capitalGains.rate15StartsAbove.marriedFilingJointly)}`,
     },
     {
       label: '20% LTCG threshold single/joint',
-      clause: `20% above ${usd(pack.capitalGains.rate20StartsAbove.single)} / ${usd(pack.capitalGains.rate20StartsAbove.marriedFilingJointly)}`,
+      clause: `20% above ${usd(latest.capitalGains.rate20StartsAbove.single)} / ${usd(latest.capitalGains.rate20StartsAbove.marriedFilingJointly)}`,
     },
     {
       label: 'NIIT threshold single/joint',
@@ -254,7 +255,7 @@ function section121ExclusionClauses(): FigureClause[] {
   return [
     {
       label: 'exclusion cap single/joint',
-      clause: `${usd(pack.federalTax.section121Exclusion.single)} single / ${usd(pack.federalTax.section121Exclusion.marriedFilingJointly)} joint of primary-residence gain excluded`,
+      clause: `${usd(latest.federalTax.section121Exclusion.single)} single / ${usd(latest.federalTax.section121Exclusion.marriedFilingJointly)} joint of primary-residence gain excluded`,
     },
   ]
 }
@@ -600,11 +601,11 @@ function medicareIrmaaClauses(): FigureClause[] {
   return [
     {
       label: 'Part B standard premium',
-      clause: `Standard Part B $${pack.medicare.partBStandardMonthly.toFixed(2)}/mo`,
+      clause: `Standard Part B $${latest.medicare.partBStandardMonthly.toFixed(2)}/mo`,
     },
     {
       label: 'IRMAA tier count',
-      clause: `${countWordLower(pack.medicare.irmaaTiers.length)} IRMAA tiers`,
+      clause: `${countWordLower(latest.medicare.irmaaTiers.length)} IRMAA tiers`,
     },
     {
       label: 'first IRMAA MAGI threshold single/joint',
@@ -625,19 +626,19 @@ function socialSecurityClauses(): FigureClause[] {
   return [
     {
       label: 'COLA percentage',
-      clause: `${pack.socialSecurity.colaPct}% COLA`,
+      clause: `${latest.socialSecurity.colaPct}% COLA`,
     },
     {
       label: 'taxable wage base',
-      clause: `taxable wage base ${usd(pack.socialSecurity.taxableWageBase)}`,
+      clause: `taxable wage base ${usd(latest.socialSecurity.taxableWageBase)}`,
     },
     {
       label: 'earnings-test exempt amounts',
-      clause: `earnings-test exempt amounts ${usd(pack.socialSecurity.earningsTestBelowFraAnnual)} (pre-FRA) / ${usd(pack.socialSecurity.earningsTestFraYearAnnual)} (FRA year)`,
+      clause: `earnings-test exempt amounts ${usd(latest.socialSecurity.earningsTestBelowFraAnnual)} (pre-FRA) / ${usd(latest.socialSecurity.earningsTestFraYearAnnual)} (FRA year)`,
     },
     {
       label: 'SSDI SGA monthly amount',
-      clause: `SSDI SGA ${usd(pack.socialSecurity.sgaMonthlyNonBlind)}/mo (non-blind)`,
+      clause: `SSDI SGA ${usd(latest.socialSecurity.sgaMonthlyNonBlind)}/mo (non-blind)`,
     },
   ]
 }
@@ -655,7 +656,7 @@ function socialSecurityTaxRateClauses(): FigureClause[] {
 
 function socialSecurityCreditClauses(): FigureClause[] {
   return [
-    { label: 'quarter-of-coverage amount', clause: `One credit per ${usd(QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR[2026]!)} of covered earnings in 2026` },
+    { label: 'quarter-of-coverage amount', clause: `One credit per ${usd(QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR[2027]!)} of covered earnings in 2027` },
     { label: 'first year of the table', clause: `each year's amount from ${FIRST_QUARTER_OF_COVERAGE_AMOUNT_YEAR}` },
   ]
 }
@@ -1169,7 +1170,7 @@ describe('parameter provenance', () => {
     }
   })
 
-  it('figures strings track the current 2026 parameter pack via labelled clauses', () => {
+  it('figures strings track the published parameter years via labelled clauses', () => {
     for (const [id, clauseBuilder] of Object.entries(PACK_FIGURE_CLAUSES)) {
       const entry = byId(id)
       const clauses = clauseBuilder()
@@ -1184,22 +1185,22 @@ describe('parameter provenance', () => {
     assertFiguresClauses(federalFigures, federalClauses, 'federal-brackets')
 
     const staleFederal = federalFigures.replace(
-      usd(pack.federalTax.standardDeduction.single),
-      usd(pack.federalTax.standardDeduction.single + 1),
+      usd(latest.federalTax.standardDeduction.single),
+      usd(latest.federalTax.standardDeduction.single + 1),
     )
     expect(figuresMatchClauses(staleFederal, federalClauses)).toBe(false)
 
     const swappedFederal = federalFigures.replace(
-      `Standard deduction ${usd(pack.federalTax.standardDeduction.single)} single / ${usd(pack.federalTax.standardDeduction.marriedFilingJointly)} joint`,
-      `Standard deduction ${usd(pack.federalTax.standardDeduction.marriedFilingJointly)} single / ${usd(pack.federalTax.standardDeduction.single)} joint`,
+      `Standard deduction ${usd(latest.federalTax.standardDeduction.single)} single / ${usd(latest.federalTax.standardDeduction.marriedFilingJointly)} joint`,
+      `Standard deduction ${usd(latest.federalTax.standardDeduction.marriedFilingJointly)} single / ${usd(latest.federalTax.standardDeduction.single)} joint`,
     )
     expect(figuresMatchClauses(swappedFederal, federalClauses)).toBe(false)
 
     const capitalClauses = capitalGainsNiitClauses()
     const capitalFigures = byId('capital-gains-niit').figures
     const swappedCapital = capitalFigures.replace(
-      `15% above ${usd(pack.capitalGains.rate15StartsAbove.single)} / ${usd(pack.capitalGains.rate15StartsAbove.marriedFilingJointly)}`,
-      `15% above ${usd(pack.capitalGains.rate15StartsAbove.marriedFilingJointly)} / ${usd(pack.capitalGains.rate15StartsAbove.single)}`,
+      `15% above ${usd(latest.capitalGains.rate15StartsAbove.single)} / ${usd(latest.capitalGains.rate15StartsAbove.marriedFilingJointly)}`,
+      `15% above ${usd(latest.capitalGains.rate15StartsAbove.marriedFilingJointly)} / ${usd(latest.capitalGains.rate15StartsAbove.single)}`,
     )
     expect(figuresMatchClauses(swappedCapital, capitalClauses)).toBe(false)
 
@@ -1219,8 +1220,8 @@ describe('parameter provenance', () => {
     )
     expect(figuresMatchClauses(prefixDigitYield, yieldClauses)).toBe(false)
 
-    const firstRate = pack.federalTax.brackets.single[0]!.ratePct
-    const lastRate = pack.federalTax.brackets.single.at(-1)!.ratePct
+    const firstRate = latest.federalTax.brackets.single[0]!.ratePct
+    const lastRate = latest.federalTax.brackets.single.at(-1)!.ratePct
     const prefixDigitFederalRate = federalFigures.replace(
       `${firstRate}%–${lastRate}%`,
       `1${firstRate}%–${lastRate}%`,

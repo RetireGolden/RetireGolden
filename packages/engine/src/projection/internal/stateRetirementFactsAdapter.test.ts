@@ -815,19 +815,8 @@ describe('QCD event evidence merge (D48, D49)', () => {
   })
 })
 
-it('keeps an asserted California HSA deduction when the runtime row is only zero defaults (#803)', () => {
-  // California reverses the federal HSA deduction (R&TC 17201; FTB 2025
-  // Schedule CA; DOCS/domain/state-tax-research/CA.md,
-  // ca-hsa-state-basis-nonconformity). Unknown activity is incomplete, so the
-  // other Schedule CA categories are explicit known zeros and the year is
-  // marked complete. Worksheet: add back the asserted deduction $4,300,
-  // employer contribution excluded federally $0, interest $0, dividends $0,
-  // realized gains $0, and subtract the federally included nonqualified
-  // distribution $0. Addition = 4,300 + 0 + 0 + 0 + 0 − 0 = 4,300.
-  // The runtime deduction of 0 is the candidate default for no modeled
-  // contribution (issue #803). It is not a measurement that replaces the
-  // asserted deduction. Withdrawal categories are omitted: the funding caller
-  // passes them only when a withdrawal row exists.
+it('uses the modeled zero deduction and retains the conflicting assertion (#882)', () => {
+  // No modeled deduction was netted; adding back the assertion would overtax income.
   const plan = createEmptyPlan({ newId: () => 'p1', now: () => new Date('2026-01-01') })
   plan.accounts.push({
     type: 'hsa',
@@ -861,10 +850,11 @@ it('keeps an asserted California HSA deduction when the runtime row is only zero
     ownerPersonId: 'p1',
     federalHsaDeduction: 0,
   }])!
-  expect(fact!.federalHsaDeduction).toEqual({ known: true, amount: 4_300 })
+  expect(fact!.federalHsaDeduction).toEqual({ known: true, amount: 0 })
+  expect(fact!.assertedFederalHsaDeduction).toBe(4_300)
   const addition = californiaHsaAccountAdjustment(fact!)
   expect(addition.warnings).toEqual([])
-  expect(addition.taxableIncomeDelta).toBe(4_300)
+  expect(addition.taxableIncomeDelta).toBe(0)
 })
 
 it('keeps asserted HSA interest when the on-plan runtime row is only the deduction default', () => {
@@ -910,12 +900,7 @@ it('keeps asserted HSA interest when the on-plan runtime row is only the deducti
 })
 
 it('lets a characterized withdrawal zero replace a stale nonqualified amount', () => {
-  // A qualified withdrawal is a measurement, not a `?? 0` default.
-  // Schedule CA subtracts only the federally included nonqualified amount.
-  // Evidence said that amount was $800; the characterized withdrawal used
-  // none of it. The subtraction becomes 0. The unmodeled deduction default
-  // of 0 still leaves the asserted $4,300 in place. Worksheet: 4,300 + 0 +
-  // 0 + 0 + 0 − 0 = 4,300.
+  // Both measured zero categories replace evidence; no deduction was netted.
   const plan = createEmptyPlan({ newId: () => 'p1', now: () => new Date('2026-01-01') })
   plan.stateTaxFacts.hsaYearEvidence = [{
     taxYear: 2026,
@@ -941,11 +926,11 @@ it('lets a characterized withdrawal zero replace a stale nonqualified amount', (
     nonqualifiedCashWithdrawals: 0,
   }])!
   expect(fact).toMatchObject({
-    federalHsaDeduction: { known: true, amount: 4_300 },
+    federalHsaDeduction: { known: true, amount: 0 },
     nonqualifiedDistributionFederalAmount: { known: true, amount: 0 },
     qualifiedCashWithdrawals: { known: true, amount: 2_000 },
   })
-  expect(californiaHsaAccountAdjustment(fact!).taxableIncomeDelta).toBe(4_300)
+  expect(californiaHsaAccountAdjustment(fact!).taxableIncomeDelta).toBe(0)
 })
 
 it('lets a modeled non-zero HSA deduction replace asserted evidence', () => {
@@ -1172,17 +1157,14 @@ describeRule('state-hsa-evidence-runtime-merge-and-completeness', {
   })
 })
 
-// D45 (#803). The funding caller sends federalHsaDeduction 0 for an account
-// whose contribution it did not model. That default is not a finding that
-// the asserted $4,300 deduction is zero. Schedule CA adds the federal HSA
-// deduction back: 4,300 + 0 + 0 + 0 + 0 - 0 = 4,300; the default
-// overwriting it gives 0.
+// #882 supersedes #803: add back only the deduction actually netted.
+// With runtime zero, 0 + 0 + 0 + 0 + 0 - 0 = 0.
 describeRule('state-hsa-evidence-runtime-merge-and-completeness', {
   readings: { assertedDeductionKept: 4_300, runtimeDefaultOverwrites: 0 },
-  accepted: 'assertedDeductionKept',
-  note: 'a runtime zero deduction default keeps the asserted deduction',
+  accepted: 'runtimeDefaultOverwrites',
+  note: 'a runtime zero deduction replaces the asserted deduction',
 }, ({ accepted }) => {
-  it('adds back the asserted deduction under a runtime zero default', () => {
+  it('does not add back an unmodeled asserted deduction', () => {
     const plan = planWithHsaAccounts('hsa1')
     plan.stateTaxFacts.hsaYearEvidence = [caHsaEvidence({ federalHsaDeduction: 4_300 })]
     expectValidPlan(plan)

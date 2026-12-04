@@ -37,7 +37,7 @@ import type {
 } from '../types.js'
 import {
   householdFactsForYear,
-  hsaAccountYearFactsForYear,
+  hsaAccountYearFactsForYear, projectedHsaDeductionRows,
   njIraOwnerPoolsForYear,
   type NjIraLedgerAccount,
 } from './stateRetirementFactsAdapter.js'
@@ -956,15 +956,14 @@ export function annualFundingApplicationAndClosePhase(
       : null
     const fundingCandidateEvaluationContext:
       AnnualFundingCandidateEvaluationContext = Object.freeze({
-        characterizeStateHsaWithdrawals: (rows: AnnualFundingWithdrawalEffectsResult['hsa']['rows']) =>
-          hsaAccountYearFactsForYear(plan, year, residenceState, plan.accounts.flatMap((account) => {
-            if (account.type !== 'hsa') return []
-            const withdrawal = rows.find((row) => row.sourceAccountId === account.id)
-            return [{ accountId: account.id, ownerPersonId: account.ownerPersonId ?? primary.id,
-              // 0 here means this candidate did not model a contribution. The
-              // adapter keeps an asserted federal deduction. A positive modeled
-              // contribution replaces it.
-              federalHsaDeduction: facts.stateHsaContributions?.get(account.id) ?? 0,
+        characterizeStateHsaWithdrawals: (rows: AnnualFundingWithdrawalEffectsResult['hsa']['rows'], discardedOrdinary: number) =>
+          hsaAccountYearFactsForYear(plan, year, residenceState, projectedHsaDeductionRows(
+            plan, primary.id, facts.stateHsaContributions, discardedOrdinary,
+          ).map((deduction) => {
+            const withdrawal = rows.find((row) => row.sourceAccountId === deduction.accountId)
+            // The deduction is what this candidate actually netted from
+            // ordinary income, including zero when none was modeled.
+            return { ...deduction,
               // No withdrawal row is not a measured zero. A characterized
               // withdrawal passes its amounts, including a genuine zero in a
               // category that withdrawal did not use.
@@ -974,7 +973,7 @@ export function annualFundingApplicationAndClosePhase(
                 nonqualifiedDistributionFederalAmount: withdrawal.taxableOrdinary,
                 nonqualifiedCashWithdrawals: withdrawal.nonQualified,
               }),
-            }]
+            }
           })),
         characterizeStateWithdrawals: (amounts: ReadonlyMap<string, number>, grossAmounts: ReadonlyMap<string, number>) => stateRetirementEventsFromAccountAmounts(plan, year, amounts, 'voluntary', grossAmounts, undefined, (account) => isTreatAsOwnEffective(account, year)),
         withdrawalEffectAccounts: fundingWithdrawalEffectAccounts,
@@ -1010,6 +1009,7 @@ export function annualFundingApplicationAndClosePhase(
             return household === undefined ? {} : { stateHouseholdFacts: household }
           })(),
           ...(() => {
+            // Candidate evaluation replaces these with runtime-characterized HSA facts before pricing.
             const hsa = hsaAccountYearFactsForYear(plan, year, residenceState)
             return hsa === undefined ? {} : { stateHsaAccountYearFacts: hsa }
           })(),

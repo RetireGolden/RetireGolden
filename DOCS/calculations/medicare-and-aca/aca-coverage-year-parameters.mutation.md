@@ -34,22 +34,24 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/params/acaC
 
 ## Captured failing output
 
-Re-executed after the first review round of #855 (the disability family maximum and the SSDI spouse auxiliary), because its fixes moved the lines this receipt quotes; the mutation is unchanged, and the hunk header, blob hashes and capture are refreshed against this head. The baseline is green (acaCoverageYears.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
+Re-executed 2026-12-01 against the 2027 parameter landing in progress, based
+on `de3363dd`, because the published 2027 records changed the fixture's title
+and inputs. The documented production mutation is unchanged. The mutant failed; the
+original production bytes were restored and the named baseline suite passed.
+The failing output below was captured with NO_COLOR=1 and FORCE_COLOR=0;
+only volatile timing summary lines and the local checkout path were removed.
+Exit code: 1.
 
 ```
-RUN  v5.0.5 packages/engine
+RUN  v5.1.1 packages/engine
 
- ❯ src/params/acaCoverageYears.evidence.test.ts (4 tests | 1 failed) 61ms
+ ❯ src/params/acaCoverageYears.evidence.test.ts (4 tests | 1 failed) 29ms
    ❯ aca-coverage-year-parameters — ACA credit figures by coverage year (4)
-     × publishes the same credit through the ledger, with the published line and the projected-income code 55ms
-
- Test Files  1 failed (1)
-      Tests  1 failed | 3 passed (4)
-
+     × publishes the same credit through the ledger, with the published line and published income-tax parameters 26ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  src/params/acaCoverageYears.evidence.test.ts > aca-coverage-year-parameters — ACA credit figures by coverage year > publishes the same credit through the ledger, with the published line and the projected-income code
+ FAIL  src/params/acaCoverageYears.evidence.test.ts > aca-coverage-year-parameters — ACA credit figures by coverage year > publishes the same credit through the ledger, with the published line and published income-tax parameters
 AssertionError: expected 16041.249999999998 to be 15960 // Object.is equality
 
 - Expected
@@ -59,7 +61,7 @@ AssertionError: expected 16041.249999999998 to be 15960 // Object.is equality
 + 16041.249999999998
 
  ❯ src/params/acaCoverageYears.evidence.test.ts:103:38
-    101|       expect(aca.supportCodes).toEqual(['actionable', 'income-tax-para…
+    101|       expect(aca.supportCodes).toEqual(['actionable'])
     102|       expect(aca.householdMagi).toBe(inputs.householdMagi)
     103|       expect(aca.federalPovertyLine).toBe(expected.federalPovertyLine)
        |                                      ^
@@ -67,8 +69,14 @@ AssertionError: expected 16041.249999999998 to be 15960 // Object.is equality
     105|       expectWithin(aca.modeledAllowablePtc!, expected.credit!, example…
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
 ```
 
 ## Revert
 
-The original bytes of `packages/engine/src/projection/simulate.ts` were written back and compared byte for byte in the harness, and `git diff --quiet -- packages/engine/src/projection/simulate.ts` then exited 0, confirming no production change remained. Re-ran the named command after restoration: the suite returned to its baseline state, green (exit 0).
+The original production bytes were restored in a `finally` block and compared
+byte for byte. The named command was rerun after restoration and passed
+(exit 0). No mutation remains in the production file.

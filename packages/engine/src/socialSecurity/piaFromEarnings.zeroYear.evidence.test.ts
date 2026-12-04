@@ -40,16 +40,16 @@ describeCalculation(
     mutation: MUTATION,
   },
   () => {
-    it('case A: 2027 at $60,000, unindexed, adds $45.70 (3,141.70 to 3,187.40)', () => {
+    it('case A: 2027 at $60,000, unindexed, adds $45.80 (3,274.10 to 3,319.90)', () => {
       expectGain('A', inputA, 60_000)
     })
 
-    it('case B: $300,000 is capped at the base and crosses the second bend point: $110.40, not $228.57', () => {
+    it('case B: $300,000 is capped at the base and crosses the second bend point: $115.30, not $228.57', () => {
       expectGain('B', inputA, 300_000)
       expect(withinTolerance(zeroYearReplacementGain(inputA, 300_000)!.gainMonthly, (300_000 / 420) * 0.32, { abs: 0.05 })).toBe(false)
     })
 
-    it('case C: above the second bend point the capped year adds $66.00', () => {
+    it('case C: above the second bend point the capped year adds $68.50', () => {
       expectGain('C', inputC, 300_000)
     })
 

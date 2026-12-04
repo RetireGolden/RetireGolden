@@ -49,3 +49,11 @@ Derived by: codex (gpt-5.6-sol), 2026-09-18, from the signatures-and-comments ex
 Revision 2026-09-27 (B2-P1 slice 4, owner decision R6): the factor and the haircut are two functions, `socialSecurity/colaFactor.ts#socialSecurityColaFactor` and `#socialSecurityHaircutFactor`. `projection/simulate.ts#simulatePlan` calls them with its own inflation-factor function, so a Monte Carlo path's inflation series still drives its factor and no path moves (the independent check's correction 6); the break-even chart and the benefits-only expected value call the same two on the plan's deterministic inflation, so their dollars are the plan's. The worksheet's cases are unchanged. Restated by claude (opus 5.5); not yet reviewed at the time.
 
 Reviewed by: Grok (grok-4.7), 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-grok-3-after-769.md`.
+
+Projection benefits retain the selected COLA mode, including announced years.
+The start-year factor is one. For a projection starting in 2026, the default
+matchInflation plan uses 2.5% growth in 2027 when inflation is 2.5%,
+not the announced 3.6%. Published COLAs are used for pre-projection PIA
+indexing; they do not override a projection assumption. This parameter landing
+keeps scenario semantics stable; applying announcements to projections needs
+a separate audit of the fixed-rate and historical scenario worksheets.

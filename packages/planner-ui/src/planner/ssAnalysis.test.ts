@@ -103,12 +103,13 @@ describe('resolvePia / claimingPeople', () => {
     const early = resolvePia(person, stream, piaAsOfPlan(plan, 2022))
     expect(early.piaMonthly).toBeCloseTo(2_846.4, 6)
     expect(early.warning).toBeNull()
-    // Case C: a projection starting in 2028 needs the 2026 and 2027 increases,
-    // which the plan's fixed 2% stands in for: 3,431.60, then 3,500.20.
+    // SSA 91 FR 67380 announces December 2026 at 3.6%: floor(3364.4 *
+    // 1.036 * 10)/10 = 3485.5. Only December 2027 is unannounced;
+    // floor(3485.5 * 1.02 * 10)/10 = 3555.2 (42 USC 415(i)).
     const fixed = parsePlanOk({ ...plan, assumptions: { ...plan.assumptions, ssCola: { mode: 'fixed', annualPct: 2 } } })
     const late = resolvePia(person, stream, piaAsOfPlan(fixed, 2028))
-    expect(late.piaMonthly).toBeCloseTo(3_500.2, 6)
-    expect(late.warning).toContain('2026, 2027')
+    expect(late.piaMonthly).toBeCloseTo(3_555.2, 6)
+    expect(late.warning).toContain('2027')
   })
 
   it('excludes people with no benefit', () => {
