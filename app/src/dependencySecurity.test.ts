@@ -35,7 +35,10 @@ describe('dependency security', () => {
     const entries: unknown = output.trim() ? JSON.parse(output) : []
     if (entries == null) return
     expect(Array.isArray(entries)).toBe(true)
-    expect(allowedExemptions(entries as unknown[], Date.now()), 'Unapproved or expired release-age exemptions').toBe(true)
+    // The rollover suite shifts Date in this process; a fresh Node process
+    // reads the real wall clock for this repository policy deadline.
+    const now = Number(execFileSync(process.execPath, ['-e', 'process.stdout.write(String(Date.now()))'], { encoding: 'utf8' }))
+    expect(allowedExemptions(entries as unknown[], now), 'Unapproved or expired release-age exemptions').toBe(true)
   })
 
   it('permits early removal and rejects exemptions after expiry', () => {
