@@ -127,7 +127,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 3942,
+          "spendingPlusTax": 3856,
           "taxable": 0,
           "traditional": 0,
           "year": 2035
@@ -138,7 +138,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 4159,
+          "spendingPlusTax": 4068,
           "taxable": 0,
           "traditional": 0,
           "year": 2036
@@ -149,7 +149,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 4388,
+          "spendingPlusTax": 4292,
           "taxable": 0,
           "traditional": 0,
           "year": 2037
@@ -160,7 +160,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 4629,
+          "spendingPlusTax": 4528,
           "taxable": 0,
           "traditional": 0,
           "year": 2038
@@ -171,7 +171,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 4884,
+          "spendingPlusTax": 4777,
           "taxable": 0,
           "traditional": 0,
           "year": 2039
@@ -182,7 +182,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 5152,
+          "spendingPlusTax": 5040,
           "taxable": 0,
           "traditional": 0,
           "year": 2040
@@ -193,7 +193,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 5436,
+          "spendingPlusTax": 5317,
           "taxable": 0,
           "traditional": 0,
           "year": 2041
@@ -204,7 +204,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 5735,
+          "spendingPlusTax": 5610,
           "taxable": 0,
           "traditional": 0,
           "year": 2042
@@ -215,7 +215,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 6050,
+          "spendingPlusTax": 5918,
           "taxable": 0,
           "traditional": 0,
           "year": 2043
@@ -226,7 +226,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 6383,
+          "spendingPlusTax": 6244,
           "taxable": 0,
           "traditional": 0,
           "year": 2044
@@ -237,7 +237,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 6734,
+          "spendingPlusTax": 6587,
           "taxable": 0,
           "traditional": 0,
           "year": 2045
@@ -248,7 +248,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 7104,
+          "spendingPlusTax": 6950,
           "taxable": 0,
           "traditional": 0,
           "year": 2046
@@ -259,7 +259,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 7495,
+          "spendingPlusTax": 7332,
           "taxable": 0,
           "traditional": 0,
           "year": 2047
@@ -270,7 +270,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 7907,
+          "spendingPlusTax": 7735,
           "taxable": 0,
           "traditional": 0,
           "year": 2048
@@ -281,7 +281,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 8342,
+          "spendingPlusTax": 8160,
           "taxable": 0,
           "traditional": 0,
           "year": 2049
@@ -292,7 +292,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 8801,
+          "spendingPlusTax": 8609,
           "taxable": 0,
           "traditional": 0,
           "year": 2050
@@ -303,7 +303,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 9285,
+          "spendingPlusTax": 9083,
           "taxable": 0,
           "traditional": 0,
           "year": 2051
@@ -314,7 +314,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 9796,
+          "spendingPlusTax": 9582,
           "taxable": 0,
           "traditional": 0,
           "year": 2052
@@ -325,7 +325,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 10334,
+          "spendingPlusTax": 10109,
           "taxable": 0,
           "traditional": 0,
           "year": 2053
@@ -336,7 +336,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 10903,
+          "spendingPlusTax": 10665,
           "taxable": 0,
           "traditional": 0,
           "year": 2054
@@ -347,7 +347,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 11502,
+          "spendingPlusTax": 11252,
           "taxable": 0,
           "traditional": 0,
           "year": 2055
@@ -358,7 +358,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 12135,
+          "spendingPlusTax": 11871,
           "taxable": 0,
           "traditional": 0,
           "year": 2056
@@ -369,7 +369,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 12802,
+          "spendingPlusTax": 12524,
           "taxable": 0,
           "traditional": 0,
           "year": 2057
@@ -380,7 +380,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 13506,
+          "spendingPlusTax": 13212,
           "taxable": 0,
           "traditional": 0,
           "year": 2058
@@ -391,7 +391,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 14249,
+          "spendingPlusTax": 13939,
           "taxable": 0,
           "traditional": 0,
           "year": 2059
@@ -402,7 +402,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 15033,
+          "spendingPlusTax": 14706,
           "taxable": 0,
           "traditional": 0,
           "year": 2060
@@ -413,7 +413,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 15860,
+          "spendingPlusTax": 15515,
           "taxable": 0,
           "traditional": 0,
           "year": 2061
@@ -424,7 +424,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 16732,
+          "spendingPlusTax": 16368,
           "taxable": 0,
           "traditional": 0,
           "year": 2062
@@ -435,7 +435,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 17652,
+          "spendingPlusTax": 17268,
           "taxable": 0,
           "traditional": 0,
           "year": 2063
@@ -446,7 +446,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 18623,
+          "spendingPlusTax": 18218,
           "taxable": 0,
           "traditional": 0,
           "year": 2064
@@ -457,7 +457,7 @@
           "hsa": 0,
           "income": 0,
           "roth": 0,
-          "spendingPlusTax": 19648,
+          "spendingPlusTax": 19220,
           "taxable": 0,
           "traditional": 0,
           "year": 2065
@@ -471,7 +471,7 @@
     },
     "headline-results": {
       "averagePreRetirementSavingsRatePct": 0,
-      "coastFireNumber": 60482,
+      "coastFireNumber": 59165,
       "depletionYear": 2035,
       "endingAfterTaxEstate": 0,
       "endingInvestable": 0,
@@ -489,7 +489,7 @@
         "spendingYear": 2035,
         "withdrawalRatePct": 4
       },
-      "fiNumber": 78915,
+      "fiNumber": 77197,
       "fiYear": null,
       "lifetimeRothConversions": 0,
       "lifetimeTaxesAndPenalties": 0
@@ -641,7 +641,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 3942,
+          "expenses": 3856,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -654,7 +654,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 4159,
+          "expenses": 4068,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -667,7 +667,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 4388,
+          "expenses": 4292,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -680,7 +680,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 4629,
+          "expenses": 4528,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -693,7 +693,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 4884,
+          "expenses": 4777,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -706,7 +706,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 5152,
+          "expenses": 5040,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -719,7 +719,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 5436,
+          "expenses": 5317,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -732,7 +732,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 5735,
+          "expenses": 5610,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -745,7 +745,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 6050,
+          "expenses": 5918,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -758,7 +758,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 6383,
+          "expenses": 6244,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -771,7 +771,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 6734,
+          "expenses": 6587,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -784,7 +784,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 7104,
+          "expenses": 6950,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -797,7 +797,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 7495,
+          "expenses": 7332,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -810,7 +810,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 7907,
+          "expenses": 7735,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -823,7 +823,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 8342,
+          "expenses": 8160,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -836,7 +836,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 8801,
+          "expenses": 8609,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -849,7 +849,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 9285,
+          "expenses": 9083,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -862,7 +862,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 9796,
+          "expenses": 9582,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -875,7 +875,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 10334,
+          "expenses": 10109,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -888,7 +888,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 10903,
+          "expenses": 10665,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -901,7 +901,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 11502,
+          "expenses": 11252,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -914,7 +914,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 12135,
+          "expenses": 11871,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -927,7 +927,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 12802,
+          "expenses": 12524,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -940,7 +940,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 13506,
+          "expenses": 13212,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -953,7 +953,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 14249,
+          "expenses": 13939,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -966,7 +966,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 15033,
+          "expenses": 14706,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -979,7 +979,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 15860,
+          "expenses": 15515,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -992,7 +992,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 16732,
+          "expenses": 16368,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -1005,7 +1005,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 17652,
+          "expenses": 17268,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -1018,7 +1018,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 18623,
+          "expenses": 18218,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -1031,7 +1031,7 @@
         },
         {
           "contributions": 0,
-          "expenses": 19648,
+          "expenses": 19220,
           "income": 0,
           "investable": 0,
           "magi": 0,
@@ -1065,9 +1065,9 @@
     "engineVersion": null,
     "federalParameterPackYear": 2026,
     "hostVersion": null,
-    "parameterDataAsOf": "November 2026",
-    "parameterDataBasis": "2025 published federal and state rules and the IRS's 2027 retirement-plan limits (Notice 2026-66)",
-    "projectedParameters": "From 2027, tax brackets, Social Security figures, and Medicare premiums are projected from their 2026 figures; from 2028, retirement-plan limits (with the QCD limit) and HSA limits are projected from their 2027 figures. Until RetireGolden loads each agency's own figures, they grow at this plan's 2.5% inflation assumption, and Medicare premiums at its 5.5% healthcare inflation (its inflation plus its healthcare premium); the agencies' figures will differ. State income tax uses each state's enacted schedules where RetireGolden has loaded them, and otherwise the state's 2026 figures held without growth, except the standard deduction: one that follows the federal deduction moves with it, and the District of Columbia's from 2027 and Washington's from 2029, which their own statutes index to inflation, grow at this plan's 2.5% inflation assumption.",
+    "parameterDataAsOf": "December 2026",
+    "parameterDataBasis": "2026 federal and state rules, with published 2027 IRS income-tax, retirement-plan and HSA limits, SSA program figures, and CMS Medicare figures",
+    "projectedParameters": "From 2028, tax brackets, retirement-plan limits (with the QCD limit), HSA limits, Social Security figures, and Medicare premiums are projected from their 2027 figures. Until RetireGolden loads each agency's own figures, they grow at this plan's 2.5% inflation assumption, and Medicare premiums at its 5.5% healthcare inflation (its inflation plus its healthcare premium); the agencies' figures will differ. State income tax uses each state's enacted schedules where RetireGolden has loaded them, and otherwise the state's 2026 figures held without growth, except the standard deduction: one that follows the federal deduction moves with it, and the District of Columbia's from 2027 and Washington's from 2029, which their own statutes index to inflation, grow at this plan's 2.5% inflation assumption.",
     "stateParameterPackYear": 2026
   },
   "startYear": 2026,

@@ -461,3 +461,10 @@ Cited in [domain rules §4](../domain/domain-rules-reference/04-social-security-
 
 (The original social-security research audit flagged divorced-spousal and former-spouse survivor
 benefits as missing; both have since shipped.)
+
+Projection benefits retain the selected COLA mode, including announced years.
+The default matchInflation plan uses 2.5% in 2027 when inflation is 2.5%,
+not the announced 3.6%. Published COLAs are used for pre-projection PIA
+indexing; they do not override a projection assumption. This parameter landing
+keeps scenario semantics stable; applying announcements to projections needs
+a separate audit of the fixed-rate and historical scenario worksheets.

@@ -12,11 +12,8 @@
  * (https://www.irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136), read from the
  * notice itself.
  *
- * Not landed yet, so still projected from 2026: the IRS income-tax figures
- * (Rev. Proc. 2026-35), SSA's program figures (91 FR 67380) and CMS's
- * Medicare premiums are published, but each moves figures that hand-worked
- * evidence fixtures pin for 2027 and later, so each lands in its own change
- * with those worksheets redone. HUD's 2027 HECM limit is not yet published.
+ * Income-tax, SSA and Medicare records below are also published for 2027.
+ * HUD’s 2027 HECM limit is not yet published.
  * The HSA limits (../hsaLimitYears.ts) and the premium tax credit's coverage
  * years (../acaCoverageYears.ts) have their own modules.
  *
@@ -62,4 +59,76 @@ export const irsRetirementPlanLimits2027: ParameterComponentYear = Object.freeze
     // Treas. Reg. 1.401(a)(9)-6(q)(2)(ii): "increased from $210,000 to $220,000".
     'annuities.qlacPremiumCap': 220_000,
   }),
+})
+
+/** Rev. Proc. 2026-35 §§3.01, 3.03, 3.11, 3.15, 3.44, 3.46. */
+export const irsIncomeTax2027: ParameterComponentYear = Object.freeze({
+  year: 2027,
+  source: 'Rev. Proc. 2026-35',
+  values: {
+    'federalTax.brackets': {
+      single: [
+        { lowerBound: 0, ratePct: 10 },
+        { lowerBound: 12_800, ratePct: 12 },
+        { lowerBound: 52_025, ratePct: 22 },
+        { lowerBound: 109_125, ratePct: 24 },
+        { lowerBound: 208_325, ratePct: 32 },
+        { lowerBound: 264_550, ratePct: 35 },
+        { lowerBound: 661_375, ratePct: 37 },
+      ],
+      marriedFilingJointly: [
+        { lowerBound: 0, ratePct: 10 },
+        { lowerBound: 25_600, ratePct: 12 },
+        { lowerBound: 104_050, ratePct: 22 },
+        { lowerBound: 218_250, ratePct: 24 },
+        { lowerBound: 416_650, ratePct: 32 },
+        { lowerBound: 529_100, ratePct: 35 },
+        { lowerBound: 793_650, ratePct: 37 },
+      ],
+    },
+    'federalTax.standardDeduction': { single: 16_600, marriedFilingJointly: 33_200 },
+    'federalTax.age65Addition': { single: 2_100, marriedFilingJointly: 1_700 },
+    'federalTax.amt.exemption': { single: 93_000, marriedFilingJointly: 144_700 },
+    'federalTax.amt.exemptionPhaseOutStart': { single: 515_950, marriedFilingJointly: 1_031_900 },
+    'federalTax.amt.rate28StartsAbove': 252_500,
+    capitalGains: {
+      rate15StartsAbove: { single: 51_050, marriedFilingJointly: 102_100 },
+      rate20StartsAbove: { single: 563_200, marriedFilingJointly: 633_600 },
+    },
+    transferTax: { annualGiftExclusionPerDonee: 20_000, basicExclusionAmount: 15_480_000 },
+  },
+})
+
+/** SSA 91 FR 67380: December 2026 COLA payable January 2027. */
+export const ssaProgram2027: ParameterComponentYear = Object.freeze({
+  year: 2027,
+  source: 'SSA 91 FR 67380',
+  values: {
+    socialSecurity: {
+      colaPct: 3.6,
+      taxableWageBase: 192_300,
+      earningsTestBelowFraAnnual: 25_560,
+      earningsTestFraYearAnnual: 67_920,
+      sgaMonthlyNonBlind: 1_770,
+    },
+  },
+})
+
+/** CMS 91 FR 74570 and November 17 fact sheet; Part D OOP: CY 2027 Rate Announcement. */
+export const cmsMedicare2027: ParameterComponentYear = Object.freeze({
+  year: 2027,
+  source: 'CMS 91 FR 74570; 2027 Medicare fact sheet; CY 2027 Rate Announcement',
+  values: {
+    medicare: {
+      partBStandardMonthly: 209.4,
+      partDAnnualOutOfPocketThreshold: 2_400,
+      irmaaTiers: [
+        { magiOver: { single: 112_000, marriedFilingJointly: 224_000 }, applicablePct: 35, partBTotalMonthly: 293.1, partDSurchargeMonthly: 15.4 },
+        { magiOver: { single: 141_000, marriedFilingJointly: 282_000 }, applicablePct: 50, partBTotalMonthly: 418.8, partDSurchargeMonthly: 39.7 },
+        { magiOver: { single: 177_000, marriedFilingJointly: 354_000 }, applicablePct: 65, partBTotalMonthly: 544.4, partDSurchargeMonthly: 64 },
+        { magiOver: { single: 212_000, marriedFilingJointly: 424_000 }, applicablePct: 80, partBTotalMonthly: 670, partDSurchargeMonthly: 88.3 },
+        { magiOver: { single: 500_000, marriedFilingJointly: 750_000 }, applicablePct: 85, partBTotalMonthly: 711.8, partDSurchargeMonthly: 96.4 },
+      ],
+    },
+  },
 })

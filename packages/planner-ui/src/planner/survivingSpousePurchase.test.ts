@@ -36,7 +36,7 @@ describe('a surviving spouse buys from the dead owner’s 401(k) (review M2)', (
     if (!parsed.ok) throw new Error(parsed.issues.join('; '))
     const view = projectPlan(parsed.plan, EXAMPLE_FIXED_YEAR)
     expect(view.result.years.find((y) => y.year === 2034)!.incomes.annuity).toBe(18_000)
-    expect(Math.round(view.summary.endingNetWorth)).toBe(4_751_500)
+    expect(Math.round(view.summary.endingNetWorth)).toBe(4_771_841)
   })
 
   it('loads a v6 file of that shape without renaming it to the dead owner', () => {

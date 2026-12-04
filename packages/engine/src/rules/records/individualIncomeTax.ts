@@ -15,6 +15,50 @@ import type { TaxRuleRecord } from '../taxRuleRegistry.js'
 // union-typed fields (classification, kind, volatility) stay literal for
 // describeRule's conditional typing, while the prose strings widen to `string`.
 export const individualIncomeTaxRecords = {
+  'irs-rev-proc-2026-35-income-tax-parameters-2027': {
+    title: "Published 2027 income-tax parameters",
+    statement: "Rev. Proc. 2026-35 \u00a7\u00a73.01, 3.03, 3.11, 3.15, 3.44 and 3.46 (https://www.irs.gov/pub/irs-drop/rp-26-35.pdf) supplies the 2027 income-tax component. Single/joint ordinary bracket starts are 0, 12,800/25,600, 52,025/104,050, 109,125/218,250, 208,325/416,650, 264,550/529,100, and 661,375/793,650. Standard deductions are $16,600/$33,200; aged/blind additions $2,100/$1,700 per person. LTCG maximum 0% amounts are $51,050/$102,100 and maximum 15% amounts $563,200/$633,600. AMT exemptions are $93,000/$144,700, phaseouts start at $515,950/$1,031,900, and the 28% rate starts above $252,500. Gift exclusion $20,000; basic exclusion $15,480,000. These are published, unscaled amounts; 2028 projects from 2027. Statute component amounts, including SALT and the $6,000 senior deduction, are unchanged.",
+    classification: 'settled', contraryReading: null, errorDirection: null,
+    conventionRationale: 'Published amounts apply at scale one in 2027; unannounced indexed years project from 2027 under D-2027-ROLLOVER. The supported filing statuses are single and joint.',
+    jurisdiction: 'federal',
+    authority: [
+          {
+                "kind": "irsNotice",
+                "citation": "Rev. Proc. 2026-35 §3.01, Tables 1 and 3",
+                "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+                "quotedText": "TABLE 1 - Section 1(j)(2)(A) –Married Individuals Filing Joint Returns and Surviving Spouses If Taxable Income Is: The Tax Is: Not over $25,600 10% of the taxable income Over $25,600 but $2,560.00 plus 12% of not over $104,050 the excess over $25,600 Over $104,050 but $11,974.00 plus 22% of not over $218,250 the excess over $104,050 Over $218,250 but $37,098.00 plus 24% of not over $416,650 the excess over $218,250 Over $416,650 but $84,714.00 plus 32% of not over $529,100 the excess over $416,650 Over $529,100 but $120,698.00 plus 35% of not over $793,650 the excess over $529,100 Over $793,650 $213,290.50 plus 37% of the excess over $793,650 ... TABLE 3 - Section 1(j)(2)(C) – Unmarried Individuals (other than Surviving Spouses and Heads of Households) If Taxable Income Is: The Tax Is: Not over $12,800 10% of the taxable income Over $12,800 but $1,280.00 plus 12% of not over $52,025 the excess over $12,800 Over $52,025 but $5,987.00 plus 22% of not over $109,125 the excess over $52,025 Over $109,125 but $18,549.00 plus 24% of not over $208,325 the excess over $109,125 Over $208,325 but $42,357.00 plus 32% of not over $264,550 the excess over $208,325 Over $264,550 but $60,349.00 plus 35% of not over $661,375 the excess over $264,550 Over $661,375 $199,237.75 plus 37% of the excess over $661,375"
+          },
+          {
+                "kind": "irsNotice",
+                "citation": "Rev. Proc. 2026-35 §3.03",
+                "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+                "quotedText": ".03 Maximum Capital Gains Rate (§ 1(h), § 1(j)(5)). For taxable years beginning in 2027, the maximum zero rate amounts and maximum 15 percent rate amounts under § 1(j)(5)(B), as adjusted for inflation, are as follows: Filing Status Maximum Zero Maximum15% Rate Amount Rate Amount Married Individuals Filing Joint Returns and $102,100 $633,600 Surviving Spouse Married Individuals Filing Separate Returns $51,050 $316,800 Heads of Households $68,350 $598,400 All Other Individuals $51,050 $563,200 Estates and Trusts $3,400 $16,750"
+          },
+          {
+                "kind": "irsNotice",
+                "citation": "Rev. Proc. 2026-35 §3.11",
+                "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+                "quotedText": ".11 Exemption Amounts for Alternative Minimum Tax. For taxable years beginning in 2027, the exemption amounts under § 55(d)(1) are: Joint Returns or Surviving Spouses $144,700 Unmarried Individuals (other than Surviving Spouses) $93,000 Married Individuals Filing Separate Returns $72,350 Estates and Trusts $32,500 For taxable years beginning in 2027, under § 55(b)(1), the excess taxable income above which the 28 percent tax rate applies is: Married Individuals Filing Separate Returns $126,250 All Other Taxpayers $252,500 For taxable years beginning in 2027, the amounts used under § 55(d)(2) to determine the phaseout of the exemption amounts are: Filing Status Threshold Phaseout Complete Phaseout Amount Amount Joint Returns or Surviving Spouses $1,031,900 $1,321,300 Unmarried Individuals (other than $515,950 $701,950 Surviving Spouses) Married Individuals Filing Separate $515,950 $660,650 Returns Estates and Trusts $108,200 $173,200"
+          },
+          {
+                "kind": "irsNotice",
+                "citation": "Rev. Proc. 2026-35 §3.15(1), (3)",
+                "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+                "quotedText": ".15 Standard Deduction. (1) In general. For taxable years beginning in 2027, the standard deduction amounts under § 63(c)(2) are as follows: Filing Status Standard Deduction Married Individuals Filing Joint Returns and Surviving Spouses $33,200 (§ 1(j)(2)(A)) Heads of Households (§ 1(j)(2)(B)) $24,925 Unmarried Individuals (other than Surviving Spouses and Heads of $16,600 Households) (§ 1(j)(2)(C)) Married Individuals Filing Separate Returns (§ 1(j)(2)(D)) $16,600 ... (3) Aged or blind. For taxable years beginning in 2027, the additional standard deduction amount under § 63(f) for the aged or the blind is $1,700. The additional standard deduction amount is increased to $2,100 if the individual is also unmarried and not a surviving spouse."
+          },
+          {
+                "kind": "irsNotice",
+                "citation": "Rev. Proc. 2026-35 §§3.44, 3.46(1)",
+                "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+                "quotedText": ".44 Basic Exclusion Amount for Estate Tax. For calendar year 2027, the basic exclusion amount under § 2010(c)(3) is $15,480,000. The basic exclusion amount is used in determining the applicable credit amount against estate tax described in section 2010(c)(1) and the applicable credit amount against gift tax described in section 2505(a)(1). The basic exclusion amount is also used in determining the generation-skipping transfer exemption amount under section 2631(c). ... (1) For calendar year 2027, the first $20,000 of gifts to any person (other than gifts of future interests in property) are not included in the total amount of taxable gifts under § 2503 made during that year."
+          }
+    ],
+    volatility: 'annuallyIndexed', effectiveFrom: 2027, effectiveThrough: 2027,
+    verifiedOn: '2026-12-01',
+    implementedBy: ['packages/engine/src/params/data/year2027.ts'],
+    implementedByFunctions: ['packages/engine/src/params/data/year2027.ts#irsIncomeTax2027'],
+  },
+
   'irc-55-a-amt-is-the-excess-over-regular-tax': {
     title: 'AMT is the excess of tentative minimum tax over regular tax',
     statement:
@@ -442,7 +486,7 @@ export const individualIncomeTaxRecords = {
     volatility: 'annuallyIndexed',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-08-03',
+    verifiedOn: '2026-12-01',
     implementedBy: [
       'packages/engine/src/tax/federalTax.ts',
       'packages/engine/src/params/data/year2026.ts',

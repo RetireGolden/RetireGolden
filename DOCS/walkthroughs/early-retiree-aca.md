@@ -1,5 +1,11 @@
 # Walkthrough reference: "Early retiree & the ACA cliff", year 2026 by hand
 
+The current 2027-and-later worksheet is part III, added on 2026-12-01 for
+the published 2027 parameter landing. Earlier 2027-and-later calculations below
+are retained as historical derivations and are superseded by that part; the
+2026 calculations remain current.
+
+
 **Read this first (2026-09-27).** Parts I and II were derived on 2026-09-22, when 2026 was the only year whose
 Marketplace credit the engine could price. Since decision D-ACA-2027-TABLE (2026-09-26) 2027 is priced too, on its
 published figures (Rev. Proc. 2026-26 and the HHS 2026 poverty guidelines), with its income-tax figures still projected
@@ -1160,3 +1166,31 @@ coordinated loop is skipped); `acaActive` true; `acaInitialSupportCodeCount` 1.
 
 The accepted evaluation is Eval 2. `evaluationCount` = 2 and `residualDollars` = 0. By the publication rule (row 64),
 `aca.convergence.converged` is false and `grossPremiumFallback` is true.
+
+## Part III — Published 2027 parameters (2026-12-01)
+
+Source basis: [Rev. Proc. 2026-35 §§3.01, 3.03, 3.11, 3.15](https://www.irs.gov/pub/irs-drop/rp-26-35.pdf)
+for tax parameters; [CMS 91 FR 74570](https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23601.pdf)
+and [the official 2027 fact sheet](https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles)
+for premiums and IRMAA. These amounts apply unscaled in 2027; subsequent
+parameter years project from 2027. Plan spending, QCD, COLA assumptions and
+user-entered Medicare extras still grow from the 2026 plan start. The retained
+matchInflation COLA mode does not substitute SSA's announced 3.6% for plan inflation.
+
+Consulting is 18,000 × 1.025 = 18,450. The published single deduction is
+16,600 and the 10% bracket ends at 12,800, so the conversion root is
+12,800 − (18,450 − 16,600) = 10,950. MAGI is 29,400 and tax is 1,280.
+The published gains zero-rate maximum 51,050 leaves 38,250 headroom.
+
+The 2027 coverage-year block remains [Rev. Proc. 2026-26](https://www.irs.gov/pub/irs-drop/rp-26-26.pdf)
+and the HHS 2026 one-person guideline 15,960. MAGI / FPL × 100 is 184.210526%,
+read at whole-number 184. Applicable percentage = 4.30 + (184−150)/50 × 2.48
+= 5.9864%, rounded to 5.99%. Expected contribution is 29,400 × .0599 = 1,761.06.
+Premium and benchmark are 12,660, so credit is 10,898.94 and net premium 1,761.06.
+Only the actionable support code remains: 2027 income-tax figures are published.
+
+Spending is 41,000 + 1,761.06 = 42,761.06; cash draw is spending + tax − consulting
+= 25,591.06. From the unchanged 2026 closes: cash = (178,629.489−25,591.06)×1.02
+= 156,099.19758; IRA = (461,475−10,950)×1.05 = 473,051.25; Roth =
+(137,025+10,950)×1.05 = 155,373.75; investable = 784,524.19758.
+The existing bisection and downstream tolerances are unchanged.

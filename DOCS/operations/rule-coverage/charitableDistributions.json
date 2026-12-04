@@ -159,7 +159,7 @@
           "functions": [
             {
               "name": "irsRetirementPlanLimits2027",
-              "line": 34
+              "line": 31
             }
           ]
         }
@@ -258,7 +258,7 @@
               "line": 681
             },
             {
-              "title": "cites Notice 2026-66’s own year and figure for 2027 while the income-tax figures are projected",
+              "title": "cites Notice 2026-66’s own year and figure for 2027 alongside the published income-tax figures",
               "line": 691
             },
             {
@@ -1607,8 +1607,8 @@
       "volatility": "annuallyIndexed",
       "effectiveFrom": 2026,
       "effectiveThrough": 2026,
-      "verifiedOn": "2026-08-03",
-      "dueOn": "2026-12-01",
+      "verifiedOn": "2026-12-01",
+      "dueOn": "2027-03-31",
       "implementedBy": [
         "packages/engine/src/actions/annualQcdExecutionPrerequisite.ts",
         "packages/engine/src/strategies/accountEligibility.ts"

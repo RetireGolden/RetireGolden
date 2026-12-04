@@ -21,7 +21,7 @@ const START_YEAR = 2026
 const MAGI_YEAR = 2026
 const PREMIUM_YEAR = MAGI_YEAR + 2
 const pack = packForYear(START_YEAR).pack
-const tierOneThreshold = irmaaTierThreshold(pack, 0, 'marriedFilingJointly', {
+const tierOneThreshold = irmaaTierThreshold(packForYear(PREMIUM_YEAR).pack, 0, 'marriedFilingJointly', {
   premiumYear: PREMIUM_YEAR,
   inflationFactorToYear: () => 1,
 })

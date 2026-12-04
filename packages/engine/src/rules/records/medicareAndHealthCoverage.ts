@@ -15,6 +15,38 @@ import type { TaxRuleRecord } from '../taxRuleRegistry.js'
 // union-typed fields (classification, kind, volatility) stay literal for
 // describeRule's conditional typing, while the prose strings widen to `string`.
 export const medicareAndHealthCoverageRecords = {
+  'cms-2027-medicare-parameters': {
+    title: "Published 2027 Medicare parameters",
+    statement: "CMS 91 FR 74570 (https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23601.pdf) and the official fact sheet (https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles) publish standard Part B $209.40/month. IRMAA single/joint floors are $112,000/$224,000, $141,000/$282,000, $177,000/$354,000, $212,000/$424,000, and $500,000/$750,000 (the top threshold remains frozen through 2027). Part B totals by tier: $293.10, $418.80, $544.40, $670.00, $711.80; Part D surcharges: $15.40, $39.70, $64.00, $88.30, $96.40. The existing model supports single and joint, not MFS, and has no Part B deductible field. The Part D annual out-of-pocket threshold is $2,400 per CMS CY 2027 Rate Announcement, Attachment V, table of final benefit parameters (https://www.cms.gov/files/document/2027-announcement.pdf).",
+    classification: 'settled', contraryReading: null, errorDirection: null,
+    conventionRationale: 'Published amounts apply at scale one in 2027; unannounced indexed years project from 2027 under D-2027-ROLLOVER. The supported filing statuses are single and joint.',
+    jurisdiction: 'federal',
+    authority: [
+          {
+                "kind": "agencyGuidance",
+                "citation": "CMS 2027 Medicare fact sheet, full Part B coverage",
+                "url": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+                "quotedText": "Full Part B Coverage Beneficiaries who file individual tax returns with modified adjusted gross income: Beneficiaries who file joint tax returns with modified adjusted gross income: Income-Related Monthly Adjustment Amount Total Monthly Premium Amount Less than or equal to $112,000 Less than or equal to $224,000 $0.00 $209.40 Greater than $112,000 and less than or equal to $141,000 Greater than $224,000 and less than or equal to $282,000 $83.70 $293.10 Greater than $141,000 and less than or equal to $177,000 Greater than $282,000 and less than or equal to $354,000 $209.40 $418.80 Greater than $177,000 and less than or equal to $212,000 Greater than $354,000 and less than or equal to $424,000 $335.00 $544.40 Greater than $212,000 and less than $500,000 Greater than $424,000 and less than $750,000 $460.60 $670.00 Greater than or equal to $500,000 Greater than or equal to $750,000 $502.40 $711.80"
+          },
+          {
+                "kind": "agencyGuidance",
+                "citation": "CMS 2027 Medicare fact sheet, Part D IRMAA",
+                "url": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+                "quotedText": "Part D Beneficiaries who file individual tax returns with modified adjusted gross income: Beneficiaries who file joint tax returns with modified adjusted gross income: Income-related monthly adjustment amount Less than or equal to $112,000 Less than or equal to $224,000 $0.00 Greater than $112,000 and less than or equal to $141,000 Greater than $224,000 and less than or equal to $282,000 $15.40 Greater than $141,000 and less than or equal to $177,000 Greater than $282,000 and less than or equal to $354,000 $39.70 Greater than $177,000 and less than or equal to $212,000 Greater than $354,000 and less than or equal to $424,000 $64.00 Greater than $212,000 and less than $500,000 Greater than $424,000 and less than $750,000 $88.30 Greater than or equal to $500,000 Greater than or equal to $750,000 $96.40"
+          },
+          {
+                "kind": "agencyGuidance",
+                "citation": "CMS CY 2027 Rate Announcement, Table V-2",
+                "url": "https://www.cms.gov/files/document/2027-announcement.pdf",
+                "quotedText": "Standard Benefit Deductible $615 $700 Out-of-Pocket Threshold $2,100 $2,400"
+          }
+    ],
+    volatility: 'annuallyIndexed', effectiveFrom: 2027, effectiveThrough: 2027,
+    verifiedOn: '2026-12-01',
+    implementedBy: ['packages/engine/src/params/data/year2027.ts'],
+    implementedByFunctions: ['packages/engine/src/params/data/year2027.ts#cmsMedicare2027'],
+  },
+
   'rev-proc-2025-25-aca-applicable-percentage-2026': {
     title: 'ACA applicable percentage table for 2026',
     statement:
@@ -990,7 +1022,7 @@ export const medicareAndHealthCoverageRecords = {
     volatility: 'annuallyIndexed',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-08-03',
+    verifiedOn: '2026-12-01',
     implementedBy: [
       'packages/engine/src/params/data/year2026.ts',
       'packages/engine/src/params/index.ts',

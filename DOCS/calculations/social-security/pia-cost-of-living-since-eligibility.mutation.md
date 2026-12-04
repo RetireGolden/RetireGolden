@@ -30,19 +30,23 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/socialSecur
 
 ## Captured failing output
 
-Re-executed 2026-11-23 because the disability computation added lines above or beside its hunk in `packages/engine/src/socialSecurity/piaFromEarnings.ts`; the mutation is unchanged, and the hunk, capture, blob hashes and revert note are refreshed against this head. The baseline is green (piaFromEarnings.costOfLiving.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0` under Node 24; stdout precedes stderr. Start time, duration, module-transform timing and worker-isolation lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
+Re-executed 2026-12-01 against the 2027 parameter landing in progress, based
+on `de3363dd`, because the published 2027 records changed the fixture's title
+and inputs. The documented production mutation is unchanged. The mutant failed; the
+original production bytes were restored and the named baseline suite passed.
+The failing output below was captured with NO_COLOR=1 and FORCE_COLOR=0;
+only volatile timing summary lines and the local checkout path were removed.
+Exit code: 1.
 
 ```
-RUN  v5.1.0 packages/engine
+RUN  v5.1.1 packages/engine
 
- ❯ src/socialSecurity/piaFromEarnings.costOfLiving.evidence.test.ts (4 tests | 3 failed) 96ms
+ ❯ src/socialSecurity/piaFromEarnings.costOfLiving.evidence.test.ts (4 tests | 3 failed) 47ms
    ❯ pia-cost-of-living-since-eligibility — An earnings-history PIA raised by the cost-of-living increases since eligibility (4)
-     × cases A and B: the published chain, floored to the dime each year (3,364.40 and 3,379.20) 6ms
-     × case A: the ledger pays the start-year PIA (40,372.80 in 2027, not 34,156.80) 85ms
-     × case C: unannounced years use the plan's COLA assumption, with a warning (42,002.40 in 2028) 1ms
+     × cases A and B: the published chain, floored to the dime each year (3,364.40 and 3,379.20) 3ms
+     × case A: the ledger pays the start-year PIA (40,372.80 in 2027, not 34,156.80) 42ms
+     × case C: unannounced years use the plan's COLA assumption, with a warning (42,662.40 in 2028) 0ms
 
- Test Files  1 failed (1)
-      Tests  3 failed | 1 passed (4)
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  src/socialSecurity/piaFromEarnings.costOfLiving.evidence.test.ts > pia-cost-of-living-since-eligibility — An earnings-history PIA raised by the cost-of-living increases since eligibility > cases A and B: the published chain, floored to the dime each year (3,364.40 and 3,379.20)
@@ -85,8 +89,8 @@ AssertionError: caseA 2027 34156.8 is not within 0.005 of the worksheet's 40372.
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
 
- FAIL  src/socialSecurity/piaFromEarnings.costOfLiving.evidence.test.ts > pia-cost-of-living-since-eligibility — An earnings-history PIA raised by the cost-of-living increases since eligibility > case C: unannounced years use the plan's COLA assumption, with a warning (42,002.40 in 2028)
-AssertionError: caseC PIA 2846.4 is not within 0.005 of the worksheet's 3500.2: expected false to be true // Object.is equality
+ FAIL  src/socialSecurity/piaFromEarnings.costOfLiving.evidence.test.ts > pia-cost-of-living-since-eligibility — An earnings-history PIA raised by the cost-of-living increases since eligibility > case C: unannounced years use the plan's COLA assumption, with a warning (42,662.40 in 2028)
+AssertionError: caseC PIA 2846.4 is not within 0.005 of the worksheet's 3555.2: expected false to be true // Object.is equality
 
 - Expected
 + Received
@@ -104,8 +108,14 @@ AssertionError: caseC PIA 2846.4 is not within 0.005 of the worksheet's 3500.2: 
  ❯ src/socialSecurity/piaFromEarnings.costOfLiving.evidence.test.ts:102:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
 ```
 
 ## Revert
 
-The original bytes of `packages/engine/src/socialSecurity/piaFromEarnings.ts` were written back and compared byte for byte in the harness, and `git diff --quiet -- packages/engine/src/socialSecurity/piaFromEarnings.ts` then exited 0, confirming no production change remained. Re-ran the named command after restoration: the suite returned to its baseline state, green (exit 0).
+The original production bytes were restored in a `finally` block and compared
+byte for byte. The named command was rerun after restoration and passed
+(exit 0). No mutation remains in the production file.

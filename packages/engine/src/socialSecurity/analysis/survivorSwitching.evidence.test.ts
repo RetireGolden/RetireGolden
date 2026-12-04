@@ -1,4 +1,6 @@
-import { expect, it } from 'vitest'
+import { withAsyncParameterComponents } from '../../testing/parameterLanding.js'
+import { expect, it as test } from 'vitest'
+import { PARAMETER_COMPONENTS } from '../../params/index.js'
 
 import type { FormerSpouse, Plan } from '../../model/plan.js'
 import {
@@ -213,3 +215,13 @@ describeCalculation(
     })
   },
 )
+
+// Isolate the original 2026 statutory-exemption worksheets: their future
+// zero/plan-inflation proxies are explicit fixture assumptions. The current
+// published 2027 exemptions have their own year2027 federal evidence tests.
+function it(name: string, body: () => void | Promise<void>) {
+  test(name, () => withAsyncParameterComponents({
+    ...PARAMETER_COMPONENTS,
+    ssaProgram: { ...PARAMETER_COMPONENTS.ssaProgram, years: PARAMETER_COMPONENTS.ssaProgram.years.filter((record) => record.year <= 2026) },
+  }, body))
+}

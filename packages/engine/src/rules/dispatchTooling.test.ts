@@ -50,7 +50,7 @@ describe('dispatch tooling', () => {
     it('pins dueOn for the OASDI contribution and benefit base (updates when verifiedOn changes)', () => {
       expect(
         taxRuleDueOn(PINNED_RULE_ID, DEFAULT_REVERIFICATION_INTERVAL_DAYS),
-      ).toBe('2026-12-01')
+      ).toBe('2027-03-31') // 2026-12-01 verification + 120 days
     })
 
     it('agrees taxRulesDueForVerification boundary with taxRuleDueOn for the pinned rule', () => {

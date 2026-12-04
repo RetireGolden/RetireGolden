@@ -387,7 +387,7 @@
           "engine": 53254.079999999994,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "50,688 × 1.025²: the COLA factor under matchInflation compounds from the start year at the plan's general rate; the parameter set's 2.8% is never read",
+          "derivation": "50,688 × 1.025². The retained matchInflation assumption applies even though SSA has announced 3.6% for 2027.",
           "contract": "worksheets social-security-benefit-annual, social-security-cola-factor; YearIncomes.socialSecurity"
         },
         {
@@ -433,21 +433,21 @@
         {
           "key": "magi",
           "label": "Modified adjusted gross income",
-          "hand": 112002.07118411784,
-          "engine": 112002.07096120396,
+          "hand": 111909.81406343204,
+          "engine": 111909.81384175966,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "60,894.73 net RMD cash + 5,841.37 realized gain + 45,265.97 taxable Social Security; the 85% cap binds with or without the gain, so the gain adds nothing to taxable Social Security",
+          "derivation": "Net RMD 60,894.732225 + gain 5,749.113838 + capped taxable Social Security 45,265.968 = 111,909.814063.",
           "contract": "worksheets federal-taxable-social-security-tiers, medicare-magi-composition; YearResult.magi"
         },
         {
           "key": "tax",
           "label": "Income tax (federal plus Florida)",
-          "hand": 13649.136408000448,
-          "engine": 13649.136371620905,
+          "hand": 13573.118170904527,
+          "engine": 13573.118134727596,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "taxable income 112,002.07 − 19,068.84 (standard deduction with the age-65 addition, indexed) − 3,779.88 (senior deduction, its last year, phased out at 6% of MAGI over an unindexed 75,000) = 89,153.35; ordinary 83,311.98 on the indexed brackets 13,027.75 and 52,951.50 = 12,772.93; the 5,841.37 gain stacks above the indexed 15% breakpoint 51,953.41, so 876.21 at 15%; Florida 0",
+          "derivation": "AGI − (16,600 + 2,100) × 1.025 − senior deduction 3,785.411156 gives taxable income 88,956.902907. Ordinary taxable income is that amount less the gain; use 2027 brackets 12,800/52,025 grown by 1.025, then tax the gain at 15%. Florida: zero.",
           "contract": "worksheets federal-ordinary-bracket-tax, federal-ltcg-stacking, tax-total-annual; tax/federalTax.ts#seniorDeductionAmount; params/index.ts#indexFederalTaxPack"
         },
         {
@@ -457,7 +457,7 @@
           "engine": 0,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "AMTI 112,002.07 less the indexed exemption 94,661.31 leaves an excess of 17,340.76, of which 5,841.37 is the gain; the ordinary remainder 17,340.76 − 5,841.37 = 11,499.39 is taxed at 26% = 2,989.84, and the gain, taxed at capital-gain rates stacked above that remainder, ends at 17,340.76, inside the 0% band (below the indexed 51,953.41), so it adds nothing; the tentative minimum tax 2,989.84 is below the regular tax 13,649.14",
+          "derivation": "AMTI less 93,000 × 1.025 is the AMT excess. Remove the gain, tax the ordinary remainder at 26%; the gain stacks inside the 0% band. Tentative minimum tax is below regular tax.",
           "contract": "worksheet federal-amt-screen"
         },
         {
@@ -473,11 +473,11 @@
         {
           "key": "realized-gains",
           "label": "Realized capital gains",
-          "hand": 5841.370959083332,
-          "engine": 5841.370736169452,
+          "hand": 5749.113838397535,
+          "engine": 5749.113616725152,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "the brokerage sale × 23/63, the gain share 1 − basis 280,000 / value 441,000 (recovered basis 10,158.91)",
+          "derivation": "the brokerage sale × 23/63, the gain share 1 − basis 280,000 / value 441,000 (recovered basis 9,998.46)",
           "contract": "worksheet tax-realized-gains-annual; tax/aggregateBasisSale.ts (basis-ratio model)"
         },
         {
@@ -517,7 +517,7 @@
           "engine": 0,
           "tolerance": 0.005,
           "unit": "count",
-          "derivation": "97,896.12 is not above the first-tier floor 109,000 × 1.025² = 114,518.13 (the floor indexed at general inflation from the year of the published parameters, unrounded)",
+          "derivation": "2026 MAGI 97,896.120755 is below 112,000 × 1.025 = 114,800, the 2028 tier-one floor projected from published 2027.",
           "contract": "worksheet medicare-irmaa-first-tier-boundary; params/index.ts#irmaaTierThreshold"
         },
         {
@@ -533,21 +533,21 @@
         {
           "key": "irmaa-next-threshold",
           "label": "Next IRMAA threshold",
-          "hand": 114518.12499999999,
-          "engine": 114518.12499999999,
+          "hand": 114799.99999999999,
+          "engine": 114799.99999999999,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "109,000 × 1.025² = 114,518.125, tier 1's floor, unrounded: the statute's nearest-1,000 rounding of the lower rows is deliberately not reproduced (it would give 115,000), and this is the one row that can tell the two apart",
+          "derivation": "112,000 × 1.025 = 114,800; later-year lower floors are projected without statutory rounding.",
           "contract": "YearResult.irmaaNextTierThreshold; rule record usc-42-1395r-i-5-C-top-irmaa-threshold-frozen (the lower rows index without rounding)"
         },
         {
           "key": "medicare-premiums",
           "label": "Medicare premiums",
-          "hand": 2709.99327,
-          "engine": 2709.99327,
+          "hand": 2651.004,
+          "engine": 2651.004,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "202.90 × 12 × 1.055², Part B at the health rate from the year of the published parameters; no surcharge",
+          "derivation": "Published 2027 standard Part B 209.40 × 12 × 1.055 for 2028. No surcharge.",
           "contract": "worksheet medicare-base-part-b-premium; tax/medicare.ts#medicareAnnualPremiumPerPerson"
         },
         {
@@ -563,51 +563,51 @@
         {
           "key": "healthcare",
           "label": "Healthcare",
-          "hand": 7384.69827,
-          "engine": 7384.69827,
+          "hand": 7325.709,
+          "engine": 7325.709,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "(2,434.80 + 4,200) × 1.055²: Part B from the year of the published parameters and the extras from the start year, the same base here",
+          "derivation": "209.40 × 12 × 1.055 + 4,200 × 1.055². Part B grows from published 2027; extras grow from the 2026 plan start.",
           "contract": "worksheet spending-healthcare-annual"
         },
         {
           "key": "spending-total",
           "label": "Total spending",
-          "hand": 122953.44826999998,
-          "engine": 122953.44826999998,
+          "hand": 122894.45899999999,
+          "engine": 122894.45899999999,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "115,568.75 + 7,384.70",
+          "derivation": "110,000 × 1.025² + healthcare 7,325.709 = 122,894.459.",
           "contract": "worksheet spending-total-annual"
         },
         {
           "key": "portfolio-need",
           "label": "Portfolio need after income",
-          "hand": 83348.50467800043,
-          "engine": 83348.50464162091,
+          "hand": 83213.49717090453,
+          "engine": 83213.4971347276,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "122,953.45 + tax 13,649.14 − Social Security 53,254.08",
+          "derivation": "Total spending + tax − Social Security; the fixed-point algebra gives 83,213.497171.",
           "contract": "worksheet portfolio-need-annual"
         },
         {
           "key": "withdrawal-cash",
           "label": "Withdrawn from cash",
-          "hand": 6453.495478085477,
-          "engine": 6453.495478085477,
+          "hand": 6571.1922580854425,
+          "engine": 6571.1922580854725,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "all of the 2027 close, 6,453.50: cash is first in the sequential order and runs out",
+          "derivation": "The 2027 close, independently derived as 6,571.192258; cash is first and is exhausted.",
           "contract": "worksheet withdrawals-by-category-annual; withdrawalStrategySchema sequential order"
         },
         {
           "key": "withdrawal-taxable",
           "label": "Withdrawn from the brokerage",
-          "hand": 16000.276974880433,
-          "engine": 16000.276364290241,
+          "hand": 15747.572687784554,
+          "engine": 15747.572080594982,
           "tolerance": 0.006,
           "unit": "dollars",
-          "derivation": "(pre-tax gap 8,804.64 + tax with no gain 12,695.82 − cash 6,453.50) ÷ (1 − 0.1632 × 23/63) = 16,000.28: each dollar sold realizes 23/63 of gain, each gain dollar costs 15% plus 6% × 22% of senior deduction, so the sale grows by exactly its own tax, 953.31",
+          "derivation": "(Pre-tax gap 8,745.646775 + tax with no gain 12,634.862792 − cash 6,571.192258) / (1 − 0.1632 × 23/63) = 15,747.572688. Gain costs 15% plus 6% × 22% of senior deduction.",
           "contract": "worksheet withdrawals-by-category-annual; annualFundingFixedPoint.ts (the accepted fixed point within 0.005 of its residual)"
         },
         {
@@ -623,11 +623,11 @@
         {
           "key": "withdrawal-total",
           "label": "Total withdrawals",
-          "hand": 99107.87967800043,
-          "engine": 99107.87906741023,
+          "hand": 98972.8721709045,
+          "engine": 98972.87156371497,
           "tolerance": 0.006,
           "unit": "dollars",
-          "derivation": "6,453.50 + 16,000.28 + 76,654.11, which equals need 83,348.50 + QCD 15,759.38",
+          "derivation": "Cash 6,571.192258 + sale 15,747.572688 + gross RMD 76,654.107225 = 98,972.872171.",
           "contract": "worksheet withdrawals-total-annual"
         },
         {
@@ -637,7 +637,7 @@
           "engine": 0,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "inflows 114,148.81 (income plus net RMD cash) − spending 122,953.45 − tax 13,649.14 is negative; draws are not inflows",
+          "derivation": "Income plus net RMD cash is below spending plus tax; a withdrawal funds the gap and is not surplus.",
           "contract": "worksheet surplus-invested-annual"
         },
         {
@@ -657,7 +657,7 @@
           "engine": 0,
           "tolerance": 0.005,
           "unit": "dollars",
-          "derivation": "6,453.50 − 6,453.50, grown at 2%: nothing left",
+          "derivation": "The 2027 cash close is fully drawn, leaving zero to grow.",
           "contract": "worksheet accounts-balance-per-account-annual"
         },
         {
@@ -673,31 +673,31 @@
         {
           "key": "balance-brokerage",
           "label": "Brokerage, year end",
-          "hand": 446249.7091763756,
-          "engine": 446249.7098174953,
+          "hand": 446515.04867782624,
+          "engine": 446515.04931537533,
           "tolerance": 0.006,
           "unit": "dollars",
-          "derivation": "(441,000 − 16,000.28) × 1.05; basis after the sale 269,841.09",
+          "derivation": "(441,000 − 15,747.572688 hand-derived sale) × 1.05 = 446,515.048678. The sale recovers basis in the existing 40/63 ratio.",
           "contract": "worksheet accounts-balance-per-account-annual"
         },
         {
           "key": "investable",
           "label": "Investable total",
-          "hand": 2345738.486212731,
-          "engine": 2345738.4868538505,
+          "hand": 2346003.8257141816,
+          "engine": 2346003.8263517306,
           "tolerance": 0.006,
           "unit": "dollars",
-          "derivation": "0 + 1,899,488.78 + 446,249.71",
+          "derivation": "IRA 1,899,488.777036 + brokerage 446,515.048678 = 2,346,003.825714; cash is zero.",
           "contract": "worksheet accounts-investable-total-annual"
         },
         {
           "key": "net-worth",
           "label": "Net worth",
-          "hand": 2345738.486212731,
-          "engine": 2345738.4868538505,
+          "hand": 2346003.8257141816,
+          "engine": 2346003.8263517306,
           "tolerance": 0.006,
           "unit": "dollars",
-          "derivation": "investable only",
+          "derivation": "Investable total only; no home or other asset in this example.",
           "contract": "worksheet accounts-net-worth-annual"
         }
       ]

@@ -1,5 +1,10 @@
 # Mutation receipt: claim-age-co-optimization
 
+Line references reanchored on 2026-12-01 after the 2027 parameter landing;
+the historical failing assertions below are unchanged. This is a mechanical
+source-location update, not a claim that the mutant was re-executed.
+
+
 Executed 2026-09-18 on branch `claude/b1-p4-cards-slice-fourteen` at base `a4a278ef`, and re-executed 2026-09-22 against RetireGolden base `fca01300` (branch `claude/b1-p4-cards-eleven-fourteen`, pull request #730), and re-executed 2026-09-26 against RetireGolden base `a3265275` (branch `claude/engine-law-fixes`, pull request #744), and re-executed 2026-09-27 against RetireGolden base `7d1a6225` (branch `claude/receipt-drift`; no pull request is open yet), and re-executed 2026-09-27 against RetireGolden base `373a40f0` (branch `claude/b2p1-slice3-comparisons`; no pull request is open yet), and re-executed 2026-09-28 against RetireGolden base `1176b2e5` (branch `claude/b2p1-slice5-sweeps`; no pull request is open yet), and re-executed 2026-09-28 against RetireGolden base `edf7cdb1` (branch `claude/b2p1-slice5-sweeps`; no pull request is open yet), and re-executed 2026-09-28 against RetireGolden base `dc0c6c3f` (branch `claude/b2p1-slice5-sweeps`; no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `df5da329` (branch `claude/people-order-and-scenarios`; no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `7f6fdfc5` (branch `claude/scrub-local-paths`; no pull request is open yet) in `packages/engine`.
 
 ## Mutation applied to `packages/engine/src/decisions/generators.ts`
@@ -63,13 +68,13 @@ AssertionError: expected [ …(3) ] to deeply equal [ …(2) ]
 +   "Pat claims Social Security at 70",
   ]
 
- ❯ src/projection/optimizePlan.evidence.test.ts:963:69
-    961|       // Born 1966-01-01: full retirement age 67; 62 falls in 2028 and…
-    962|       // 2033, both open. The stream's own 70y0m is skipped: 3 - 1 = 2.
-    963|       expect(candidates.map((candidate) => candidate.label).sort()).to…
+ ❯ src/projection/optimizePlan.evidence.test.ts:967:69
+    965|       // Born 1966-01-01: full retirement age 67; 62 falls in 2028 and…
+    966|       // 2033, both open. The stream's own 70y0m is skipped: 3 - 1 = 2.
+    967|       expect(candidates.map((candidate) => candidate.label).sort()).to…
        |                                                                     ^
-    964|         'Pat claims Social Security at 62',
-    965|         'Pat claims Social Security at 67 (FRA)',
+    968|         'Pat claims Social Security at 62',
+    969|         'Pat claims Social Security at 67 (FRA)',
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
 
@@ -82,13 +87,13 @@ AssertionError: expected 1 to be +0 // Object.is equality
 - 0
 + 1
 
- ❯ src/projection/optimizePlan.evidence.test.ts:974:48
-    972|       const plan = claimPlan(inputs.pastAgesFixture!)
-    973|       // Born 1956-01-01: 62 fell in 2018 and 66y2m in 2022, both befo…
-    974|       expect(generatedCandidates(plan).length).toBe(example.expected.p…
+ ❯ src/projection/optimizePlan.evidence.test.ts:978:48
+    976|       const plan = claimPlan(inputs.pastAgesFixture!)
+    977|       // Born 1956-01-01: 62 fell in 2018 and 66y2m in 2022, both befo…
+    978|       expect(generatedCandidates(plan).length).toBe(example.expected.p…
        |                                                ^
-    975|       const joint = await optimizePlanCoOptimizingClaimAge(plan, feder…
-    976|       expect(joint.claimAge.outcome).toBe('no-age-left')
+    979|       const joint = await optimizePlanCoOptimizingClaimAge(plan, feder…
+    980|       expect(joint.claimAge.outcome).toBe('no-age-left')
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
 
@@ -104,13 +109,13 @@ AssertionError: expected [ …(3) ] to deeply equal [ …(2) ]
 +   "Sam claims Social Security at 70",
   ]
 
- ❯ src/projection/optimizePlan.evidence.test.ts:1003:84
-    1001|       })
-    1002|       // Pat claimed at 62 in 2025, before the plan: no candidate move…
-    1003|       expect(generatedCandidates(plan).map((candidate) => candidate.la…
+ ❯ src/projection/optimizePlan.evidence.test.ts:1007:84
+    1005|       })
+    1006|       // Pat claimed at 62 in 2025, before the plan: no candidate move…
+    1007|       expect(generatedCandidates(plan).map((candidate) => candidate.la…
        |                                                                                    ^
-    1004|         'Sam claims Social Security at 62',
-    1005|         'Sam claims Social Security at 67 (FRA)',
+    1008|         'Sam claims Social Security at 62',
+    1009|         'Sam claims Social Security at 67 (FRA)',
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
 
@@ -123,13 +128,13 @@ AssertionError: expected 4 to be 3 // Object.is equality
 - 3
 + 4
 
- ❯ src/projection/optimizePlan.evidence.test.ts:1045:52
-    1043|     it('holds the current claim, so the joint estate IS the current-cl…
-    1044|       const joint = await optimizePlanCoOptimizingClaimAge(claimPlan(i…
-    1045|       expect(joint.claimAge.combinationsEvaluated).toBe(example.expect…
+ ❯ src/projection/optimizePlan.evidence.test.ts:1049:52
+    1047|     it('holds the current claim, so the joint estate IS the current-cl…
+    1048|       const joint = await optimizePlanCoOptimizingClaimAge(claimPlan(i…
+    1049|       expect(joint.claimAge.combinationsEvaluated).toBe(example.expect…
        |                                                    ^
-    1046|       // No traditional balance, so every conversion schedule is empty…
-    1047|       // claim candidate clears the $1,000 switch margin.
+    1050|       // No traditional balance, so every conversion schedule is empty…
+    1051|       // claim candidate clears the $1,000 switch margin.
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
 ```

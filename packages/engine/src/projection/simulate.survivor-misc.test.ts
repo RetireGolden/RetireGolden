@@ -236,7 +236,7 @@ describe('SSA-44 IRMAA redetermination', () => {
     expect(off2031.irmaaTier).toBeGreaterThanOrEqual(1)
     expect(on2031.irmaaTier).toBe(0)
     expect(on2031.medicarePremiums).toBeLessThan(off2031.medicarePremiums)
-    expect(on2031.medicarePremiums).toBeCloseTo(202.9 * 12, 4) // standard Part B, one person
+    expect(on2031.medicarePremiums).toBeCloseTo(209.4 * 12, 4) // CMS91 FR74570 standard Part B, one person
 
     // Joint years are untouched — the window opens only after the event year
     // (2030's premium is priced identically in both runs).

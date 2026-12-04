@@ -192,8 +192,8 @@ describe('medicare-base-part-b-premium: the premium scale reads CMS\'s own publi
     // The view the ledger's Medicare readers get: CMS's year, which is the
     // year the premium scale runs from.
     expect(componentPackView(packForYear(2026), 'cmsMedicare').year).toBe(2026)
-    expect(componentPackView(packForYear(2028), 'cmsMedicare').year).toBe(2026)
-    expect(componentPackView(packForYear(2028), 'cmsMedicare').medicare.partBStandardMonthly).toBe(202.9)
-    expect(packForYear(2028).components.cmsMedicare).toMatchObject({ baseYear: 2026, standIn: true })
+    expect(componentPackView(packForYear(2028), 'cmsMedicare').year).toBe(2027)
+    expect(componentPackView(packForYear(2028), 'cmsMedicare').medicare.partBStandardMonthly).toBe(209.4)
+    expect(packForYear(2028).components.cmsMedicare).toMatchObject({ baseYear: 2027, standIn: true })
   })
 })

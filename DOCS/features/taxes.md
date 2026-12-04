@@ -21,7 +21,7 @@ authority. Cite the record ID; do not paraphrase the statute here.
 [engine/tax/stateTax.ts](../../packages/engine/src/tax/stateTax.ts),
 [engine/tax/aca.ts](../../packages/engine/src/tax/aca.ts),
 [engine/tax/medicare.ts](../../packages/engine/src/tax/medicare.ts); parameter packs in
-[engine/params/](../../packages/engine/src/params/) (federal in `data/year2026.ts`, state in `params/state/`).
+[engine/params/](../../packages/engine/src/params/) (federal base in `data/year2026.ts`, published 2027 components in `data/year2027.ts`, state in `params/state/`).
 The projection runs federal and state as two calculators over one income input
 ([engine/projection/simulate.ts](../../packages/engine/src/projection/simulate.ts)).
 
@@ -141,7 +141,7 @@ State brackets are a separate question and are still held nominal (see `params/s
 - **Planning-grade AMT screen:** AMTI starts from taxable income plus modeled AMT add-backs (the §63(c)
   standard deduction for non-itemizers, itemized SALT when itemizing, the §151 senior deduction on either
   branch per §56(b)(1)(D), and any advanced calculator-only
-  preference items supplied by tests or future integrations). The engine applies the 2026 AMT exemption,
+  preference items supplied by tests or future integrations). The engine applies the year’s published or projected AMT exemption,
   exemption phase-out, and tentative minimum tax, preserving LTCG/qualified-dividend preferential rates, then
   adds the excess over regular tax when AMT binds. This is a conversion-risk screen, not a Form 6251
   substitute.

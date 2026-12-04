@@ -37,7 +37,7 @@ describeCalculation(
       inputs: {
         caseA: { dob: '1956-08-14', earnings: '50,000 each year 1978 through 2017' },
         caseB: { dob: '1925-03-03', earnings: '20,000 in 1960 and 1970' },
-        basesFromSsa: { 1937: 3_000, 1950: 3_000, 1951: 3_600, 1955: 4_200, 1959: 4_800, 1966: 6_600, 1968: 7_800, 1972: 9_000, 1973: 10_800, 1974: 13_200, 1975: 14_100, 1976: 15_300, 1977: 16_500, 1978: 17_700, 1979: 22_900, 2026: 184_500 },
+        basesFromSsa: { 1937: 3_000, 1950: 3_000, 1951: 3_600, 1955: 4_200, 1959: 4_800, 1966: 6_600, 1968: 7_800, 1972: 9_000, 1973: 10_800, 1974: 13_200, 1975: 14_100, 1976: 15_300, 1977: 16_500, 1978: 17_700, 1979: 22_900, 2026: 184_500, 2027: 192_300 },
       },
       expected: {
         caseA1978Counted: after('A, 1978 counted'),
@@ -63,9 +63,9 @@ describeCalculation(
 
     it('carries SSA\'s contribution and benefit bases from 1937, and none before', () => {
       for (const [year, base] of Object.entries(bases)) expect(WAGE_BASE_BY_YEAR[Number(year)], year).toBe(base)
-      for (let year = 1937; year <= 2026; year++) expect(WAGE_BASE_BY_YEAR[year], String(year)).toBeGreaterThan(0)
+      for (let year = 1937; year <= 2027; year++) expect(WAGE_BASE_BY_YEAR[year], String(year)).toBeGreaterThan(0)
       expect(wageBaseForYearOrLatest(1936)).toBe(0)
-      expect(wageBaseForYearOrLatest(2030)).toBe(184_500)
+      expect(wageBaseForYearOrLatest(2030)).toBe(192_300)
       expect(FIRST_COMPUTATION_BASE_YEAR).toBe(1951)
     })
 

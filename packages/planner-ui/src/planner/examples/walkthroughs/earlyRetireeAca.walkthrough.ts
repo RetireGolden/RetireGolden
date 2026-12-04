@@ -78,57 +78,42 @@ const INVESTABLE = CASH_END + IRA_END + ROTH_END // 777,129.49
 /** The contract promises these two figures only to $0.01, as the bisection's lower bound: at or below the exact value. */
 const BISECTION_TOLERANCE = 0.01
 
-// ---- 2027 (DOCS/walkthroughs/early-retiree-aca.md, part II) ----
-// The first stand-in income-tax year: no 2027 pack is published, so every
-// indexed federal figure is the 2026 figure at the plan's 2.5% (the deduction,
-// the bracket top, the 15% breakpoint, the AMT exemption); consulting and base
-// spending index at the same rate from the start year; the premium at the
-// additive health rate 2.5% + 3%. The Marketplace credit IS priced: the 2027
-// credit figures are published (Rev. Proc. 2026-26 and the HHS 2026 poverty
-// guidelines, 15,960 for one person, which 26 U.S.C. 36B(d)(3)(B) makes the
-// 2027 coverage year's), so the engine prices the credit on them, used as
-// published, and says with income-tax-parameters-projected that the MAGI it
-// reads rests on projected brackets. The conversion's bisection lands 0.0051 below 10,762.50, because
-// 12,400 × 1.025 evaluates a hair under 12,710 in binary floating point while
-// taxable income at the exact answer rounds to 12,710 and so tests as over the
-// top; the search converges from below onto a bound it never reaches.
+// Published 2027 IRS figures and the separate ACA coverage-year block.
+// Current source worksheet: DOCS/walkthroughs/early-retiree-aca.md, part III.
 const INFL_2027 = 1.025
-const HEALTH_2027 = 1.055 // 1 + 0.025 + 0.03
-const CONSULTING_2027 = CONSULTING * INFL_2027 // 18,450
-const STANDARD_DEDUCTION_2027 = STANDARD_DEDUCTION * INFL_2027 // 16,502.50
-const BRACKET_TOP_10_2027 = BRACKET_TOP_10 * INFL_2027 // 12,710
-const ROTH_CONVERSION_2027 = BRACKET_TOP_10_2027 - (CONSULTING_2027 - STANDARD_DEDUCTION_2027) // 10,762.50
-const TAXABLE_INCOME_2027 = BRACKET_TOP_10_2027 // 12,710: the bracket top the conversion fills to
-const MAGI_2027 = CONSULTING_2027 + ROTH_CONVERSION_2027 // 29,212.50
-const TAX_2027 = TAXABLE_INCOME_2027 * 0.1 + 0 // 1,271
-const LTCG_ZERO_HEADROOM_2027 = 49_450 * INFL_2027 - TAXABLE_INCOME_2027 // 37,976.25
-const GROSS_PREMIUM_2027 = 12 * 1_000 * HEALTH_2027 // 12,660, and the benchmark
-// ACA 2027: the one-person poverty line of the HHS 2026 guidelines, used as
-// published; MAGI 29,212.50 is 183.04% of it, read at 183 in the 150-200 band,
-// which runs from 4.30% to 6.78% (Rev. Proc. 2026-26 section 3.01): 5.9368%,
-// rounded to 5.94%.
+const HEALTH_2027 = 1.055
+const CONSULTING_2027 = CONSULTING * INFL_2027
+const STANDARD_DEDUCTION_2027 = 16_600
+const BRACKET_TOP_10_2027 = 12_800
+const ROTH_CONVERSION_2027 = BRACKET_TOP_10_2027 - (CONSULTING_2027 - STANDARD_DEDUCTION_2027)
+const TAXABLE_INCOME_2027 = BRACKET_TOP_10_2027
+const MAGI_2027 = CONSULTING_2027 + ROTH_CONVERSION_2027
+const TAX_2027 = TAXABLE_INCOME_2027 * 0.1 + 0
+const LTCG_ZERO_HEADROOM_2027 = 51_050 - TAXABLE_INCOME_2027
+const GROSS_PREMIUM_2027 = 12 * 1_000 * HEALTH_2027
+
 const POVERTY_LINE_2027 = 15_960
-const FPL_PCT_2027 = (MAGI_2027 / POVERTY_LINE_2027) * 100 // 183.0357, published as is
-const APPLICABLE_PCT_2027 = 5.94 // 4.30 + (183 - 150) / 50 x 2.48 = 5.9368, rounded to 0.01
-const EXPECTED_CONTRIBUTION_2027 = (APPLICABLE_PCT_2027 / 100) * MAGI_2027 // 1,735.22
-const CREDIT_2027 = GROSS_PREMIUM_2027 - EXPECTED_CONTRIBUTION_2027 // 10,924.78
-const NET_PREMIUM_2027 = GROSS_PREMIUM_2027 - CREDIT_2027 // 1,735.22, and healthcare
-const BASE_SPENDING_2027 = BASE_SPENDING * INFL_2027 // 41,000
-const TOTAL_SPENDING_2027 = BASE_SPENDING_2027 + NET_PREMIUM_2027 // 42,735.22
-const NET_PORTFOLIO_NEED_2027 = TOTAL_SPENDING_2027 + TAX_2027 - CONSULTING_2027 // 25,556.22
+const FPL_PCT_2027 = (MAGI_2027 / POVERTY_LINE_2027) * 100
+const APPLICABLE_PCT_2027 = 5.99
+const EXPECTED_CONTRIBUTION_2027 = (APPLICABLE_PCT_2027 / 100) * MAGI_2027
+const CREDIT_2027 = GROSS_PREMIUM_2027 - EXPECTED_CONTRIBUTION_2027
+const NET_PREMIUM_2027 = GROSS_PREMIUM_2027 - CREDIT_2027
+const BASE_SPENDING_2027 = BASE_SPENDING * INFL_2027
+const TOTAL_SPENDING_2027 = BASE_SPENDING_2027 + NET_PREMIUM_2027
+const NET_PORTFOLIO_NEED_2027 = TOTAL_SPENDING_2027 + TAX_2027 - CONSULTING_2027
 const CASH_DRAW_2027 = NET_PORTFOLIO_NEED_2027
-const CASH_END_2027 = (CASH_END - CASH_DRAW_2027) * 1.02 // 156,134.73
-const IRA_END_2027 = (IRA_END - ROTH_CONVERSION_2027) * 1.05 // 473,248.125
-const ROTH_END_2027 = (ROTH_END + ROTH_CONVERSION_2027) * 1.05 // 155,176.875
-const INVESTABLE_2027 = CASH_END_2027 + IRA_END_2027 + ROTH_END_2027 // 784,559.73
+const CASH_END_2027 = (CASH_END - CASH_DRAW_2027) * 1.02
+const IRA_END_2027 = (IRA_END - ROTH_CONVERSION_2027) * 1.05
+const ROTH_END_2027 = (ROTH_END + ROTH_CONVERSION_2027) * 1.05
+const INVESTABLE_2027 = CASH_END_2027 + IRA_END_2027 + ROTH_END_2027
 
 /**
  * The conversion's $0.01 bar reaches every figure affine in it: MAGI, taxable
  * income and the ACA AGI component with slope 1 (one-sided below, 0.01); the
  * IRA and Roth year ends with slope 1.05 (0.0105: the IRA moves up, the Roth
  * down). Tax moves by a tenth of it, and the credit, the net premium,
- * healthcare, spending and the need by 0.0594 of it (the applicable
- * percentage, read at the whole number 183 and rounded, does not move with a
+ * healthcare, spending and the need by 0.0599 of it (the applicable
+ * percentage, read at the whole number 184 and rounded, does not move with a
  * cent of MAGI), so they keep half a cent; the investable total's IRA and Roth
  * offsets cancel.
  */
@@ -136,53 +121,53 @@ const CONVERSION_CARRY_TOLERANCE = BISECTION_TOLERANCE * 1.05
 
 const TABLE_2027: WalkthroughTable = {
   year: 2027,
-  why: "The first stand-in income-tax year: every indexed federal figure is the 2026 figure at the plan's 2.5%, so the conversion grows with the bracket top; the Marketplace credit is priced all the same, on the published 2027 credit figures (Rev. Proc. 2026-26 and the HHS 2026 poverty guidelines), and the year says that its income rests on projected brackets; and the conversion's search lands half a cent under the bracket top, which every figure downstream of it inherits.",
+  why: "The first later income-tax year with published IRS figures: Rev. Proc. 2026-35 supplies the deduction and bracket; the 2027 ACA credit uses its own published coverage-year table and poverty line. Only consulting, spending and premiums grow from the plan start.",
   rows: [
       { key: 'age', label: "Casey's age attained", hand: 63, unit: 'count', derivation: '2027 − 1964', contract: 'PersonYearState.ageAttained', select: (year, plan) => year.people.find((p) => p.personId === plan.household.people[0]!.id)?.ageAttained },
       { key: 'filing-status', label: 'Filing status', hand: 'single', derivation: 'household filing status', contract: 'YearResult.filingStatus', select: (year) => year.filingStatus },
       { key: 'consulting', label: 'Consulting income', hand: CONSULTING_2027, derivation: '18,000 × 1.025 (the general factor from the projection start)', contract: 'worksheet income-recurring-annual', select: (year) => year.incomes.recurring },
       { key: 'income-total', label: 'Total income', hand: CONSULTING_2027, derivation: 'consulting only', contract: 'worksheet income-total-annual', select: (year) => year.incomes.total },
       { key: 'rmd', label: 'Required minimum distribution', hand: 0, derivation: 'RMDs start at 75, in 2039', contract: 'params/index.ts#rmdStartAgeForBirthYear', select: (year) => year.rmd },
-      { key: 'roth-conversion', label: 'Roth conversion', hand: ROTH_CONVERSION_2027, tolerance: BISECTION_TOLERANCE, bound: 'below', derivation: '12,710 (the 10% bracket top, 12,400 × 1.025) − (18,450 − 16,502.50) = 10,762.50; the bisection lands 0.0051 below it, because 12,400 × 1.025 evaluates a hair under 12,710 in binary floating point while taxable income at the exact answer rounds to 12,710 and so tests as over the top', contract: 'worksheet roth-conversion-annual (sized by bisection to $0.01, the lower bound); YearResult.rothConversion; aggregateRothConversionOwnerAllocation.ts#374 (one owner: the raw sized amount, not quantized to cents); params/index.ts#indexFederalTaxPack', select: (year) => year.rothConversion },
-      { key: 'standard-deduction', label: 'Standard deduction (projected)', hand: STANDARD_DEDUCTION_2027, derivation: '16,100 × 1.025; nobody is 65', contract: 'FederalTaxDetail.deduction; params/index.ts#indexFederalTaxPack', select: (year) => year.advisoryFederalTax?.detail.deduction },
-      { key: 'taxable-income', label: 'Federal taxable income', hand: TAXABLE_INCOME_2027, tolerance: BISECTION_TOLERANCE, bound: 'below', derivation: '29,212.50 − 16,502.50 = 12,710, the bracket top the conversion fills to; it carries the conversion’s bar', contract: 'FederalTaxDetail.taxableIncome; carries the conversion band (YearResult.rothConversion; single-owner clause at aggregateRothConversionOwnerAllocation.ts#374)', select: (year) => year.advisoryFederalTax?.detail.taxableIncome },
-      { key: 'stand-in-pack', label: 'Tax-year parameter set', hand: '2026 parameter set standing in', derivation: 'no 2027 income-tax figures are loaded (as of the 2026 examples), so the 2026 figures are carried at the plan’s 2.5%: projections, not the IRS’s 2027 figures', contract: 'FederalTaxDetail.usesStandInPack; params/index.ts#packForYear', select: (year) => year.advisoryFederalTax?.detail.usesStandInPack === true ? '2026 parameter set standing in' : year.advisoryFederalTax === undefined ? undefined : 'published parameter set' },
-      { key: 'magi', label: 'Modified adjusted gross income', hand: MAGI_2027, tolerance: BISECTION_TOLERANCE, bound: 'below', derivation: '18,450 consulting + 10,762.50 conversion; carries the conversion’s bar', contract: 'worksheet medicare-magi-composition; YearResult.magi; single-owner clause at aggregateRothConversionOwnerAllocation.ts#374', select: (year) => year.magi },
-      { key: 'tax', label: 'Income tax (federal plus Florida)', hand: TAX_2027, derivation: 'taxable income 12,710, all at 10% = 1,271; Florida 0. The conversion costs its 10% tax, 1,076.25, and also raises the expected contribution toward the benchmark (it lifts MAGI inside the 150-200 band)', contract: 'worksheets federal-ordinary-bracket-tax, tax-total-annual', select: (year) => year.tax },
-      { key: 'amt', label: 'Alternative minimum tax', hand: 0, derivation: 'AMTI 29,212.50 is under the projected 92,352.50 exemption', contract: 'worksheet federal-amt-screen', select: (year) => year.amt },
-      { key: 'ltcg-zero-headroom', label: 'Room left in the 0% capital-gain band', hand: LTCG_ZERO_HEADROOM_2027, tolerance: BISECTION_TOLERANCE, derivation: '50,686.25 (the 15% breakpoint, 49,450 × 1.025) − 12,710 = 37,976.25; two-sided here: the conversion’s shortfall raises the root by up to $0.01 and the headroom’s own bisection lands up to $0.01 below it', contract: 'worksheet year-result-ltcg-zero-headroom; params/index.ts#indexFederalTaxPack', select: (year) => year.ltcgZeroHeadroom },
+      { key: 'roth-conversion', label: 'Roth conversion', hand: ROTH_CONVERSION_2027, tolerance: BISECTION_TOLERANCE, bound: 'below', derivation: "Rev. Proc. 2026-35: 12,800 bracket top − (18,450 consulting − 16,600 deduction) = 10,950; bisection returns a lower bound within $0.01.", contract: 'worksheet roth-conversion-annual (sized by bisection to $0.01, the lower bound); YearResult.rothConversion; aggregateRothConversionOwnerAllocation.ts#374 (one owner: the raw sized amount, not quantized to cents); params/index.ts#indexFederalTaxPack', select: (year) => year.rothConversion },
+      { key: 'standard-deduction', label: 'Standard deduction (published)', hand: STANDARD_DEDUCTION_2027, derivation: "Rev. Proc. 2026-35 §3.15 publishes $16,600 single; nobody is 65.", contract: 'FederalTaxDetail.deduction; params/index.ts#indexFederalTaxPack', select: (year) => year.advisoryFederalTax?.detail.deduction },
+      { key: 'taxable-income', label: 'Federal taxable income', hand: TAXABLE_INCOME_2027, tolerance: BISECTION_TOLERANCE, bound: 'below', derivation: "29,400 MAGI − 16,600 published deduction = 12,800, the 10% bracket top; carries the conversion band.", contract: 'FederalTaxDetail.taxableIncome; carries the conversion band (YearResult.rothConversion; single-owner clause at aggregateRothConversionOwnerAllocation.ts#374)', select: (year) => year.advisoryFederalTax?.detail.taxableIncome },
+      { key: 'stand-in-pack', label: 'Tax-year parameter set', hand: 'published parameter set', derivation: 'Rev. Proc. 2026-35 publishes the 2027 income-tax figures, used at scale one', contract: 'FederalTaxDetail.usesStandInPack; params/index.ts#packForYear', select: (year) => year.advisoryFederalTax?.detail.usesStandInPack === true ? '2026 parameter set standing in' : year.advisoryFederalTax === undefined ? undefined : 'published parameter set' },
+      { key: 'magi', label: 'Modified adjusted gross income', hand: MAGI_2027, tolerance: BISECTION_TOLERANCE, bound: 'below', derivation: "Consulting 18,450 + conversion 10,950 = 29,400; carries the conversion band.", contract: 'worksheet medicare-magi-composition; YearResult.magi; single-owner clause at aggregateRothConversionOwnerAllocation.ts#374', select: (year) => year.magi },
+      { key: 'tax', label: 'Income tax (federal plus Florida)', hand: TAX_2027, derivation: "Taxable income 12,800 at 10% = 1,280; Florida zero. The conversion increases both tax and the expected ACA contribution.", contract: 'worksheets federal-ordinary-bracket-tax, tax-total-annual', select: (year) => year.tax },
+      { key: 'amt', label: 'Alternative minimum tax', hand: 0, derivation: "AMTI 29,400 is below the published $93,000 exemption.", contract: 'worksheet federal-amt-screen', select: (year) => year.amt },
+      { key: 'ltcg-zero-headroom', label: 'Room left in the 0% capital-gain band', hand: LTCG_ZERO_HEADROOM_2027, tolerance: BISECTION_TOLERANCE, derivation: "Rev. Proc. 2026-35 §3.03: zero-rate maximum 51,050 − 12,800 taxable income = 38,250, carrying both bisection bands.", contract: 'worksheet year-result-ltcg-zero-headroom; params/index.ts#indexFederalTaxPack', select: (year) => year.ltcgZeroHeadroom },
       { key: 'penalties', label: 'Penalties', hand: 0, derivation: 'no need-based traditional withdrawal; a conversion is never penalized', contract: 'worksheet tax-penalties-annual', select: (year) => year.penalties },
       { key: 'realized-gains', label: 'Realized capital gains', hand: 0, derivation: 'no taxable account', contract: 'worksheet tax-realized-gains-annual', select: (year) => year.realizedGains },
-      { key: 'aca-readiness', label: 'Marketplace credit readiness', hand: 'actionable', derivation: 'the 2027 contract is complete and the 2027 credit figures are published, so every gate passes; the stand-in income-tax parameter set does not block the credit', contract: 'YearAcaResult.readiness; params/acaCoverageYears.ts#acaParametersForCoverageYear; domain rules §8', select: (year) => year.aca?.readiness },
-      { key: 'aca-support-codes', label: 'Support codes', hand: 'actionable,income-tax-parameters-projected', derivation: 'priced, with the informational note that the household MAGI was computed on projected 2027 brackets', contract: 'YearAcaResult.supportCodes; INFORMATIONAL_ACA_SUPPORT_CODES', select: (year) => year.aca?.supportCodes.join(',') },
-      { key: 'aca-household-magi', label: 'ACA household MAGI', hand: MAGI_2027, tolerance: BISECTION_TOLERANCE, bound: 'below', derivation: 'signed AGI 29,212.50 + untaxed Social Security 0 + tax-exempt interest 0 + foreign addback 0 + dependents 0; carries the conversion’s bar', contract: 'worksheet aca-household-magi-composition; tax/aca.ts#buildAcaHouseholdMagi', select: (year) => year.aca?.householdMagi },
-      { key: 'aca-magi-federal-agi', label: 'Federal AGI in the household MAGI', hand: MAGI_2027, tolerance: BISECTION_TOLERANCE, bound: 'below', derivation: '29,212.50, the whole of the household MAGI', contract: 'YearAcaResult.magiComponents.federalAgi; carries the conversion band (single-owner clause at aggregateRothConversionOwnerAllocation.ts#374)', select: (year) => year.aca?.magiComponents.federalAgi },
+      { key: 'aca-readiness', label: 'Marketplace credit readiness', hand: 'actionable', derivation: 'the 2027 contract is complete and the 2027 credit figures are published, so every gate passes; the published income-tax parameters need no projection disclosure', contract: 'YearAcaResult.readiness; params/acaCoverageYears.ts#acaParametersForCoverageYear; domain rules §8', select: (year) => year.aca?.readiness },
+      { key: 'aca-support-codes', label: 'Support codes', hand: 'actionable', derivation: 'priced using published 2027 income-tax parameters', contract: 'YearAcaResult.supportCodes; INFORMATIONAL_ACA_SUPPORT_CODES', select: (year) => year.aca?.supportCodes.join(',') },
+      { key: 'aca-household-magi', label: 'ACA household MAGI', hand: MAGI_2027, tolerance: BISECTION_TOLERANCE, bound: 'below', derivation: "Federal AGI 29,400 plus zero untaxed Social Security, exempt interest, foreign addback and dependent MAGI; carries the conversion band.", contract: 'worksheet aca-household-magi-composition; tax/aca.ts#buildAcaHouseholdMagi', select: (year) => year.aca?.householdMagi },
+      { key: 'aca-magi-federal-agi', label: 'Federal AGI in the household MAGI', hand: MAGI_2027, tolerance: BISECTION_TOLERANCE, bound: 'below', derivation: "29,400: consulting plus conversion, the whole household MAGI.", contract: 'YearAcaResult.magiComponents.federalAgi; carries the conversion band (single-owner clause at aggregateRothConversionOwnerAllocation.ts#374)', select: (year) => year.aca?.magiComponents.federalAgi },
       { key: 'aca-poverty-line', label: 'Federal poverty line (one person)', hand: POVERTY_LINE_2027, derivation: '15,960 for the first person, contiguous states; HHS 2026 guidelines, the ones in effect when 2027 open enrollment begins, used as published (not 15,960 × 1.025)', contract: 'params/acaCoverageYears.ts (2027 block); tax/aca.ts#acaFederalPovertyLine; YearAcaResult.federalPovertyLine', select: (year) => year.aca?.federalPovertyLine },
-      { key: 'aca-fpl-pct', label: 'MAGI as a percentage of the poverty line', hand: FPL_PCT_2027, unit: 'percent', derivation: '29,212.50 ÷ 15,960 × 100 = 183.04', contract: 'worksheet aca-coverage-year-parameters; YearAcaResult.fplPct', select: (year) => year.aca?.fplPct },
-      { key: 'aca-cliff-state', label: 'Position against the 400% cliff', hand: 'below-cliff', derivation: '183.04% is at least 100% and at or below 400%; the 2027 cliff MAGI is 4 × 15,960 = 63,840', contract: 'worksheet aca-400-percent-cliff; YearAcaResult.cliffState', select: (year) => year.aca?.cliffState },
+      { key: 'aca-fpl-pct', label: 'MAGI as a percentage of the poverty line', hand: FPL_PCT_2027, unit: 'percent', derivation: "29,400 / 15,960 × 100 = 184.210526%; the table is read at whole-number 184.", contract: 'worksheet aca-coverage-year-parameters; YearAcaResult.fplPct', select: (year) => year.aca?.fplPct },
+      { key: 'aca-cliff-state', label: 'Position against the 400% cliff', hand: 'below-cliff', derivation: "184.210526% lies from 100% through 400%; the 2027 cliff is 4 × 15,960 = 63,840.", contract: 'worksheet aca-400-percent-cliff; YearAcaResult.cliffState', select: (year) => year.aca?.cliffState },
       { key: 'aca-gross-premium', label: 'Gross Marketplace premium', hand: GROSS_PREMIUM_2027, derivation: '12 months × 1,000 × 1.055 (the health factor: general 2.5% plus 3%, additive)', contract: 'worksheet aca-enrollment-and-applicable-slcsp-premium-annual; assumptionsSchema.healthcareExtraInflationPct', select: (year) => year.aca?.grossEnrollmentPremium },
       { key: 'aca-benchmark-premium', label: 'Benchmark (SLCSP) premium', hand: GROSS_PREMIUM_2027, derivation: '12 × 1,055: the contract is present, so the field is published', contract: 'YearAcaResult.applicableSlcspPremium', select: (year) => year.aca?.applicableSlcspPremium },
-      { key: 'aca-credit', label: 'Premium tax credit', hand: CREDIT_2027, derivation: '12,660 − 29,212.50 × 5.94% (4.30% + (183 − 150)/50 × 2.48% = 5.9368%, rounded to 0.01) = 12,660 − 1,735.22 = 10,924.78; below the 12,660 enrollment cap', contract: 'worksheets aca-coverage-year-parameters, aca-allowable-premium-tax-credit; tax/aca.ts#acaApplicablePct; 26 CFR 1.36B-3(g)(1)', select: (year) => year.aca?.modeledAllowablePtc },
-      { key: 'aca-net-premium', label: 'Net premium after the credit', hand: NET_PREMIUM_2027, derivation: '12,660 − 10,924.78 = 1,735.22, the expected contribution, because benchmark equals premium', contract: 'worksheet aca-economic-net-premium', select: (year) => year.aca?.economicNetPremium },
+      { key: 'aca-credit', label: 'Premium tax credit', hand: CREDIT_2027, derivation: "Rev. Proc. 2026-26: 4.30 + (184 − 150)/50 × 2.48 = 5.9864%, rounded to 5.99%. Credit = 12,660 − 29,400 × 0.0599 = 10,898.94.", contract: 'worksheets aca-coverage-year-parameters, aca-allowable-premium-tax-credit; tax/aca.ts#acaApplicablePct; 26 CFR 1.36B-3(g)(1)', select: (year) => year.aca?.modeledAllowablePtc },
+      { key: 'aca-net-premium', label: 'Net premium after the credit', hand: NET_PREMIUM_2027, derivation: "Expected contribution 29,400 × 5.99% = 1,761.06, since benchmark equals enrollment premium.", contract: 'worksheet aca-economic-net-premium', select: (year) => year.aca?.economicNetPremium },
       { key: 'aca-gross-fallback', label: 'Gross-premium fallback', hand: 'credit priced', derivation: 'the year is actionable, so the credit is priced and the net premium budgeted', contract: 'YearAcaResult.convergence.grossPremiumFallback', select: (year) => year.aca === undefined ? undefined : year.aca.convergence.grossPremiumFallback ? 'gross premium budgeted' : 'credit priced' },
       { key: 'irmaa-lookback-magi', label: 'IRMAA lookback MAGI (unused: no Medicare)', hand: 50000, derivation: '2025 is before the ledger, so the plan’s recentAnnualMagi of 50,000 stands in; Casey has no Medicare, so it prices nothing', contract: 'worksheet irmaa-lookback-selection', select: (year) => year.irmaaLookbackMagi },
       { key: 'irmaa-lookback-source', label: 'IRMAA lookback source', hand: 'planFallback', derivation: 'no historical MAGI entered', contract: 'YearResult.irmaaLookbackMagiSource', select: (year) => year.irmaaLookbackMagiSource },
       { key: 'irmaa-lookback-year', label: 'IRMAA lookback year', hand: 2025, unit: 'year', derivation: '2027 − 2', contract: 'worksheet medicare-irmaa-two-year-lookback', select: (year) => year.irmaaLookbackMagiYear },
       { key: 'medicare-premiums', label: 'Medicare premiums', hand: 0, derivation: 'no Medicare months at 63', contract: 'YearResult.medicarePremiums', select: (year) => year.medicarePremiums },
       { key: 'base-spending', label: 'Base spending', hand: BASE_SPENDING_2027, derivation: '40,000 × 1.025', contract: 'worksheet spending-base-annual', select: (year) => year.expenses.baseSpending },
-      { key: 'healthcare', label: 'Healthcare', hand: NET_PREMIUM_2027, derivation: 'the net premium 1,735.22; no Medicare, no extras', contract: 'worksheet spending-healthcare-annual; YearExpenses.healthcare', select: (year) => year.expenses.healthcare },
-      { key: 'spending-total', label: 'Total spending', hand: TOTAL_SPENDING_2027, derivation: '41,000 + 1,735.22', contract: 'worksheet spending-total-annual', select: (year) => year.expenses.total },
-      { key: 'portfolio-need', label: 'Portfolio need after income', hand: NET_PORTFOLIO_NEED_2027, derivation: '42,735.22 + tax 1,271 − consulting 18,450 = 25,556.22', contract: 'worksheet portfolio-need-annual', select: (year) => year.netPortfolioNeed },
+      { key: 'healthcare', label: 'Healthcare', hand: NET_PREMIUM_2027, derivation: "Net ACA premium 1,761.06; no Medicare or extras.", contract: 'worksheet spending-healthcare-annual; YearExpenses.healthcare', select: (year) => year.expenses.healthcare },
+      { key: 'spending-total', label: 'Total spending', hand: TOTAL_SPENDING_2027, derivation: "Base 41,000 + net premium 1,761.06 = 42,761.06.", contract: 'worksheet spending-total-annual', select: (year) => year.expenses.total },
+      { key: 'portfolio-need', label: 'Portfolio need after income', hand: NET_PORTFOLIO_NEED_2027, derivation: "42,761.06 + tax 1,280 − consulting 18,450 = 25,591.06.", contract: 'worksheet portfolio-need-annual', select: (year) => year.netPortfolioNeed },
       { key: 'withdrawal-cash', label: 'Withdrawn from cash', hand: CASH_DRAW_2027, derivation: 'the whole need; cash is first in the sequential order and 178,629.49 covers it', contract: 'worksheet withdrawals-by-category-annual; withdrawalStrategySchema sequential order', select: (year) => year.withdrawals.cash },
       { key: 'withdrawal-traditional', label: 'Withdrawn from the IRA', hand: 0, derivation: 'the conversion is not a withdrawal', contract: 'YearWithdrawals.total composition', select: (year) => year.withdrawals.traditional },
       { key: 'withdrawal-roth', label: 'Withdrawn from the Roth', hand: 0, derivation: 'nothing drawn', contract: 'worksheet withdrawals-by-category-annual', select: (year) => year.withdrawals.roth },
       { key: 'withdrawal-total', label: 'Total withdrawals', hand: CASH_DRAW_2027, derivation: 'cash only', contract: 'worksheet withdrawals-total-annual', select: (year) => year.withdrawals.total },
-      { key: 'surplus', label: 'Surplus invested', hand: 0, derivation: 'inflows 18,450 − spending 42,735.22 − tax 1,271 < 0', contract: 'worksheet surplus-invested-annual', select: (year) => year.surplusInvested },
+      { key: 'surplus', label: 'Surplus invested', hand: 0, derivation: 'inflows 18,450 − spending 42,761.06 − tax 1,280 < 0', contract: 'worksheet surplus-invested-annual', select: (year) => year.surplusInvested },
       { key: 'shortfall', label: 'Shortfall', hand: 0, derivation: 'fully funded', contract: 'worksheet spending-shortfall-annual', select: (year) => year.shortfall },
-      { key: 'balance-cash', label: 'Cash, year end', hand: CASH_END_2027, derivation: '(178,629.49 − 25,556.22) × 1.02', contract: 'worksheet accounts-balance-per-account-annual', select: (year, plan) => year.balances[accountIdOfType(plan, 'cash')] },
-      { key: 'balance-ira', label: 'Traditional IRA, year end', hand: IRA_END_2027, tolerance: CONVERSION_CARRY_TOLERANCE, derivation: '(461,475 − 10,762.50) × 1.05 = 473,248.125; the conversion’s $0.01 bar, grown at 5%, moves this up by at most 0.0105', contract: 'worksheet accounts-balance-per-account-annual', select: (year, plan) => year.balances[accountIdOfType(plan, 'traditional')] },
-      { key: 'balance-roth', label: 'Roth IRA, year end', hand: ROTH_END_2027, tolerance: CONVERSION_CARRY_TOLERANCE, bound: 'below', derivation: '(137,025 + 10,762.50) × 1.05 = 155,176.875; the conversion’s $0.01 bar, grown at 5%, moves this down by at most 0.0105', contract: 'worksheet accounts-balance-per-account-annual', select: (year, plan) => year.balances[accountIdOfType(plan, 'roth')] },
-      { key: 'investable', label: 'Investable total', hand: INVESTABLE_2027, derivation: '156,134.73 + 473,248.125 + 155,176.875; the IRA and Roth offsets cancel', contract: 'worksheet accounts-investable-total-annual', select: (year) => year.investableTotal },
+      { key: 'balance-cash', label: 'Cash, year end', hand: CASH_END_2027, derivation: '(178,629.49 − 25,591.06) × 1.02', contract: 'worksheet accounts-balance-per-account-annual', select: (year, plan) => year.balances[accountIdOfType(plan, 'cash')] },
+      { key: 'balance-ira', label: 'Traditional IRA, year end', hand: IRA_END_2027, tolerance: CONVERSION_CARRY_TOLERANCE, derivation: '(461,475 − 10,950.00) × 1.05 = 473,051.250; the conversion’s $0.01 bar, grown at 5%, moves this up by at most 0.0105', contract: 'worksheet accounts-balance-per-account-annual', select: (year, plan) => year.balances[accountIdOfType(plan, 'traditional')] },
+      { key: 'balance-roth', label: 'Roth IRA, year end', hand: ROTH_END_2027, tolerance: CONVERSION_CARRY_TOLERANCE, bound: 'below', derivation: '(137,025 + 10,950.00) × 1.05 = 155,373.750; the conversion’s $0.01 bar, grown at 5%, moves this down by at most 0.0105', contract: 'worksheet accounts-balance-per-account-annual', select: (year, plan) => year.balances[accountIdOfType(plan, 'roth')] },
+      { key: 'investable', label: 'Investable total', hand: INVESTABLE_2027, derivation: '156,099.20 + 473,051.250 + 155,373.750; the IRA and Roth offsets cancel', contract: 'worksheet accounts-investable-total-annual', select: (year) => year.investableTotal },
       { key: 'net-worth', label: 'Net worth', hand: INVESTABLE_2027, derivation: 'investable only', contract: 'worksheet accounts-net-worth-annual', select: (year) => year.netWorth },
   ],
 }
@@ -198,7 +183,7 @@ export const EARLY_RETIREE_ACA_WALKTHROUGH: Walkthrough = {
     'The first projection year is a full calendar year on the entered balances: the projection takes a start year, never a date, and no year row has a proration term.',
     'The premium tax credit is priced on the year\'s own household MAGI, solved together with tax and withdrawals; the plan\'s recentAnnualMagi of 50,000 is an IRMAA input for the first two years and plays no part in the credit.',
     'The benchmark (second-lowest-cost silver) premium is an example assumption set equal to the stated premium, not an engine estimate: the engine reads a benchmark only from a Marketplace contract and otherwise funds the gross premium. With benchmark equal to premium, the net premium equals the expected contribution for any premium at which the monthly share of the contribution does not exceed the premium, with twelve covered months.',
-    'The credit is priced in 2026 and 2027, the coverage years whose credit figures are published (Rev. Proc. 2025-25 with the HHS 2025 guidelines, and Rev. Proc. 2026-26 with the HHS 2026 guidelines); 2028 carries a contract but no published credit figures, so the engine funds the gross premium there and says so. The credit does not vanish at the cliff, it vanishes for want of parameters. 2027 is priced while its income-tax parameter set is the 2026 one carried forward, and says so with income-tax-parameters-projected.',
+    'The credit is priced in 2026 and 2027, the coverage years whose credit figures are published (Rev. Proc. 2025-25 with the HHS 2025 guidelines, and Rev. Proc. 2026-26 with the HHS 2026 guidelines); 2028 carries a contract but no published credit figures, so the engine funds the gross premium there and says so. The credit does not vanish at the cliff, it vanishes for want of parameters. 2027 also uses published income-tax figures from Rev. Proc. 2026-35, so no projected-income-tax informational code is needed.',
     'The conversion is sized to the top of the 10% bracket on taxable income after the standard deduction; the credit\'s dependence on MAGI does not enter the sizing. The example chose the 10% target so the baseline stays under the 400% cliff (it lands 34,100 below it); filling the 12% bracket instead would cross the cliff.',
     'Consulting is ordinary income with no self-employment facts: no self-employment tax, no half-SE deduction, no self-employed health-insurance deduction.',
     'A cash account\'s growth is not taxable interest and does not enter MAGI; the conversion is not a withdrawal and is never penalized, at any age.',
@@ -206,7 +191,7 @@ export const EARLY_RETIREE_ACA_WALKTHROUGH: Walkthrough = {
     'Florida\'s zero appears nowhere as a separate field: the year row publishes one composed tax.',
     'In 2027 the conversion\'s $0.01 bar reaches every figure computed from it (MAGI, taxable income, the ACA AGI component, the IRA and Roth year ends), and no contract says so; those rows carry the propagated bar (0.01 one-sided, 0.0105 on the grown balances) and the zero-rate headroom becomes two-sided, since the conversion\'s shortfall raises its root while its own search lands below.',
     'The 2027 poverty line is the HHS 2026 guideline as published, 15,960: pricing it at the plan\'s inflation (15,960 × 1.025 = 16,359, or the 2026 parameter set\'s 15,650 × 1.025) would price a guideline that does not exist.',
-    'The projected 2027 figures (a 12,710 bracket top, a 16,502.50 deduction, a 50,686.25 breakpoint) are the 2026 figures at the plan\'s 2.5% with no statutory rounding; the IRS\'s 2027 figures will differ.',
+    'The published 2027 figures (12,800 bracket top, 16,600 deduction and 51,050 gains breakpoint) come from Rev. Proc. 2026-35 and apply without plan inflation; later years project from those 2027 amounts.',
   ],
   tables: [{
     year: EXAMPLE_FIXED_YEAR,

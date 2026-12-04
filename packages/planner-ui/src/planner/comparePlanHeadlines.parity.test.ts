@@ -1,3 +1,5 @@
+// 2026-12-01: long-horizon surface characterization values refreshed for the
+// published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /**
  * B2-P1 slice 3 parity for the Compare page on the example library: every
  * ordered pair of the examples, as the app opens them, compared by the
@@ -166,14 +168,15 @@ describe('comparePlanHeadlines on every ordered pair of the example library', ()
     expect(differentEnd).toBeGreaterThan(0)
   })
 
-  it('pins the worksheet sample: example-couple against hsa-stealth-retirement flips from +$329k to −$466k', () => {
+  it('pins the worksheet sample: example-couple against hsa-stealth-retirement flips from +$342k to −$466k', () => {
     const a = sides.find((s) => s.id === 'example-couple')!
     const b = sides.find((s) => s.id === 'hsa-stealth-retirement')!
     const headline = compared(a, b)
     expect(headline.endYear).toEqual({ baseline: 2059, proposal: 2076, delta: 17 })
-    // The worksheet measured +$330k; the published 2027 HSA limit lowers
-    // hsa-stealth-retirement's nominal estate by $240, and it now rounds to +$329k.
-    expect(formatDelta(b.view.summary.endingAfterTaxEstate - a.view.summary.endingAfterTaxEstate, 'money')).toBe('+$329k')
+    // The worksheet measured +$330k; the HSA-only refresh lowered the
+    // proposal's nominal estate by $240 and rounded the gap to +$329k.
+    // The December 2026 IRS/SSA/CMS parameter refresh now gives +$342k.
+    expect(formatDelta(b.view.summary.endingAfterTaxEstate - a.view.summary.endingAfterTaxEstate, 'money')).toBe('+$342k')
     expect(formatDelta(headline.endingAfterTaxEstate.delta, 'money')).toBe('−$466k')
   })
 })

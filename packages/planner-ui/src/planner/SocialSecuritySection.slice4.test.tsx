@@ -60,10 +60,15 @@ async function mount(initialPlan: Plan): Promise<string> {
 
 describe('Social Security step: the explainer and the credit note on the engine', () => {
   it('counts the averaged $0 years and names the replaced year: 2027 at $60,000 adds $46/mo', async () => {
-    // Born 1966-07-20, $60,000 each year 1995-2024 (the zero-year worksheet's case A).
+    // Born 1966-07-20, $60,000 each year 1995-2024. SSA 91 FR 67380
+    // AWI 2025 = 72800.33; sum floor(60000*72800.33/AWI[y])=3277637.
+    // floor(3277637/420)=7803; adding an unindexed 60000 gives 7946.
+    // At 2027 bend points 1340/8077 (latest for 2028), floored PIAs 3274.1
+    // and 3319.9 differ 45.8, displayed 46. Source: SSA AWI series and 91 FR 67380.
+    // https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf
     const earnings = Array.from({ length: 30 }, (_, i) => ({ year: 1995 + i, amount: 60_000 }))
     const page = await mount(plan('1966-07-20', earnings))
-    expect(page).toContain('Averages your top 35 earning years (wage-indexed) into an AIME of $7,487/mo.')
+    expect(page).toContain('Averages your top 35 earning years (wage-indexed) into an AIME of $7,803/mo.')
     expect(page).toContain('5 of those 35 years are $0.')
     expect(page).toContain('Replacing your $0 year in 2027 with about $60,000 of earnings would add $46/mo.')
     expect(page).not.toContain('rough estimate at the current bend rate')

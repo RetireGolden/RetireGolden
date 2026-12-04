@@ -1,5 +1,10 @@
 # Mutation receipt: state-enacted-tax-year-figures
 
+Line references reanchored on 2026-12-01 after the 2027 parameter landing;
+the historical failing assertions below are unchanged. This is a mechanical
+source-location update, not a claim that the mutant was re-executed.
+
+
 Executed 2026-09-28 against RetireGolden base `1d1cbbb9` (branch `claude/2027-published-figures`; no pull request is open yet), and re-executed 2026-09-28 against RetireGolden base `10512d53` (branch `claude/2027-published-figures`; no pull request is open yet), and re-executed 2026-09-28 against RetireGolden base `77d80a89` (branch `claude/2027-published-figures`; no pull request is open yet) in `packages/engine`.
 
 ## Mutation applied to `packages/engine/src/params/state/index.ts`
@@ -63,13 +68,13 @@ AssertionError: IN: expected null to be 2027 // Object.is equality
 + Received:
 null
 
- ❯ src/params/state/enacted2027.evidence.test.ts:123:72
-    121|       for (const key of Object.keys(expected)) {
-    122|         const household = inputs.households[key]!
-    123|         expect(stateEnactedYearFor(stateOf(key), household.year), key)…
+ ❯ src/params/state/enacted2027.evidence.test.ts:125:72
+    123|       for (const key of Object.keys(expected)) {
+    124|         const household = inputs.households[key]!
+    125|         expect(stateEnactedYearFor(stateOf(key), household.year), key)…
        |                                                                        ^
-    124|       }
-    125|       expect(stateEnactedYearFor('SC', 2027)).toBeNull()
+    126|       }
+    127|       expect(stateEnactedYearFor('SC', 2027)).toBeNull()
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
 
@@ -89,7 +94,7 @@ AssertionError: IN state tax 2950 is not within {"abs":0.005} of the worksheet's
        |     ^
      19| }
      20|
- ❯ src/params/state/enacted2027.evidence.test.ts:130:9
+ ❯ src/params/state/enacted2027.evidence.test.ts:132:9
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
 
@@ -109,7 +114,7 @@ AssertionError: IN published 2027 tax 2950 is not within {"abs":0.005} of the wo
        |     ^
      19| }
      20|
- ❯ src/params/state/enacted2027.evidence.test.ts:147:9
+ ❯ src/params/state/enacted2027.evidence.test.ts:149:9
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
 ```

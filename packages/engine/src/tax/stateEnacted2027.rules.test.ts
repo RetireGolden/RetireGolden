@@ -170,11 +170,11 @@ describeRule('mt-mca-15-30-2103-2027-rate-schedule', {
   },
   accepted: 'enacted2027',
 }, ({ accepted, readings }) => {
-  // Montana's deduction is the federal one (conformity tag), $32,200 joint and
-  // $16,100 single at the 2026 figure, which the calculator leaves unscaled
+  // Montana's deduction is the federal one (conformity tag), $33,200 joint and
+  // $16,600 single under Rev. Proc. 2026-35 §3.15, read unscaled
   // when no inflation scale is passed.
   it('charges 4.7% to $130,000 and 5.4% above for a joint return, $382.50 less on $150,000', () => {
-    const { enacted, heldFrom2026 } = priced(joint('MT', 32_200, MT_TAXABLE))
+    const { enacted, heldFrom2026 } = priced(joint('MT', 33_200, MT_TAXABLE))
     expect(stateEnactedYearFor('MT', ENACTED_YEAR)).toBe(ENACTED_YEAR)
     expect(enacted).toBeCloseTo(accepted.joint150k, 6)
     expect(enacted).toBeCloseTo(7_190, 6)
@@ -183,7 +183,7 @@ describeRule('mt-mca-15-30-2103-2027-rate-schedule', {
   })
 
   it('breaks at $65,000 for a single filer', () => {
-    const single: TaxYearInput = { ...joint('MT', 16_100, 80_000), filingStatus: 'single', agesAlive: [50] }
+    const single: TaxYearInput = { ...joint('MT', 16_600, 80_000), filingStatus: 'single', agesAlive: [50] }
     const { enacted, heldFrom2026 } = priced(single)
     expect(enacted).toBeCloseTo(accepted.single80k, 6)
     expect(heldFrom2026).toBeCloseTo(readings.twentyTwentySixScheduleHeldForward.single80k, 6)
@@ -986,13 +986,13 @@ describeRule('il-35-ilcs-5-204-b-basic-amount-1000-from-2029', {
   })
 })
 
-// Maine's standard deduction from 2027 (5124-C(1-D)): the federal one, $16,100
-// single and $32,200 joint at the 2026 federal figures, where the engine held
+// Maine's standard deduction from 2027 (5124-C(1-D)): the federal one, $16,600
+// single and $33,200 joint (Rev. Proc. 2026-35 §3.15), where the engine held
 // Maine's own $15,700 and $31,400. A single filer with $60,000 and a couple
 // with $100,000, under 65 and below the phase-out, are in the 6.75% band.
 describeRule('me-pl-2025-c650-k-15-federal-standard-deduction-from-2027', {
   readings: {
-    federalDeduction: { single: 27_400 * 0.058 + (60_000 - 16_100 - 27_400) * 0.0675, joint: 54_850 * 0.058 + (100_000 - 32_200 - 54_850) * 0.0675 },
+    federalDeduction: { single: 27_400 * 0.058 + (60_000 - 16_600 - 27_400) * 0.0675, joint: 54_850 * 0.058 + (100_000 - 33_200 - 54_850) * 0.0675 },
     maineAmountHeld: { single: 27_400 * 0.058 + (60_000 - 15_700 - 27_400) * 0.0675, joint: 54_850 * 0.058 + (100_000 - 31_400 - 54_850) * 0.0675 },
   },
   accepted: 'federalDeduction',
@@ -1008,26 +1008,26 @@ describeRule('me-pl-2025-c650-k-15-federal-standard-deduction-from-2027', {
     agesAlive: joint ? [50, 50] : [50],
   })
 
-  it('deducts the federal amount from 2027: $27 less tax single and $54 joint', () => {
+  it('deducts the federal amount from 2027: $60.75 less tax single and $121.50 joint', () => {
     expect(computeStateTaxYearTotal(household(false))).toBeCloseTo(accepted.single, 6)
     expect(computeStateTaxYearTotal(household(true))).toBeCloseTo(accepted.joint, 6)
-    expect(readings.maineAmountHeld.single - accepted.single).toBeCloseTo(27, 6)
-    expect(readings.maineAmountHeld.joint - accepted.joint).toBeCloseTo(54, 6)
+    expect(readings.maineAmountHeld.single - accepted.single).toBeCloseTo(60.75, 6)
+    expect(readings.maineAmountHeld.joint - accepted.joint).toBeCloseTo(121.5, 6)
     // 2026 keeps Maine's own amount.
     expect(computeStateTaxYearTotal(household(false, 2026))).toBeCloseTo(readings.maineAmountHeld.single, 6)
   })
 
   it('moves with the federal figure in a projected year', () => {
     const scaled: TaxYearInput = { ...household(false, 2030), inflationScale: 1.1 }
-    expect(computeStateTaxYearTotal(scaled)).toBeCloseTo(27_400 * 0.058 + (60_000 - 16_100 * 1.1 - 27_400) * 0.0675, 6)
+    expect(computeStateTaxYearTotal(scaled)).toBeCloseTo(27_400 * 0.058 + (60_000 - 16_600 * 1.1 - 27_400) * 0.0675, 6)
   })
 
   it('keeps the federal age-65 addition, as in 2026', () => {
     const older: TaxYearInput = { ...household(false), peopleAged65Plus: 1, agesAlive: [66] }
     expect(stateParamsFor('ME', 2027)!.standardDeductionConformity).toBe('federal')
     expect(stateParamsFor('ME', 2027)!.standardDeductionAge65AdditionConformity).toBeUndefined()
-    // The 2026 federal single addition, ,050, in the 6.75% band.
-    expect(computeStateTaxYearTotal(older)).toBeCloseTo(accepted.single - 2_050 * 0.0675, 6)
+    // Rev. Proc. 2026-35 §3.15: the $2,100 single addition in the 6.75% band.
+    expect(computeStateTaxYearTotal(older)).toBeCloseTo(accepted.single - 2_100 * 0.0675, 6)
   })
 })
 
