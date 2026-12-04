@@ -73,8 +73,8 @@ export const LATEST_PACK_YEAR = packs[packs.length - 1]!.year
  * published rules they reflect. Surfaced in the disclaimer so users know the
  * data's vintage. Bump on each annual refresh.
  */
-export const PARAMETER_DATA_AS_OF = 'November 2026'
-export const PARAMETER_DATA_BASIS = "2025 published federal and state rules and the IRS's 2027 retirement-plan limits (Notice 2026-66)"
+export const PARAMETER_DATA_AS_OF = 'December 2026'
+export const PARAMETER_DATA_BASIS = "2026 federal and state rules, with published 2027 IRS income-tax, retirement-plan and HSA limits, SSA program figures, and CMS Medicare figures"
 
 /**
  * Default Social Security trust-fund haircut per the OASDI Trustees Report:

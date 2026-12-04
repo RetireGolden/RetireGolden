@@ -15,8 +15,8 @@
       "volatility": "annuallyIndexed",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-03",
-      "dueOn": "2026-12-01",
+      "verifiedOn": "2026-12-01",
+      "dueOn": "2027-03-31",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
         "packages/engine/src/projection/internal/annualSocialSecurity.ts",
@@ -228,12 +228,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 997,
+          "line": 998,
           "note": null,
           "tests": [
             {
               "title": "cannot distinguish protected first and ninth trial-work months from annual SGA",
-              "line": 1011
+              "line": 1012
             }
           ]
         }
@@ -320,12 +320,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1028,
+          "line": 1029,
           "note": null,
           "tests": [
             {
               "title": "cannot distinguish January-only EPE from every-month SGA on annual wages",
-              "line": 1042
+              "line": 1043
             }
           ]
         }
@@ -886,12 +886,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1753,
+          "line": 1755,
           "note": null,
           "tests": [
             {
               "title": "cannot preserve a grace-year non-service-month benefit from annual wages alone",
-              "line": 1767
+              "line": 1769
             }
           ]
         }
@@ -1577,16 +1577,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1678,
+          "line": 1680,
           "note": null,
           "tests": [
             {
               "title": "credits the full and the partial deduction month of each working year",
-              "line": 1685
+              "line": 1687
             },
             {
               "title": "charges from the first month of entitlement: a June birth's January-May 2026 are paid under the claim-year convention and not charged, so June and July are the deduction months",
-              "line": 1691
+              "line": 1693
             }
           ]
         },
@@ -1614,12 +1614,12 @@
         },
         {
           "path": "packages/engine/src/socialSecurity/householdYear.test.ts",
-          "line": 489,
+          "line": 494,
           "note": "a partial month charged to both records of a person paid on two",
           "tests": [
             {
               "title": "credits both of her benefits for a month her own excess is charged against them (RS 02501.145 B.2; RS 00615.482 B.3 note)",
-              "line": 498
+              "line": 503
             }
           ]
         }
@@ -1720,6 +1720,166 @@
           "kind": "agencyGuidance",
           "citation": "A Summary of the 2026 Annual Reports, Social Security and Medicare Boards of Trustees",
           "url": "https://www.ssa.gov/oact/trsum/"
+        }
+      ]
+    },
+    {
+      "id": "ssa-91-fr-67380-program-parameters-2027",
+      "title": "Published 2027 Social Security parameters",
+      "classification": "settled",
+      "errorDirection": null,
+      "approximation": null,
+      "conventionRationale": "Published amounts apply at scale one in 2027; unannounced indexed years project from 2027 under D-2027-ROLLOVER. The supported filing statuses are single and joint.",
+      "contraryReading": null,
+      "jurisdiction": "federal",
+      "volatility": "annuallyIndexed",
+      "effectiveFrom": 2027,
+      "effectiveThrough": 2027,
+      "verifiedOn": "2026-12-01",
+      "dueOn": "2027-03-31",
+      "implementedBy": [
+        "packages/engine/src/params/data/year2027.ts",
+        "packages/engine/src/socialSecurity/ssaWageData.ts"
+      ],
+      "implementations": [
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "ssaProgram2027",
+              "line": 103
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/socialSecurity/ssaWageData.ts",
+          "functions": [
+            {
+              "name": "AWI_BY_YEAR",
+              "line": 12
+            },
+            {
+              "name": "COLA_PCT_BY_YEAR",
+              "line": 307
+            },
+            {
+              "name": "FAMILY_MAXIMUM_BEND_POINTS",
+              "line": 144
+            },
+            {
+              "name": "PIA_BEND_POINTS",
+              "line": 91
+            },
+            {
+              "name": "WAGE_BASE_BY_YEAR",
+              "line": 205
+            }
+          ]
+        }
+      ],
+      "fixtureFiles": [
+        "packages/engine/src/params/data/year2027.federal.test.ts"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/engine/src/params/data/year2027.federal.test.ts",
+          "line": 42,
+          "note": null,
+          "tests": [
+            {
+              "title": "reads every SSA pack field and the announced year tables as published",
+              "line": 45
+            },
+            {
+              "title": "withholds nothing at the exempt amount and one dollar at two dollars above it",
+              "line": 52
+            },
+            {
+              "title": "discloses the retained default COLA mode: published pack is 3.6%, benefits still grow by plan inflation",
+              "line": 57
+            }
+          ]
+        }
+      ],
+      "refusalFixtureFiles": [],
+      "refusalFixtures": [],
+      "authorities": [
+        {
+          "kind": "agencyGuidance",
+          "citation": "SSA 91 FR 67380, summary and program determinations",
+          "url": "https://www.govinfo.gov/content/pkg/FR-2026-10-26/html/2026-21796.htm"
+        }
+      ]
+    },
+    {
+      "id": "ssa-91-fr-67380-quarter-of-coverage-2027",
+      "title": "The published 2027 quarter-of-coverage amount is $1,970",
+      "classification": "settled",
+      "errorDirection": null,
+      "approximation": null,
+      "conventionRationale": "The published determination is used directly, not re-estimated from the wage index. The existing estimate aggregates rows by year, caps each year at four, and lets an entered count override the history; its broader counting limits remain in covered-work-credit-estimate.",
+      "contraryReading": null,
+      "jurisdiction": "federal",
+      "volatility": "annuallyIndexed",
+      "effectiveFrom": 2027,
+      "effectiveThrough": 2027,
+      "verifiedOn": "2026-12-01",
+      "dueOn": "2027-03-31",
+      "implementedBy": [
+        "packages/engine/src/socialSecurity/analysis/credits.ts",
+        "packages/engine/src/socialSecurity/ssaWageData.ts"
+      ],
+      "implementations": [
+        {
+          "path": "packages/engine/src/socialSecurity/analysis/credits.ts",
+          "functions": [
+            {
+              "name": "creditsForYear",
+              "line": 33
+            },
+            {
+              "name": "estimateCredits",
+              "line": 44
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/socialSecurity/ssaWageData.ts",
+          "functions": [
+            {
+              "name": "QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR",
+              "line": 371
+            },
+            {
+              "name": "quarterOfCoverageAmountForYearOrLatest",
+              "line": 514
+            }
+          ]
+        }
+      ],
+      "fixtureFiles": [
+        "packages/engine/src/socialSecurity/analysis/credits.test.ts"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/engine/src/socialSecurity/analysis/credits.test.ts",
+          "line": 34,
+          "note": null,
+          "tests": [
+            {
+              "title": "keeps 36 prior credits plus $7,560 in 2027 below the 40-credit threshold",
+              "line": 38
+            }
+          ]
+        }
+      ],
+      "refusalFixtureFiles": [],
+      "refusalFixtures": [],
+      "authorities": [
+        {
+          "kind": "agencyGuidance",
+          "citation": "SSA 91 FR 67384, Quarter of Coverage Amount",
+          "url": "https://www.federalregister.gov/documents/full_text/html/2026/10/26/2026-21796.html"
         }
       ]
     },
@@ -2007,24 +2167,24 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 806,
+          "line": 807,
           "note": null,
           "tests": [
             {
               "title": "starts the SSDI spouse auxiliary with the worker's disability benefit, not his claimAge",
-              "line": 813
+              "line": 814
             },
             {
               "title": "reduces a spouse below her full retirement age from the worker's first disability month",
-              "line": 837
+              "line": 838
             },
             {
               "title": "suspends the spouse on the SSDI worker's record with him when wages exceed annual SGA",
-              "line": 861
+              "line": 862
             },
             {
               "title": "keeps paying a suspended worker's spouse her own benefit",
-              "line": 885
+              "line": 886
             }
           ]
         }
@@ -2634,16 +2794,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1891,
+          "line": 1895,
           "note": null,
           "tests": [
             {
               "title": "steps the survivor up to the deceased spouse’s larger benefit without adding both",
-              "line": 1899
+              "line": 1903
             },
             {
               "title": "keeps the survivor’s own larger benefit when the deceased’s amount is smaller",
-              "line": 1926
+              "line": 1930
             }
           ]
         }
@@ -2826,34 +2986,34 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1151,
+          "line": 1152,
           "note": null,
           "tests": [
             {
               "title": "adds reduced own and the separately reduced spouse excess in the full year after simultaneous early claims",
-              "line": 1159
+              "line": 1160
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1194,
+          "line": 1195,
           "note": "a worker who files after the claimant",
           "tests": [
             {
               "title": "reduces the excess at the claimant’s age when the worker files, and adds it to her own benefit",
-              "line": 1202
+              "line": 1203
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1235,
+          "line": 1236,
           "note": "a divorced spouse",
           "tests": [
             {
               "title": "pays a divorced spouse her own benefit plus the excess reduced when the ex is first 62 throughout a month",
-              "line": 1244
+              "line": 1245
             }
           ]
         }
@@ -3159,16 +3319,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1096,
+          "line": 1097,
           "note": null,
           "tests": [
             {
               "title": "deems own filed so year-one benefit is the own amount, not restricted spouse-only",
-              "line": 1103
+              "line": 1104
             },
             {
               "title": "exposes exactly one claimAge and no restricted-application vocabulary on the SS stream",
-              "line": 1126
+              "line": 1127
             }
           ]
         }
@@ -3421,20 +3581,20 @@
         },
         {
           "path": "packages/engine/src/socialSecurity/familyMaximum.test.ts",
-          "line": 221,
+          "line": 220,
           "note": "a worker disabled in 2025, after his disability benefit converts",
           "tests": [
             {
               "title": "prices the maximum after the conversion on the year of his disability",
-              "line": 226
+              "line": 225
             },
             {
               "title": "keeps the year of attaining 62 for a worker with no disability, or one that began after it",
-              "line": 235
+              "line": 234
             },
             {
               "title": "moves no single-spouse figure: the room above the PIA holds half the PIA on either year",
-              "line": 244
+              "line": 243
             }
           ]
         }
@@ -3487,7 +3647,7 @@
           "functions": [
             {
               "name": "FAMILY_MAXIMUM_BEND_POINTS",
-              "line": 140
+              "line": 144
             }
           ]
         }
@@ -3594,38 +3754,38 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 648,
+          "line": 649,
           "note": "an entered PIA, with no AIME",
           "tests": [
             {
               "title": "takes the 150 percent ceiling for an SSDI worker whose PIA is entered",
-              "line": 657
+              "line": 658
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 720,
+          "line": 721,
           "note": "from an earnings history, through his full retirement age",
           "tests": [
             {
               "title": "holds the spouse to 85 percent of the AIME the earnings history gives, until his full retirement age",
-              "line": 750
+              "line": 751
             },
             {
               "title": "takes the ceiling for the same PIA entered, with no AIME",
-              "line": 767
+              "line": 768
             }
           ]
         },
         {
           "path": "packages/engine/src/socialSecurity/familyMaximum.test.ts",
-          "line": 276,
+          "line": 275,
           "note": "the ceiling an entered PIA gets, the AIME behind it unknown",
           "tests": [
             {
               "title": "gives each arm of the formula, and the ceiling only when the AIME is unknown",
-              "line": 282
+              "line": 281
             }
           ]
         }
@@ -3727,23 +3887,23 @@
         },
         {
           "path": "packages/engine/src/socialSecurity/householdYear.test.ts",
-          "line": 523,
+          "line": 528,
           "note": "a worker also paid on a former spouse's record: each record charged in proportion, the split two to one only on his own",
           "tests": [
             {
               "title": "charges the worker's partial month to each record in proportion and shares only his own record two to one (RS 02501.145 B.2; 404.439)",
-              "line": 531
+              "line": 536
             }
           ]
         },
         {
           "path": "packages/engine/src/socialSecurity/householdYear.test.ts",
-          "line": 550,
+          "line": 555,
           "note": "a worker also paid on a former spouse's record, no share capped",
           "tests": [
             {
               "title": "apportions a partial month by record when no share reaches what the person is due",
-              "line": 558
+              "line": 563
             }
           ]
         }
@@ -3882,12 +4042,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1704,
+          "line": 1706,
           "note": "shares the ARF observable",
           "tests": [
             {
               "title": "charges the first month and then the next, each a deduction month",
-              "line": 1712
+              "line": 1714
             }
           ]
         }
@@ -3956,23 +4116,23 @@
       "fixtures": [
         {
           "path": "packages/engine/src/socialSecurity/analysis/householdPaths.test.ts",
-          "line": 68,
+          "line": 75,
           "note": "a path whose only wages fall in the year full retirement age is reached",
           "tests": [
             {
               "title": "tests a path whose only wages before full retirement age fall in the FRA year",
-              "line": 76
+              "line": 83
             }
           ]
         },
         {
           "path": "packages/engine/src/socialSecurity/analysis/householdPaths.test.ts",
-          "line": 89,
+          "line": 96,
           "note": "a path in a full-retirement-age year with FRA months: born 1959, FRA 66 and 10 months",
           "tests": [
             {
               "title": "prices the 2026 path of a person born 1959-06-15 against the three months before April",
-              "line": 98
+              "line": 105
             }
           ]
         },
@@ -3989,12 +4149,12 @@
         },
         {
           "path": "packages/engine/src/socialSecurity/householdYear.test.ts",
-          "line": 578,
+          "line": 583,
           "note": "a full-retirement-age year with FRA months: born 1959, FRA 66 and 10 months",
           "tests": [
             {
               "title": "tests 2026 for a person born 1959-06-15, against the three months before April",
-              "line": 587
+              "line": 592
             }
           ]
         }
@@ -4107,12 +4267,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1464,
+          "line": 1465,
           "note": null,
           "tests": [
             {
               "title": "withholds half the below-FRA excess and one-third of the FRA-year excess",
-              "line": 1474
+              "line": 1475
             }
           ]
         }
@@ -4236,8 +4396,8 @@
       "volatility": "annuallyIndexed",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-03",
-      "dueOn": "2026-12-01",
+      "verifiedOn": "2026-12-01",
+      "dueOn": "2027-03-31",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
         "packages/engine/src/projection/internal/annualSocialSecurity.ts",
@@ -4295,23 +4455,23 @@
         },
         {
           "path": "packages/engine/src/socialSecurity/analysis/householdPaths.test.ts",
-          "line": 44,
-          "note": "carried past the latest published year at the plan's inflation, in the models",
+          "line": 47,
+          "note": "published2027 exemptions take priority over projected2026 amounts",
           "tests": [
             {
-              "title": "prices a path's 2027 against the exempt amounts grown at the plan's inflation",
-              "line": 52
+              "title": "prices a path's 2027 against published2027 exempt amounts",
+              "line": 56
             }
           ]
         },
         {
           "path": "packages/engine/src/socialSecurity/householdYear.test.ts",
-          "line": 459,
-          "note": "carried past the latest published year at the plan's inflation, in the ledger",
+          "line": 463,
+          "note": "published 2027 exemptions override the plan inflation proxy, in the ledger",
           "tests": [
             {
-              "title": "tests 2027 against the 2026 amounts grown at the plan's inflation",
-              "line": 467
+              "title": "tests 2027 against the published 2027 amounts",
+              "line": 472
             }
           ]
         }
@@ -4364,7 +4524,7 @@
           "functions": [
             {
               "name": "PIA_BEND_POINTS",
-              "line": 88
+              "line": 91
             }
           ]
         }
@@ -4653,12 +4813,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 1870,
+          "line": 1874,
           "note": null,
           "tests": [
             {
               "title": "does not recompute a higher PIA from post-FRA covered wages",
-              "line": 1878
+              "line": 1882
             }
           ]
         }
@@ -5006,67 +5166,67 @@
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 477,
+          "line": 478,
           "note": "SGA in the first disability year",
           "tests": [
             {
               "title": "keeps the old-age months before the first disability month when SGA suspends the DIB",
-              "line": 485
+              "line": 486
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 502,
+          "line": 503,
           "note": "spouse under SGA in the first disability year",
           "tests": [
             {
               "title": "suspends the spouse benefit on his record only from his first disability month",
-              "line": 512
+              "line": 513
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 537,
+          "line": 538,
           "note": "earnings test in the first disability year",
           "tests": [
             {
               "title": "charges the old-age months before the first disability month and credits their deduction months",
-              "line": 546
+              "line": 547
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 568,
+          "line": 569,
           "note": "SSDI dollars beside a spouse excess",
           "tests": [
             {
               "title": "counts only the own disability-month dollars as SSDI beside a spouse excess",
-              "line": 576
+              "line": 577
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 595,
+          "line": 596,
           "note": "survivor after a reduced DIB",
           "tests": [
             {
               "title": "holds the widow benefit to the widow's limit after a reduced DIB",
-              "line": 604
+              "line": 605
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/simulate.social-security.test.ts",
-          "line": 623,
+          "line": 624,
           "note": "death before the first disability month",
           "tests": [
             {
               "title": "prices the survivor on the old-age claim when the worker dies before his first disability month",
-              "line": 631
+              "line": 632
             }
           ]
         }
@@ -5438,8 +5598,8 @@
       "volatility": "annuallyIndexed",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-03",
-      "dueOn": "2026-12-01",
+      "verifiedOn": "2026-12-01",
+      "dueOn": "2027-03-31",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
         "packages/engine/src/params/types.ts"

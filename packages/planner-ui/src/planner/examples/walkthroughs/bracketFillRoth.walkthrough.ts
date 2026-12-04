@@ -119,87 +119,67 @@ const BISECTION_TOLERANCE = 0.01
  */
 const CONVERSION_CENT_TOLERANCE = 0.01
 
-// ---- 2029 (DOCS/walkthroughs/bracket-fill-roth.md, part IV; 2027 and 2028 bridged there) ----
-// Every indexed federal figure is the 2026 figure at 1.025 a year (the
-// brackets, the deduction and its age-65 additions, the AMT exemption, the
-// capital-gain breakpoint); the senior deduction ends after 2028; the QCD,
-// base spending, the COLA and the IRMAA floors index at general inflation,
-// unrounded; Part B and the extras at the health rate 1.055 a year. The year
-// opens on the ledger's 2028 closes: Morgan's IRA as the ledger holds it (the
-// 2027 and 2028 need-based draws are fixed points accepted within half a cent
-// of balancing), and the executed conversions of 2027 and 2028 at their
-// cents (191,772.98 and 193,344.57); the other closes are expressions of the
-// inputs and those cents.
-const INFL_2029 = 1.025 * 1.025 * 1.025 // 1.076890625
-const HEALTH_2029 = 1.055 * 1.055 * 1.055 // 1.174241375
-const CONVERSION_2027_MORGAN = 118_519.16 // the 2027 landing's cents 19,177,298, split 11,851,916 : 7,325,382 (part IV §2)
-const CONVERSION_2027_RILEY = 73_253.82
-const CONVERSION_2028_MORGAN = 111_087.5 // the 2028 landing's cents 19,334,457, split 11,108,750 : 8,225,707 (part IV §3)
-const CONVERSION_2028_RILEY = 82_257.07
-const IRA_MORGAN_OPEN_2029 = 177_683.12712224785 // the 2028 close as the ledger holds it (part IV §3), on CMS's published 2028 tier-1 Medicare premium
-const IRA_RILEY_CLOSE_2027 = (IRA_RILEY_END - CONVERSION_2027_RILEY) * 1.05 // no RMD at 72 and no draw: Morgan's IRA covered 2027's
-const IRA_RILEY_OPEN_2029 = (IRA_RILEY_CLOSE_2027 - IRA_RILEY_CLOSE_2027 / 26.5 - CONVERSION_2028_RILEY) * 1.05 // 205,354.17: her first RMD (at 73) and 2028's slice
-const ROTH_OPEN_2029 = ((ROTH_END + CONVERSION_2027_MORGAN) * 1.05 + CONVERSION_2028_MORGAN) * 1.05 // 438,431.35
-const ROTH_RILEY_OPEN_2029 = ((ROTH_RILEY_END + CONVERSION_2027_RILEY) * 1.05 + CONVERSION_2028_RILEY) * 1.05 // 246,255.67
-const SS_MORGAN_2029 = SS_MORGAN * INFL_2029 // 34,891.26
-const SS_RILEY_2029 = SS_RILEY * INFL_2029 // 25,121.70
-const SOCIAL_SECURITY_2029 = SOCIAL_SECURITY * INFL_2029 // 60,012.96
-const RMD_MORGAN_2029 = IRA_MORGAN_OPEN_2029 / 23.7 // 7,497.18 at 76
-const RMD_RILEY_2029 = IRA_RILEY_OPEN_2029 / 25.5 // 8,053.10 at 74
-const RMD_2029 = RMD_MORGAN_2029 + RMD_RILEY_2029 // 15,550.28
-const QCD_2029 = 10_000 * INFL_2029 // 10,768.91, from both RMDs by their size
-const NET_RMD_CASH_2029 = RMD_2029 - QCD_2029 // 4,781.38
-const TAXABLE_SS_CAP_2029 = 0.85 * SOCIAL_SECURITY_2029 // 51,011.02: the cap binds at the root and at the fixed point
-const STANDARD_DEDUCTION_2029 = STANDARD_DEDUCTION * INFL_2029 // 38,229.62; no senior deduction
-const BRACKET_10_TOP_2029 = 24_800 * INFL_2029 // 26,706.89
-const BRACKET_12_TOP_2029 = 100_800 * INFL_2029 // 108,550.58
-const BRACKET_TOP_22_2029 = BRACKET_TOP_22 * INFL_2029 // 227,654.68, the sizing ceiling
-const HOUSEHOLD_ROOT_2029 = BRACKET_TOP_22_2029 + STANDARD_DEDUCTION_2029 - TAXABLE_SS_CAP_2029 - NET_RMD_CASH_2029 // 210,091.90
-// The split in 2029: the landing (traced, 0.0060 below the root) in cents, by
-// the owners' IRA balances after their RMDs (170,185.95 and 197,301.06).
-const HOUSEHOLD_LANDING_2029 = 210_091.89606565362 // the bisection's lower bound
-const HOUSEHOLD_CENTS_2029 = Math.round(HOUSEHOLD_LANDING_2029 * 100) // 21,009,190: clears the half cent by 0.0010657 of a dollar
-const MORGAN_WEIGHT_CENTS_2029 = Math.round((IRA_MORGAN_OPEN_2029 - RMD_MORGAN_2029) * 100) // 17,018,595
-const RILEY_WEIGHT_CENTS_2029 = Math.round((IRA_RILEY_OPEN_2029 - RMD_RILEY_2029) * 100) // 19,730,106
-const MORGAN_CENTS_2029 = Math.round((HOUSEHOLD_CENTS_2029 * MORGAN_WEIGHT_CENTS_2029) / (MORGAN_WEIGHT_CENTS_2029 + RILEY_WEIGHT_CENTS_2029)) // 9,729,511
-const RILEY_CENTS_2029 = HOUSEHOLD_CENTS_2029 - MORGAN_CENTS_2029 // 11,279,679
-const CONVERSION_2029 = HOUSEHOLD_CENTS_2029 / 100 // 210,091.90
-// The conversion fills the 22% band, so the tax at the ceiling is fixed and
-// every further dollar is taxed at 24%.
-const TAX_AT_CEILING_2029 = BRACKET_10_TOP_2029 * 0.1 + (BRACKET_12_TOP_2029 - BRACKET_10_TOP_2029) * 0.12 + (BRACKET_TOP_22_2029 - BRACKET_12_TOP_2029) * 0.22 // 38,694.83
-// Medicare at tier 2 on 2027's MAGI: Part B at CMS's published tier-2 total,
-// 405.80 (the tier's 50% applicable percentage, twice the 25% standard share),
-// plus the tier's 37.50 Part D surcharge, for twelve months each, at the health rate.
-const MEDICARE_PREMIUMS_2029 = 2 * (405.8 * 12 + 37.5 * 12) * HEALTH_2029 // 12,492.99
-const IRMAA_SURCHARGE_2029 = 2 * ((405.8 - 202.9) * 12 + 37.5 * 12) * HEALTH_2029 // 6,774.90
-const HEALTHCARE_2029 = MEDICARE_PREMIUMS_2029 + MEDICARE_EXTRAS * HEALTH_2029 // 19,538.44
-const BASE_SPENDING_2029 = BASE_SPENDING * INFL_2029 // 96,920.16
-const TOTAL_SPENDING_2029 = BASE_SPENDING_2029 + HEALTHCARE_2029 // 116,458.59
-const IRMAA_TIER_3_FLOOR_2029 = 342_000 * INFL_2029 // 368,296.59, the next threshold
+// Bridge the 2026 closes to 2029 using the bisection and fixed-point
+// contracts derived independently in DOCS/walkthroughs/bracket-fill-roth.md, part V.
+// Published 2027 tax/CMS parameters project two years to 2029. Cash flows
+// and Medicare extras grow three years from 2026. The independently derived
+// numerical traces and bridge closes are in the source worksheet, part V.
+const INFL_2029 = 1.025 * 1.025 * 1.025
+const HEALTH_2029 = 1.055 * 1.055 * 1.055
+const CONVERSION_2027_MORGAN = 119_617.68
+const CONVERSION_2027_RILEY = 73_932.8
+const CONVERSION_2028_MORGAN = 112_132.4
+const CONVERSION_2028_RILEY = 83_116.65
+const IRA_MORGAN_OPEN_2029 = 174_942.22364515267
+const IRA_RILEY_CLOSE_2027 = (IRA_RILEY_END - CONVERSION_2027_RILEY) * 1.05
+const IRA_RILEY_OPEN_2029 = (IRA_RILEY_CLOSE_2027 - IRA_RILEY_CLOSE_2027 / 26.5 - CONVERSION_2028_RILEY) * 1.05
+const ROTH_OPEN_2029 = ((ROTH_END + CONVERSION_2027_MORGAN) * 1.05 + CONVERSION_2028_MORGAN) * 1.05
+const ROTH_RILEY_OPEN_2029 = ((ROTH_RILEY_END + CONVERSION_2027_RILEY) * 1.05 + CONVERSION_2028_RILEY) * 1.05
+const SS_MORGAN_2029 = SS_MORGAN * INFL_2029
+const SS_RILEY_2029 = SS_RILEY * INFL_2029
+const SOCIAL_SECURITY_2029 = SOCIAL_SECURITY * INFL_2029
+const RMD_MORGAN_2029 = IRA_MORGAN_OPEN_2029 / 23.7
+const RMD_RILEY_2029 = IRA_RILEY_OPEN_2029 / 25.5
+const RMD_2029 = RMD_MORGAN_2029 + RMD_RILEY_2029
+const QCD_2029 = 10_000 * INFL_2029
+const NET_RMD_CASH_2029 = RMD_2029 - QCD_2029
+const TAXABLE_SS_CAP_2029 = 0.85 * SOCIAL_SECURITY_2029
+const STANDARD_DEDUCTION_2029 = (33_200 + 2 * 1_700) * (1.025 * 1.025)
+const BRACKET_10_TOP_2029 = 25_600 * (1.025 * 1.025)
+const BRACKET_12_TOP_2029 = 104_050 * (1.025 * 1.025)
+const BRACKET_TOP_22_2029 = 218_250 * (1.025 * 1.025)
+const HOUSEHOLD_ROOT_2029 = BRACKET_TOP_22_2029 + STANDARD_DEDUCTION_2029 - TAXABLE_SS_CAP_2029 - NET_RMD_CASH_2029
 
-// The need-based draw is a fixed point: the cash has been empty since 2027,
-// so the need after Social Security and the net RMD cash is drawn from the
-// IRAs (Morgan's first, then Riley's), and each drawn dollar is taxed at 24%
-// and drawn too. The RMD cancels (it is income and cash alike), so MAGI is
-// (conversion + spending − Social Security + capped taxable Social Security
-// + tax at the ceiling − 24% × (deduction + ceiling)) ÷ 0.76, whatever the
-// openings.
-const MAGI_2029 = (CONVERSION_2029 + TOTAL_SPENDING_2029 - SOCIAL_SECURITY_2029 + TAXABLE_SS_CAP_2029 + TAX_AT_CEILING_2029 - 0.24 * (STANDARD_DEDUCTION_2029 + BRACKET_TOP_22_2029)) / 0.76 // 384,777.83
-const TAX_2029 = TAX_AT_CEILING_2029 + 0.24 * (MAGI_2029 - STANDARD_DEDUCTION_2029 - BRACKET_TOP_22_2029) + 0 // 67,229.28
-const NET_PORTFOLIO_NEED_2029 = TOTAL_SPENDING_2029 + TAX_2029 - SOCIAL_SECURITY_2029 // 123,674.92
-const WITHDRAWALS_TRADITIONAL_2029 = MAGI_2029 - CONVERSION_2029 - TAXABLE_SS_CAP_2029 + QCD_2029 // 134,443.82: both RMDs and the draw
-// Morgan's IRA empties, so Riley's close is what both IRAs held less the
-// conversion and every withdrawal, grown.
-const IRA_RILEY_END_2029 = (IRA_MORGAN_OPEN_2029 + IRA_RILEY_OPEN_2029 - CONVERSION_2029 - WITHDRAWALS_TRADITIONAL_2029) * 1.05 // 40,426.65
-const ROTH_END_2029 = (ROTH_OPEN_2029 + MORGAN_CENTS_2029 / 100) * 1.05 // 562,512.79
-const ROTH_RILEY_END_2029 = (ROTH_RILEY_OPEN_2029 + RILEY_CENTS_2029 / 100) * 1.05 // 377,005.09
-const INVESTABLE_2029 = 0 + 0 + IRA_RILEY_END_2029 + ROTH_END_2029 + ROTH_RILEY_END_2029 // 979,944.52
-// 2027's MAGI at its exact fixed point (part IV §2, the same form with the
-// 2026 cash close drawn first): the figure the 2029 premium reads.
-const SOCIAL_SECURITY_2027 = SOCIAL_SECURITY * 1.025 // 57,121.20
-const TOTAL_SPENDING_2027 = BASE_SPENDING * 1.025 + (PART_B + MEDICARE_EXTRAS) * 1.055 // 103,717.43
-const TAX_AT_CEILING_2027 = 25_420 * 0.1 + (103_320 - 25_420) * 0.12 + (216_685 - 103_320) * 0.22 // 36,830.30
-const MAGI_2027 = (191_772.98 + TOTAL_SPENDING_2027 - SOCIAL_SECURITY_2027 - CASH_END + 0.85 * SOCIAL_SECURITY_2027 + TAX_AT_CEILING_2027 - 0.24 * (STANDARD_DEDUCTION * 1.025 + 216_685)) / 0.76 // 325,482.63
+const HOUSEHOLD_LANDING_2029 = 212_138.6796831898 // the bisection's lower bound
+const HOUSEHOLD_CENTS_2029 = Math.round(HOUSEHOLD_LANDING_2029 * 100)
+const MORGAN_WEIGHT_CENTS_2029 = Math.round((IRA_MORGAN_OPEN_2029 - RMD_MORGAN_2029) * 100)
+const RILEY_WEIGHT_CENTS_2029 = Math.round((IRA_RILEY_OPEN_2029 - RMD_RILEY_2029) * 100)
+const MORGAN_CENTS_2029 = Math.round((HOUSEHOLD_CENTS_2029 * MORGAN_WEIGHT_CENTS_2029) / (MORGAN_WEIGHT_CENTS_2029 + RILEY_WEIGHT_CENTS_2029))
+const RILEY_CENTS_2029 = HOUSEHOLD_CENTS_2029 - MORGAN_CENTS_2029
+const CONVERSION_2029 = HOUSEHOLD_CENTS_2029 / 100
+
+const TAX_AT_CEILING_2029 = BRACKET_10_TOP_2029 * 0.1 + (BRACKET_12_TOP_2029 - BRACKET_10_TOP_2029) * 0.12 + (BRACKET_TOP_22_2029 - BRACKET_12_TOP_2029) * 0.22
+
+const MEDICARE_PREMIUMS_2029 = 2 * (418.8 * 12 + 39.7 * 12) * (1.055 * 1.055)
+const IRMAA_SURCHARGE_2029 = 2 * ((418.8 - 209.4) * 12 + 39.7 * 12) * (1.055 * 1.055)
+const HEALTHCARE_2029 = MEDICARE_PREMIUMS_2029 + MEDICARE_EXTRAS * HEALTH_2029
+const BASE_SPENDING_2029 = BASE_SPENDING * INFL_2029
+const TOTAL_SPENDING_2029 = BASE_SPENDING_2029 + HEALTHCARE_2029
+const IRMAA_TIER_3_FLOOR_2029 = 354_000 * (1.025 * 1.025)
+
+const MAGI_2029 = (CONVERSION_2029 + TOTAL_SPENDING_2029 - SOCIAL_SECURITY_2029 + TAXABLE_SS_CAP_2029 + TAX_AT_CEILING_2029 - 0.24 * (STANDARD_DEDUCTION_2029 + BRACKET_TOP_22_2029)) / 0.76
+const TAX_2029 = TAX_AT_CEILING_2029 + 0.24 * (MAGI_2029 - STANDARD_DEDUCTION_2029 - BRACKET_TOP_22_2029) + 0
+const NET_PORTFOLIO_NEED_2029 = TOTAL_SPENDING_2029 + TAX_2029 - SOCIAL_SECURITY_2029
+const WITHDRAWALS_TRADITIONAL_2029 = MAGI_2029 - CONVERSION_2029 - TAXABLE_SS_CAP_2029 + QCD_2029
+const IRA_RILEY_END_2029 = (IRA_MORGAN_OPEN_2029 + IRA_RILEY_OPEN_2029 - CONVERSION_2029 - WITHDRAWALS_TRADITIONAL_2029) * 1.05
+const ROTH_END_2029 = (ROTH_OPEN_2029 + MORGAN_CENTS_2029 / 100) * 1.05
+const ROTH_RILEY_END_2029 = (ROTH_RILEY_OPEN_2029 + RILEY_CENTS_2029 / 100) * 1.05
+const INVESTABLE_2029 = 0 + 0 + IRA_RILEY_END_2029 + ROTH_END_2029 + ROTH_RILEY_END_2029
+
+const SOCIAL_SECURITY_2027 = SOCIAL_SECURITY * 1.025
+const TOTAL_SPENDING_2027 = BASE_SPENDING * 1.025 + 2 * 209.4 * 12 + MEDICARE_EXTRAS * 1.055
+const TAX_AT_CEILING_2027 = 25_600 * 0.1 + (104_050 - 25_600) * 0.12 + (218_250 - 104_050) * 0.22
+const MAGI_2027 = (193_550.48 + TOTAL_SPENDING_2027 - SOCIAL_SECURITY_2027 - CASH_END + 0.85 * SOCIAL_SECURITY_2027 + TAX_AT_CEILING_2027 - 0.24 * (36_600 + 218_250)) / 0.76
 
 /**
  * The bands the published contracts give. The funding fixed point is
@@ -227,40 +207,40 @@ const TABLE_2029: WalkthroughTable = {
       { key: 'ss-riley', label: "Riley's Social Security", hand: SS_RILEY_2029, derivation: '1,800 × 1.08 × 12 × 1.025³; the spousal candidate is not larger than her own benefit', contract: 'worksheets social-security-benefit-annual, social-security-spousal-top-up', select: (year, plan) => streamOf(year, plan, 1) },
       { key: 'social-security', label: 'Social Security, gross for the year', hand: SOCIAL_SECURITY_2029, derivation: '55,728 × 1.025³', contract: 'YearIncomes.socialSecurity', select: (year) => year.incomes.socialSecurity },
       { key: 'income-total', label: 'Total income', hand: SOCIAL_SECURITY_2029, derivation: 'Social Security only', contract: 'worksheet income-total-annual', select: (year) => year.incomes.total },
-      { key: 'rmd', label: 'Required minimum distributions, both IRAs', hand: RMD_2029, derivation: "Morgan 177,683.13 ÷ 23.7 (age 76) = 7,497.18 on the ledger's 2028 close; Riley 205,354.17 ÷ 25.5 (age 74) = 8,053.10, her second RMD year", contract: 'worksheet rmd-uniform-lifetime-divisor; simulate.ts (prior December 31 balances)', select: (year) => year.rmd },
-      { key: 'qcd', label: 'Qualified charitable distribution', hand: QCD_2029, derivation: '10,000 × 1.025³ = 10,768.91, taken from both RMDs in proportion to their size (Morgan 5,191.96, Riley 5,576.95: the owner sorted first by person id gets his share, the last takes the remainder)', contract: 'strategiesSchema.qcdAnnual; annualLegacyQcdGiftPlan (attribution across owners); worksheet qcd-limit-and-age-proxy', select: (year) => year.qcd },
-      { key: 'conversion-sized', label: 'Household conversion amount (sized)', hand: HOUSEHOLD_ROOT_2029, tolerance: BISECTION_TOLERANCE, bound: 'below', derivation: 'the amount that brings taxable income to the indexed 22% ceiling 227,654.68: AGI at the root = 227,654.68 + 38,229.62 (the indexed deduction with two age-65 additions; no senior deduction from 2029), less taxable Social Security at its 85% cap 51,011.02, less the 4,781.38 of net RMD cash = 210,091.90; the bisection returns the lower bound, 0.0060 below', contract: 'YearResult.aggregateRothConversionAllocationDesired; rothConversion.ts#sizeRothConversion (to $0.01, the lower bound); params/index.ts#indexFederalTaxPack', select: (year) => year.aggregateRothConversionAllocationDesired },
-      { key: 'roth-conversion', label: 'Roth conversion executed (both spouses)', hand: HOUSEHOLD_ROOT_2029 - 0.005, tolerance: CONVERSION_CENT_TOLERANCE, derivation: "the landing's cents 21,009,190 split by the two IRAs' post-RMD balances (Morgan 170,185.95 against Riley 197,301.06): Morgan 97,295.11 into his Roth IRA and Riley 112,796.79 into hers, 210,091.90 in all; a landing below 210,091.895 would give 210,091.89, so the row holds the band from the root less 1.5 cents to the root plus half a cent, and its value is that band's centre, not a published figure: the engine executes 210,091.90", contract: 'YearResult.rothConversion (the per-owner split, in exact cents); rothConversion.ts#sizeRothConversion (the traced lower bound, body); worksheets exact-cent-pro-rata-half-up, exact-cent-largest-remainder-slices', select: (year) => year.rothConversion },
-      { key: 'magi', label: 'Modified adjusted gross income', hand: MAGI_2029, tolerance: DRAW_FIXED_POINT_TOLERANCE, derivation: '(210,091.90 conversion + 116,458.59 spending − 60,012.96 Social Security + 51,011.02 capped taxable Social Security + 38,694.83 tax at the ceiling − 24% × (38,229.62 + 227,654.68)) ÷ 0.76: every drawn IRA dollar is taxed at 24% and drawn too, and the RMD cancels; the fixed point is accepted within 0.005 of its residual, so the row carries that band over 0.76', contract: 'worksheet medicare-magi-composition; YearResult.magi; annualFundingFixedPoint.ts (accepted within 0.005 of its residual); projection/moneyTolerance.ts', select: (year) => year.magi },
-      { key: 'tax', label: 'Income tax (federal plus Florida)', hand: TAX_2029, derivation: 'taxable income 384,777.83 − 38,229.62 = 346,548.21 on the indexed joint brackets: 2,670.69 + 9,821.24 + 26,202.90 up to the 22% ceiling, plus 24% of the 118,893.54 above it = 67,229.28; no senior deduction (it ended after 2028); the fixed-point band scaled by 24% stays under half a cent; Florida 0', contract: 'worksheets federal-ordinary-bracket-tax, tax-total-annual; tax/federalTax.ts#seniorDeductionAmount (year > lastApplicableYear)', select: (year) => year.tax },
-      { key: 'amt', label: 'Alternative minimum tax', hand: 0, derivation: 'AMTI 384,777.83 less the indexed 150,980.07 exemption; tentative 60,787.42 is below the regular tax', contract: 'worksheet federal-amt-screen', select: (year) => year.amt },
+      { key: 'rmd', label: 'Required minimum distributions, both IRAs', hand: RMD_2029, derivation: "Morgan’s independently traced 2028 close / 23.7 plus Riley’s 2028 close / 25.5. The bridge and exact-cent splits are in DOCS/walkthroughs/bracket-fill-roth.md part V.", contract: 'worksheet rmd-uniform-lifetime-divisor; simulate.ts (prior December 31 balances)', select: (year) => year.rmd },
+      { key: 'qcd', label: 'Qualified charitable distribution', hand: QCD_2029, derivation: "10,000 × 1.025³ = 10,768.90625, shared in proportion to each owner’s RMD.", contract: 'strategiesSchema.qcdAnnual; annualLegacyQcdGiftPlan (attribution across owners); worksheet qcd-limit-and-age-proxy', select: (year) => year.qcd },
+      { key: 'conversion-sized', label: 'Household conversion amount (sized)', hand: HOUSEHOLD_ROOT_2029, tolerance: BISECTION_TOLERANCE, bound: 'below', derivation: "(218,250 + 36,600) × 1.025² − 0.85 × Social Security − net RMD cash. No senior deduction in 2029. The closed root is 212,138.680509; bisection returns the lower bound.", contract: 'YearResult.aggregateRothConversionAllocationDesired; rothConversion.ts#sizeRothConversion (to $0.01, the lower bound); params/index.ts#indexFederalTaxPack', select: (year) => year.aggregateRothConversionAllocationDesired },
+      { key: 'roth-conversion', label: 'Roth conversion executed (both spouses)', hand: HOUSEHOLD_ROOT_2029 - 0.005, tolerance: CONVERSION_CENT_TOLERANCE, derivation: "The independent trace lands at 212,138.679683, rounding half up to 21,213,868 cents. Largest remainder splits Morgan 9,784,162 cents and Riley 11,429,706 cents. The row retains the contract’s cent band around the closed root.", contract: 'YearResult.rothConversion (the per-owner split, in exact cents); rothConversion.ts#sizeRothConversion (the traced lower bound, body); worksheets exact-cent-pro-rata-half-up, exact-cent-largest-remainder-slices', select: (year) => year.rothConversion },
+      { key: 'magi', label: 'Modified adjusted gross income', hand: MAGI_2029, tolerance: DRAW_FIXED_POINT_TOLERANCE, derivation: "(Executed conversion + spending − Social Security + capped taxable Social Security + tax at bracket ceiling − 24% × (standard deduction + ceiling)) / 0.76. Each extra IRA dollar is drawn to fund its own 24% tax.", contract: 'worksheet medicare-magi-composition; YearResult.magi; annualFundingFixedPoint.ts (accepted within 0.005 of its residual); projection/moneyTolerance.ts', select: (year) => year.magi },
+      { key: 'tax', label: 'Income tax (federal plus Florida)', hand: TAX_2029, derivation: "Use 2027 joint brackets grown by 1.025². Tax up to the 22% ceiling is 38,976.08625; add 24% of taxable income above that ceiling. No senior deduction after 2028; Florida zero.", contract: 'worksheets federal-ordinary-bracket-tax, tax-total-annual; tax/federalTax.ts#seniorDeductionAmount (year > lastApplicableYear)', select: (year) => year.tax },
+      { key: 'amt', label: 'Alternative minimum tax', hand: 0, derivation: "AMTI less published joint exemption 144,700 × 1.025², taxed at 26% below the indexed 28% breakpoint. Tentative minimum remains below regular tax.", contract: 'worksheet federal-amt-screen', select: (year) => year.amt },
       { key: 'penalties', label: 'Penalties', hand: 0, derivation: 'both RMDs taken; both past 59½; a conversion is never penalized', contract: 'worksheet tax-penalties-annual', select: (year) => year.penalties },
       { key: 'realized-gains', label: 'Realized capital gains', hand: 0, derivation: 'no taxable account', contract: 'worksheet tax-realized-gains-annual', select: (year) => year.realizedGains },
-      { key: 'ltcg-zero-headroom', label: 'Room left in the 0% capital-gain band', hand: 0, derivation: 'taxable income 346,548.21 is past the indexed 106,504.48 breakpoint', contract: 'worksheet year-result-ltcg-zero-headroom', select: (year) => year.ltcgZeroHeadroom },
+      { key: 'ltcg-zero-headroom', label: 'Room left in the 0% capital-gain band', hand: 0, derivation: "Ordinary taxable income exceeds the published 2027 joint zero-rate maximum 102,100 × 1.025², leaving no room.", contract: 'worksheet year-result-ltcg-zero-headroom', select: (year) => year.ltcgZeroHeadroom },
       { key: 'irmaa-lookback-year', label: 'IRMAA lookback year', hand: 2027, unit: 'year', derivation: '2029 − 2', contract: 'worksheet medicare-irmaa-two-year-lookback', select: (year) => year.irmaaLookbackMagiYear },
       { key: 'irmaa-lookback-source', label: 'IRMAA lookback source', hand: 'projected', derivation: '2027 is in the ledger', contract: 'YearResult.irmaaLookbackMagiSource', select: (year) => year.irmaaLookbackMagiSource },
-      { key: 'irmaa-lookback-magi', label: 'IRMAA lookback MAGI', hand: MAGI_2027, tolerance: DRAW_FIXED_POINT_TOLERANCE, derivation: "2027's MAGI at its exact fixed point, 325,482.63: net RMD cash 12,746.50 + the 191,772.98 conversion + the first need-based IRA draw 72,410.13 + capped taxable Social Security 48,553.02; 2027's draw dollar also cost 24%, so its band is 0.005 / 0.76", contract: 'YearResult.irmaaLookbackMagi; ' + FIXED_POINT_SOURCE, select: (year) => year.irmaaLookbackMagi },
-      { key: 'irmaa-tier', label: 'IRMAA tier', hand: 2, unit: 'count', derivation: '325,482.63 is above the joint tier-2 floor 274,000 × 1.025³ = 295,068.03 and not above the tier-3 floor 342,000 × 1.025³ = 368,296.59', contract: 'params/index.ts#irmaaTierForMagi, #irmaaTierThreshold; worksheet medicare-irmaa-first-tier-boundary (the method)', select: (year) => year.irmaaTier },
-      { key: 'irmaa-next-threshold', label: 'Next IRMAA threshold', hand: IRMAA_TIER_3_FLOOR_2029, derivation: '342,000 × 1.025³, unrounded (the tier-2 floor is 295,068.03)', contract: 'YearResult.irmaaNextTierThreshold; rule record usc-42-1395r-i-5-C-top-irmaa-threshold-frozen', select: (year) => year.irmaaNextTierThreshold ?? undefined },
-      { key: 'medicare-premiums', label: 'Medicare premiums, both', hand: MEDICARE_PREMIUMS_2029, derivation: "2 × (405.80 × 12 + 37.50 × 12) × 1.055³: Part B at CMS's published second-tier total (the tier's 50% share) and its Part D surcharge, for twelve months each", contract: 'tax/medicare.ts#medicareAnnualPremiumPerPerson; registry usc-42-1395r-i-irmaa-applicable-percentage; worksheets medicare-irmaa-first-tier-boundary (the tier table), medicare-base-part-b-premium', select: (year) => year.medicarePremiums },
-      { key: 'irmaa-surcharge', label: 'IRMAA surcharge', hand: IRMAA_SURCHARGE_2029, derivation: '2 × ((405.80 − 202.90) × 12 + 37.50 × 12) × 1.055³: the premiums above the standard Part B', contract: 'YearResult.irmaaSurcharge', select: (year) => year.irmaaSurcharge },
+      { key: 'irmaa-lookback-magi', label: 'IRMAA lookback MAGI', hand: MAGI_2027, tolerance: DRAW_FIXED_POINT_TOLERANCE, derivation: "The independent 2027 fixed-point MAGI is 327,465.228464; the 2029 premium uses that year.", contract: 'YearResult.irmaaLookbackMagi; ' + FIXED_POINT_SOURCE, select: (year) => year.irmaaLookbackMagi },
+      { key: 'irmaa-tier', label: 'IRMAA tier', hand: 2, unit: 'count', derivation: "2027 MAGI lies above 282,000 × 1.025² and below 354,000 × 1.025², so tier 2.", contract: 'params/index.ts#irmaaTierForMagi, #irmaaTierThreshold; worksheet medicare-irmaa-first-tier-boundary (the method)', select: (year) => year.irmaaTier },
+      { key: 'irmaa-next-threshold', label: 'Next IRMAA threshold', hand: IRMAA_TIER_3_FLOOR_2029, derivation: "Published 2027 tier-three joint floor 354,000 × 1.025² = 371,921.25.", contract: 'YearResult.irmaaNextTierThreshold; rule record usc-42-1395r-i-5-C-top-irmaa-threshold-frozen', select: (year) => year.irmaaNextTierThreshold ?? undefined },
+      { key: 'medicare-premiums', label: 'Medicare premiums, both', hand: MEDICARE_PREMIUMS_2029, derivation: "Two people × 12 × (published 2027 tier-two Part B 418.80 + Part D surcharge 39.70) × 1.055² = 12,247.7271.", contract: 'tax/medicare.ts#medicareAnnualPremiumPerPerson; registry usc-42-1395r-i-irmaa-applicable-percentage; worksheets medicare-irmaa-first-tier-boundary (the tier table), medicare-base-part-b-premium', select: (year) => year.medicarePremiums },
+      { key: 'irmaa-surcharge', label: 'IRMAA surcharge', hand: IRMAA_SURCHARGE_2029, derivation: "Two × 12 × (418.80 − 209.40 + 39.70) × 1.055² = 6,654.10866.", contract: 'YearResult.irmaaSurcharge', select: (year) => year.irmaaSurcharge },
       { key: 'base-spending', label: 'Base spending', hand: BASE_SPENDING_2029, derivation: '90,000 × 1.025³; the age-80 phase keys on Morgan and starts in 2033', contract: 'worksheet spending-base-annual', select: (year) => year.expenses.baseSpending },
-      { key: 'healthcare', label: 'Healthcare', hand: HEALTHCARE_2029, derivation: '12,492.99 of premiums + 6,000 × 1.055³ of extras for two', contract: 'worksheet spending-healthcare-annual', select: (year) => year.expenses.healthcare },
-      { key: 'spending-total', label: 'Total spending', hand: TOTAL_SPENDING_2029, derivation: '96,920.16 + 19,538.44', contract: 'worksheet spending-total-annual', select: (year) => year.expenses.total },
-      { key: 'portfolio-need', label: 'Portfolio need after income', hand: NET_PORTFOLIO_NEED_2029, derivation: '116,458.59 + tax 67,229.28 − Social Security 60,012.96', contract: 'worksheet portfolio-need-annual; ' + CENTS_SOURCE, select: (year) => year.netPortfolioNeed },
+      { key: 'healthcare', label: 'Healthcare', hand: HEALTHCARE_2029, derivation: "Projected published premiums 12,247.7271 + user-entered extras 6,000 × 1.055³ = 19,293.17535.", contract: 'worksheet spending-healthcare-annual', select: (year) => year.expenses.healthcare },
+      { key: 'spending-total', label: 'Total spending', hand: TOTAL_SPENDING_2029, derivation: "90,000 × 1.025³ + healthcare = 116,213.3316.", contract: 'worksheet spending-total-annual', select: (year) => year.expenses.total },
+      { key: 'portfolio-need', label: 'Portfolio need after income', hand: NET_PORTFOLIO_NEED_2029, derivation: '116,213.33 + tax 67,578.52 − Social Security 60,012.96', contract: 'worksheet portfolio-need-annual; ' + CENTS_SOURCE, select: (year) => year.netPortfolioNeed },
       { key: 'withdrawal-cash', label: 'Withdrawn from cash', hand: 0, derivation: 'the cash account has been empty since 2027', contract: 'worksheet withdrawals-by-category-annual', select: (year) => year.withdrawals.cash },
-      { key: 'withdrawal-traditional', label: 'Withdrawn from the IRAs', hand: WITHDRAWALS_TRADITIONAL_2029, tolerance: DRAW_FIXED_POINT_TOLERANCE, derivation: "the RMDs 15,550.28 (QCD included) plus the need-based draw 118,893.54: all of Morgan's remaining 72,890.84 (his IRA is the first traditional account in the plan), then 46,002.70 of Riley's; in closed form MAGI − 210,091.90 − 51,011.02 + 10,768.91, whatever the openings; the ledger's bisection lands within 0.005 / 0.76 of it", contract: 'worksheets withdrawals-by-category-annual; withdrawalStrategySchema sequential order; ' + FIXED_POINT_SOURCE, select: (year) => year.withdrawals.traditional },
+      { key: 'withdrawal-traditional', label: 'Withdrawn from the IRAs', hand: WITHDRAWALS_TRADITIONAL_2029, tolerance: DRAW_FIXED_POINT_TOLERANCE, derivation: "Gross RMD plus the need draw; equivalently MAGI − executed conversion − taxable Social Security + QCD. Morgan’s remaining balance is drawn first, then Riley’s; the half-cent residual supplies the stated tolerance.", contract: 'worksheets withdrawals-by-category-annual; withdrawalStrategySchema sequential order; ' + FIXED_POINT_SOURCE, select: (year) => year.withdrawals.traditional },
       { key: 'withdrawal-roth', label: 'Withdrawn from the Roth IRAs', hand: 0, derivation: 'the conversion is not a withdrawal', contract: 'YearWithdrawals.total composition', select: (year) => year.withdrawals.roth },
-      { key: 'withdrawal-total', label: 'Total withdrawals', hand: WITHDRAWALS_TRADITIONAL_2029, tolerance: DRAW_FIXED_POINT_TOLERANCE, derivation: 'the IRAs only (= need 123,674.92 + QCD 10,768.91, less the residual the fixed point accepts)', contract: 'worksheet withdrawals-total-annual; ' + CENTS_SOURCE, select: (year) => year.withdrawals.total },
-      { key: 'surplus', label: 'Surplus invested', hand: 0, derivation: 'inflows 64,794.34 − spending 116,458.59 − tax < 0', contract: 'worksheet surplus-invested-annual', select: (year) => year.surplusInvested },
-      { key: 'shortfall', label: 'Shortfall', hand: 0, derivation: "fully funded; Riley's IRA still holds 38,501.57 after the draw", contract: 'worksheet spending-shortfall-annual', select: (year) => year.shortfall },
+      { key: 'withdrawal-total', label: 'Total withdrawals', hand: WITHDRAWALS_TRADITIONAL_2029, tolerance: DRAW_FIXED_POINT_TOLERANCE, derivation: "Gross RMD plus need-based IRA draw; equivalently MAGI − conversion − taxable Social Security + QCD. The half-cent residual contract supplies the stated tolerance.", contract: 'worksheet withdrawals-total-annual; ' + CENTS_SOURCE, select: (year) => year.withdrawals.total },
+      { key: 'surplus', label: 'Surplus invested', hand: 0, derivation: "Social Security plus net RMD cash is below total spending plus tax; there is no surplus.", contract: 'worksheet surplus-invested-annual', select: (year) => year.surplusInvested },
+      { key: 'shortfall', label: 'Shortfall', hand: 0, derivation: "The combined remaining IRAs cover the full draw; Riley’s IRA retains a positive balance.", contract: 'worksheet spending-shortfall-annual', select: (year) => year.shortfall },
       { key: 'balance-cash', label: 'Cash, year end', hand: 0, derivation: 'empty since 2027', contract: 'worksheet accounts-balance-per-account-annual', select: (year, plan) => year.balances[accountIdOfType(plan, 'cash')] },
-      { key: 'balance-ira-morgan', label: "Morgan's traditional IRA, year end", hand: 0, derivation: '177,683.13 − 7,497.18 RMD − 97,295.11 conversion − 72,890.84 drawn = 0: the need exceeds what is left by 46,002.70 at every landing the contracts allow', contract: 'worksheet accounts-balance-per-account-annual; annualWithdrawalPlanning.ts (the order within a category)', select: (year, plan) => year.balances[traditionalOf(plan, 0)] },
-      { key: 'balance-ira-riley', label: "Riley's traditional IRA, year end", hand: IRA_RILEY_END_2029, tolerance: DRAW_FIXED_POINT_GROWN_TOLERANCE, derivation: "(177,683.13 + 205,354.17, the two 2028 IRA closes, − 210,091.90 conversion − 134,443.82 withdrawn) × 1.05, because Morgan's IRA empties; carries the draw band grown at 5%", contract: 'worksheet accounts-balance-per-account-annual; ' + CENTS_SOURCE, select: (year, plan) => year.balances[traditionalOf(plan, 1)] },
-      { key: 'balance-roth', label: "Morgan's Roth IRA, year end", hand: ROTH_END_2029, derivation: '(438,431.35 + 97,295.11) × 1.05, the 2028 close being ((173,353.38 + 118,519.16) × 1.05 + 111,087.50) × 1.05 on his executed slices', contract: 'worksheet accounts-balance-per-account-annual; ' + CENTS_SOURCE, select: (year, plan) => year.balances[accountIdOfType(plan, 'roth')] },
-      { key: 'balance-roth-riley', label: "Riley's Roth IRA, year end", hand: ROTH_RILEY_END_2029, derivation: '(246,255.67 + 112,796.79) × 1.05, the 2028 close being ((71,767.27 + 73,253.82) × 1.05 + 82,257.07) × 1.05 on her executed slices', contract: 'worksheet accounts-balance-per-account-annual; ' + CENTS_SOURCE, select: (year, plan) => year.balances[rothOf(plan, 1)] },
-      { key: 'investable', label: 'Investable total', hand: INVESTABLE_2029, tolerance: DRAW_FIXED_POINT_GROWN_TOLERANCE, derivation: '0 + 0 + 40,426.65 + 562,512.79 + 377,005.09', contract: 'worksheet accounts-investable-total-annual; ' + CENTS_SOURCE, select: (year) => year.investableTotal },
-      { key: 'net-worth', label: 'Net worth', hand: INVESTABLE_2029, tolerance: DRAW_FIXED_POINT_GROWN_TOLERANCE, derivation: 'investable only', contract: 'worksheet accounts-net-worth-annual; ' + CENTS_SOURCE, select: (year) => year.netWorth },
+      { key: 'balance-ira-morgan', label: "Morgan's traditional IRA, year end", hand: 0, derivation: "Morgan’s opening IRA less his RMD, conversion and first-in-order need draw is exhausted; Riley’s account funds the remainder.", contract: 'worksheet accounts-balance-per-account-annual; annualWithdrawalPlanning.ts (the order within a category)', select: (year, plan) => year.balances[traditionalOf(plan, 0)] },
+      { key: 'balance-ira-riley', label: "Riley's traditional IRA, year end", hand: IRA_RILEY_END_2029, tolerance: DRAW_FIXED_POINT_GROWN_TOLERANCE, derivation: "(Both IRA openings − executed conversion − all traditional withdrawals) × 1.05. Openings are independently traced in part V.", contract: 'worksheet accounts-balance-per-account-annual; ' + CENTS_SOURCE, select: (year, plan) => year.balances[traditionalOf(plan, 1)] },
+      { key: 'balance-roth', label: "Morgan's Roth IRA, year end", hand: ROTH_END_2029, derivation: "(Morgan’s 2028 Roth close + his 97,841.62 conversion) × 1.05 = 565,510.298805.", contract: 'worksheet accounts-balance-per-account-annual; ' + CENTS_SOURCE, select: (year, plan) => year.balances[accountIdOfType(plan, 'roth')] },
+      { key: 'balance-roth-riley', label: "Riley's Roth IRA, year end", hand: ROTH_RILEY_END_2029, derivation: "(Riley’s 2028 Roth close + her 114,297.06 conversion) × 1.05 = 380,314.062001.", contract: 'worksheet accounts-balance-per-account-annual; ' + CENTS_SOURCE, select: (year, plan) => year.balances[rothOf(plan, 1)] },
+      { key: 'investable', label: 'Investable total', hand: INVESTABLE_2029, tolerance: DRAW_FIXED_POINT_GROWN_TOLERANCE, derivation: "Riley’s remaining IRA plus the two grown Roth accounts; cash and Morgan’s IRA are zero.", contract: 'worksheet accounts-investable-total-annual; ' + CENTS_SOURCE, select: (year) => year.investableTotal },
+      { key: 'net-worth', label: 'Net worth', hand: INVESTABLE_2029, tolerance: DRAW_FIXED_POINT_GROWN_TOLERANCE, derivation: "Investable assets only.", contract: 'worksheet accounts-net-worth-annual; ' + CENTS_SOURCE, select: (year) => year.netWorth },
   ],
 }
 

@@ -15,6 +15,46 @@ import type { TaxRuleRecord } from '../taxRuleRegistry.js'
 // union-typed fields (classification, kind, volatility) stay literal for
 // describeRule's conditional typing, while the prose strings widen to `string`.
 export const socialSecurityRecords = {
+  'ssa-91-fr-67380-quarter-of-coverage-2027': {
+    title: 'The published 2027 quarter-of-coverage amount is $1,970',
+    statement: 'For calendar year 2027, one quarter of coverage requires $1,970 of covered earnings. SSA publishes the rounded determination as $1,970, replacing the 2026 $1,890 amount. The credit estimator reads the amount for the earnings year; $7,560 in 2027 earns three credits, not four, leaving a worker with 36 prior credits at 39 rather than 40.',
+    classification: 'settled',
+    contraryReading: null,
+    errorDirection: null,
+    conventionRationale: 'The published determination is used directly, not re-estimated from the wage index. The existing estimate aggregates rows by year, caps each year at four, and lets an entered count override the history; its broader counting limits remain in covered-work-credit-estimate.',
+    jurisdiction: 'federal',
+    authority: [{
+      kind: 'agencyGuidance',
+      citation: 'SSA 91 FR 67384, Quarter of Coverage Amount',
+      url: 'https://www.federalregister.gov/documents/full_text/html/2026/10/26/2026-21796.html',
+      quotedText: "The earnings required for a quarter of coverage in 2027 is $1,970. A quarter of coverage is the basic unit for determining if a worker is insured under the Social Security program. For years before 1978, we generally credited an individual with (1) a quarter of coverage for each quarter in which they were paid wages of $50 or more or (2) four quarters of coverage for every tax year in which they earned $400 or more of self-employment income. Beginning in 1978, employers generally report wages annually instead of quarterly. With the change to yearly reporting, section 352(b) of the Social Security Amendments of 1977 amended section 213(d) of the Act to provide that a quarter of coverage would be credited for each $250 of an individual's total wages and self-employment income for calendar year 1978 up to a maximum of four quarters of coverage for the year. The amendment also provided a formula for years after 1978. ... Multiplying the 1978 quarter of coverage amount ($250) by the ratio of the national average wage index for 2025 ($72,800.33) to that for 1976 ($9,226.48) produces $1,972.59. We then round this amount to $1,970. Because $1,970 exceeds the current amount of $1,890, the quarter of coverage amount is $1,970 for 2027.",
+    }],
+    volatility: 'annuallyIndexed',
+    effectiveFrom: 2027,
+    effectiveThrough: 2027,
+    verifiedOn: '2026-12-01',
+    implementedBy: ['packages/engine/src/socialSecurity/ssaWageData.ts', 'packages/engine/src/socialSecurity/analysis/credits.ts'],
+    implementedByFunctions: ['packages/engine/src/socialSecurity/ssaWageData.ts#QUARTER_OF_COVERAGE_AMOUNT_BY_YEAR', 'packages/engine/src/socialSecurity/ssaWageData.ts#quarterOfCoverageAmountForYearOrLatest', 'packages/engine/src/socialSecurity/analysis/credits.ts#creditsForYear', 'packages/engine/src/socialSecurity/analysis/credits.ts#estimateCredits'],
+  },
+
+  'ssa-91-fr-67380-program-parameters-2027': {
+    title: "Published 2027 Social Security parameters",
+    statement: "SSA 91 FR 67380 (https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf) publishes a 3.6% increase effective December 2026 (January 2027 payments), $192,300 wage base, annual earnings-test exemptions $25,560/$67,920, and non-blind SGA $1,770/month. PIA bend points: $1,340/$8,077; family maximum bend points: $1,712/$2,471/$3,223. The 2025 AWI is $72,800.33. The COLA series keys the increase by its December effective year (2026). Projection benefits retain the selected plan COLA setting in every year, including announced years; published COLAs index pre-projection PIA only. The start-year factor remains one, since inputs are in start-year dollars.",
+    classification: 'settled', contraryReading: null, errorDirection: null,
+    conventionRationale: 'Published amounts apply at scale one in 2027; unannounced indexed years project from 2027 under D-2027-ROLLOVER. The supported filing statuses are single and joint.',
+    jurisdiction: 'federal',
+    authority: [{
+      kind: 'agencyGuidance',
+      citation: 'SSA 91 FR 67380, summary and program determinations',
+      url: 'https://www.govinfo.gov/content/pkg/FR-2026-10-26/html/2026-21796.htm',
+      quotedText: "Under title II of the Social Security Act (Act), there will be a 3.6 percent cost-of-living increase in Social Security benefits effective December 2026. In addition, the national average wage index for 2025 is $72,800.33. The cost-of-living increase and national average wage index affect other program parameters as described below. ... (1) The Old-Age, Survivors, and Disability Insurance (OASDI) contribution and benefit base will be $192,300 for remuneration paid in 2027 and self-employment income earned in tax years beginning in 2027. (2) The monthly exempt amounts under the OASDI retirement earnings test for tax years ending in calendar year 2027 will be $2,130 for beneficiaries who will attain their Normal Retirement Age (NRA) (defined in the Retirement Earnings Test Exempt Amounts section below) after 2027 and $5,660 for those who attain NRA in 2027. (3) The dollar amounts (bend points) used in the primary insurance amount (PIA) formula for workers who become eligible for benefits or who die before becoming eligible, in 2027, will be $1,340 and $8,077. (4) The bend points used in the formula for computing maximum family benefits for workers who become eligible for retirement benefits, or who die before becoming eligible, in 2027, will be $1,712, $2,471, and $3,223. ... (7) The monthly amount of earnings deemed to constitute substantial gainful activity (SGA) for statutorily blind people under title II of the Act will be $2,950 in 2027. The corresponding amount of earnings for non-blind people with a determined disability under titles II and XVI of the Act will be $1,770.",
+    }],
+    volatility: 'annuallyIndexed', effectiveFrom: 2027, effectiveThrough: 2027,
+    verifiedOn: '2026-12-01',
+    implementedBy: ['packages/engine/src/params/data/year2027.ts', 'packages/engine/src/socialSecurity/ssaWageData.ts'],
+    implementedByFunctions: ['packages/engine/src/params/data/year2027.ts#ssaProgram2027', 'packages/engine/src/socialSecurity/ssaWageData.ts#AWI_BY_YEAR', 'packages/engine/src/socialSecurity/ssaWageData.ts#PIA_BEND_POINTS', 'packages/engine/src/socialSecurity/ssaWageData.ts#FAMILY_MAXIMUM_BEND_POINTS', 'packages/engine/src/socialSecurity/ssaWageData.ts#WAGE_BASE_BY_YEAR', 'packages/engine/src/socialSecurity/ssaWageData.ts#COLA_PCT_BY_YEAR'],
+  },
+
   'irc-86-a-taxable-social-security-two-tier': {
     title: 'Social Security inclusion is two tiers with a capped carry',
     statement:
@@ -2857,7 +2897,7 @@ export const socialSecurityRecords = {
     volatility: 'annuallyIndexed',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-08-03',
+    verifiedOn: '2026-12-01',
     implementedBy: [
       'packages/engine/src/params/data/year2026.ts',
       'packages/engine/src/params/types.ts',
@@ -2893,7 +2933,7 @@ export const socialSecurityRecords = {
     volatility: 'annuallyIndexed',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-08-03',
+    verifiedOn: '2026-12-01',
     implementedBy: [
       'packages/engine/src/params/data/year2026.ts',
       'packages/engine/src/projection/internal/annualSocialSecurity.ts',
@@ -2931,7 +2971,7 @@ export const socialSecurityRecords = {
     volatility: 'annuallyIndexed',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-08-03',
+    verifiedOn: '2026-12-01',
     implementedBy: [
       'packages/engine/src/params/data/year2026.ts',
       'packages/engine/src/socialSecurity/disability.ts',

@@ -104,16 +104,16 @@ describe('Social Security step: computed PIA', () => {
     expect(text).toContain('adds each cost-of-living increase from then, whether or not you have claimed: every increase through 2025.')
   })
 
-  it('names the plan\'s COLA assumption for the years SSA has not announced (a 2028 start: 2026 and 2027)', async () => {
+  it('names the plan\'s COLA assumption for the years SSA has not announced (a 2028 start: 2027)', async () => {
     // The same earnings, priced for a projection starting in 2028: the
-    // published increases through 2025, then the plan's assumption (0% here,
-    // inflation with a matched COLA) for 2026 and 2027.
+    // published increases through 2026, then the plan's assumption (0% here,
+    // inflation with a matched COLA) for 2027.
     vi.setSystemTime(new Date('2028-06-15T12:00:00Z'))
     const earnings = Array.from({ length: 40 }, (_, i) => ({ year: 1982 + i, amount: 50_000 }))
     const text = computedPiaLine(await mount(plan('1960-05-01', earnings)))
     expect(text).toContain('as the plan pays it from 2028.')
     expect(text).toContain(
-      "the published increases through 2025, and the plan's COLA assumption for 2026 and 2027, which Social Security has not yet announced.",
+      "the published increases through 2026, and the plan's COLA assumption for 2027, which Social Security has not yet announced.",
     )
     expect(text).not.toContain('every increase')
   })

@@ -9,6 +9,37 @@ and the Learning Center current so the app doesn't silently drift into being a 2
 **Last full review: June 2026.** Two kinds of upkeep: a **calendar refresh** (most figures publish each
 fall for the next tax year) and an **event-driven watch-list** (legislation that flips a rule or a default).
 
+## December 2026 parameter refresh
+
+The 2027 IRS income-tax component (Rev. Proc. 2026-35), SSA component
+(91 FR 67380), and CMS component (91 FR 74570 and the 2027 fact sheet) are
+loaded alongside the previously loaded retirement-plan and HSA limits.
+The 2027 SSA quarter-of-coverage amount ($1,970, 91 FR 67384) is also loaded
+and registered; earnings-history credit estimates use that year’s amount.
+The CMS record also carries the CY 2027 Rate Announcement's $2,400 Part D
+out-of-pocket threshold. 2028 remains projected from each publisher's 2027
+record. HUD HECM remains at its published 2026 amount; revisit when HUD
+publishes the 2027 letter. Statute component amounts are unchanged.
+
+The annual-parameter recheck also covers the existing ordinary-rate, stacked
+gain, 415(d), split-interest QCD, standard Part B, wage-base, earnings-test,
+and non-blind SGA records. The unchanged 2026 annual determinations were
+retrieved; the corresponding 2027 determinations are cited in the new records.
+The statute-host URLs that returned 404 remain disclosed as UNFETCHABLE in
+the scoped quote ledger refresh; this is not a claim of exact quote fidelity
+for those inaccessible pages. No statute quotation was rewritten to hide it.
+
+The ACA reach spec temporarily excludes only the projected-income informational
+code's true-arm line: every published ACA coverage year now also has an exact
+IRS income-tax record, so no accepted plan can reach it. The direct phase unit
+still asserts that arm. When the next ACA coverage block lands before its IRS
+income-tax record, restore that line to the reach range and advance the an1
+corpus member to that coverage year (DOCS/testing.md's unreachable-line rule).
+
+Projection benefits retain the user's COLA mode even for announced years.
+Published COLAs index pre-projection PIA; revisit any change to that separation
+as its own modeling decision, with the fixed-rate and historical worksheets.
+
 ## How a refresh lands
 
 The annual refresh is a **data change, not a code change** (that's the point of params-as-data):

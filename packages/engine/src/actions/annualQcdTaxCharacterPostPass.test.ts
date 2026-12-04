@@ -688,7 +688,7 @@ describeRefusal('irc-408-d-8-A-named-qcd-limit-after-the-pack-year', {
     })
   })
 
-  it('cites Notice 2026-66’s own year and figure for 2027 while the income-tax figures are projected', () => {
+  it('cites Notice 2026-66’s own year and figure for 2027 alongside the published income-tax figures', () => {
     // Notice 2026-66: the 408(d)(8)(A) amount "is increased from $111,000 to
     // $114,000" for 2027.
     const result = staged(fixture(undefined, { year: 2027 }))
@@ -733,7 +733,7 @@ describe('stageAnnualQcdTaxCharacterPostPass: the rmd-qcd source it cites', () =
     expect(evidence.parameterSource).not.toBe(RMD_QCD_PARAMETER_SOURCE)
   })
 
-  it('mints the same evidence IDs as when it filtered the catalog (pinned at 04e71e59)', () => {
+  it('pins the evidence IDs for the current cited parameter vintage', () => {
     // The personal-limit evidence ID hashes the cited source's fields, and every
     // application and pool transition ID chains from it, so a change in what
     // the post-pass cites moves all of these. Values captured on 04e71e59,
@@ -742,7 +742,9 @@ describe('stageAnnualQcdTaxCharacterPostPass: the rmd-qcd source it cites', () =
     // landed) and the rmd-qcd figures it cites were dated to 2026 (the 2027
     // limit is cited from Notice 2026-66's own entry): the evidence hashes the
     // vintage and the cited source's fields, so those two changes alone move
-    // every ID. Nothing else in the evidence changed.
+    // every ID. Re-captured for the December 2026 data vintage in the
+    // 2027 income-tax/SSA/CMS landing. This is hash characterization, not
+    // evidence for a dollar calculation. Nothing else in the evidence changed.
     const result = staged(fixture([
       { id: 'p1-qcd', donor: 'p1', amount: 1_000 },
       { id: 'p2-qcd', donor: 'p2', amount: 1_000, sequence: 2 },
@@ -757,16 +759,16 @@ describe('stageAnnualQcdTaxCharacterPostPass: the rmd-qcd source it cites', () =
 })
 
 const PERSONAL_LIMIT_2026 =
-  'annual-qcd-personal-limit:8cf3f79bfa08b5461aab40c019d525d2fbfb1ec966666d1289813647541d6da9'
+  'annual-qcd-personal-limit:7b5d3208cbcdaae5caf0916f2c7b6439cfa4b62da4cf6f91e1a3448b652310bd'
 const PINNED_QCD_EVIDENCE_IDS = {
   personalLimit: PERSONAL_LIMIT_2026,
   applications: [
-    'annual-qcd-tax-character-post-pass:50debb0b2d834cb75fb1ae11751b486f746952843d21fa031364c18835e16c9f',
-    'annual-qcd-tax-character-post-pass:2580b2733827c3821a52c2024223d3cb62092dcfa9d0bb766df4a28ba80d907b',
+    'annual-qcd-tax-character-post-pass:df3c7841df165d18fea464c4238da44626ec342df63d1499ec1900ca772684df',
+    'annual-qcd-tax-character-post-pass:f5fdd36cb5e7c0e102084f6371b0775a7fb63a5b10e6e7e1a9bc9ca71547d04a',
   ],
   applicationLimitRefs: [PERSONAL_LIMIT_2026, PERSONAL_LIMIT_2026],
   pools: [
-    'annual-qcd-pool-transition:c23e70d851bbf717bd4d92f7c6bd34851bef04363c4a214bd32ec26fcb56dd28',
-    'annual-qcd-pool-transition:95fe9b1766a1d3d6e28863f314e8eda9f81fbde29521f242f0261d3982556579',
+    'annual-qcd-pool-transition:303e60ca7e3c9fdaa10a95f20e34efcd19433114da3aaed74704cd30009a7a8b',
+    'annual-qcd-pool-transition:4ae2f74421f717e91a26c1f63ca5cfd90c0be82230458137e53c8ab008c66742',
   ],
 }

@@ -1,3 +1,4 @@
+import { PARAMETER_COMPONENTS, withParameterComponents } from '../params/index.js'
 import { describe, expect, it } from 'vitest'
 
 import { createDecisionContext, evaluateCandidate } from '../decisions/evaluateCandidate.js'
@@ -368,7 +369,12 @@ describe('the equality contract', () => {
       .toBe(true)
   })
 
-  it('names the key that diverges when the same household converts for longer', () => {
+  it('names the key that diverges when the same household converts for longer', () => withParameterComponents({
+    ...PARAMETER_COMPONENTS,
+    // Fixed historical bracket-fill fixture: its fractional-cent residue is
+    // the discriminator; annual legal amounts are tested independently.
+    irsIncomeTax: { ...PARAMETER_COMPONENTS.irsIncomeTax, years: PARAMETER_COMPONENTS.irsIncomeTax.years.filter((record) => record.year <= 2026) },
+  }, () => {
     // The same single-owner household, promoted from a candidate that converts
     // in eleven years instead of three. It is still identity-complete, still
     // beneficial, still untrimmed -- and still not equivalent, because the
@@ -432,7 +438,7 @@ describe('the equality contract', () => {
         expect(cents(allocatedYear[key])).toBe(cents(aggregateYear[key]))
       }
     }
-  })
+  }))
 })
 
 describe('what it will not call a repricing', () => {

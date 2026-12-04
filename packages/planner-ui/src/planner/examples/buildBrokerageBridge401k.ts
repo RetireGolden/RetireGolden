@@ -4,9 +4,9 @@
  * the employer match (slightly above the 6%-of-pay cap so the match stays
  * identical to the control as wages grow 1% real), and the remaining $30,600/yr
  * builds a taxable brokerage "bridge" that, after the cash, funds ages 52–59½
- * at low MAGI and avoids the control's early-withdrawal penalties ($83,312
- * over 2042–2045). That buys one year, not the horizon: this plan runs out in
- * 2069 and the control in 2068 (examples.golden.test.ts pins both), both
+ * at low MAGI and avoids the control's early-withdrawal penalties ($82,896
+ * over 2042–2045). Both versions run out in
+ * 2069 (examples.golden.test.ts pins both), both
  * before the planning horizon (2078). No premium tax credit is priced in either plan:
  * the bridge years (2038 on) come after the last coverage year whose ACA
  * figures are published, so both budget the full marketplace premium, and in

@@ -2426,55 +2426,38 @@ describe('registered rules: rate schedules, deductions, AMT, NIIT', () => {
   })
 })
 
-// The projection runs in nominal dollars, so a 2046 wage arrives inflated. The
-// federal figures it is measured against are re-prescribed every year by
-// statute, and a stand-in pack carries only the pack year's values -- so the
-// caller supplies the cumulative inflation factor and the indexed figures are
-// carried forward with it. `inflationScale: 2` stands for a doubling of the
-// price level, which makes every expected value below hand-checkable against
-// the 2026 pack.
+// Projected years start from Rev. Proc. 2026-35's published 2027 figures.
+// At scale 2: deduction 33,200, brackets 25,600 / 104,050 / 218,250.
+// Wages 133,200 -> taxable 100,000 -> 2,560 + 74,400 x 12% = 11,488.
+// With all figures frozen: taxable 116,600 -> 1,280 + 4,707 + 12,562
+// + 7,475 x 24% = 20,343. Deduction alone frozen: taxable 116,600
+// -> 2,560 + 9,414 + 12,550 x 22% = 14,735.
+// Wages 33,200 plus gains 150,000: indexed gains threshold 102,100 gives
+// 7,185 tax. Frozen gain breakpoint alone: (150,000 - 51,050) x 15% = 14,842.50.
+// Frozen deduction alone: 1,660 ordinary + 64,500 x 15% = 11,335.
+// Everything frozen: 1,736 ordinary + 115,550 x 15% = 19,068.50.
 describe('indexed federal figures in a stand-in year', () => {
   const PROJECTED_YEAR = 2046
   const DOUBLED = 2
 
-  // 2026 single brackets: 10% to 12,400; 12% to 50,400; 22% to 105,700; 24% to
-  // 201,775. Standard deduction 16,100. At a doubled price level the statute
-  // gives 24,800 / 100,800 / 211,400 and a 32,200 deduction.
-  //
-  // 132,200 of wages, single, nobody 65+:
-  //   all indexed    taxable 100,000 -> 10%x24,800 + 12%x75,200        = 11,504
-  //   nothing moves  taxable 116,100 -> 1,240 + 4,560 + 12,166 + 2,496 = 20,462
-  //   deduction frozen taxable 116,100 -> 2,480 + 9,120 + 3,366          = 14,966
-  // The third reading is the one worth naming: indexing the tables while
-  // leaving the deduction behind is the half-fix, and it still overstates.
-  //
-  // IRC 1(j)(5)(C) indexes the maximum zero-rate and maximum 15-percent
-  // amounts on the same footing as the rate tables.
-  //
-  // 32,200 of wages (exactly the indexed deduction) plus 150,000 of long-term
-  // gain, single:
-  //   all indexed              0% to 98,900, then 15% on 51,100  = 7,665.00
-  //   breakpoint frozen only   0% to 49,450, then 15% on 100,550 = 15,082.50
-  //   deduction frozen only    1,610 ordinary + 10,080 gain       = 11,690.00
-  //   nothing moves            1,684 ordinary + 17,497.50         = 19,181.50
   describeRule('irc-1-j-3-B-rate-tables-adjusted-each-year', {
     readings: {
-      allIndexed: { ordinaryScenario: 11_504, capitalGainScenario: 7_665 },
-      everythingFrozen: { ordinaryScenario: 20_462, capitalGainScenario: 19_181.5 },
-      deductionFrozenOnly: { ordinaryScenario: 14_966, capitalGainScenario: 11_690 },
-      capitalGainBreakpointsFrozenOnly: { ordinaryScenario: 11_504, capitalGainScenario: 15_082.5 },
+      allIndexed: { ordinaryScenario: 11_488, capitalGainScenario: 7_185 },
+      everythingFrozen: { ordinaryScenario: 20_343, capitalGainScenario: 19_068.5 },
+      deductionFrozenOnly: { ordinaryScenario: 14_735, capitalGainScenario: 11_335 },
+      capitalGainBreakpointsFrozenOnly: { ordinaryScenario: 11_488, capitalGainScenario: 14_842.5 },
     },
     accepted: 'allIndexed',
   }, ({ accepted, readings }) => {
     it('prices nominal wages on the rate tables prescribed for that year', () => {
       const d = computeFederalTax(input({
         year: PROJECTED_YEAR,
-        ordinaryIncome: 132_200,
+        ordinaryIncome: 133_200,
         inflationScale: DOUBLED,
       }))
 
       expect(d.usesStandInPack).toBe(true)
-      expect(d.deduction).toBeCloseTo(32_200, 6)
+      expect(d.deduction).toBeCloseTo(33_200, 6)
       expect(d.taxableIncome).toBeCloseTo(100_000, 6)
       expect(d.ordinaryTax).toBeCloseTo(accepted.ordinaryScenario, 6)
       expect(d.ordinaryTax).not.toBeCloseTo(readings.everythingFrozen.ordinaryScenario, 6)
@@ -2483,17 +2466,16 @@ describe('indexed federal figures in a stand-in year', () => {
 
     it('leaves a published year exactly as published', () => {
       // The default scale is 1, and 2026 has its own pack: the same 132,200 of
-      // wages must still produce the frozen-reading figure, because for 2026
-      // that reading IS the statute.
+      // wages retain the 2026 calculation, independent of the later publication.
       const d = computeFederalTax(input({ year: 2026, ordinaryIncome: 132_200 }))
       expect(d.usesStandInPack).toBe(false)
-      expect(d.ordinaryTax).toBeCloseTo(readings.everythingFrozen.ordinaryScenario, 6)
+      expect(d.ordinaryTax).toBeCloseTo(20_462, 6) // Rev. Proc. 2025-32: taxable 116,100, 18,446 + 10,400 x 24%
     })
 
     it('starts the 15% layer at the breakpoint prescribed for that year', () => {
       const d = computeFederalTax(input({
         year: PROJECTED_YEAR,
-        ordinaryIncome: 32_200,
+        ordinaryIncome: 33_200,
         capitalGains: 150_000,
         inflationScale: DOUBLED,
       }))
@@ -2506,8 +2488,8 @@ describe('indexed federal figures in a stand-in year', () => {
   })
 
   // IRC 55(d)(4)(B) indexes the exemption AND the phase-out threshold; the
-  // 1,000,000 dollar threshold starts moving in 2027, which is the first
-  // projected year. 632,200 of wages, single -> AMTI 632,200 under every
+  // phaseout threshold is $515,950 single in Rev. Proc. 2026-35, and is
+  // doubled to $1,031,900 here. 632,200 of wages -> AMTI 632,200 under every
   // reading, so the three answers differ only in which AMT figures moved.
   it('projects the AMT exemption and its phase-out threshold together', () => {
     const d = computeFederalTax(input({
@@ -2517,9 +2499,9 @@ describe('indexed federal figures in a stand-in year', () => {
     }))
 
     expect(d.alternativeMinimumTaxableIncome).toBeCloseTo(632_200, 6)
-    expect(d.amtExemption).toBeCloseTo(180_200, 6) // 90,100 x 2, below the 1,000,000 threshold
-    expect(d.amtExemption).not.toBeCloseTo(114_100, 6) // exemption indexed, threshold left at 500,000
-    expect(d.amtExemption).not.toBeCloseTo(24_000, 6) // neither indexed
+    expect(d.amtExemption).toBeCloseTo(186_000, 6) // 93,000 x 2, below the 1,031,900 threshold
+    expect(d.amtExemption).not.toBeCloseTo(127_875, 6) // exemption indexed, threshold left at 515,950
+    expect(d.amtExemption).not.toBeCloseTo(34_875, 6) // neither indexed
   })
 
   // The mirror-image error. IRC 151(d)(4) indexes only the paragraph (1)
@@ -2545,8 +2527,8 @@ describe('indexed federal figures in a stand-in year', () => {
       expect(d.seniorDeduction).toBeCloseTo(accepted, 6)
       expect(d.seniorDeduction).not.toBeCloseTo(readings.bothIndexed, 6)
       expect(d.seniorDeduction).not.toBeCloseTo(readings.amountIndexedOnly, 6)
-      // The standard deduction beside it DID move: (16,100 + 2,050) doubled.
-      expect(d.deduction).toBeCloseTo(36_300 + 4_500, 6)
+      // The standard deduction beside it DID move: (16,600 + 2,100) doubled.
+      expect(d.deduction).toBeCloseTo(37_400 + 4_500, 6)
     })
   })
 
@@ -2602,21 +2584,19 @@ describe('indexed federal figures in a stand-in year', () => {
   const HALVED = 0.5
 
   it('carries the indexed figures DOWN when the plan assumes deflation', () => {
-    // At half the price level the 2026 single figures give a 8,050 deduction
-    // and bands of 6,200 / 25,200. 33,250 of wages -> taxable 25,200:
-    //   indexed       10%x6,200 + 12%x19,000  = 2,900
-    //   frozen        16,100 deduction, taxable 17,150
-    //                 -> 10%x12,400 + 12%x4,750 = 1,810 (under-taxed)
+    // Rev. Proc. 2026-35: half-scale deduction 8,300, bands 6,400/26,012.50.
+    // Wages 34,312.50 -> taxable 26,012.50 -> 640 + 19,612.50 x12%=2,993.50.
+    // Frozen figures: taxable 17,712.50 -> 1,280 +4,912.50x12%=1,869.50.
     const d = computeFederalTax(input({
       year: PROJECTED_YEAR,
-      ordinaryIncome: 33_250,
+      ordinaryIncome: 34_312.5,
       inflationScale: HALVED,
     }))
 
-    expect(d.deduction).toBeCloseTo(8_050, 6)
-    expect(d.taxableIncome).toBeCloseTo(25_200, 6)
-    expect(d.ordinaryTax).toBeCloseTo(2_900, 6)
-    expect(d.ordinaryTax).not.toBeCloseTo(1_810, 6)
+    expect(d.deduction).toBeCloseTo(8_300, 6)
+    expect(d.taxableIncome).toBeCloseTo(26_012.5, 6)
+    expect(d.ordinaryTax).toBeCloseTo(2_993.5, 6)
+    expect(d.ordinaryTax).not.toBeCloseTo(1_869.5, 6)
   })
 
   it('does not drag the unindexed figures down with a deflating scale either', () => {

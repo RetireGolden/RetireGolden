@@ -1,3 +1,5 @@
+// 2026-12-01: long-horizon surface characterization values refreshed for the
+// published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /**
  * B2-P1 slice 5 parity on the 29 example plans: the Social Security page's
  * claim-age sweep and month refinement now come from the engine
@@ -166,9 +168,9 @@ const UNPRICED = [
 ]
 const ALREADY_CLAIMED = ['bracket-fill-roth', 'rmd-irmaa']
 const NEGATIVE = {
-  'annuity-purchases-estate/bridge-durability': '−$16k',
-  'no-annuity-brokerage/bridge-durability': '−$134k',
-  'glidepath-allocation/bridge-durability': '−$146k',
+  'annuity-purchases-estate/bridge-durability': '−$27k',
+  'no-annuity-brokerage/bridge-durability': '−$130k',
+  'glidepath-allocation/bridge-durability': '−$138k',
   'static-allocation-control/bridge-durability': '−$178k',
 }
 const ZERO = [
@@ -179,14 +181,16 @@ const ZERO = [
 ]
 /** The refinement lines the objective-ranked refinement changes: retired, then new (claim, printed change, objective change). */
 const REFINED: Record<string, { retired: string; now: string }> = {
-  'under-saved-single/min-lifetime-tax-estate-floor': { retired: '65, whole-year pick', now: '64y 8m, $0, +$2,519' },
-  'annuity-purchases-estate/min-lifetime-tax-estate-floor': { retired: '69y 6m / 66, +$27k', now: '68 / 66, whole-year pick' },
-  'annuity-purchases-estate/protect-survivor-liquidity': { retired: '69y 6m / 66, +$4,545', now: '68y 6m / 66, −$7,535, +$2,758' },
-  'annuity-purchases-estate/bridge-durability': { retired: '69y 8m / 65y 11m, +$45k', now: '70 / 64, whole-year pick' },
-  'no-annuity-brokerage/protect-survivor-liquidity': { retired: '70 / 69y 4m, +$708', now: '70 / 69y 4m, +$708, +$578' },
-  'no-annuity-brokerage/bridge-durability': { retired: '70 / 65y 11m, +$86k', now: '70 / 64, whole-year pick' },
-  'glidepath-allocation/bridge-durability': { retired: '66y 9m, +$55k', now: '65, whole-year pick' },
-  'static-allocation-control/bridge-durability': { retired: '66y 9m, +$85k', now: '65, whole-year pick' },
+  'under-saved-single/min-lifetime-tax-estate-floor': { retired: '65, whole-year pick', now: '64y 6m, $0, +$3,811' },
+  'annuity-purchases-estate/min-lifetime-tax-estate-floor': { retired: '69y 5m / 66, +$26k', now: '68 / 66, whole-year pick' },
+  'annuity-purchases-estate/protect-survivor-liquidity': { retired: '69y 5m / 66, +$4,320', now: '68y 6m / 66, −$7,368, +$2,939' },
+  'annuity-purchases-estate/bridge-durability': { retired: '69y 7m / 65y 11m, +$58k', now: '70 / 64, whole-year pick' },
+  'glidepath-allocation/min-lifetime-tax-estate-floor': { retired: '69y 6m, +$5,054', now: '69y 5m, +$5,051, +$1,034' },
+  'glidepath-allocation/protect-survivor-liquidity': { retired: '69y 6m, +$5,054', now: '69y 6m, +$5,054, +$5,054' },
+  'glidepath-allocation/bridge-durability': { retired: '66y 8m, +$50k', now: '65, whole-year pick' },
+  'no-annuity-brokerage/protect-survivor-liquidity': { retired: '70 / 69y 4m, +$759', now: '70 / 69y 4m, +$759, +$620' },
+  'no-annuity-brokerage/bridge-durability': { retired: '70 / 65y 11m, +$83k', now: '70 / 64, whole-year pick' },
+  'static-allocation-control/bridge-durability': { retired: '66y 9m, +$84k', now: '65, whole-year pick' },
 }
 
 describe('B2-P1 slice 5: the claim-age sweep on the 29 example plans', () => {
@@ -240,7 +244,7 @@ describe('B2-P1 slice 5: the claim-age sweep on the 29 example plans', () => {
     }
   }, 300_000)
 
-  it('refines 8 pairs differently on the objective, the rest as before, and none for claims already made', () => {
+  it('refines 10 pairs differently on the objective, the rest as before, and none for claims already made', () => {
     for (const { id, plan } of offered) {
       for (const objectiveId of OBJECTIVES) {
         const pair = `${id}/${objectiveId}`

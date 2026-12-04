@@ -818,7 +818,7 @@ describe('compareScenarioPlans', () => {
         label: 'Ordinary',
         year: 2026,
         inflationAdjusted: false,
-        amount: 105_000,
+        amount: 110_000,
         taxTreatment: 'ordinary',
       },
     ]

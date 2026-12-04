@@ -67,8 +67,8 @@ describe('hsaLimitsForYear', () => {
     expect(pack.contributionLimits.hsaFamily).toBe(hsaLimitsForYear(pack.year).params.family)
   })
 
-  it('publishes 2027 while the 2027 income-tax figures are still projected', () => {
-    expect(packForYear(2027).isStandIn).toBe(true)
+  it('publishes 2027 alongside the newly loaded 2027 income-tax figures', () => {
+    expect(packForYear(2027).isStandIn).toBe(false)
     expect(hsaLimitsForYear(2027).isStandIn).toBe(false)
   })
 })

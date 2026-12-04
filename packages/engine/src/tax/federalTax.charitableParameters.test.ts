@@ -66,9 +66,9 @@ describe('federal tax charitable parameter carrier', () => {
     expect(detail.deduction).toBe(36_000)
   })
 
-  it('does not ask the 2026 carrier to stand in for a later projection year', () => {
+  it('does not ask the 2026 carrier to stand in for an unpublished projection year', () => {
     const detail = computeFederalTax(input({
-      year: 2027,
+      year: 2028,
       ordinaryIncome: 100_000,
       inflationScale: 1,
       itemizedDeductions: {

@@ -81,7 +81,7 @@ describeCalculation(
       expectWithin(quote.economicNetPremium, expected.netPremium!, example.tolerance, 'economicNetPremium')
     })
 
-    it('publishes the same credit through the ledger, with the published line and the projected-income code', () => {
+    it('publishes the same credit through the ledger, with the published line and published income-tax parameters', () => {
       // One 2027 Marketplace year for a single filer whose only income is
       // 29,212.50 of recurring ordinary income, funded from cash, with the
       // income tax priced at zero so federal AGI is exactly that income. Plan
@@ -98,7 +98,7 @@ describeCalculation(
       }).years[0]!
       const aca = year.aca!
       expect(aca.readiness).toBe('actionable')
-      expect(aca.supportCodes).toEqual(['actionable', 'income-tax-parameters-projected'])
+      expect(aca.supportCodes).toEqual(['actionable'])
       expect(aca.householdMagi).toBe(inputs.householdMagi)
       expect(aca.federalPovertyLine).toBe(expected.federalPovertyLine)
       expectWithin(aca.fplPct!, expected.fplPct!, { abs: inputs.percentTolerance! }, 'published fplPct')

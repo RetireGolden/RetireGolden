@@ -40,7 +40,15 @@ Case P: a person born 1981-06-15 (45 in 2026) on the average of SSA's male and f
 
 **Z.** Nothing paid in: no ratio (and no PIA from the history, so the page shows no row).
 
-**P.** The projection fills the base years 2026 to 2042 (ages 45 to 61; the window ends at 61) with $60,000, so the PIA is computed on 40 years of $60,000 at the latest published tables: an AIME of 6,605 and a PIA of 2,859.40 (eligible 2043, no increase before the start). Claiming at 67 its expected present value is 286,306.76: the person's sex is 'average', so it is the mean of the man's and the woman's values, since the benefit does not depend on sex and the value is linear in the survival curve. Paid in so far 116,507.46 (`oasdi-paid-in-today-dollars` case P) and the projected work 63,240: ratio 286,306.76 / 179,747.46 = 1.5928. Over the history alone it would be 2.4574, a ratio of a whole career's benefits to half its taxes.
+**P.** The projection fills 2026–2042 (ages 45–61) with $60,000, making 40
+annual earnings rows. The new 2025 AWI $72,800.33 and 2027 bendpoints from
+SSA 91 FR 67380 replace the previous stand-ins. Floor each indexed year to
+a dollar; the largest 35 sum $2,858,432, so AIME=floor(2,858,432/420)=6,805.
+PIA=.9×1,340+.32×(6,805−1,340)=$2,954.80. The benefit is linear in PIA,
+so its independent survival-weighted PV is the prior worksheet's
+286,306.75701132737×2954.8/2859.4=$295,858.9933612192. Paid-in remains
+116,507.46237712375+63,240=$179,747.46237712375 (each $60,000 earnings row
+is below every applicable wage cap); ratio 1.6459703488914057.
 
 ## Expected
 
@@ -56,11 +64,11 @@ Case P: a person born 1981-06-15 (45 in 2026) on the average of SSA's male and f
 | B received before start | 128,139.26399999998 |
 | B paid in today | 230,464.3163580016 |
 | B ratio | 2.9290320080756196 |
-| P PIA 2026 | 2,859.4 |
-| P get-back PV | 286,306.75701132737 |
+| P PIA 2026 | 2,954.8 |
+| P get-back PV | 295,858.9933612192 |
 | P paid in today | 116,507.46237712375 |
 | P projected work | 63,240 |
-| P ratio | 1.5928278108907827 |
+| P ratio | 1.6459703488914057 |
 | W get-back PV | 556,896.9023618804 |
 | W ratio | 2.4705050608409906 |
 | W get-back PV, paid in full while working (wrong reading) | 554,544.1185153207 |
@@ -101,3 +109,12 @@ Cases W and X (2026-09-29, after the different-family review of #769, which foun
 Revision 2026-09-27 (D-LIFE-TABLE-2023): the survival-weighted values restated on SSA's published 2023 q(x) by claude (opus 5.5), with the slice review's independent model (`ssmodel.py`, which imports nothing from the engine) given SSA's 2023 column in place of its q(x) and 'average' as the mixture of the two sexes' curves, cross-checked against the D-LIFE-TABLE-2023 derivation's model and its independent check (both in RetireGolden-Docs, `calculations/bidirectional-validation-plan-2026-09-13/evidence/life-table-2023-derivation.md` and `calculations/bidirectional-validation-plan-2026-09-13/evidence/life-table-2023-check.md`, at commit `75e1cf87`) where they overlap; not yet reviewed at the time.
 
 Reviewed by: Codex (GPT-6-Sol), 2026-09-30, targeted re-check after the fix, `DOCS/calculations/reviews/REVIEW-2026-09-30-recheck-codex.md`.
+
+2027 publication update, SSA 91 FR 67380: the projected career now uses 2025
+AWI 72,800.33 and 2027 PIA bendpoints 1,340/8,077. Index each year through
+2041 to that AWI, floor each to dollars, take the largest 35 and divide 420:
+AIME 6,805. PIA=.9×1,340+.32×(6,805−1,340)=$2,954.80. No post-eligibility
+COLA is needed before 2026. PV is linear in PIA: the prior independent survival
+sum 286,306.75701132737×2954.8/2859.4=295,858.9933612192.
+Paid-in 179,747.46237712375 is unchanged (all 60,000 earnings below all caps);
+ratio 1.6459703488914057. Source https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf.

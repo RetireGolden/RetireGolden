@@ -43,3 +43,17 @@
 - **Enrollment periods** (`usc-42-1395p-enrollment-periods`, outOfScope): initial, general, and special Part B enrollment windows are not modeled; Medicare months derive from attained age only.
 - **Part D cost-sharing** (`usc-42-1395w-113-b-pl-117-169-part-d-penalty-and-cost-sharing`, outOfScope): Part D late-enrollment penalty and insulin copayment ceiling are not modeled as runtime figures. CMS Final CY 2026 Part D Redesign Program Instructions publish the **CY 2026 annual out-of-pocket threshold at $2,100** (not the 2025 $2,000 amount); that dollar is pinned on `ParameterPack.medicare.partDAnnualOutOfPocketThreshold` without creating drug-spend inputs.
 - **IRMAA redetermination evidence** (`cfr-20-418-1205-1230-irmaa-life-change-redetermination`, outOfScope): the regulation's life-changing-event evidence and redetermination request mechanics are not modeled beyond the planning-grade SSA-44 election surface. **POMS HI 01120.005 A** defines a significant MAGI reduction as a decrease that reduces or eliminates IRMAA (crossing into a lower charge band); two MAGIs in the same band are not significant under that limb alone, and qualifying LCE + request/evidence + SSA determination remain required — not automatic appeal approval.
+
+### Published 2027 component
+
+CMS 91 FR 74570 (https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23601.pdf)
+and the official fact sheet (https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles)
+publish standard Part B $209.40/month. IRMAA single/joint floors are
+$112,000/$224,000, $141,000/$282,000, $177,000/$354,000,
+$212,000/$424,000, and $500,000/$750,000 (the top threshold remains frozen
+through 2027). Part B totals by tier: $293.10, $418.80, $544.40, $670.00,
+$711.80; Part D surcharges: $15.40, $39.70, $64.00, $88.30, $96.40.
+The existing model supports single and joint, not MFS, and has no Part B
+deductible field. The Part D annual out-of-pocket threshold is $2,400 per
+CMS CY 2027 Rate Announcement, Attachment V, table of final benefit
+parameters (https://www.cms.gov/files/document/2027-announcement.pdf).

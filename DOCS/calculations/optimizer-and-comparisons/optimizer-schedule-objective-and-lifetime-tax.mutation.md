@@ -1,5 +1,10 @@
 # Mutation receipt: optimizer-schedule-objective-and-lifetime-tax
 
+Line references reanchored on 2026-12-01 after the historical-fixture wrapper
+added one import line to the evidence test. The failing capture is historical;
+this mechanical source-location update does not claim a new mutation run.
+
+
 First executed 2026-10-10 on the uncommitted work of branch `claude/census-optimizer-schedule` on RetireGolden `429bbca7` (RetireGolden#791's head `claude/census-completion`), before the slice was rebased onto main and squashed into RetireGolden#792. Re-executed 2026-10-10 on RetireGolden#792's branch after its first review pinned the library example's measured dollars in the evidence file, which moved the line numbers below; and re-executed again 2026-10-10 against RetireGolden `f2c5db07` (branch `claude/optimizer-solver-output`, decision D-OPTIMIZER-SOLVER-OUTPUT; no pull request is open yet) in `packages/engine`. Re-executed once more 2026-10-10 against the code of RetireGolden `440d37f4` (RetireGolden#793), after its first review moved the lines below; the mutation is unchanged. Re-executed 2026-10-24 against RetireGolden#822 (highs 1.15.4's persistent model API), whose reader rewrite moved the lines below; the mutation is unchanged.
 
 ## Mutation applied to `packages/engine/src/strategies/optimizer.ts`
@@ -54,15 +59,15 @@ AssertionError: endingAfterTax: actual 1905852.24, worksheet 1871227.85: expecte
 - true
 + false
 
- ❯ same src/strategies/optimizer.schedule.evidence.test.ts:362:114
-    360|       }
-    361|       expect(actual, label).not.toBeNull()
-    362|       expect(withinTolerance(actual!, want, example.tolerance), `${lab…
+ ❯ same src/strategies/optimizer.schedule.evidence.test.ts:363:114
+    361|       }
+    362|       expect(actual, label).not.toBeNull()
+    363|       expect(withinTolerance(actual!, want, example.tolerance), `${lab…
        |                                                                                                                  ^
-    363|     }
-    364|     async function expectTotals(inputs: CaseInputs, want: Totals): Pro…
- ❯ expectTotals src/strategies/optimizer.schedule.evidence.test.ts:367:7
- ❯ src/strategies/optimizer.schedule.evidence.test.ts:377:7
+    364|     }
+    365|     async function expectTotals(inputs: CaseInputs, want: Totals): Pro…
+ ❯ expectTotals src/strategies/optimizer.schedule.evidence.test.ts:368:7
+ ❯ src/strategies/optimizer.schedule.evidence.test.ts:378:7
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 ```

@@ -11,19 +11,19 @@ The registry is the machine-checked chain from a rule to its implementation and 
 
 | Metric | Count |
 | --- | ---: |
-| Total rules | 610 |
+| Total rules | 614 |
 | Classification: approximated | 116 |
 | Classification: outOfScope | 78 |
-| Classification: settled | 408 |
+| Classification: settled | 412 |
 | Classification: unsettled | 8 |
 | Approximated kind: convention | 25 |
 | Approximated kind: fix | 60 |
 | Approximated kind: needs-fact | 31 |
-| Volatility: annuallyIndexed | 94 |
+| Volatility: annuallyIndexed | 98 |
 | Volatility: awaitingGuidance | 14 |
 | Volatility: staticStatute | 492 |
 | Volatility: sunsetting | 10 |
-| Federal jurisdiction | 363 |
+| Federal jurisdiction | 367 |
 | State jurisdiction total | 247 |
 
 | State jurisdiction | Count |
@@ -199,7 +199,7 @@ None.
 | projection/ownedNonRothIraAnnualObservation.ts | 2026-09-05 | ordinary April filing calendar delegated to tax/ordinaryFederalFilingDeadline.ts; owner-wide non-Roth IRA pool selector registered under irc-408-d-2-A-owner-wide-non-inherited-ira-pool (ownedIraSourceIds); December 31 measurement and filing-grade completeness/rollover contracts remain residual |
 | projection/simulate.ts | 2026-09-06 | ordered annual projection orchestration. It keeps the earnings-test month counts (all months, and those withheld from a spouse or a widow(er) benefit) across years for annualSocialSecurity. Income, expense, contribution, growth, funding-policy, candidate-tax/ACA, withdrawal planning and character, action preflight/input preparation, forced-distribution/QCD/retirement-action execution, aggregate Roth-conversion execution (with the analysis-only additionalBracketFill option that the survivor page lever sets), accepted funding/application/year close, owned-IRA settlement, result assembly, and ACA/optimizer publication are delegated to explicitly attested coordinators. This caller retains longitudinal state initialization, annual input assembly, explicit phase ordering, thin live-state application adapters, transaction-binding construction, capture-sink selection, final settled YearResult/probe publication, and post-loop ProjectionResult assembly |
 | rmd/applicableAge.ts | 2026-09-05 | Law-derived 70½/July-1949 and age-72 cohort limbs plus IRA RBD-year derivation are registered at treas-reg-1-401-a-9-2-b-2-ii-iii-applicable-age-70-half-and-72 (enforcing applicableAgeAttainYears and deriveRbdComparison). Born-1959 contest, including deriveRbdComparison's conditional comparison/refusal, is now registered at treas-reg-1-401-a-9-2-b-2-v-applicable-age-1959 (adding deriveRbdComparison only; applicableAgeAttainYears sibling listings on treas-reg-1-401-a-9-2-b-2-ii-iii-applicable-age-70-half-and-72, irc-401-a-9-C-v-applicable-age, and treas-reg-1-401-a-9-5-d-1-ii-greater-of-employee-life-expectancy unchanged). SECURE 2.0 73/75 tiers on irc-401-a-9-C-v-applicable-age; QCD month-end 70½ on irc-408-d-8-B-ii-age-70-half. Residual: year-granular death-vs-RBD still consumes an asserted RBD-status fact when death falls in the RBD calendar year and does not observe an exact death date inside that year |
-| socialSecurity/analysis/credits.ts | 2026-09-27 | the covered-work credit estimate (covered-work-credit-estimate). Residual: the quarter-of-coverage counting of 42 U.S.C. 413(a)(2)(A) and 20 CFR 404.143(a), the annual amount from 1978 and $50 a quarter before, has no rule record; the calculation record states and cites it |
+| socialSecurity/analysis/credits.ts | 2026-12-01 | the covered-work credit estimate (covered-work-credit-estimate). Residual: the quarter-of-coverage counting of 42 U.S.C. 413(a)(2)(A) and 20 CFR 404.143(a), the historical annual amounts through 2026 and $50 a quarter before, has no general rule record; the 2027 published amount is registered under ssa-91-fr-67380-quarter-of-coverage-2027; the calculation record states and cites it |
 | socialSecurity/householdYear.ts | 2026-09-29 | one year of a household's Social Security, month by month where a month can differ, then the earnings test: the one year function the projection and the analysis models share; named by social-security-benefit-annual and the earnings-test, crediting, FRA-month, deceased-crediting, divorced-after-widowhood and widow(er)-reduction records; current-spouse dual entitlement delegates to the registered dualEntitlement helpers, the widow(er) entitlement month to survivorBenefit#widowEntitlementAgeMonths (for a former spouse, maritalBenefits#formerSpouseSurvivorEntitlementAgeMonths) and the widow(er) limit to survivorBenefitMonthly. Residual, as it was on annualSocialSecurity.ts: person and stream selection, candidate ordering, COLA, haircut and publication are ledger conventions with no rule record |
 | socialSecurity/maritalBenefits.ts | 2026-11-16 | Living-divorced, ordinary-widow, surviving-divorced duration, and surviving-divorced remarriage eligibility gates, plus half-PIA and survivor pricing, are named on this file; the first month of a former spouse's survivor benefit freed by the end of a marriage that a remarriage before 60, or a blank remarriage age, barred (formerSpouseSurvivorEntitlementAgeMonths) is named by usc-42-402-q-6-A-iii-widow-reduction-from-entitlement-month; the divorced-spouse amount delegates to the registered dualEntitlement.ts composition. Residual: claimant-has-claimed timing (claimantAge vs claimAge) is an engine convention with no record; survivor amount assembly is delegated to already-registered survivorBenefit.ts/claimFactor.ts/nra.ts without a borrowed pin here |
 | socialSecurity/openClaims.ts | 2026-09-28 | the whole-year claim-age grid, registered under usc-42-402-worker-claim-window-62-to-70 (gridClaimAges). Residual: the already-claimed test (a claim whose year is before the plan's start year is fixed: 42 U.S.C. 402(a), 20 CFR 404.621(a)(3), withdrawal under 404.640(b)(4) and suspension under 402(z) not modeled) has no rule record; the social-security-claim-age-sweep calculation record states and cites it |
@@ -233,13 +233,13 @@ Per-rule payloads are sharded one file per record module under `DOCS/operations/
 | rule-coverage/contributionAndDeferralLimits.json | 40 |
 | rule-coverage/earlyDistributionsAndSepp.json | 28 |
 | rule-coverage/healthSavingsAccounts.json | 20 |
-| rule-coverage/individualIncomeTax.json | 20 |
+| rule-coverage/individualIncomeTax.json | 21 |
 | rule-coverage/investmentIncomeAndBasis.json | 32 |
 | rule-coverage/iraBasisAndRollovers.json | 15 |
-| rule-coverage/medicareAndHealthCoverage.json | 24 |
+| rule-coverage/medicareAndHealthCoverage.json | 25 |
 | rule-coverage/requiredMinimumDistributions.json | 47 |
 | rule-coverage/rothAccounts.json | 14 |
-| rule-coverage/socialSecurity.json | 59 |
+| rule-coverage/socialSecurity.json | 61 |
 | rule-coverage/socialSecurityEarnings.json | 5 |
 | rule-coverage/socialSecurityMaritalEligibility.json | 6 |
 | rule-coverage/statesMidwest.json | 52 |
@@ -251,18 +251,10 @@ Per-rule payloads are sharded one file per record module under `DOCS/operations/
 
 ## Re-verification due dates
 
-The 25 earliest due dates are shown below (610 rules total). Comparing dueOn to today is deliberately excluded so this page stays deterministic; run `pnpm rules:due` to see what is due (add `-- --horizon N` for upcoming), or call taxRulesDueForVerification() from @retiregolden/engine/rules programmatically.
+The 25 earliest due dates are shown below (614 rules total). Comparing dueOn to today is deliberately excluded so this page stays deterministic; run `pnpm rules:due` to see what is due (add `-- --horizon N` for upcoming), or call taxRulesDueForVerification() from @retiregolden/engine/rules programmatically.
 
 | Rule | Volatility | Verified on | Due on |
 | --- | --- | --- | --- |
-| cfr-20-404-1574-b-2-sga-non-blind-monthly-amount | annuallyIndexed | 2026-08-03 | 2026-12-01 |
-| irc-1-h-capital-gain-stacked-on-ordinary | annuallyIndexed | 2026-08-03 | 2026-12-01 |
-| irc-1-j-2-progressive-ordinary-rate-schedule | annuallyIndexed | 2026-08-03 | 2026-12-01 |
-| irc-408-d-8-F-split-interest-sublimit | annuallyIndexed | 2026-08-03 | 2026-12-01 |
-| irc-415-d-cost-of-living-adjustment-anchor | annuallyIndexed | 2026-08-03 | 2026-12-01 |
-| usc-42-1395r-a-3-part-b-standard-premium | annuallyIndexed | 2026-08-03 | 2026-12-01 |
-| usc-42-403-f-8-earnings-test-exempt-amounts | annuallyIndexed | 2026-08-03 | 2026-12-01 |
-| usc-42-430-b-contribution-and-benefit-base | annuallyIndexed | 2026-08-03 | 2026-12-01 |
 | irc-415-c-1-annual-additions-lesser-of | annuallyIndexed | 2026-08-04 | 2026-12-02 |
 | irc-55-d-exemption-phase-out-rate | annuallyIndexed | 2026-08-04 | 2026-12-02 |
 | irc-63-c-7-B-ii-conformed-state-deduction-tracks-federal | annuallyIndexed | 2026-08-04 | 2026-12-02 |
@@ -280,6 +272,14 @@ The 25 earliest due dates are shown below (610 rules total). Comparing dueOn to 
 | nj-hsa-state-basis-nonconformity | awaitingGuidance | 2026-09-12 | 2026-12-11 |
 | irc-219-b-5-B-ira-catch-up-excludes-employer-plan-super-catch-up | annuallyIndexed | 2026-08-26 | 2026-12-24 |
 | irc-219-g-traditional-ira-deduction-phaseout | annuallyIndexed | 2026-08-26 | 2026-12-24 |
+| irc-401-k-11-simple-401-k-elective-deferral-limit | annuallyIndexed | 2026-08-26 | 2026-12-24 |
+| irc-414-v-1-plan-permitted-catch-up | annuallyIndexed | 2026-08-26 | 2026-12-24 |
+| irc-457-b-3-final-three-year-catch-up | annuallyIndexed | 2026-08-26 | 2026-12-24 |
+| cfr-20-404-1584-blind-sga-monthly-amount | annuallyIndexed | 2026-08-27 | 2026-12-25 |
+| cfr-20-404-1592-trial-work-period | annuallyIndexed | 2026-08-27 | 2026-12-25 |
+| cfr-20-404-1592a-extended-period-of-eligibility | annuallyIndexed | 2026-08-27 | 2026-12-25 |
+| irc-1-h-1-0-15-20-preferential-rate-schedule | annuallyIndexed | 2026-08-27 | 2026-12-25 |
+| irc-213-d-10-eligible-ltc-premium-caps-2026 | annuallyIndexed | 2026-08-27 | 2026-12-25 |
 
 ## Manifest contract
 
@@ -293,7 +293,7 @@ Version 5 is a breaking discriminator for strict version checks: manifest.rules 
 
 ## Quote fidelity
 
-Committed ledger generated at 2026-09-23T22:50:50.754Z (0 fetched live, 433 from cache) and amended afterwards, over 1925 authority entries.
+Committed ledger generated at 2026-09-23T22:50:50.754Z (0 fetched live, 433 from cache) and amended afterwards, over 1935 authority entries.
 Amended on 2026-09-26: 2 entries verified individually after that run (cfr-20-404-313-delayed-retirement-credit, 20 CFR 404.313(a), (b)(2); usc-42-402-e-survivor-of-worker-who-died-before-claiming, 42 U.S.C. 402(w)(2)(A)). Both were changed by RetireGolden #744 and checked against their sources with verify-quotes on 2026-09-26; a full re-run that day moved 25 unrelated PDF verdicts, which are left for a separate quote-maintenance pass rather than merged unexamined.
 Amended on 2026-09-26: 16 entries verified individually after that run (rev-proc-2026-26-aca-applicable-percentage-2027, Rev. Proc. 2026-26, section 3.01; rev-proc-2026-26-aca-applicable-percentage-2027, Rev. Proc. 2026-26, section 3.02; irc-36B-d-3-B-poverty-line-for-coverage-year, IRC 36B(d)(3)(B); irc-36B-d-3-B-poverty-line-for-coverage-year, 26 CFR 1.36B-1(h); irc-36B-d-3-B-poverty-line-for-coverage-year, 45 CFR 155.410(e)(5)(i); hhs-2026-poverty-guidelines-2027-coverage, HHS, Annual Update of the HHS Poverty Guidelines, 91 FR 1797 (Jan. 15, 2026), FR Doc. 2026-00755; hhs-2026-poverty-guidelines-2027-coverage, 91 FR 1798, 2026 poverty guidelines for the 48 contiguous states and the District of Columbia; hhs-2026-poverty-guidelines-2027-coverage, 91 FR 1798, 2026 poverty guidelines for Alaska; hhs-2026-poverty-guidelines-2027-coverage, 91 FR 1798, 2026 poverty guidelines for Hawaii; hhs-2025-poverty-guidelines-2026-coverage, HHS, Annual Update of the HHS Poverty Guidelines, 90 FR 5917 (Jan. 17, 2025), FR Doc. 2025-01377; hhs-2025-poverty-guidelines-2026-coverage, 90 FR 5917, 2025 poverty guidelines for the 48 contiguous states and the District of Columbia; hhs-2025-poverty-guidelines-2026-coverage, 90 FR 5917, 2025 poverty guidelines for Alaska; hhs-2025-poverty-guidelines-2026-coverage, 90 FR 5917, 2025 poverty guidelines for Hawaii; irc-36B-e-eligible-alien-2027-coverage-eligibility-not-modeled, IRC 36B, Amendment of Subsection (e), Pub. L. 119-21, sec. 71301(a), (b), (e); irc-36B-e-eligible-alien-2027-coverage-eligibility-not-modeled, IRC 36B, Effective Date of 2025 Amendment, Pub. L. 119-21, sec. 71301(e); irc-36B-c-1-A-applicable-taxpayer-range, IRC 36B(c)(1)(E)). Added by the D-ACA-2027-TABLE change (the 2027 premium tax credit figures): the new records for Rev. Proc. 2026-26, IRC 36B(d)(3)(B) with 26 CFR 1.36B-1(h) and 45 CFR 155.410(e)(5), the HHS 2026 and 2025 poverty guidelines and the 2027 eligible-alien rule, and the IRC 36B(c)(1)(E) authority added to the cliff record, each checked against its source with verify-quotes on 2026-09-26, filtered to these records; no other entry was re-run.
 Amended on 2026-09-26: 3 entries verified individually after that run (cfr-26-1-36B-3-g-1-applicable-percentage-rounding, 26 CFR 1.36B-3(g)(1); cfr-26-1-36B-3-g-1-applicable-percentage-rounding, 26 CFR 1.36B-3(g)(3), Example 1; cfr-26-1-36B-3-g-1-applicable-percentage-rounding, Instructions for Form 8962 (2025), Worksheet 2, line 4). Added by the D-ACA-2027-TABLE rounding change: the new record for the applicable percentage's rounding (26 CFR 1.36B-3(g)(1) and (g)(3) Example 1, and the Form 8962 instructions' Worksheet 2), checked against its sources with verify-quotes on 2026-09-26, filtered to this record; no other entry was re-run.
@@ -365,18 +365,19 @@ Amended on 2026-11-03: 1 entry added or re-checked after that run and not confir
 Amended on 2026-11-04: 2 entries added or re-checked after that run and not confirmed by verify-quotes (de-early-distribution-gate, 2025 PIT-RES instructions, p.6, Line 6 pension exclusion, pensions of a deceased taxpayer: UNFETCHABLE; nj-stat-54a-3-1-personal-exemptions, 2025 Form NJ-1040 instructions, line 7, Senior 65+: UNFETCHABLE). Added for RetireGolden #840 (review r1-8 and r1-11): the 2025 PIT-RES Line 6 sentence counting pensions of a deceased taxpayer is now an authority on de-early-distribution-gate, and the 2025 NJ-1040 line 7 sentence dating the age exemption on the last day of the tax year (born in 1960 or earlier) an authority on nj-stat-54a-3-1-personal-exemptions. verify-quotes could not reach revenuefiles.delaware.gov or www.nj.gov from the session that made the change (the session's proxy refused the tunnel with HTTP 403, on 2026-11-04), so both rows are UNFETCHABLE here; the same day each sentence was read from the PDF through a fetch tool and found as quoted. A later networked run filtered to these records re-checks them like any other entry. No other ledger entry was re-run.
 Amended on 2026-11-30: 1 entry added or re-checked after that run and not confirmed by verify-quotes (usc-42-423-a-2-402-q-retirement-claim-before-disability-onset, 42 U.S.C. 402(q)(7)(F): UNFETCHABLE). Added by the 402(q)(2) prior-claim fix (usc-42-423-a-2-402-q-retirement-claim-before-disability-onset, settled the same day): the 42 U.S.C. 402(q)(7)(F) clause, quoted from SSA's compilation of Social Security Act section 202, is a new authority on that record. verify-quotes, filtered to the record, could not reach www.ssa.gov or uscode.house.gov from the session that made the change (the session's proxy refused the tunnel with HTTP 403, on 2026-11-30), so the new row is UNFETCHABLE here; the same day the clause was read from the page through a fetch tool and found as quoted, as subparagraph (F) of 202(q)(7). The record's three existing rows keep their earlier verdicts. A later networked run filtered to this record re-checks it like any other entry. No other ledger entry was re-run.
 Amended on 2026-11-30: 12 entries verified individually after that run (irc-408-d-8-A-annual-qcd-limit-2027, IRS Notice 2026-66; treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit, Notice 2026-66, QLAC premium limitation; irs-notice-2026-66-retirement-plan-limits-2027, Notice 2026-66, section 402(g)(1) limitation; irs-notice-2026-66-retirement-plan-limits-2027, Notice 2026-66, section 414(v)(2)(B)(i) limitation; irs-notice-2026-66-retirement-plan-limits-2027, Notice 2026-66, section 414(v)(2)(E)(i) limitation; irs-notice-2026-66-retirement-plan-limits-2027, Notice 2026-66, Roth catch-up wage threshold; irs-notice-2026-66-retirement-plan-limits-2027, Notice 2026-66, section 415(c)(1)(A) limitation; irs-notice-2026-66-retirement-plan-limits-2027, Notice 2026-66, section 401(a)(17) compensation limitation; irs-notice-2026-66-retirement-plan-limits-2027, Notice 2026-66, section 219(b)(5) deductible amounts; irc-414-v-7-E-roth-catch-up-wage-threshold, Notice 2026-66, Roth catch-up wage threshold; irc-414-v-7-A-high-earner-roth-catch-up-mandate, Notice 2026-66, Roth catch-up wage threshold; irc-401-a-17-plan-compensation-cap, Notice 2026-66, section 401(a)(17) compensation limitation). Added with the 2027 retirement-plan limits (Notice 2026-66, decision D-2027-ROLLOVER): the new records irs-notice-2026-66-retirement-plan-limits-2027 (7 rows) and irc-408-d-8-A-annual-qcd-limit-2027 (1 row), and one new Notice 2026-66 row each on irc-414-v-7-A-high-earner-roth-catch-up-mandate, irc-414-v-7-E-roth-catch-up-wage-threshold, irc-401-a-17-plan-compensation-cap and treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit. Every Notice 2026-66 row was checked with verify-quotes.mjs --refresh on 2026-11-30, fetched live that day and filtered to the notice URL, with pdftotext 4.00 (xpdf): 12 PDF-WORD-LEVEL, nothing serious. The 414(v)(2)(E)(i) sentence crosses the notice’s first page break, so its quote elides the page number. No other entry was re-run.
+Amended on 2026-12-01: 10 entries verified individually after that run (irs-rev-proc-2026-35-income-tax-parameters-2027, Rev. Proc. 2026-35 §3.01, Tables 1 and 3; irs-rev-proc-2026-35-income-tax-parameters-2027, Rev. Proc. 2026-35 §3.03; irs-rev-proc-2026-35-income-tax-parameters-2027, Rev. Proc. 2026-35 §3.11; irs-rev-proc-2026-35-income-tax-parameters-2027, Rev. Proc. 2026-35 §3.15(1), (3); irs-rev-proc-2026-35-income-tax-parameters-2027, Rev. Proc. 2026-35 §§3.44, 3.46(1); cms-2027-medicare-parameters, CMS 2027 Medicare fact sheet, full Part B coverage; cms-2027-medicare-parameters, CMS 2027 Medicare fact sheet, Part D IRMAA; cms-2027-medicare-parameters, CMS CY 2027 Rate Announcement, Table V-2; ssa-91-fr-67380-program-parameters-2027, SSA 91 FR 67380, summary and program determinations; ssa-91-fr-67380-quarter-of-coverage-2027, SSA 91 FR 67384, Quarter of Coverage Amount); 7 entries added or re-checked after that run and not confirmed by verify-quotes (irc-1-j-2-progressive-ordinary-rate-schedule, IRC 1(j)(1): UNFETCHABLE; irc-1-j-2-progressive-ordinary-rate-schedule, IRC 1(j)(2)(C): UNFETCHABLE; irc-1-j-2-progressive-ordinary-rate-schedule, Amendment note to IRC 1, P.L. 119-21 sec. 70101(a)(1), (b): UNFETCHABLE; irc-415-d-cost-of-living-adjustment-anchor, IRC 415(d)(1), (d)(2), (d)(3)(D), (d)(4)(B): UNFETCHABLE; usc-42-1395r-a-3-part-b-standard-premium, 42 USC 1395r(a)(1), (a)(3): UNFETCHABLE; usc-42-403-f-8-earnings-test-exempt-amounts, 42 USC 403(f)(8)(B): UNFETCHABLE; usc-42-430-b-contribution-and-benefit-base, 42 USC 430(b): UNFETCHABLE). Scoped 2027 income-tax/SSA/CMS refresh on 2026-12-01, including the separate quarter-of-coverage verification: 10 new authority rows checked against primary publications (6 PDF-WORD-LEVEL, 2 EXACT, 2 ELISION-EXACT). Seven existing statute rows were re-fetched and returned HTTP 404, so their earlier 4 EXACT and 3 ELISION-EXACT verdicts became UNFETCHABLE (15 to 22). No rows were deleted; after the new rows the net verdict-count changes are EXACT -2 and ELISION-EXACT -1. Unrelated observations and the original full-run timestamp are preserved. See quote-fidelity.md for the scoped-run procedure and the new QC quotation verification.
 
-15 serious, 6 advisory, 1904 verify clean. Serious verdicts are dispositioned through the rules:due re-verification queue,
+22 serious, 6 advisory, 1907 verify clean. Serious verdicts are dispositioned through the rules:due re-verification queue,
 not treated as a CI gate; how to read each verdict: DOCS/operations/quote-fidelity.md.
 
 | Verdict | Class | Count |
 | --- | --- | ---: |
-| ELISION-EXACT | ok | 155 |
+| ELISION-EXACT | ok | 154 |
 | ELISION-PUNCTUATION | advisory | 1 |
-| EXACT | ok | 1259 |
+| EXACT | ok | 1257 |
 | PDF-NOT-VERIFIABLE | advisory | 1 |
-| PDF-WORD-LEVEL | ok | 490 |
+| PDF-WORD-LEVEL | ok | 496 |
 | PUNCTUATION | advisory | 4 |
-| UNFETCHABLE | serious | 15 |
+| UNFETCHABLE | serious | 22 |
 
 Regenerate: pnpm verify:quotes -- --json > DOCS/operations/quote-fidelity-ledger.json (network required), then pnpm rules:coverage.

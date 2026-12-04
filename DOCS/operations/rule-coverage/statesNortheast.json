@@ -1057,7 +1057,7 @@
           "note": null,
           "tests": [
             {
-              "title": "deducts the federal amount from 2027: $27 less tax single and $54 joint",
+              "title": "deducts the federal amount from 2027: $60.75 less tax single and $121.50 joint",
               "line": 1011
             },
             {

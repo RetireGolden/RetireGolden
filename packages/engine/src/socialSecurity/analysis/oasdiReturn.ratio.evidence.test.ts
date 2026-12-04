@@ -98,7 +98,7 @@ describeCalculation(
       expect((result.getBackPv / result.paid.paidInToday).toFixed(2)).toBe('2.37')
     })
 
-    it('case P: the projected work the PIA counts is paid in too, 1.59 rather than 2.46 over the history alone', () => {
+    it('case P: the projected work the PIA counts is paid in too, 1.65 on the newly published AWI and bend points', () => {
       const plan = projectedCareerPlan()
       expect(socialSecurityClaimants(plan, 2026)[0]!.piaMonthly).toBe(value('P PIA 2026'))
       const result = oasdiReturnForPerson(plan, 'p1', at2026)!
@@ -107,7 +107,7 @@ describeCalculation(
       expect(withinTolerance(result.paid.projectedToday, value('P projected work'), { abs: 1e-6 })).toBe(true)
       expect(result.paid.projectedYears).toEqual(Array.from({ length: 17 }, (_, i) => 2026 + i))
       expectValue(result.ratio!, 'P ratio')
-      expect(result.ratio!.toFixed(2)).toBe('1.59')
+      expect(result.ratio!.toFixed(2)).toBe('1.65')
     })
 
     it('case W: the earnings test withholds part of a claim at 66 while he works and its months raise the benefit from 67 (2.4705, not 2.4601 paid in full)', () => {

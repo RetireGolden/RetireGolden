@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { compareScenarios } from '../scenarios/scenarios.js'
 import { createFederalTaxCalculator } from '../tax/federalTax.js'
@@ -18,6 +18,32 @@ import { compareLtcStress, summarizeProjection } from './compare.js'
 import { createFlatTaxCalculator } from '../testing/flatTax.js'
 import { optimizePlan, withOptimizedConversions } from './optimizePlan.js'
 import type { ProjectionResult, YearResult } from './types.js'
+
+import { PARAMETER_COMPONENTS, withParameterComponents, type ParameterComponent, type ParameterComponentKey } from '../params/index.js'
+import { swapActiveParameterComponents } from '../params/components.js'
+
+// Frozen historical characterization: the captured ledgers predate this
+// landing. Preserve that input vintage rather than presenting old snapshots
+// as an oracle for today's published parameters. Retirement/HSA 2027 remain
+// present, matching the baseline after Notice 2026-66 landed.
+const historicalComponents = { ...PARAMETER_COMPONENTS }
+for (const key of ['irsIncomeTax', 'ssaProgram', 'cmsMedicare'] as const) {
+  historicalComponents[key] = {
+    ...PARAMETER_COMPONENTS[key],
+    years: PARAMETER_COMPONENTS[key].years.filter((entry) => entry.year <= 2026),
+  }
+}
+let previousComponents: Readonly<Record<ParameterComponentKey, ParameterComponent>>
+beforeEach(() => {
+  // The optimizer tests await async solver work. Keep this table in force
+  // until afterEach; the synchronous seam clears the cached views on entry.
+  previousComponents = swapActiveParameterComponents(historicalComponents)
+  withParameterComponents(historicalComponents, () => undefined)
+})
+afterEach(() => {
+  swapActiveParameterComponents(previousComponents)
+  withParameterComponents(previousComponents, () => undefined)
+})
 
 const federal = createFederalTaxCalculator()
 const noTax = createFlatTaxCalculator(0)

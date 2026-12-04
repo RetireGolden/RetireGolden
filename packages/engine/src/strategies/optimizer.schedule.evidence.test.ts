@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest'
 
 import { createEmptyPlan, parsePlan, type Plan } from '../model/plan.js'
-import { packForYear } from '../params/index.js'
+import { PARAMETER_COMPONENTS, packForYear, withParameterComponents } from '../params/index.js'
+import { activeParameterComponents, swapActiveParameterComponents } from '../params/components.js'
 import { summarizeProjection } from '../projection/compare.js'
 import { planDollarBasis, projectionDollarBasis } from '../projection/dollarBasis.js'
 import { buildOptimizerInput, optimizePlan, withOptimizedConversions } from '../projection/optimizePlan.js'
@@ -389,7 +390,7 @@ describeCalculation(
       expect(schedule.conversionTotal).toBe(0)
     })
 
-    it('bracket-fill-roth: the solver\'s own figures, not the projection of the same schedule', async () => {
+    historicalIt('bracket-fill-roth: the solver\'s own figures, not the projection of the same schedule', async () => {
       const library = example.inputs.libraryExample as { startYear: number; years: number; inflationPct: number; heirRate: number }
       const gapAtLeast = example.expected.libraryGapAtLeast as number
       const plan = bracketFillRothPlan()
@@ -467,3 +468,23 @@ describeCalculation(
     })
   },
 )
+
+/** Preserve the explicitly measured 2026-10-10 library characterization's vintage. */
+function historicalIt(name: string, body: () => Promise<void>) {
+  it(name, async () => {
+    const previous = activeParameterComponents()
+    const historical = Object.fromEntries(Object.entries(PARAMETER_COMPONENTS).map(([key, component]) => [
+      key, ['irsIncomeTax', 'ssaProgram', 'cmsMedicare'].includes(key)
+        ? { ...component, years: component.years.filter((record) => record.year <= 2026) }
+        : component,
+    ])) as typeof PARAMETER_COMPONENTS
+    swapActiveParameterComponents(historical)
+    withParameterComponents(historical, () => {})
+    try {
+      await body()
+    } finally {
+      swapActiveParameterComponents(previous)
+      withParameterComponents(previous, () => {})
+    }
+  })
+}

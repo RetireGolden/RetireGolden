@@ -113,7 +113,7 @@ Evidence for the figures the work moves outside these tests: `DOCS/calculations/
 | Input | Value | Unit |
 |---|---:|---|
 | Filing status | married filing jointly, both 61; Georgia both 70; Washington single, 61 | |
-| Income, the state standard deduction plus the state taxable income | IN 100,000; MS 104,600; NE 117,700; NC 125,500; MT 182,200; HI 116,000; NY 3,016,050; RI 2,022,400; VA 118,400; ME 132,200; CA 1,011,412; WA 1,500,000 | dollars |
+| Income, the state standard deduction plus the state taxable income | IN 100,000; MS 104,600; NE 117,700; NC 125,500; MT 183,200; HI 116,000; NY 3,016,050; RI 2,022,400; VA 118,400; ME 133,200; CA 1,011,412; WA 1,500,000 | dollars |
 | Georgia retirement income (all of the income) | 200,000 | dollars |
 | Plan inflation (so federal-conformed deductions are not scaled) | 0 | percent/year |
 
@@ -137,7 +137,7 @@ Rhode Island, 2,000,000 of taxable income: `82,050 × 3.75% + 104,400 × 4.75% +
 
 Virginia, 118,400 of income, two exemptions of 930: 2027, deduction 18,400, taxable 98,140, `720 + 81,140 × 5.75% = 5,385.55`; 2030, deduction 6,000, taxable 110,540, `720 + 93,540 × 5.75% = 6,098.55`. The 720 is `3,000 × 2% + 2,000 × 3% + 12,000 × 5%`.
 
-Maine 2027, deduction 32,200, taxable 100,000: `54,850 × 5.8% + 45,150 × 6.75% = 3,181.30 + 3,047.625 = 6,228.925`.
+Maine 2027, gross income 133,200 less the published federal joint deduction 33,200, taxable 100,000: `54,850 × 5.8% + 45,150 × 6.75% = 3,181.30 + 3,047.625 = 6,228.925`.
 
 Georgia 2027, 200,000 of retirement income, deduction 30,000, exclusion 70,000 each: taxable 30,000, `× 4.99% = 1,497`.
 
@@ -206,3 +206,6 @@ Revision 2026-10-08: the District of Columbia's deduction is no longer provision
 Revision 2026-10-08, second (Codex review of the first, item 4): the Claim and the section on indexed figures said each loaded figure is carried forward nominally, with Washington's deduction the only exception, and the record's rounding sentence named only the base taxes the Hawaii and New York tables print. The code also projects the District of Columbia's deduction every year from 2027 to 2029, cumulative from its 2025 base and rounded down to a multiple of $50, and moves a deduction loaded as the federal one (Maine's from 2027, the District's from 2030) with the federal deduction. The Claim, that section, the record's statement, rounding sentence and limit now say so, and `neb-rev-stat-77-2715-03-3-indexed-brackets-held-nominal` no longer calls Washington's the only deduction indexed on its statute's schedule. No figure changes. Revised by claude (opus 5.5); unreviewed.
 
 Reviewed by: Codex (GPT-6-Sol), 2026-10-08: the military retirement section and its limits, 13 of 13 items approved, `DOCS/calculations/reviews/REVIEW-2026-10-08-military-utah-nj-codex.md`; the part-year methods, 15 of 15, `DOCS/calculations/reviews/REVIEW-2026-10-08-part-year-methods-codex.md`; the District of Columbia revision, 3 of 5, `DOCS/calculations/reviews/REVIEW-2026-10-08-dc-standard-deduction-codex.md`, its two rejects fixed in the second revision above and approved on re-check, 3 of 3, `DOCS/calculations/reviews/REVIEW-2026-10-08-dc-standard-deduction-recheck-codex.md`.
+
+
+2027 parameter landing fixture basis: 2027 federal update: Rev. Proc. 2026-35 §3.15 publishes joint standard deduction $33,200. Montana/Maine worksheet gross incomes are now $183,200/$133,200, preserving their stated $150,000/$100,000 taxable incomes and all expected state-tax values. Source: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf.

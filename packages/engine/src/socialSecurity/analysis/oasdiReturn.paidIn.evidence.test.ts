@@ -85,10 +85,10 @@ describeCalculation(
       expect(startYearRow.projectedYears).toEqual([])
     })
 
-    it('a projected year after the published bases is capped at the latest base, 184,500 in 2026, at the current 6.2%', () => {
+    it('a projected year after the published bases is capped at the latest base, 192,300 in 2027 (SSA 91 FR 67380), at the current 6.2%', () => {
       const result = oasdiPaidIn([], { selfEmployed: false, ...at2026, projectedEarnings: [{ year: 2035, amount: 300_000 }] })
-      expect(result.projectedToday).toBe((184_500 * 6.2) / 100)
-      expect(result.projectedEmployerToday).toBe((184_500 * 6.2) / 100)
+      expect(result.projectedToday).toBe((192_300 * 6.2) / 100)
+      expect(result.projectedEmployerToday).toBe((192_300 * 6.2) / 100)
     })
 
     it('restates by the published averages: 1982 is 321.943 / 96.5 x 1.025, and a year after 2025 uses the plan\'s inflation', () => {

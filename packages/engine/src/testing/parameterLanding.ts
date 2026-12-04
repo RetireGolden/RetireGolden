@@ -15,9 +15,11 @@
  */
 import {
   PARAMETER_COMPONENTS,
+  withParameterComponents,
   type ParameterComponent,
   type ParameterComponentKey,
 } from '../params/index.js'
+import { swapActiveParameterComponents } from '../params/components.js'
 import { packFieldValue } from '../params/components.js'
 import { year2026 } from '../params/data/year2026.js'
 
@@ -39,4 +41,21 @@ export function landedComponents(
     }
   }
   return Object.freeze(table)
+}
+
+/** Test-only counterpart to the synchronous seam: retain the table until
+ * the body settles, then restore both the active table and cached year views.
+ * Parameter-table tests run serially within their isolated test file. */
+export async function withAsyncParameterComponents<T>(
+  components: Readonly<Record<ParameterComponentKey, ParameterComponent>>,
+  body: () => T | Promise<T>,
+): Promise<T> {
+  const previous = swapActiveParameterComponents(components)
+  withParameterComponents(components, () => undefined)
+  try {
+    return await body()
+  } finally {
+    swapActiveParameterComponents(previous)
+    withParameterComponents(previous, () => undefined)
+  }
 }
