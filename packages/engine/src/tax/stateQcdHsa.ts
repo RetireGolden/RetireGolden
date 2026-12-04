@@ -524,10 +524,11 @@ export function newJerseyHsaAccountAdjustment(facts: StateHsaAccountYearFacts): 
     delta += Math.max(0, employer.amount - alreadyInWages.amount)
   }
 
-  // Direct employee contribution: NJ GIT has no IRC 223 deduction. When the
-  // engine starts from NJ categories (not federal AGI reduced by the deduction),
-  // do not add the federal deduction amount again.
-  void facts.federalHsaDeduction
+  // ordinaryIncome already nets the federal employee deduction. NJ has no
+  // IRC 223 deduction; restore it separately from excluded employer wages.
+  const deduction = requireKnown(facts.federalHsaDeduction, 'federalHsaDeduction', 'nj-hsa-state-basis-nonconformity')
+  if (!deduction.ok) warnings.push(deduction.warning)
+  else delta += deduction.amount
 
   for (const [money, name] of [
     [facts.interest, 'interest'],
@@ -609,7 +610,7 @@ export function californiaHsaCollectionAdjustment(
 ): StateLeafAdjustment {
   if (rows === undefined) return incomplete('ca-hsa-activity-unavailable', 'ca-hsa-state-basis-nonconformity', 'California HSA activity is unavailable; explicit empty annual activity is required for an exact result.', ['hsaAccounts'])
   if (rows.length === 0) return emptyLeafAdjustment()
-  return mergeLeafAdjustments(rows.map(californiaHsaAccountAdjustment))
+  return withHsaDeductionDiagnostics(rows, mergeLeafAdjustments(rows.map(californiaHsaAccountAdjustment)))
 }
 
 export function newJerseyHsaCollectionAdjustment(
@@ -617,5 +618,25 @@ export function newJerseyHsaCollectionAdjustment(
 ): StateLeafAdjustment {
   if (rows === undefined) return incomplete('nj-hsa-activity-unavailable', 'nj-hsa-state-basis-nonconformity', 'New Jersey HSA activity is unavailable; explicit empty annual activity is required for an exact result.', ['hsaAccounts'])
   if (rows.length === 0) return emptyLeafAdjustment()
-  return mergeLeafAdjustments(rows.map(newJerseyHsaAccountAdjustment))
+  return withHsaDeductionDiagnostics(rows, mergeLeafAdjustments(rows.map(newJerseyHsaAccountAdjustment)))
+}
+
+/**
+ * Keep conflicting assertions visible without discarding the priced runtime
+ * delta. The adapter sets the asserted amount only when it differs by more
+ * than half a cent. The warning names the unresolved fact, so it marks the
+ * year incomplete like every other exactness warning (#882).
+ */
+function withHsaDeductionDiagnostics(rows: readonly StateHsaAccountYearFacts[], result: StateLeafAdjustment): StateLeafAdjustment {
+  for (const row of rows) {
+    if (row.assertedFederalHsaDeduction === undefined || !row.federalHsaDeduction.known ||
+        row.assertedFederalHsaDeduction === row.federalHsaDeduction.amount) continue
+    result.warnings.push({
+      code: 'state-hsa-deduction-mismatch',
+      ruleId: 'state-hsa-evidence-runtime-merge-and-completeness',
+      message: `HSA ${row.accountId}: asserted federal deduction ${row.assertedFederalHsaDeduction} differs from the modeled deduction ${row.federalHsaDeduction.amount}; the modeled amount is used.`,
+      missingFacts: ['federalHsaDeduction'],
+    })
+  }
+  return result
 }

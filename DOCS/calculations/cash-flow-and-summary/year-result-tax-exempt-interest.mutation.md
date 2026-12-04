@@ -5,7 +5,7 @@ Executed 2026-09-18 on branch `claude/b1-p4-cards-slice-eleven` at base `60e47fd
 ## Mutation applied to `packages/engine/src/projection/internal/annualAggregateRothConversionPhase.ts`
 
 ```diff
-@@ -391,10 +391,8 @@
+@@ -392,10 +392,8 @@
    // Cash and balances always follow generated only.
    const yearTaxExemptInterest =
      acaActive && acaContract?.taxExemptInterest.state === 'known'
@@ -32,12 +32,14 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/projection/
 
 Re-executed for #810 Case B and #818 (the projected New Jersey Worksheet C pool) on `fix/nj-qcd-projected-pool`, because that change moved the lines this receipt quotes; the mutation is unchanged, and the hunk header, blob hashes and capture are refreshed against this head. The baseline is green (simulate.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
-```
-RUN  v5.0.5 packages/engine
+Re-executed 2026-12-03 for #882 because modeled HSA deduction wiring moved production lines. Unchanged mutation: baseline green, mutation red, restored bytes verified and green.
 
- ❯ src/projection/simulate.evidence.test.ts (9 tests | 1 failed) 255ms
+```
+RUN  v5.1.1 packages/engine
+
+ ❯ src/projection/simulate.evidence.test.ts (9 tests | 1 failed) 51ms
    ❯ year-result-tax-exempt-interest — Annual tax-exempt interest, and the ACA-year maximum (2)
-     × publishes the larger attested 6000 in a known ACA contract year, never the sum 35ms
+     × publishes the larger attested 6000 in a known ACA contract year, never the sum 6ms
 
  Test Files  1 failed (1)
       Tests  1 failed | 8 passed (9)

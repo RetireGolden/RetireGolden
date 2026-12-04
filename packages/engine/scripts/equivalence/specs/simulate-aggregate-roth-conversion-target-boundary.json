@@ -257,24 +257,24 @@
       "label": "annual target invocation and ordered conversion-source contract",
       "file": "projection/internal/annualAggregateRothConversionPhase.ts",
       "lines": [
-        485,
-        503
+        486,
+        504
       ],
       "anchors": [
         {
-          "line": 485,
+          "line": 486,
           "text": "const aggregateRothConversionTarget ="
         },
         {
-          "line": 486,
+          "line": 487,
           "text": "annualAggregateRothConversionTargetPlan(Object.freeze({"
         },
         {
-          "line": 492,
+          "line": 493,
           "text": "readSources: () => rmdBalances.map((state) => {"
         },
         {
-          "line": 503,
+          "line": 504,
           "text": "}),"
         }
       ]
@@ -284,20 +284,20 @@
       "label": "annual tax and ACA sizing envelope",
       "file": "projection/internal/annualAggregateRothConversionPhase.ts",
       "lines": [
-        504,
-        524
+        505,
+        525
       ],
       "anchors": [
         {
-          "line": 504,
+          "line": 505,
           "text": "sizing: Object.freeze({"
         },
         {
-          "line": 517,
+          "line": 518,
           "text": "aca: Object.freeze({"
         },
         {
-          "line": 524,
+          "line": 525,
           "text": "}),"
         }
       ]
@@ -307,17 +307,17 @@
       "label": "safety-net floor and lazy liquid-balance callback contract",
       "file": "projection/internal/annualAggregateRothConversionPhase.ts",
       "lines": [
-        526,
-        529
+        527,
+        530
       ],
       "note": "The lazy callback body is corpus-cold with the safety trim and is pinned by direct and hostile delegation tests; this range proves it is supplied at the original annual boundary.",
       "anchors": [
         {
-          "line": 526,
+          "line": 527,
           "text": "safetyNet: Object.freeze({"
         },
         {
-          "line": 529,
+          "line": 530,
           "text": "readSpendableLiquidBalances: () => balances.flatMap((state) =>"
         }
       ]
@@ -327,21 +327,21 @@
       "label": "pre-conversion liquidity and lazy annual tax-pricing contract",
       "file": "projection/internal/annualAggregateRothConversionPhase.ts",
       "lines": [
-        535,
-        547
+        536,
+        548
       ],
       "note": "The tax-pricing callback body is exercised by direct safety-net tests and its caller-timed replacement is consumed by hostile delegation; this range proves the callback and its unchanged pre-conversion inputs are wired at the coordinator boundary.",
       "anchors": [
         {
-          "line": 535,
+          "line": 536,
           "text": "preConversionInflows:"
         },
         {
-          "line": 545,
+          "line": 546,
           "text": "totalExpenses: expensesTotal,"
         },
         {
-          "line": 547,
+          "line": 548,
           "text": "computeTaxForTaxableConversion: (extraOrdinary: number) => {"
         }
       ]
@@ -351,16 +351,16 @@
       "label": "frozen safety and coordinator contract closure",
       "file": "projection/internal/annualAggregateRothConversionPhase.ts",
       "lines": [
-        652,
-        653
+        654,
+        655
       ],
       "anchors": [
         {
-          "line": 652,
+          "line": 654,
           "text": "}),"
         },
         {
-          "line": 653,
+          "line": 655,
           "text": "}))"
         }
       ]
@@ -370,17 +370,17 @@
       "label": "desired-amount consumption at the original conversion boundary",
       "file": "projection/internal/annualAggregateRothConversionPhase.ts",
       "lines": [
-        664,
-        665
+        666,
+        667
       ],
       "note": "The immediately preceding warning-loop body is corpus-cold because the coordinator's fail-closed and safety-trim warnings require synthetic evidence. Direct tests pin warning production and hostile delegation pins ordered caller insertion.",
       "anchors": [
         {
-          "line": 664,
+          "line": 666,
           "text": "const desired = aggregateRothConversionTarget.desiredPlanDollars"
         },
         {
-          "line": 665,
+          "line": 667,
           "text": "if (desired > AGGREGATE_ROTH_CONVERSION_EPSILON_PLAN_DOLLARS) {"
         }
       ]

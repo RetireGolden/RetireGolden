@@ -5,7 +5,7 @@ Executed 2026-09-18 on branch `claude/b1-p4-cards-slice-nine` at base `39f8f460`
 ## Mutation applied to `packages/engine/src/projection/simulate.ts`
 
 ```diff
-@@ -3058,7 +3058,7 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
+@@ -3059,7 +3059,7 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
      endYear,
      years,
      depletionYear,
@@ -28,14 +28,16 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/projection/
 
 Re-executed after the first review round of #855 (the disability family maximum and the SSDI spouse auxiliary), because its fixes moved the lines this receipt quotes; the mutation is unchanged, and the hunk header and capture are refreshed against this head. The baseline is green (simulate.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
-```
-RUN  v5.0.5 packages/engine
+Re-executed 2026-12-03 for #882 because modeled HSA deduction wiring moved production lines. Unchanged mutation: baseline green, mutation red, restored bytes verified and green.
 
- ❯ src/projection/simulate.evidence.test.ts (9 tests | 2 failed) 110ms
+```
+RUN  v5.1.1 packages/engine
+
+ ❯ src/projection/simulate.evidence.test.ts (9 tests | 2 failed) 51ms
    ❯ projection-result-ending-investable — Projection-result ending investable balance (1)
-     × republishes the 2031 row and not the 2030 one 16ms
+     × republishes the 2031 row and not the 2030 one 7ms
    ❯ projection-result-ending-net-worth — Projection-result ending net worth (1)
-     × republishes the 2031 row and never substitutes ending investable 7ms
+     × republishes the 2031 row and never substitutes ending investable 3ms
 
  Test Files  1 failed (1)
       Tests  2 failed | 7 passed (9)

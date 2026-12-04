@@ -1419,11 +1419,11 @@
           "functions": [
             {
               "name": "njIraLedgerOwnerPools",
-              "line": 657
+              "line": 688
             },
             {
               "name": "njIraOwnerPoolsForYear",
-              "line": 510
+              "line": 541
             }
           ]
         },
@@ -1557,7 +1557,7 @@
       "classification": "unsettled",
       "errorDirection": null,
       "approximation": null,
-      "conventionRationale": "Apply the enumerated ordinary income categories with separate state basis and no automatic second cash-withdrawal inclusion; unknown classification remains incomplete. The official August 2010 archive index (https://www.nj.gov/treasury/taxation/enewsarc/august2010.shtml, which moved from the whatsnewarc path) lists the Summer 2010 publication under August 19, 2010, authenticating it; its headline is not operative tax authority. The original summer10.pdf URL returned HTTP 404 during the September 12, 2026 research check and again on September 23, 2026, when the whole State Tax News PDF folder was gone from nj.gov with no official copy elsewhere, so the historical quoted answer is retained with that fetch limitation rather than represented as a fresh successful download.",
+      "conventionRationale": "Restore the federal employee HSA deduction actually netted from ordinary income, after the engine's zero floor on ordinary income, separately from excluded employer contributions not already in state wages. Apply the enumerated ordinary income categories with separate state basis and no automatic second cash-withdrawal inclusion; unknown classification remains incomplete. The official August 2010 archive index (https://www.nj.gov/treasury/taxation/enewsarc/august2010.shtml, which moved from the whatsnewarc path) lists the Summer 2010 publication under August 19, 2010, authenticating it; its headline is not operative tax authority. The original summer10.pdf URL returned HTTP 404 during the September 12, 2026 research check and again on September 23, 2026, when the whole State Tax News PDF folder was gone from nj.gov with no official copy elsewhere, so the historical quoted answer is retained with that fetch limitation rather than represented as a fresh successful download.",
       "contraryReading": "A future HSA-specific Division ruling could classify distributions independently of underlying ordinary category income.",
       "jurisdiction": "state:NJ",
       "volatility": "awaitingGuidance",
@@ -1604,9 +1604,51 @@
         }
       ],
       "fixtureFiles": [
+        "packages/engine/src/projection/simulate.hsaDeduction.rules.test.ts",
         "packages/engine/src/tax/stateCluster47.production.rules.test.ts"
       ],
       "fixtures": [
+        {
+          "path": "packages/engine/src/projection/simulate.hsaDeduction.rules.test.ts",
+          "line": 67,
+          "note": "modeled employee deduction through simulatePlan",
+          "tests": [
+            {
+              "title": "NJ restores a modeled deduction with complete other evidence",
+              "line": 72
+            },
+            {
+              "title": "NJ restores a modeled deduction its assertion agrees with",
+              "line": 75
+            },
+            {
+              "title": "NJ restores the modeled deduction over a conflicting assertion",
+              "line": 78
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/simulate.hsaDeduction.rules.test.ts",
+          "line": 129,
+          "note": "contribution beyond floored ordinary income",
+          "tests": [
+            {
+              "title": "adds back only the part of a $4,400 contribution that $3,000 of wages absorbed",
+              "line": 134
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/simulate.hsaDeduction.rules.test.ts",
+          "line": 146,
+          "note": "duplicate physical HSA rows",
+          "tests": [
+            {
+              "title": "adds back the deduction netted by both physical rows of one HSA",
+              "line": 151
+            }
+          ]
+        },
         {
           "path": "packages/engine/src/tax/stateCluster47.production.rules.test.ts",
           "line": 227,
@@ -2329,7 +2371,7 @@
           "functions": [
             {
               "name": "mapPensionSourceToStateKind",
-              "line": 56
+              "line": 57
             }
           ]
         },
@@ -3236,7 +3278,7 @@
           "functions": [
             {
               "name": "mapPensionSourceToStateKind",
-              "line": 56
+              "line": 57
             }
           ]
         },
@@ -3765,7 +3807,7 @@
           "functions": [
             {
               "name": "mapPensionSourceToStateKind",
-              "line": 56
+              "line": 57
             }
           ]
         },
