@@ -653,13 +653,13 @@ export const rothAccountRecords = {
       citation: 'IRS Notice 2025-67',
       url: 'https://www.irs.gov/pub/irs-drop/n-25-67.pdf',
       quotedText:
-        'The limitation under section 402A(e)(3)(A)(i) concerning pension-linked emergency savings accounts that may be included in certain types of defined contribution plans is increased from $2,500 to $2,600.',
+        'Cost-of-Living Adjusted Limitations for 2026 ... The limitation under section 402A(e)(3)(A)(i) concerning pension-linked emergency savings accounts that may be included in certain types of defined contribution plans is increased from $2,500 to $2,600.',
     }, {
       kind: 'irsNotice',
       citation: 'IRS Notice 2026-66',
       url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
       quotedText:
-        'The limitation under section 402A(e)(3)(A)(i) concerning pension-linked emergency savings accounts that may be included in certain types of defined contribution plans is increased from $2,600 to $2,700.',
+        'Cost-of-Living Adjusted Limitations for 2027 ... The limitation under section 402A(e)(3)(A)(i) concerning pension-linked emergency savings accounts that may be included in certain types of defined contribution plans is increased from $2,600 to $2,700.',
     }],
     volatility: 'awaitingGuidance',
     effectiveFrom: 2026,

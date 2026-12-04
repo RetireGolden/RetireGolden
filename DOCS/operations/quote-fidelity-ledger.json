@@ -3532,9 +3532,9 @@
       "citation": "IRS Notice 2025-67",
       "host": "www.irs.gov",
       "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
-      "quoteSha256": "31eb0f7efce16e57",
+      "quoteSha256": "596c109f7490b4c6",
       "verdict": "PDF-WORD-LEVEL",
-      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "detail": "2 elision segments, all present in the extracted text",
       "diagnosis": null
     },
     {
@@ -3542,9 +3542,9 @@
       "citation": "IRS Notice 2026-66",
       "host": "www.irs.gov",
       "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
-      "quoteSha256": "da94cf4e4fcaf706",
+      "quoteSha256": "7a956d10262255ca",
       "verdict": "PDF-WORD-LEVEL",
-      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "detail": "2 elision segments, all present in the extracted text",
       "diagnosis": null
     },
     {
@@ -22290,7 +22290,7 @@
     },
     {
       "on": "2026-12-04",
-      "note": "Added two PLESA limitation notice quotations, verified with the filtered verifier and poppler 26.10.0. No other entries were re-run for this amendment.",
+      "note": "Added two PLESA limitation notice quotations, verified with the filtered verifier and poppler 26.10.0. Updated both quotations to include the applicable-year headings using declared elisions and reverified them on 2026-12-04. No other entries were re-run for this amendment.",
       "entries": [
         {
           "id": "irc-402A-e-3-A-plesa-participant-contribution-cap",

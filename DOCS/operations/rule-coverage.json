@@ -4123,7 +4123,7 @@
       },
       {
         "on": "2026-12-04",
-        "note": "Added two PLESA limitation notice quotations, verified with the filtered verifier and poppler 26.10.0. No other entries were re-run for this amendment.",
+        "note": "Added two PLESA limitation notice quotations, verified with the filtered verifier and poppler 26.10.0. Updated both quotations to include the applicable-year headings using declared elisions and reverified them on 2026-12-04. No other entries were re-run for this amendment.",
         "entries": [
           {
             "id": "irc-402A-e-3-A-plesa-participant-contribution-cap",
