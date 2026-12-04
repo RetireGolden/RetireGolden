@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { socialSecurityColaFactor } from './colaFactor.js'
+import { planInflationFactorFrom } from './analysis/breakEven.js'
 import { piaWithCostOfLivingIncreases } from './piaFromEarnings.js'
 
 // Hand worksheet: DOCS/calculations/social-security/social-security-cola-factor.md.
@@ -20,9 +21,19 @@ describe('announced 2027 COLA under matchInflation', () => {
 
   it('replaces the path step into 2027 while preserving the path after it', () => {
     const levels: Record<number, number> = { 2026: 1, 2027: 1.1, 2028: 1.144 }
-    const path = (from: number, to: number) => levels[to]! / levels[from]!
+    const path = (from: number, to: number) => {
+      // SS analysis supplies a basis anchored to its projection start only.
+      if (from !== 2026) throw new RangeError('basis starts in 2026')
+      return levels[to]! / levels[from]!
+    }
     expect(socialSecurityColaFactor(mode, path, 2026, 2027)).toBeCloseTo(1.036, 12)
     expect(socialSecurityColaFactor(mode, path, 2026, 2028)).toBeCloseTo(1.07744, 12)
+  })
+
+  it('uses the analysis inflation basis without requesting a different start year', () => {
+    const basis = planInflationFactorFrom(2.5, 2026, 2028)
+    expect(socialSecurityColaFactor(mode, basis, 2026, 2027)).toBeCloseTo(1.036, 12)
+    expect(socialSecurityColaFactor(mode, basis, 2026, 2028)).toBeCloseTo(1.0619, 12)
   })
 
   it('leaves fixed mode unchanged even across the announced step', () => {

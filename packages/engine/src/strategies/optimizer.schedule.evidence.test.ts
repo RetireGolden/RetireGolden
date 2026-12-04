@@ -266,7 +266,7 @@ function bracketFillRothPlan(): Plan {
     inflationPct: 2.5,
     healthcareExtraInflationPct: 3,
     defaultReturnPct: 5,
-    ssCola: { mode: 'matchInflation' },
+    ssCola: { mode: 'fixed', annualPct: 2.5 }, // historical worksheet's inflation-matched rate
     ssHaircut: null,
     stateEffectiveTaxPct: 0,
     localIncomeTaxPct: 0,

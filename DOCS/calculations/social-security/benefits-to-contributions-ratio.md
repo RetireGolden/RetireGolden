@@ -118,3 +118,9 @@ COLA is needed before 2026. PV is linear in PIA: the prior independent survival
 sum 286,306.75701132737×2954.8/2859.4=295,858.9933612192.
 Paid-in 179,747.46237712375 is unchanged (all 60,000 earnings below all caps);
 ratio 1.6459703488914057. Source https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf.
+
+Revision 2026-12-04: historical fixtures whose COLA matched inflation now
+explicitly select a fixed rate equal to their stated inflation rate (including
+zero). This preserves the independently derived worksheet figures after the
+announced 2027 exception was added to matchInflation. The announced-step
+worksheet is social-security/social-security-cola-factor.md.

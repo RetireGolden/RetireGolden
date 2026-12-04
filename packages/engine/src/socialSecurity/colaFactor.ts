@@ -28,7 +28,7 @@ export function socialSecurityColaFactor(
   if (ssCola.mode === 'matchInflation' && startYear <= 2026 && year >= 2027) {
     return inflationFactorFrom(startYear, 2026)
       * (1 + COLA_PCT_BY_YEAR[2026]! / 100)
-      * inflationFactorFrom(2027, year)
+      * (inflationFactorFrom(startYear, year) / inflationFactorFrom(startYear, 2027))
   }
   return ssCola.mode === 'matchInflation'
     ? inflationFactorFrom(startYear, year)

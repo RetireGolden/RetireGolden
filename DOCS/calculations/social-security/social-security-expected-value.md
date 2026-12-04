@@ -155,3 +155,9 @@ Cases C-F and C-G, and the Claim's last paragraph, are new with decision D-SS-AN
 Revision 2026-09-27 (D-LIFE-TABLE-2023): the survival-weighted values restated on SSA's published 2023 q(x) by claude (opus 5.5), with the slice review's independent model (`ssmodel.py`, which imports nothing from the engine) given SSA's 2023 column in place of its q(x) and 'average' as the mixture of the two sexes' curves, cross-checked against the D-LIFE-TABLE-2023 derivation's model and its independent check (both in RetireGolden-Docs, `calculations/bidirectional-validation-plan-2026-09-13/evidence/life-table-2023-derivation.md` and `calculations/bidirectional-validation-plan-2026-09-13/evidence/life-table-2023-check.md`, at commit `75e1cf87`) where they overlap; not yet reviewed at the time.
 
 Reviewed by: Codex (GPT-6-Sol), 2026-09-30, targeted re-check after the fix, `DOCS/calculations/reviews/REVIEW-2026-09-30-recheck-codex.md`.
+
+Revision 2026-12-04: historical fixtures whose COLA matched inflation now
+explicitly select a fixed rate equal to their stated inflation rate (including
+zero). This preserves the independently derived worksheet figures after the
+announced 2027 exception was added to matchInflation. The announced-step
+worksheet is social-security/social-security-cola-factor.md.
