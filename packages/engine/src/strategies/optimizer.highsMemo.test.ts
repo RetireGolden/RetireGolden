@@ -41,7 +41,7 @@ const OPTIMAL: Solved = {
   values: [107_028.8775, 1_756_817.79],
 }
 
-/** The package's model status constants, as highs 1.15.4 publishes them. */
+/** The package's model status constants, as highs 1.16.0 publishes them. */
 const MODEL_STATUS = {
   notSet: 0,
   loadError: 1,
@@ -61,6 +61,8 @@ const MODEL_STATUS = {
   unknown: 15,
   solutionLimit: 16,
   interrupted: 17,
+  memoryLimit: 18,
+  highsInterrupt: 19,
 }
 const SOLUTION_STATUS = { none: 0, infeasible: 1, feasible: 2 }
 
@@ -225,7 +227,7 @@ describe('HiGHS solution reader', () => {
 
     // A status that means HiGHS never solved the model is an error, not "no
     // solution": it would otherwise read as a plan no schedule funds.
-    for (const modelStatus of [0, 1, 2, 3, 4, 5, 6]) {
+    for (const modelStatus of [0, 1, 2, 3, 4, 5, 6, 18, 19]) {
       loads.solved = { ...OPTIMAL, modelStatus }
       await expect(optimizeSchedule(input()), String(modelStatus)).rejects.toThrow("HiGHS did not solve the optimizer's model")
     }
@@ -248,7 +250,7 @@ describe('HiGHS module check at load', () => {
       { hasWithModel: false, constants: { modelStatus: MODEL_STATUS, solutionStatus: SOLUTION_STATUS } },
       { hasWithModel: true, constants: { modelStatus: { ...MODEL_STATUS, solutionLimit: 15 }, solutionStatus: SOLUTION_STATUS } },
       { hasWithModel: true, constants: { modelStatus: { ...MODEL_STATUS, presolveError: 6 }, solutionStatus: SOLUTION_STATUS } },
-      { hasWithModel: true, constants: { modelStatus: { ...MODEL_STATUS, newLimit: 18 }, solutionStatus: SOLUTION_STATUS } },
+      { hasWithModel: true, constants: { modelStatus: { ...MODEL_STATUS, newLimit: 20 }, solutionStatus: SOLUTION_STATUS } },
       { hasWithModel: true, constants: { modelStatus: MODEL_STATUS, solutionStatus: { ...SOLUTION_STATUS, feasible: 1 } } },
       { hasWithModel: true, constants: undefined },
     ]

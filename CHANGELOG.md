@@ -4,6 +4,8 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
 
 ## Unreleased
 
+- **Changed: HiGHS 1.16.0 and dependency refresh** (PR #886). The optimizer recognizes the new memory-limit and HiGHS-interrupt statuses and fails closed on them. Its wasm measures 3,985,864 bytes. Vite 8.4.0, rolldown 1.3.4, recharts 3.11.2 and victory-vendor 38.1.1 raise the measured chart vendor chunk; its budget moves from 380 to 400 KiB.
+
 - **Added: the 2027 retirement-plan limits, Notice 2026-66** (2026-11-30). The IRS's
   `irsRetirementPlanLimits` component now has a 2027 record (`params/data/year2027.ts`), so a 2027
   projection reads the published limits instead of the 2026 ones grown at the plan's inflation:

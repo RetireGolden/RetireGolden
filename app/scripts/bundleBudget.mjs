@@ -71,7 +71,9 @@ export const CHUNK_BUDGETS = [
   {
     label: 'chart vendor (Recharts)',
     match: /^CartesianChart-[^/]*\.js$/,
-    maxKiB: 380,
+    // PR #886: vite 8.4.0, rolldown 1.3.4, recharts 3.11.2 and
+    // victory-vendor 38.1.1 measured 384.3 KiB; 400 leaves modest headroom.
+    maxKiB: 400,
   },
   {
     label: 'plan route group (PlanRoutes)',
