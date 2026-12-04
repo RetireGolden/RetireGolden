@@ -62,6 +62,7 @@ import type {
   GetWorkflowRunRequest,
   PaginatedRequest,
   PaginatedRequestParameters,
+  SizePartialCiException,
 } from '../../.github/scripts/ci-acceleration.mjs'
 
 const helperPath = new URL('../../.github/scripts/ci-acceleration.mjs', import.meta.url)
@@ -2308,7 +2309,19 @@ describe('temporary size-only partial CI exception', () => {
     return { github, profileConsumerReads }
   }
 
-  async function authorizeSizePartial(github: ReturnType<typeof mockGithub>, number = allowlistedPr) {
+  // Production SIZE_PARTIAL_CI_EXCEPTIONS is empty now that #880 has merged; the mechanism
+  // itself is exercised here through an injected test-only exceptions list.
+  const testSizePartialExceptions = Object.freeze([Object.freeze({
+    pullNumber: allowlistedPr,
+    reason: 'test-only size-only partial exception for #880',
+  })])
+
+  async function authorizeSizePartial(
+    github: ReturnType<typeof mockGithub>,
+    number = allowlistedPr,
+    { sizePartialCiExceptions = testSizePartialExceptions }:
+      { sizePartialCiExceptions?: readonly SizePartialCiException[] } = {},
+  ) {
     return authorizeExactHeadPullRequest(github, { setFailed: () => undefined }, {
       owner: 'RetireGolden',
       repo: 'RetireGolden',
@@ -2316,17 +2329,26 @@ describe('temporary size-only partial CI exception', () => {
       defaultBranch: 'main',
       eventPr: { number, head: { sha }, labels: [{ name: 'run-ci' }] },
       runAttempt: 1,
+      sizePartialCiExceptions,
     })
   }
 
-  it('allowlists only PR 880, with a dated reason and a removal instruction', () => {
-    expect(SIZE_PARTIAL_CI_EXCEPTIONS).toEqual([{
-      pullNumber: 880,
-      reason: expect.stringMatching(/2026-12-01.*remove this entry after #880 merges/),
-    }])
-    expect(sizePartialCiException(880)).toBe(SIZE_PARTIAL_CI_EXCEPTIONS[0])
+  it('no longer allowlists #880 now that it has merged', () => {
+    expect(SIZE_PARTIAL_CI_EXCEPTIONS).toEqual([])
+    expect(sizePartialCiException(880)).toBeUndefined()
     expect(sizePartialCiException(881)).toBeUndefined()
     expect(sizePartialCiException(undefined)).toBeUndefined()
+  })
+
+  it('still finds an injected test-only exception entry, keeping the mechanism covered', () => {
+    expect(sizePartialCiException(880, testSizePartialExceptions)).toBe(testSizePartialExceptions[0])
+    expect(sizePartialCiException(881, testSizePartialExceptions)).toBeUndefined()
+  })
+
+  it('fails closed on #880 now that the production exception list is empty', async () => {
+    const { github } = sizePartialGithub()
+    const result = await authorizeSizePartial(github, allowlistedPr, { sizePartialCiExceptions: SIZE_PARTIAL_CI_EXCEPTIONS })
+    expect(result.authorized).toBe(false)
   })
 
   it('accepts the verbatim producer body of the accepted #880 size-only partial', () => {
@@ -2335,7 +2357,9 @@ describe('temporary size-only partial CI exception', () => {
       commitId: sizePartialProducerFixture.commitId,
       workflowRunUrl: partialRunUrl,
     })
-    expect(isAllowlistedSizePartialReview(producerReview(), { repository, pullNumber: allowlistedPr })).toBe(true)
+    expect(isAllowlistedSizePartialReview(producerReview(), {
+      repository, pullNumber: allowlistedPr, exceptions: testSizePartialExceptions,
+    })).toBe(true)
     expect(sizeOnlyPartialReview(producerReview(), { repository, pullNumber: 881 })).toBeUndefined()
     const timeoutPartial = review({
       ...producerReview(),
@@ -2344,18 +2368,22 @@ describe('temporary size-only partial CI exception', () => {
         `\n${environmentNotices.join('\n')}\n### Findings`,
       ),
     })
-    expect(isAllowlistedSizePartialReview(timeoutPartial, { repository, pullNumber: allowlistedPr })).toBe(false)
+    expect(isAllowlistedSizePartialReview(timeoutPartial, {
+      repository, pullNumber: allowlistedPr, exceptions: testSizePartialExceptions,
+    })).toBe(false)
   })
 
   it('detects only a trusted, size-only partial review for the allowlisted PR', () => {
-    const context = { repository, pullNumber: allowlistedPr }
+    const context = { repository, pullNumber: allowlistedPr, exceptions: testSizePartialExceptions }
     expect(sizeOnlyPartialReview(partialReview(), context)).toEqual({ commitId: sha, workflowRunUrl: partialRunUrl })
     expect(isAllowlistedSizePartialReview(partialReview(), context)).toBe(true)
 
     // Identical size-only partial on any other PR is not allowlisted.
     const otherPr = partialReview({}, { prNumber: 881 })
     expect(sizeOnlyPartialReview(otherPr, { repository, pullNumber: 881 })).toBeDefined()
-    expect(isAllowlistedSizePartialReview(otherPr, { repository, pullNumber: 881 })).toBe(false)
+    expect(isAllowlistedSizePartialReview(otherPr, {
+      repository, pullNumber: 881, exceptions: testSizePartialExceptions,
+    })).toBe(false)
 
     const rejected = [
       partialReview({}, { notices: staleNotices }),
