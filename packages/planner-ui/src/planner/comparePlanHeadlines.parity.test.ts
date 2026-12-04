@@ -176,7 +176,8 @@ describe('comparePlanHeadlines on every ordered pair of the example library', ()
     expect(headline.endYear).toEqual({ baseline: 2059, proposal: 2076, delta: 17 })
     // The worksheet measured +$330k; the HSA-only refresh lowered the
     // proposal's nominal estate by $240 and rounded the gap to +$329k.
-    // The December 2026 IRS/SSA/CMS parameter refresh now gives +$320k.
+    // The December 2026 IRS/SSA/CMS parameter refresh gave +$342k;
+    // the announced 2027 COLA now gives +$320k.
     expect(formatDelta(b.view.summary.endingAfterTaxEstate - a.view.summary.endingAfterTaxEstate, 'money')).toBe('+$320k')
     expect(formatDelta(headline.endingAfterTaxEstate.delta, 'money')).toBe('−$483k')
   })

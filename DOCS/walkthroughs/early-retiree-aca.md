@@ -1174,8 +1174,9 @@ for tax parameters; [CMS 91 FR 74570](https://www.govinfo.gov/content/pkg/FR-202
 and [the official 2027 fact sheet](https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles)
 for premiums and IRMAA. These amounts apply unscaled in 2027; subsequent
 parameter years project from 2027. Plan spending, QCD, COLA assumptions and
-user-entered Medicare extras still grow from the 2026 plan start. The retained
-matchInflation COLA mode does not substitute SSA's announced 3.6% for plan inflation.
+user-entered Medicare extras still grow from the 2026 plan start. Under matchInflation, the step into 2027 now uses SSA's announced 3.6%
+instead of plan inflation when the projection spans it. This early-retiree
+worksheet pays no Social Security in 2027, so its figures below are unaffected.
 
 Consulting is 18,000 × 1.025 = 18,450. The published single deduction is
 16,600 and the 10% bracket ends at 12,800, so the conversion root is

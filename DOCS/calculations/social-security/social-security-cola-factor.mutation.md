@@ -2,6 +2,14 @@
 
 Re-executed 2026-12-04 after adding the announced 2027 matchInflation step.
 The fixed-mode mutant escalates the first year, violating the worksheet.
+The prior execution history is retained in the [pre-refresh receipt](https://github.com/RetireGolden/RetireGolden/blob/fad053568b2e391f25f14e41388cf0e662eea33b/DOCS/calculations/social-security/social-security-cola-factor.mutation.md).
+
+## Baseline
+
+Re-executed the recorded command on the unmodified production file on
+2026-12-04 before applying the mutant: exit 0, 1 test file passed,
+4 tests passed. The intervening mutant run returned exit 1, with 2 failed
+and 2 passed tests, reproducing the failure captured below.
 
 ## Mutation applied to `packages/engine/src/socialSecurity/colaFactor.ts`
 
@@ -91,3 +99,12 @@ AssertionError: start-year benefit 24672 is not within {"abs":0.005} of the work
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 
 ```
+
+## Revert
+
+Restored the exact saved bytes of `packages/engine/src/socialSecurity/colaFactor.ts`
+in a finally block and verified byte-for-byte equality. `git diff --quiet --
+packages/engine/src/socialSecurity/colaFactor.ts` returned exit 0. Re-ran the
+same recorded command after restoration: exit 0, 1 test file passed,
+4 tests passed. Thus the baseline and restored runs are green around the
+red mutant run; no mutant remains in production.

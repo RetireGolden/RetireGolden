@@ -115,7 +115,7 @@ describe('Social Security analysis page on the engine models', () => {
     await openTab('Break-even')
     const page = text()
     expect(page).toMatch(/67 vs 70: waiting until 70 pulls ahead around age \d+(\.\d)?\./u)
-    expect(page).toContain("in the plan's dollars for each year (cost-of-living increases that match the plan's 2.5% inflation)")
+    expect(page).toContain("in the plan's dollars for each year (cost-of-living increases matching the plan's 2.5% inflation, except the announced 3.6% step into 2027 when the projection spans it; no start-year increase)")
   })
 
   it('a disability benefit from its onset is not ranked or charted, with a sentence saying why', async () => {

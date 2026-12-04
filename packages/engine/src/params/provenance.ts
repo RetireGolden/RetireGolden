@@ -167,7 +167,7 @@ export const PARAMETER_PROVENANCE: ParameterSource[] = [
     id: 'social-security',
     label: 'Social Security COLA & wage base',
     figures:
-      '2027: 3.6% COLA (December 2026, payable January 2027); taxable wage base $192,300; earnings-test exempt amounts $25,560 (pre-FRA) / $67,920 (FRA year); SSDI SGA $1,770/mo (non-blind). Projection benefits follow the selected COLA assumption even in announced years; published COLAs index pre-projection PIA.',
+      '2027: 3.6% COLA (December 2026, payable January 2027); taxable wage base $192,300; earnings-test exempt amounts $25,560 (pre-FRA) / $67,920 (FRA year); SSDI SGA $1,770/mo (non-blind). Under matchInflation, projections spanning 2026 to 2027 use this announced COLA for that step; other steps follow plan inflation. Fixed COLA and the start-year factor of one are unchanged. Published COLAs also index pre-projection PIA.',
     publisher: 'SSA',
     url: 'https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf',
   },

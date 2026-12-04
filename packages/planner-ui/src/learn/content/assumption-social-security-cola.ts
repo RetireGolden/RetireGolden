@@ -9,9 +9,9 @@ export const blocks: ArticleBlock[] = [
   {
     type: 'list',
     items: [
-      'By default, RetireGolden\'s Social Security COLA is set to **match inflation** (automatically syncing with the general inflation rate, which is 2.5% by default).',
+      'By default, RetireGolden\'s Social Security COLA is set to **match inflation** (general inflation, 2.5% by default, except the announced 3.6% step into 2027 when the projection spans it).',
       'Social Security COLA is statutorily tied to the annual change in the **CPI-W** (Consumer Price Index for Urban Wage Earners and Clerical Workers).',
-      'The official COLA for **2026 is 2.8%**. Over the long term, the Social Security Trustees assume an ultimate COLA of **2.4%**.',
+      'The official COLA for **2027 is 3.6%**, effective December 2026 and payable January 2027. Over the long term, the Social Security Trustees assume an ultimate COLA of **2.4%**.',
     ],
   },
   { type: 'heading', text: 'How COLA is calculated' },
@@ -21,14 +21,14 @@ export const blocks: ArticleBlock[] = [
   },
   {
     type: 'prose',
-    md: "Because COLA is designed to keep your real buying power flat, RetireGolden's neutral default is **Match Inflation**. This means that if you change your plan's general inflation rate, your projected Social Security benefit increases accordingly in nominal terms, keeping its real value in today's dollars constant.",
+    md: "Because COLA is designed to keep your real buying power flat, RetireGolden's neutral default is **Match Inflation**. Benefits follow general inflation except that the step into 2027 uses SSA's announced 3.6%, when the projection spans it. This can change real buying power in 2027; later steps track plan inflation. The first projection year always has factor one, so a plan starting in 2027 does not apply that increase again.",
   },
   {
     type: 'table',
     caption: 'How the COLA setting changes the projection.',
     columns: ['Setting', 'What RetireGolden does', 'When it is useful'],
     rows: [
-      ['Match inflation', 'Benefits grow with the general inflation assumption', 'Neutral baseline; keeps real Social Security buying power flat'],
+      ['Match inflation', 'General inflation, except the announced 3.6% step into 2027 when projected', 'Real buying power stays flat on inflation-matched steps; the announced step can differ'],
       ['Fixed rate', 'Benefits grow at the annual rate you enter', 'Stress-testing policy changes or a gap between benefit COLA and personal inflation'],
     ],
   },

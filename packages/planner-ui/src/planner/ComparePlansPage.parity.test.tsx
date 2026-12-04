@@ -13,13 +13,13 @@
  * - example-couple against hsa-stealth-retirement (2059 and 2076): the rows
  *   are in 2026 dollars (R13); the estate cell reads "−$483k" in red where the
  *   retired subtraction originally printed "+$330k" in green. The HSA-only
- *   refresh later gave +$329k; the December 2027-parameter refresh gives
- *   +$342k (asserted below). Both
+ *   refresh later gave +$329k; the 2027-parameter refresh gave +$342k;
+ *   the announced 2027 COLA now gives +$320k (asserted below). Both
  *   plans run their full horizons, so Money lasts reads "both full plan" with
  *   no colour.
  * - The three non-money rows (Money lasts, Success % and Depletion age) on
- *   pairs where one plan depletes, both deplete, or both deplete in the same
- *   year: every cell (A, B, delta and its colour) is the retired page's
+ *   pairs where one plan depletes or both deplete in different years
+ *   (including a one-year gap): every cell (A, B, delta and its colour) is the retired page's
  *   (moneyLastsDelta, deterministicSuccessPct, ageDelta and primaryAgeIn, kept
  *   here), unchanged (PR #754 finding 3).
  */

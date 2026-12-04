@@ -48,7 +48,7 @@ export interface YearIncomes {
    * then, while under FRA, the earnings test withholds max(0, (wages − the
    * below-FRA limit) / 2), or ÷ 3 against the FRA-year limit in that year,
    * capped at the benefit. COLA factor: the inflation factor from the start
-   * year under matchInflation, else (1 + annualPct / 100)^(year − start year);
+   * year under matchInflation except the announced 2027 step; fixed: (1 + annualPct / 100)^(year − start year);
    * haircut factor: 1 − cutPct / 100 from ssHaircut.fromYear, else 1.
    */
   socialSecurity: number
