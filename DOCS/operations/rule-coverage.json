@@ -846,7 +846,7 @@
   ],
   "quoteFidelity": {
     "generatedAt": "2026-09-23T22:50:50.754Z",
-    "entryCount": 1935,
+    "entryCount": 1937,
     "fetched": 0,
     "cached": 433,
     "counts": {
@@ -854,7 +854,7 @@
       "ELISION-PUNCTUATION": 1,
       "EXACT": 1257,
       "PDF-NOT-VERIFIABLE": 1,
-      "PDF-WORD-LEVEL": 496,
+      "PDF-WORD-LEVEL": 498,
       "PUNCTUATION": 4,
       "UNFETCHABLE": 22
     },
@@ -4118,6 +4118,22 @@
             "id": "ssa-91-fr-67380-quarter-of-coverage-2027",
             "citation": "SSA 91 FR 67384, Quarter of Coverage Amount",
             "verdict": "ELISION-EXACT"
+          }
+        ]
+      },
+      {
+        "on": "2026-12-04",
+        "note": "Added two PLESA limitation notice quotations, verified with the filtered verifier and poppler 26.10.0. No other entries were re-run for this amendment.",
+        "entries": [
+          {
+            "id": "irc-402A-e-3-A-plesa-participant-contribution-cap",
+            "citation": "IRS Notice 2025-67",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irc-402A-e-3-A-plesa-participant-contribution-cap",
+            "citation": "IRS Notice 2026-66",
+            "verdict": "PDF-WORD-LEVEL"
           }
         ]
       }

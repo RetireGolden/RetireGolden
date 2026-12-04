@@ -621,7 +621,7 @@ export const rothAccountRecords = {
   'irc-402A-e-3-A-plesa-participant-contribution-cap': {
     title: 'PLESA participant contributions stop at the indexed or sponsor-set lower cap',
     statement:
-      'No contribution may be accepted to a PLESA if participant contributions would exceed the lesser of the indexed 2,500-dollar amount or the lower amount selected by the plan sponsor. RetireGolden cannot accept a PLESA contribution, balance, or sponsor cap, so it produces no cap result.',
+      'No contribution may be accepted to a PLESA if participant contributions would exceed the lesser of the published indexed clause-(i) amount ($2,600 for 2026 under Notice 2025-67 and $2,700 for 2027 under Notice 2026-66) or the lower amount selected by the plan sponsor. RetireGolden cannot accept a PLESA contribution, balance, or sponsor cap, so it produces no cap result.',
     classification: 'outOfScope',
     outOfScope: {
       shape: 'inexpressibleInput',
@@ -648,6 +648,18 @@ export const rothAccountRecords = {
       url: 'https://www.irs.gov/pub/irs-drop/n-24-22.pdf',
       quotedText:
         'Subject to certain excess contribution rules, section 402A(e)(3)(A) provides that no contribution shall be accepted to a PLESA to the extent such contribution would cause the portion of the account balance attributable to participant contributions to exceed the lesser of (i) $2,500 or (ii) an amount determined by the plan sponsor of the PLESA.',
+    }, {
+      kind: 'irsNotice',
+      citation: 'IRS Notice 2025-67',
+      url: 'https://www.irs.gov/pub/irs-drop/n-25-67.pdf',
+      quotedText:
+        'The limitation under section 402A(e)(3)(A)(i) concerning pension-linked emergency savings accounts that may be included in certain types of defined contribution plans is increased from $2,500 to $2,600.',
+    }, {
+      kind: 'irsNotice',
+      citation: 'IRS Notice 2026-66',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The limitation under section 402A(e)(3)(A)(i) concerning pension-linked emergency savings accounts that may be included in certain types of defined contribution plans is increased from $2,600 to $2,700.',
     }],
     volatility: 'awaitingGuidance',
     effectiveFrom: 2026,

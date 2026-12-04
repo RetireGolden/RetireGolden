@@ -4,13 +4,13 @@
   "urlCount": 537,
   "fetched": 0,
   "cached": 433,
-  "entryCount": 1935,
+  "entryCount": 1937,
   "counts": {
     "ELISION-EXACT": 154,
     "ELISION-PUNCTUATION": 1,
     "EXACT": 1257,
     "PDF-NOT-VERIFIABLE": 1,
-    "PDF-WORD-LEVEL": 496,
+    "PDF-WORD-LEVEL": 498,
     "PUNCTUATION": 4,
     "UNFETCHABLE": 22
   },
@@ -3523,6 +3523,26 @@
       "host": "www.irs.gov",
       "url": "https://www.irs.gov/pub/irs-drop/n-24-22.pdf",
       "quoteSha256": "f52564cfc36cd893",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-402A-e-3-A-plesa-participant-contribution-cap",
+      "citation": "IRS Notice 2025-67",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+      "quoteSha256": "31eb0f7efce16e57",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-402A-e-3-A-plesa-participant-contribution-cap",
+      "citation": "IRS Notice 2026-66",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+      "quoteSha256": "da94cf4e4fcaf706",
       "verdict": "PDF-WORD-LEVEL",
       "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
       "diagnosis": null
@@ -22265,6 +22285,20 @@
         {
           "id": "ssa-91-fr-67380-quarter-of-coverage-2027",
           "citation": "SSA 91 FR 67384, Quarter of Coverage Amount"
+        }
+      ]
+    },
+    {
+      "on": "2026-12-04",
+      "note": "Added two PLESA limitation notice quotations, verified with the filtered verifier and poppler 26.10.0. No other entries were re-run for this amendment.",
+      "entries": [
+        {
+          "id": "irc-402A-e-3-A-plesa-participant-contribution-cap",
+          "citation": "IRS Notice 2025-67"
+        },
+        {
+          "id": "irc-402A-e-3-A-plesa-participant-contribution-cap",
+          "citation": "IRS Notice 2026-66"
         }
       ]
     }
