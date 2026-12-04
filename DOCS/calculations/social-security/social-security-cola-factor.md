@@ -75,3 +75,22 @@ $1,036 after pre-projection indexing through December 2026, so its 2027
 ledger benefit is $12,432, not $12,879.552 (a second 3.6% increase).
 These are hand multiplications from the SSA announcement and the stated model;
 projection factors do not add SSA monthly-payment or dime rounding.
+
+## Scope and compatibility decision
+
+The maintainer's 2026-12-04 decision is deliberately **2027 only**: replace
+the 2026→2027 step and preserve plan inflation for **every other projection
+step**, including the equally announced 2025→2026 step. This preserves the
+existing historical-scenario behavior outside the requested change; it is
+not a general mode that substitutes all published COLAs. Extending the
+exception to earlier announced years would change additional scenarios and
+requires a separate modeling decision.
+
+Accepted limitation: a 2025-start projection with 2.5% inflation uses 1.025
+into 2026, rather than the announced 1.028. A 2026-start earnings-history PIA
+already includes that published increase through pre-projection indexing.
+Amounts anchored to different start-year PIAs therefore need not agree across
+start years. That historical projection/indexing distinction predates this
+change and is intentionally retained, rather than silently reinterpreted.
+The dedicated historical-step fixture in `socialSecurity/colaFactor.test.ts`
+pins 1.025 into 2026 and 1.025 × 1.036 into 2027 for a 2025 start.

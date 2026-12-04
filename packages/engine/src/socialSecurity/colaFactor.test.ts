@@ -15,8 +15,14 @@ describe('announced 2027 COLA under matchInflation', () => {
     expect(factor(2026, 2027)).toBeCloseTo(1.036, 12)
     expect(factor(2026, 2028)).toBeCloseTo(1.0619, 12)
     expect(factor(2026, 2029)).toBeCloseTo(1.0884475, 12)
-    expect(factor(2025, 2027)).toBeCloseTo(1.0619, 12)
+  })
+
+  it('intentionally preserves plan inflation into 2026 for a 2025 start despite the published 2.8%', () => {
+    // 2026-12-04 scope/compatibility decision in the cited worksheet:
+    // only the step into 2027 changes. Earlier announced steps stay as before.
     expect(factor(2025, 2026)).toBeCloseTo(1.025, 12)
+    expect(factor(2025, 2026)).not.toBeCloseTo(1.028, 12)
+    expect(factor(2025, 2027)).toBeCloseTo(1.0619, 12)
   })
 
   it('replaces the path step into 2027 while preserving the path after it', () => {
