@@ -28,7 +28,6 @@ export const TRUSTED_LEGACY_AZURE_SOURCE_WORKFLOW_BLOB_SHA =
 export const TRUSTED_STAGED_AZURE_SOURCE_WORKFLOW_BLOB_SHAS = new Set()
 // Temporary, maintainer-accepted CI authorization for a PR whose only review
 // gap is a size-truncated OpenRouter diff. Remove each entry after its PR merges.
-// Empty since #880 merged; the mechanism stays available for future entries.
 export const SIZE_PARTIAL_CI_EXCEPTIONS = Object.freeze([])
 export const OPENROUTER_FIRST_PASS_STATUS_CONTEXT = 'openrouter-first-pass'
 // Written by the first-pass gate when it carries an ancestor review onto a new head.

@@ -187,10 +187,11 @@ security findings are surfaced but never block.
 > authorization and a successful preview deploy. For an unauthorized source run, the controller publishes a failed exact-head
 > ZAP context instead of starting a preview or scan, while the broker-classified expensive jobs stay skipped. For manual recovery or a same-repository Dependabot PR,
 > apply `run-ci`, then rerun the existing exact-head Azure workflow; the label alone does not start CI. See
-> [Label-gated PR CI](ci-cd-and-deploy.md#label-gated-pr-ci). A temporary allowlist admits #880's size-only
-> partial review in place of a clean review; see
-> [Temporary size-only partial exception](ci-cd-and-deploy.md#temporary-size-only-partial-exception). The entry
-> is removed after #880 merges.
+> [Label-gated PR CI](ci-cd-and-deploy.md#label-gated-pr-ci). A temporary allowlist can admit a listed PR's
+> size-only partial review in place of a clean review; see
+> [Temporary size-only partial exception](ci-cd-and-deploy.md#temporary-size-only-partial-exception). The list
+> is empty now that #880 (its only entry) has merged; the mechanism is retained for future
+> maintainer-approved entries, each removed after its PR merges.
 
 > [!WARNING]
 > **Renaming coupling.** The required checks are keyed to **job/display names**. If you rename the Semgrep

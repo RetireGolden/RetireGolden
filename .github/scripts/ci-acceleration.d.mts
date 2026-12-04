@@ -271,7 +271,7 @@ export const TRUSTED_PROFILE_CONSUMER_PATH: string
 export const PROFILE_CONSUMER_MAX_BYTES: number
 export const TRUSTED_LEGACY_AZURE_SOURCE_WORKFLOW_BLOB_SHA: string
 export const TRUSTED_STAGED_AZURE_SOURCE_WORKFLOW_BLOB_SHAS: ReadonlySet<string>
-/** Temporary allowlist; remove each entry after its PR merges. Empty since #880 merged. */
+/** Temporary allowlist; remove each entry after its PR merges. */
 export const SIZE_PARTIAL_CI_EXCEPTIONS: readonly SizePartialCiException[]
 export const OPENROUTER_FIRST_PASS_STATUS_CONTEXT: string
 export const OPENROUTER_FIRST_PASS_CARRIED_FORWARD_DESCRIPTION: string

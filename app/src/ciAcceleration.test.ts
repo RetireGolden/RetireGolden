@@ -2335,9 +2335,11 @@ describe('temporary size-only partial CI exception', () => {
 
   it('no longer allowlists #880 now that it has merged', () => {
     expect(SIZE_PARTIAL_CI_EXCEPTIONS).toEqual([])
+    // No injected list: exercises the real default parameter, not an explicit pass-through.
     expect(sizePartialCiException(880)).toBeUndefined()
     expect(sizePartialCiException(881)).toBeUndefined()
     expect(sizePartialCiException(undefined)).toBeUndefined()
+    expect(isAllowlistedSizePartialReview(partialReview(), { repository, pullNumber: allowlistedPr })).toBe(false)
   })
 
   it('still finds an injected test-only exception entry, keeping the mechanism covered', () => {
@@ -2346,9 +2348,24 @@ describe('temporary size-only partial CI exception', () => {
   })
 
   it('fails closed on #880 now that the production exception list is empty', async () => {
+    // Calls authorizeExactHeadPullRequest directly with no sizePartialCiExceptions override at
+    // all (not through the authorizeSizePartial wrapper, which defaults to the injected test
+    // list), so this exercises the production default actually taking effect.
     const { github } = sizePartialGithub()
-    const result = await authorizeSizePartial(github, allowlistedPr, { sizePartialCiExceptions: SIZE_PARTIAL_CI_EXCEPTIONS })
+    const result = await authorizeExactHeadPullRequest(github, { setFailed: () => undefined }, {
+      owner: 'RetireGolden',
+      repo: 'RetireGolden',
+      repository,
+      defaultBranch: 'main',
+      eventPr: { number: allowlistedPr, head: { sha }, labels: [{ name: 'run-ci' }] },
+      runAttempt: 1,
+    })
     expect(result.authorized).toBe(false)
+    // Pins the production-empty-list behavior specifically: the exception path is never
+    // reached (no "size-only partial exception" denial text), so this fails through the
+    // ordinary strict path instead.
+    expect(result.reason).not.toMatch(/size-only partial exception/)
+    expect(result.reason).toBe('newest provenance-valid exact-head OpenRouter run is not successful')
   })
 
   it('accepts the verbatim producer body of the accepted #880 size-only partial', () => {
