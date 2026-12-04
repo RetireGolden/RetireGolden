@@ -1,6 +1,6 @@
 ## Claim
 
-Kind: model. `projection/internal/annualSocialSecurity.ts#annualSocialSecurity`, and through it `socialSecurity/householdYear.ts#socialSecurityYear`, receives an `ssColaFactor` that compounds from the projection start, with factor 1 in the first year, using either the plan's general inflation rate or its fixed `ssCola` rate. The implied fixed-rate formula for year offset `n` is `(1 + rate)^n`.
+Kind: model. `projection/internal/annualSocialSecurity.ts#annualSocialSecurity`, and through it `socialSecurity/householdYear.ts#socialSecurityYear`, receives an `ssColaFactor` that compounds from the projection start, with factor 1 in the first year, using either plan/path inflation with the announced 2027 exception below or its fixed `ssCola` rate. The implied fixed-rate formula for year offset `n` is `(1 + rate)^n`.
 
 ## Justification
 
@@ -50,10 +50,28 @@ Revision 2026-09-27 (B2-P1 slice 4, owner decision R6): the factor and the hairc
 
 Reviewed by: Grok (grok-4.7), 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-grok-3-after-769.md`.
 
-Projection benefits retain the selected COLA mode, including announced years.
-The start-year factor is one. For a projection starting in 2026, the default
-matchInflation plan uses 2.5% growth in 2027 when inflation is 2.5%,
-not the announced 3.6%. Published COLAs are used for pre-projection PIA
-indexing; they do not override a projection assumption. This parameter landing
-keeps scenario semantics stable; applying announcements to projections needs
-a separate audit of the fixed-rate and historical scenario worksheets.
+Under matchInflation, projections spanning the 2026 to 2027 step use SSA's
+announced 3.6% COLA for that step (effective December 2026, payable January
+2027), replacing plan/path inflation for that step only. Every other step,
+including 2028 onward, keeps plan/path inflation. Fixed user-set COLA is unchanged.
+The start-year factor stays one: a projection starting in 2027 already has
+start-year PIA dollars (earnings-history PIA indexing includes December 2026),
+so the ledger does not apply the increase again.
+Sources: [SSA COLA announcement](https://www.ssa.gov/cola/) and
+[2027 fact sheet](https://www.ssa.gov/news/en/cola/factsheets/2027.html).
+
+## Announced 2027 worksheet (2026-12-04 decision)
+
+For matchInflation starting in 2026 with 2.5% plan inflation, factors for
+2026/2027/2028/2029 are 1, 1.036, 1.0619, 1.0884475.
+A $1,000 monthly start-year benefit pays $12,432 in 2027 ($1,036/month),
+instead of the previous $12,300 ($1,025/month). In 2028 it pays $12,742.80.
+For a 2025 start, retain the 2025 to 2026 inflation step: 1.025 x 1.036.
+A path with 10% inflation into 2027 and 4% into 2028 has factors
+1.036 and 1.07744: replace the 10% step, rather than combining the rates.
+Fixed 2.8% keeps the earlier worksheet unchanged. Starting in 2027 has factor
+1, then 1.025 in 2028. A $1,000 eligibility-year PIA in 2026 is already
+$1,036 after pre-projection indexing through December 2026, so its 2027
+ledger benefit is $12,432, not $12,879.552 (a second 3.6% increase).
+These are hand multiplications from the SSA announcement and the stated model;
+projection factors do not add SSA monthly-payment or dime rounding.

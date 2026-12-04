@@ -36,7 +36,7 @@ function wages(personId: string, annualGross: number, endAge: number): IncomeStr
 /** Each person's published Social Security, by year: the sum of the person's stream rows, to the cent. */
 function paidBy(people: Person[], incomes: IncomeStream[], inflationPct = 0): (personId: string, year: number) => number {
   const plan = basePlan()
-  plan.assumptions.inflationPct = inflationPct
+  Object.assign(plan.assumptions, { inflationPct, ssCola: { mode: 'fixed', annualPct: inflationPct } }) // worksheet COLA
   plan.household.people = people
   if (people.length === 2) plan.household.filingStatus = 'marriedFilingJointly'
   plan.incomes = incomes
@@ -451,7 +451,7 @@ describeRule('poms-rs-00615-482-arf-crediting-months', {
 // 6×1,435 -2,985 +6×1,563.125 =15,003.75. The former proxy below differs.
 // The implementation review's gaps HY12 and HY26: after the latest published
 // year the exempt amounts grow at the plan's inflation (the recorded stand-in).
-// At 2.5% inflation with the COLA matching it: born 1964-01-15, PIA 2,000,
+// At 2.5% inflation with fixed 2.5% worksheet COLA: born 1964-01-15, PIA 2,000,
 // claims at 62, $40,000 of wages in 2026 and 2027 (41,000 in 2027): the 2027
 // lower amount is 24,480 x 1.025 = 25,092, the excess floor((41,000 - 25,092)/2)
 // = 7,954, and 2027 pays 12 x 1,435 - 7,954 = 9,266 (at 24,480: 8,960). Born

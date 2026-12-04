@@ -146,7 +146,7 @@ function evidencePlan(mutate: (plan: Plan) => void): Plan {
     retirementAge: 65,
     longevity: { planningAge: 75, source: 'manual' },
   }
-  plan.assumptions.inflationPct = 0
+  Object.assign(plan.assumptions, { inflationPct: 0, ssCola: { mode: 'fixed', annualPct: 0 } }) // flat-dollar worksheet
   plan.assumptions.healthcareExtraInflationPct = 0
   plan.assumptions.defaultReturnPct = 0
   plan.assumptions.stateEffectiveTaxPct = 0

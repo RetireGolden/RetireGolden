@@ -39,7 +39,7 @@ export const socialSecurityRecords = {
 
   'ssa-91-fr-67380-program-parameters-2027': {
     title: "Published 2027 Social Security parameters",
-    statement: "SSA 91 FR 67380 (https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf) publishes a 3.6% increase effective December 2026 (January 2027 payments), $192,300 wage base, annual earnings-test exemptions $25,560/$67,920, and non-blind SGA $1,770/month. PIA bend points: $1,340/$8,077; family maximum bend points: $1,712/$2,471/$3,223. The 2025 AWI is $72,800.33. The COLA series keys the increase by its December effective year (2026). Projection benefits retain the selected plan COLA setting in every year, including announced years; published COLAs index pre-projection PIA only. The start-year factor remains one, since inputs are in start-year dollars.",
+    statement: "SSA 91 FR 67380 (https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21796.pdf) publishes a 3.6% increase effective December 2026 (January 2027 payments), $192,300 wage base, annual earnings-test exemptions $25,560/$67,920, and non-blind SGA $1,770/month. PIA bend points: $1,340/$8,077; family maximum bend points: $1,712/$2,471/$3,223. The 2025 AWI is $72,800.33. The COLA series keys the increase by its December effective year (2026). Under matchInflation, a projection spanning the 2026 to 2027 step uses this published COLA instead of that step of plan inflation; other steps use plan inflation. Fixed mode is unchanged. Published COLAs also index pre-projection PIA. The start-year factor remains one, since inputs are in start-year dollars.",
     classification: 'settled', contraryReading: null, errorDirection: null,
     conventionRationale: 'Published amounts apply at scale one in 2027; unannounced indexed years project from 2027 under D-2027-ROLLOVER. The supported filing statuses are single and joint.',
     jurisdiction: 'federal',
@@ -51,8 +51,8 @@ export const socialSecurityRecords = {
     }],
     volatility: 'annuallyIndexed', effectiveFrom: 2027, effectiveThrough: 2027,
     verifiedOn: '2026-12-01',
-    implementedBy: ['packages/engine/src/params/data/year2027.ts', 'packages/engine/src/socialSecurity/ssaWageData.ts'],
-    implementedByFunctions: ['packages/engine/src/params/data/year2027.ts#ssaProgram2027', 'packages/engine/src/socialSecurity/ssaWageData.ts#AWI_BY_YEAR', 'packages/engine/src/socialSecurity/ssaWageData.ts#PIA_BEND_POINTS', 'packages/engine/src/socialSecurity/ssaWageData.ts#FAMILY_MAXIMUM_BEND_POINTS', 'packages/engine/src/socialSecurity/ssaWageData.ts#WAGE_BASE_BY_YEAR', 'packages/engine/src/socialSecurity/ssaWageData.ts#COLA_PCT_BY_YEAR'],
+    implementedBy: ['packages/engine/src/params/data/year2027.ts', 'packages/engine/src/socialSecurity/ssaWageData.ts', 'packages/engine/src/socialSecurity/colaFactor.ts'],
+    implementedByFunctions: ['packages/engine/src/params/data/year2027.ts#ssaProgram2027', 'packages/engine/src/socialSecurity/ssaWageData.ts#AWI_BY_YEAR', 'packages/engine/src/socialSecurity/ssaWageData.ts#PIA_BEND_POINTS', 'packages/engine/src/socialSecurity/ssaWageData.ts#FAMILY_MAXIMUM_BEND_POINTS', 'packages/engine/src/socialSecurity/ssaWageData.ts#WAGE_BASE_BY_YEAR', 'packages/engine/src/socialSecurity/ssaWageData.ts#COLA_PCT_BY_YEAR', 'packages/engine/src/socialSecurity/colaFactor.ts#socialSecurityColaFactor'],
   },
 
   'irc-86-a-taxable-social-security-two-tier': {

@@ -36,9 +36,11 @@ still asserts that arm. When the next ACA coverage block lands before its IRS
 income-tax record, restore that line to the reach range and advance the an1
 corpus member to that coverage year (DOCS/testing.md's unreachable-line rule).
 
-Projection benefits retain the user's COLA mode even for announced years.
-Published COLAs index pre-projection PIA; revisit any change to that separation
-as its own modeling decision, with the fixed-rate and historical worksheets.
+Under matchInflation, the 2026→2027 projection step uses the announced 3.6%
+COLA (December 2026 effective year in COLA_PCT_BY_YEAR). Other steps use
+plan/path inflation; fixed COLA is unchanged. At the next announcement, audit
+that explicit projection step and its worksheet separately from pre-projection
+PIA indexing, which already consumes all published COLAs.
 
 ## How a refresh lands
 

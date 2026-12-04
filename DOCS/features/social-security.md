@@ -462,9 +462,12 @@ Cited in [domain rules §4](../domain/domain-rules-reference/04-social-security-
 (The original social-security research audit flagged divorced-spousal and former-spouse survivor
 benefits as missing; both have since shipped.)
 
-Projection benefits retain the selected COLA mode, including announced years.
-The default matchInflation plan uses 2.5% in 2027 when inflation is 2.5%,
-not the announced 3.6%. Published COLAs are used for pre-projection PIA
-indexing; they do not override a projection assumption. This parameter landing
-keeps scenario semantics stable; applying announcements to projections needs
-a separate audit of the fixed-rate and historical scenario worksheets.
+Under matchInflation, projections spanning the 2026 to 2027 step use SSA's
+announced 3.6% COLA for that step (effective December 2026, payable January
+2027), replacing plan/path inflation for that step only. Every other step,
+including 2028 onward, keeps plan/path inflation. Fixed user-set COLA is unchanged.
+The start-year factor stays one: a projection starting in 2027 already has
+start-year PIA dollars (earnings-history PIA indexing includes December 2026),
+so the ledger does not apply the increase again.
+Sources: [SSA COLA announcement](https://www.ssa.gov/cola/) and
+[2027 fact sheet](https://www.ssa.gov/news/en/cola/factsheets/2027.html).

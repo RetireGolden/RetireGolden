@@ -54,16 +54,21 @@ describeRule('ssa-91-fr-67380-program-parameters-2027', {
     expect(excessEarnings({ ...input, wages: 25_560 })).toBe(0)
     expect(excessEarnings({ ...input, wages: 25_562 })).toBe(1)
   })
-  it('discloses the retained default COLA mode: published pack is 3.6%, benefits still grow by plan inflation', () => {
+  it('applies the announced 2027 COLA to projection benefits under matchInflation', () => {
     const plan = basePlan()
     plan.assumptions.ssCola = { mode: 'matchInflation' }
     plan.assumptions.inflationPct = 2.5
     plan.household.people[0]!.dob = '1950-06-15'
-    plan.incomes = [{ id: 'ss', type: 'socialSecurity', personId: 'p1', piaMonthly: 1_000, earnings: null, claimAge: { years: 67, months: 0 } }]
+    plan.incomes = [{ id: 'ss', type: 'socialSecurity', personId: 'p1', piaMonthly: 1_000, earnings: null, claimAge: { years: 66, months: 0 } }]
     plan.accounts = [cash(1_000_000)]
-    const result = simulatePlan(validate(plan), { startYear: 2026, horizonEndYear: 2027, taxCalculator: noTax })
+    const result = simulatePlan(validate(plan), { startYear: 2026, horizonEndYear: 2028, taxCalculator: noTax })
     expect(pack.socialSecurity.colaPct).toBe(3.6)
-    expect(socialSecurityIncomeIn(result, 2027) / socialSecurityIncomeIn(result, 2026)).toBeCloseTo(1.025, 8)
+    // SSA 2027 fact sheet + COLA-factor hand worksheet: $1,000 x 1.036 x 12.
+    // Previously $12,300 with 2.5% inflation; now $12,432 (a $132 increase).
+    expect(socialSecurityIncomeIn(result, 2026)).toBe(12_000)
+    expect(socialSecurityIncomeIn(result, 2027)).toBe(12_432)
+    expect(socialSecurityIncomeIn(result, 2028)).toBeCloseTo(12_742.8, 8)
+    expect(socialSecurityIncomeIn(result, 2027) / socialSecurityIncomeIn(result, 2026)).toBeCloseTo(1.036, 8)
   })
 })
 

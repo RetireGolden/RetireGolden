@@ -17,7 +17,7 @@ which is also where the full per-source notes and any recommended default change
 | US stocks nominal return | 7–8% (μ), σ ≈ 16% | Long-run historical ~10% nominal/~7% real; forward CMAs lower (4–7%). UI estimator uses **7%** (`ASSET_RETURN`, illustrative, pre-fee). |
 | Bonds nominal | 4–4.5%, σ ≈ 6% | Vanguard/JPM 2026 forward ~4.0–4.6%; UI estimator **4%**. |
 | Cash | 2.5–3% | UI estimator **2.5%**. |
-| SS COLA | = inflation | Statutorily **CPI-W**-linked (SSA); 2026 COLA 2.8%, ultimate 2.4%. |
+| SS COLA | 2027 COLA 3.6%; other steps = inflation | Under matchInflation, replace only the 2026→2027 step with [SSA’s announced COLA](https://www.ssa.gov/news/en/cola/factsheets/2027.html). Start-year factor 1; fixed user-set mode unchanged. |
 | SS trust-fund haircut | off; 2034 / −17% when on | **2026 Trustees:** combined OASDI depletes **2034** (Q3), **83% payable** (−17%); OASI alone **2032** (Q4), 78% (−22%). |
 | Plan end age | longevity module planning age, floor 95 | per person; aligns with Academy/SOA **Actuaries Longevity Illustrator** guidance to plan to the 75th–90th survival percentile (joint for couples). |
 | State effective tax override | 0 (use modeled per-state brackets) | Override mechanism; per-state research in [state-tax-research/](../state-tax-research/). |
