@@ -621,7 +621,12 @@ export function newJerseyHsaCollectionAdjustment(
   return withHsaDeductionDiagnostics(rows, mergeLeafAdjustments(rows.map(newJerseyHsaAccountAdjustment)))
 }
 
-/** Keep conflicting assertions visible without discarding the priced runtime delta. */
+/**
+ * Keep conflicting assertions visible without discarding the priced runtime
+ * delta. The adapter sets the asserted amount only when it differs by more
+ * than half a cent. The warning names the unresolved fact, so it marks the
+ * year incomplete like every other exactness warning (#882).
+ */
 function withHsaDeductionDiagnostics(rows: readonly StateHsaAccountYearFacts[], result: StateLeafAdjustment): StateLeafAdjustment {
   for (const row of rows) {
     if (row.assertedFederalHsaDeduction === undefined || !row.federalHsaDeduction.known ||

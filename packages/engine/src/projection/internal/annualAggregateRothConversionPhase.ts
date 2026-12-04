@@ -24,7 +24,7 @@ import { applyCapitalLossCarryforward } from '../../tax/federalTax.js'
 import { stateParamsFor } from '../../params/state/index.js'
 import {
   householdFactsForYear,
-  hsaAccountYearFactsForYear,
+  hsaAccountYearFactsForYear, projectedHsaDeductionRows,
   njIraOwnerPoolsForYear,
   type NjIraLedgerAccount,
 } from './stateRetirementFactsAdapter.js'
@@ -615,8 +615,8 @@ export function annualAggregateRothConversionPhase(
             ...(() => {
               const hsa =
                 facts.stateHsaAccountYearFacts ??
-                hsaAccountYearFactsForYear(plan, year, residenceState, plan.accounts.flatMap(account => account.type === 'hsa'
-                  ? [{ accountId: account.id, ownerPersonId: account.ownerPersonId ?? primary.id, federalHsaDeduction: facts.stateHsaContributions?.get(account.id) ?? 0 }] : []))
+                hsaAccountYearFactsForYear(plan, year, residenceState, projectedHsaDeductionRows(
+                  plan, primary.id, facts.stateHsaContributions, -(incomeBeforeConversion + extraOrdinary)))
               return hsa === undefined ? {} : { stateHsaAccountYearFacts: hsa }
             })(),
             ...(() => {

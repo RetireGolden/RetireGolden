@@ -2097,7 +2097,7 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
     const iraBeforeContribution = new Map(balances.filter((row) => row.account.type === 'traditional' && row.account.kind === 'ira')
       .map((row) => [row, row.balance]))
     const hsaBeforeContribution = new Map(balances.filter((row) => row.account.type === 'hsa')
-      .map((row) => [row.account.id, row.balance]))
+      .map((row) => [row, row.balance]))
     const contributionReconciliation = annualContributionReconciliationPhase({
       balances,
       year,
@@ -2134,8 +2134,8 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
       stateNjTaxedContributions.set(owner, (stateNjTaxedContributions.get(owner) ?? 0) +
         row.balance - (iraBeforeContribution.get(row) ?? row.balance))
     }
-    const stateHsaContributions = new Map(balances.filter((row) => row.account.type === 'hsa')
-      .map((row) => [row.account.id, row.balance - (hsaBeforeContribution.get(row.account.id) ?? row.balance)]))
+    const stateHsaContributions = new Map<string, number>() // summed per logical account (#882)
+    for (const [row, before] of hsaBeforeContribution) stateHsaContributions.set(row.account.id, (stateHsaContributions.get(row.account.id) ?? 0) + row.balance - before)
     const contributions = contributionReconciliation.contributions
     const ownedNonRothIraContributions =
       contributionReconciliation.ownedNonRothIraContributions

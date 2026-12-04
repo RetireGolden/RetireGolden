@@ -30,8 +30,6 @@ Re-executed after the first review round of #855 (the disability family maximum 
 
 Re-executed 2026-12-03 for #882 because modeled HSA deduction wiring moved production lines. Unchanged mutation: baseline green, mutation red, restored bytes verified and green.
 
-Re-executed 2026-12-03 for #882 because modeled HSA deduction wiring moved production lines. Unchanged mutation: baseline green, mutation red, restored bytes verified and green.
-
 ```
 RUN  v5.1.1 packages/engine
 

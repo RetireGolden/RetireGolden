@@ -25,6 +25,7 @@ import type {
   StateRetirementDistributionFactInput,
 } from '../types.js'
 import type { StateAgeAttainmentConvention } from '../../params/state/types.js'
+import { ANNUAL_FUNDING_TOLERANCE_PLAN_DOLLARS } from '../moneyTolerance.js'
 
 export type StateRetirementSourceKind = StateRetirementDistributionFactInput['sourceKind']
 
@@ -313,6 +314,39 @@ export type ProjectedStateHsaAccountYearFacts = Pick<StateHsaYearEvidence, 'acco
     'grossDistributions' | 'nonqualifiedCashWithdrawals' | 'qualifiedCashWithdrawals' | 'nonqualifiedDistributionFederalAmount' |
     'annualActivityComplete' | 'activityCategoriesComplete'>>
 
+/**
+ * Runtime HSA rows for the funding and conversion callers (#882). Each row's
+ * federal deduction is what projection actually netted from ordinary income:
+ * the modeled contribution, less the part the zero floor on ordinary income
+ * discarded (`discardedOrdinary`), so a state addback never creates income.
+ * The netted total is max(0, signed + D) - max(0, signed) for signed ordinary
+ * income and total deduction D, allocated in plan account order. Compatible
+ * duplicate rows of one account share its amount. A caller with no
+ * contribution map has no netted amount to report, so the deduction is
+ * omitted and stays evidence-backed or unknown rather than defaulting to zero.
+ */
+export function projectedHsaDeductionRows(
+  plan: Readonly<Plan>,
+  primaryPersonId: string,
+  contributions: ReadonlyMap<string, number> | undefined,
+  discardedOrdinary: number,
+): Array<Pick<StateHsaYearEvidence, 'accountId' | 'ownerPersonId'> & { federalHsaDeduction?: number }> {
+  let discarded = Math.max(0, discardedOrdinary)
+  const netted = new Map<string, number>()
+  return plan.accounts.flatMap((account) => {
+    if (account.type !== 'hsa') return []
+    const ownerPersonId = account.ownerPersonId ?? primaryPersonId
+    if (contributions === undefined) return [{ accountId: account.id, ownerPersonId }]
+    if (!netted.has(account.id)) {
+      const modeled = contributions.get(account.id) ?? 0
+      const lost = Math.min(modeled, discarded)
+      discarded -= lost
+      netted.set(account.id, modeled - lost)
+    }
+    return [{ accountId: account.id, ownerPersonId, federalHsaDeduction: netted.get(account.id)! }]
+  })
+}
+
 export function hsaAccountYearFactsForYear(
   plan: Readonly<Plan>,
   year: number,
@@ -338,9 +372,10 @@ export function hsaAccountYearFactsForYear(
     const evidence = index < 0 ? undefined : rows[index]
     const present = Object.fromEntries(Object.entries(actual).filter(([, value]) => value !== undefined))
     const assertedDeduction = evidence?.federalHsaDeduction
+    // Within half a cent is balance-delta float residue, not a conflict.
     const merged = { ...(evidence ?? {}), ...present,
       ...(actual.federalHsaDeduction !== undefined && typeof assertedDeduction === 'number' &&
-        actual.federalHsaDeduction !== assertedDeduction
+        Math.abs(actual.federalHsaDeduction - assertedDeduction) > ANNUAL_FUNDING_TOLERANCE_PLAN_DOLLARS
         ? { assertedFederalHsaDeduction: assertedDeduction } : {}),
       accountId: actual.accountId, ownerPersonId: actual.ownerPersonId }
     if (index < 0) rows.push(merged)
