@@ -30,7 +30,8 @@ export const CHUNK_BUDGETS = [
     // 1058.4 KiB (903 KiB baseline). Parallel growth with useProjection (+162 KiB)
     // is engine projection/tax runtime in the worker graph, not a second worker
     // entry — the exactCount guard still passes at one chunk.
-    maxKiB: 1150,
+    // Nathan approved 12/4, r3-1: 1120.8 KiB measured; next hundred 1200.
+    maxKiB: 1200,
     // The load-bearing one. Bundlers build every worker ENTRY separately, so
     // they cannot share a chunk: a second worker entry means a second copy of
     // the ~740 KiB engine simulation core in dist/ and in the precache. That
@@ -53,6 +54,7 @@ export const CHUNK_BUDGETS = [
     // Raised 700 -> 900 for the authorized 60-item calculation audit: measured
     // 827.0 KiB (665 KiB baseline). Federal params, state tax packs, rules
     // records, and projection settlement paths landed in the simulation core.
+    // Nathan approved 12/4, r3-1: 895.0 KiB measured; next hundred remains 900.
     maxKiB: 900,
   },
   {
@@ -102,7 +104,8 @@ export const CHUNK_BUDGETS = [
 // Raised 300 -> 420 for the authorized 60-item calculation audit: measured
 // 384.4 KiB (248 KiB baseline). The app entry's static graph now carries more
 // of the params/state/rules surface the shell initializes before lazy routes.
-export const ENTRY_KIB = 420
+// Nathan approved 12/4, r3-1: 410.4 KiB measured; next hundred 500.
+export const ENTRY_KIB = 500
 /** Every other JS chunk: route chunks, page chunks, shared vendor slices. */
 export const DEFAULT_CHUNK_KIB = 260
 /**
@@ -127,6 +130,7 @@ export const DEFAULT_CHUNK_KIB = 260
  * import; no other chunk moved. The new ceiling leaves about 150 KiB of
  * headroom, as the earlier raises did, so ordinary PRs do not trip it.
  */
+// Nathan approved 12/4, r3-1: 5277.2 KiB measured; next hundred remains 5300.
 export const TOTAL_JS_KIB = 5300
 /**
  * One stylesheet, and all of them.
@@ -160,6 +164,7 @@ export const TOTAL_CSS_KIB = 80
  * the measured size so the next ordinary feature does not peek over the way
  * 684.9 sat 15 KiB under 700.
  */
+// Nathan approved 12/4, r3-1: 773.0 KiB measured; next hundred remains 800.
 export const LANDING_PATH_KIB = 800
 /**
  * What the service worker precaches, i.e. what an install costs and what an
