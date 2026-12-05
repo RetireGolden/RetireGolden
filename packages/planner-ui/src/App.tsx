@@ -173,10 +173,10 @@ export function App({
         document.title = title ? `${title} · RetireGolden` : 'RetireGolden'
         const slug = learnArticleSlugOf(location.pathname)
         if (slug) {
-          // Article names live in the Learning Center registry, which stays
-          // out of the landing chunk; the generic Learning Center title holds
-          // until it loads. An unknown slug keeps that title (the route
-          // renders "Article not found").
+          // Article names live in the Learning Center registry, now in the
+          // app entry; the generic Learning Center title holds until the import
+          // resolves. An unknown slug keeps that title (the route renders
+          // "Article not found").
           void import('./learn/learningRegistry').then((m) => {
             const article = m.getArticle(slug)
             if (!cancelled && article) document.title = `${article.title} · RetireGolden`

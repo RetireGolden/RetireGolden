@@ -1188,11 +1188,10 @@ function pack65Deduction(y: OptimizerYear): number {
 function solverUnreadable(detail: string): Error {
   return new Error(
     `The highs package's solver interface changed: the engine reads HiGHS's solution through it ` +
-      `(strategies/optimizer.ts), and ${detail}. The engine pins highs 1.15.4; re-check this reader ` +
+      `(strategies/optimizer.ts), and ${detail}. The engine pins highs 1.16.0; re-check this reader ` +
       `against any other version before installing it.`,
   )
 }
-
 /**
  * HiGHS's model status codes (`HighsModelStatus`, the C API's
  * `kHighsModelStatus*`): for each, the package's name for it in
@@ -1202,7 +1201,7 @@ function solverUnreadable(detail: string): Error {
  * loaded module's constants, so a renumbering of any of them fails every
  * solve rather than misreading one.
  */
-const MODEL_STATUSES: readonly { code: number; constant: string; name: string }[] = [
+export const MODEL_STATUSES: readonly { code: number; constant: string; name: string }[] = [
   { code: 0, constant: 'notSet', name: 'Not Set' },
   { code: 1, constant: 'loadError', name: 'Load error' },
   { code: 2, constant: 'modelError', name: 'Model error' },
@@ -1221,18 +1220,19 @@ const MODEL_STATUSES: readonly { code: number; constant: string; name: string }[
   { code: 15, constant: 'unknown', name: 'Unknown' },
   { code: 16, constant: 'solutionLimit', name: 'Solution limit reached' },
   { code: 17, constant: 'interrupted', name: 'Interrupted by user' },
+  { code: 18, constant: 'memoryLimit', name: 'Memory limit reached' },
+  { code: 19, constant: 'highsInterrupt', name: 'HiGHS interrupted' },
 ]
 
 const MODEL_STATUS_NAMES: ReadonlyMap<number, string> = new Map(MODEL_STATUSES.map((s) => [s.code, s.name]))
-
 /**
  * The status codes that mean HiGHS did not solve the model at all (not set, a
  * load, model, presolve, solve or postsolve error, or an empty model: the
  * engine's LP always has columns, and the package reads an LP it cannot parse
- * as an empty model without throwing). A solve that ends in one throws rather
+ * as an empty model without throwing); memory limits and internal interrupts also throw rather
  * than publishing "no solution", which would read as a plan no schedule funds.
  */
-const SOLVE_FAILED_CODES: ReadonlySet<number> = new Set([0, 1, 2, 3, 4, 5, 6])
+const SOLVE_FAILED_CODES: ReadonlySet<number> = new Set([0, 1, 2, 3, 4, 5, 6, 18, 19])
 
 /** HiGHS's primal solution status codes (`kHighsSolutionStatus*`). */
 const PRIMAL_STATUS: Readonly<Record<number, OptimizerSolveResult['primalStatus']>> = {
