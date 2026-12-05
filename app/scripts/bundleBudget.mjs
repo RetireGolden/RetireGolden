@@ -47,14 +47,15 @@ export const CHUNK_BUDGETS = [
     // the hazard staticImportCycles() below now fails the build on. Same
     // bytes, now counted where they execute -- but not the same headroom:
     // 634.6 KiB under 640 was 0.8% slack, an unusually tight row; 665.2 KiB
-    // under 700 is 5.0%, the low end of the 5-21% band the per-class chunk
-    // rows are documented to sit in (DOCS/operations/bundle-budget.md).
+    // under 700 was 5.0%, the low end of the historical per-class band
+    // (DOCS/operations/bundle-budget.md). Current limits may be tighter.
     // That is a row set the way the others are, not allowance to spend:
     // growth here still has to be justified.
     // Raised 700 -> 900 for the authorized 60-item calculation audit: measured
     // 827.0 KiB (665 KiB baseline). Federal params, state tax packs, rules
     // records, and projection settlement paths landed in the simulation core.
-    // Nathan approved 12/4, r3-1: 895.0 KiB measured; next hundred remains 900.
+    // Nathan approved 12/4, r3-1: 895.0 KiB measured; next hundred remains 900,
+    // deliberately tight so growth is flagged quickly.
     maxKiB: 900,
   },
   // PR #886: the registry and article index now live in the app entry,
@@ -63,7 +64,8 @@ export const CHUNK_BUDGETS = [
     label: 'chart vendor (Recharts)',
     match: /^CartesianChart-[^/]*\.js$/,
     // PR #886: vite 8.4.0, rolldown 1.3.4, recharts 3.11.2 and
-    // victory-vendor 38.1.1 measured 384.3 KiB; 400 leaves modest headroom.
+    // victory-vendor 38.1.1 measured 384.3 KiB; Nathan approved 400 on 12/4,
+    // deliberately tight so growth is flagged quickly.
     maxKiB: 400,
   },
   {
@@ -119,7 +121,8 @@ export const DEFAULT_CHUNK_KIB = 260
  * import; no other chunk moved. The new ceiling leaves about 150 KiB of
  * headroom, as the earlier raises did, so ordinary PRs do not trip it.
  */
-// Nathan approved 12/4, r3-1: 5277.2 KiB measured; next hundred remains 5300.
+// Nathan approved 12/4, r3-1: 5277.2 KiB measured; next hundred remains 5300,
+// deliberately tight so growth is flagged quickly.
 export const TOTAL_JS_KIB = 5300
 /**
  * One stylesheet, and all of them.

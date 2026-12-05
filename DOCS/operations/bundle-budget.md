@@ -54,8 +54,9 @@ PR #886 remeasured the merged tree with vite 8.4.0, rolldown 1.3.4, recharts 3.1
 
 Nathan approved 12/4, r3-1 / r4-1: the worker and entry limits move to the next hundred above the merged measurements; the next hundreds for simulation core, all JS and landing are their existing limits.
 
-Each limit is the size measured when the budget landed plus headroom, and the headroom is deliberately
-uneven — read the table, not an average:
+Headroom is deliberately uneven. Under Nathan's 12/4 approval, the next round-hundred limits
+above the measured sizes leave `useProjection` (895.0 / 900), chart vendor (384.3 / 400), and
+all JS (5277.2 / 5300) deliberately tight, so growth is flagged quickly:
 
 - The **aggregate** rows used to be the tightest. The landing critical path
   (596 → 700, then 684.9 → 800 for the vite 8.3 / react 19.3 bump; see below)
@@ -69,9 +70,9 @@ uneven — read the table, not an average:
   justified. The two sum rows are meant to stop absorbing ordinary feature work
   without a note, not to fail CI on noise. "Raising the precache row" below is
   the 4550 worked example; the 4800 / 4900 raise and the calc-audit raise follow it.
-- The **per-class chunk** rows sit near 5–21% (worker 1058.4 → 1150, `useProjection` 827 → 900,
-  `learningRegistry` 124 → 150, Recharts 331 → 380, `PlanRoutes` 267 → 300): enough for a feature
-  landing in a known chunk. Before the calc audit they were worker 903 → 1000 and `useProjection`
+- The **per-class chunk** rows historically had about 5–21% headroom (worker 1058.4 → 1150, `useProjection` 827 → 900,
+  `learningRegistry` 124 → 150, Recharts 331 → 380, `PlanRoutes` 267 → 300). Current headroom varies;
+  the deliberately tight rows above flag growth quickly. Before the calc audit they were worker 903 → 1000 and `useProjection`
   665 → 700; those baselines are in the section below.
   The `learningRegistry` row held metadata at about 0.9 KiB per article, with 26 KiB of slack for
   roughly 25 more articles; PR #886 retired the unmatched row when the metadata moved into the app entry.
