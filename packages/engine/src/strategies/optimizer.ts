@@ -1201,7 +1201,7 @@ function solverUnreadable(detail: string): Error {
  * loaded module's constants, so a renumbering of any of them fails every
  * solve rather than misreading one.
  */
-const MODEL_STATUSES: readonly { code: number; constant: string; name: string }[] = [
+export const MODEL_STATUSES: readonly { code: number; constant: string; name: string }[] = [
   { code: 0, constant: 'notSet', name: 'Not Set' },
   { code: 1, constant: 'loadError', name: 'Load error' },
   { code: 2, constant: 'modelError', name: 'Model error' },
