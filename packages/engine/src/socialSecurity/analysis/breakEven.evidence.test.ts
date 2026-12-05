@@ -23,18 +23,18 @@ const value = (label: string): number => {
   return worksheetNumber(row[0]!)
 }
 
-const matchInflation = { inflationPct: 2.5, ssCola: { mode: 'matchInflation' as const }, ssHaircut: null }
+const worksheetCola = { inflationPct: 2.5, ssCola: { mode: 'fixed' as const, annualPct: 2.5 }, ssHaircut: null }
 const caseA: ClaimBreakEvenInput = {
   dob: { year: 1964, month: 9, day: 2 },
   piaMonthly: 1_950,
   claimAges: [62, 67, 70],
   startYear: 2026,
-  assumptions: matchInflation,
+  assumptions: worksheetCola,
   growthPct: 0,
   throughAge: 95,
 }
 const caseB: ClaimBreakEvenInput = { ...caseA, dob: { year: 1996, month: 1, day: 1 }, piaMonthly: 2_500, throughAge: 90 }
-const caseC: ClaimBreakEvenInput = { ...caseA, assumptions: { ...matchInflation, ssHaircut: { fromYear: 2034, cutPct: 17 } } }
+const caseC: ClaimBreakEvenInput = { ...caseA, assumptions: { ...worksheetCola, ssHaircut: { fromYear: 2034, cutPct: 17 } } }
 const caseD: ClaimBreakEvenInput = {
   dob: { year: 1962, month: 4, day: 15 },
   piaMonthly: 2_900,
@@ -135,7 +135,7 @@ describeCalculation(
       for (const claimAge of [62, 67, 70]) {
         const plan = basePlan()
         plan.assumptions.inflationPct = 2.5
-        plan.assumptions.ssCola = { mode: 'matchInflation' }
+        plan.assumptions.ssCola = { mode: 'fixed', annualPct: 2.5 } // historical worksheet rate
         plan.household.people = [{ id: 'p', name: 'p', dob: '1964-09-02', sex: 'female', retirementAge: null, longevity: { planningAge: 95, source: 'manual' } }]
         plan.incomes = [{ type: 'socialSecurity', id: 'ss', personId: 'p', piaMonthly: 1_950, earnings: null, claimAge: { years: claimAge, months: 0 } }]
         plan.accounts = [cash(5_000_000)]
@@ -158,7 +158,7 @@ describeCalculation(
         piaMonthly: 2_000,
         claimAges: [62, 67, 70],
         startYear: 2026,
-        assumptions: { inflationPct: 0, ssCola: { mode: 'matchInflation' }, ssHaircut: null },
+        assumptions: { inflationPct: 0, ssCola: { mode: 'fixed', annualPct: 0 }, ssHaircut: null },
         growthPct: 0,
         throughAge: 95,
       }

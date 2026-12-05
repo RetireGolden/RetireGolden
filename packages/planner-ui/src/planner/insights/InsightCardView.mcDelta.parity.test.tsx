@@ -1,3 +1,5 @@
+// 2026-12-04: same seeded paths, announced 2027 COLA changes the headline
+// to +21.7 pts and the retired preview configuration to +26.8 pts.
 // 2026-12-01: seeded MC characterization refreshed for published 2027 inputs.
 /** @vitest-environment jsdom */
 /**
@@ -6,8 +8,8 @@
  * built from the base plan, the engine's default seed, and the base run's path
  * count, reusing the run whose rate the KPI bar shows) and prints the engine's
  * compareMonteCarloSuccessRates. On bracket-fill-roth the line moves from the
- * retired "+26.0 pts" (historical returns, 250 paths; kept here) to
- * "+21.9 pts", asserted as a change. A preview the exact evaluation refuses
+ * retired "+26.8 pts" (historical returns, 250 paths; kept here) to
+ * "+21.7 pts", asserted as a change. A preview the exact evaluation refuses
  * for unpriced credit years says so in plain words.
  *
  * Re-measured 2026-09-28 (decision D-MC-DEFAULT-SEED): every plan now draws
@@ -152,11 +154,11 @@ describe('the rendered Insight card (B2-P1 slice 3)', () => {
     await settle()
   }
 
-  it('bracket-fill-roth: prints +21.9 pts on the headline configuration, where the retired preview printed +26.0 pts', async () => {
+  it('bracket-fill-roth: prints +21.7 pts on the headline configuration, where the retired preview configuration prints +26.8 pts', async () => {
     const plan = appExamplePlanById('bracket-fill-roth')
     await preview(plan)
     await waitFor(() => (container.textContent ?? '').includes('pts'), { what: 'the Monte Carlo line', attempts: 28_000 })
-    expect(container.textContent).toContain('Monte Carlo success: +21.9 pts')
+    expect(container.textContent).toContain('Monte Carlo success: +21.7 pts')
 
     // The base side is the headline run the KPI bar shares for this plan
     // object: 1,000 paths on the headline configuration.
@@ -173,7 +175,7 @@ describe('the rendered Insight card (B2-P1 slice 3)', () => {
       model: { type: 'historical' as const, mode: 'iid' as const, equityWeightPct: 60 },
     }
     const [retiredBase, retiredPatch] = await Promise.all([runMonteCarlo(plan, retiredOptions), runMonteCarlo(previewed, retiredOptions)])
-    expect(formatMcDelta(retiredPatch.successRate - retiredBase.successRate)).toEqual({ flat: false, good: true, text: '+26.0 pts' })
+    expect(formatMcDelta(retiredPatch.successRate - retiredBase.successRate)).toEqual({ flat: false, good: true, text: '+26.8 pts' })
   }, 300_000)
 
   it('example-couple: the refused preview names the unpriced credit years and why, in plain words', async () => {

@@ -1,3 +1,4 @@
+// 2026-12-04: sample display figures refreshed for the announced 2027 COLA.
 /** @vitest-environment jsdom */
 /**
  * B2-P1 slice 3 parity for the relocation rows on library examples: each row's
@@ -68,13 +69,13 @@ describe('relocation rows on library examples (B2-P1 slice 3)', () => {
       monteCarlo: null,
     })
     const [baseline, florida, california] = result.rows
-    expect(retiredDeltaCell(florida!, florida!.lifetimeTaxesAndPenaltiesDeltaVsBaseline)).toBe('-$70,575')
-    expect(retiredDeltaCell(california!, california!.lifetimeTaxesAndPenaltiesDeltaVsBaseline)).toBe('+$43,125')
+    expect(retiredDeltaCell(florida!, florida!.lifetimeTaxesAndPenaltiesDeltaVsBaseline)).toBe('-$71,152')
+    expect(retiredDeltaCell(california!, california!.lifetimeTaxesAndPenaltiesDeltaVsBaseline)).toBe('+$44,177')
     expect([baseline, florida, california].map((row) => fmtMoney(row!.endingAfterTaxEstateTodayDollars!))).toEqual([
       // $1,638,837, $1,796,477 and $1,521,481 before the 2026-09-29 change to CMS's published IRMAA amounts.
-      '$1,649,653',
-      '$1,808,550',
-      '$1,532,666',
+      '$1,680,414',
+      '$1,839,845',
+      '$1,562,240',
     ])
   })
 })

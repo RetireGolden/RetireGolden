@@ -114,3 +114,9 @@ Reviewed by: Codex (GPT-6-Sol), 2026-09-30, targeted re-check after the fix, `DO
 
 
 2027 parameter landing fixture basis: Cases D/E explicitly freeze the SSA component at its 2026 published vintage so their stated $24,480 exemptions and their annual streams remain the independent switching/crediting oracle. These are fixed-parameter worksheets; current 2027 $25,560/$67,920 exemptions are tested separately.
+
+Revision 2026-12-04: historical fixtures whose COLA matched inflation now
+explicitly select a fixed rate equal to their stated inflation rate (including
+zero). This preserves the independently derived worksheet figures after the
+announced 2027 exception was added to matchInflation. The announced-step
+worksheet is social-security/social-security-cola-factor.md.

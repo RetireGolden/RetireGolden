@@ -1,3 +1,4 @@
+// 2026-12-04: FI characterization refreshed for the announced 2027 COLA.
 // 2026-12-01: long-horizon surface characterization values refreshed for the
 // published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /**
@@ -101,7 +102,7 @@ describe('one household retirement rule on every surface (review M4, N3)', () =>
     const [a, b] = [figures(noAge), figures(age)]
     expect(a.ledger).toBe(b.ledger)
     expect(a.fi).toEqual(b.fi)
-    expect(Math.round(b.fi[0]!)).toBe(3_374_007)
+    expect(Math.round(b.fi[0]!)).toBe(3_373_901)
   })
 
   it('starts every surface in the first year without wages paid past a retirement age (review of #765, issues 1 and 3)', () => {

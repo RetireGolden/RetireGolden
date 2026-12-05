@@ -51,7 +51,7 @@ export const blocks: ArticleBlock[] = [
       [
         '**Social Security COLA**',
         'Match inflation',
-        'Social Security COLA is tied to CPI-W; matching general inflation keeps real benefits flat.',
+        'Social Security COLA is tied to CPI-W. Match inflation uses general inflation except for the announced 3.6% step into 2027 when projected; the start-year factor remains one.',
         '[Read more](/learn/assumption-social-security-cola)',
       ],
       [

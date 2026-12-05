@@ -1,5 +1,12 @@
 # Walkthrough reference: "High balances: RMDs & IRMAA", year 2026 by hand
 
+> Fixture revision 2026-12-04: this historical hand worksheet now explicitly
+> selects fixed 2.5% Social Security COLA, preserving its independent arithmetic.
+> References below to the original inflation-matched COLA describe that historical
+> assumption. The current library example keeps matchInflation and uses SSA's
+> announced 3.6% step into 2027; its later-year figures and example copy differ.
+> See [the COLA-factor worksheet](../calculations/social-security/social-security-cola-factor.md).
+
 The current 2027-and-later worksheet is part III, added on 2026-12-01 for
 the published 2027 parameter landing. Earlier 2027-and-later calculations below
 are retained as historical derivations and are superseded by that part; the
@@ -983,8 +990,9 @@ for tax parameters; [CMS 91 FR 74570](https://www.govinfo.gov/content/pkg/FR-202
 and [the official 2027 fact sheet](https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles)
 for premiums and IRMAA. These amounts apply unscaled in 2027; subsequent
 parameter years project from 2027. Plan spending, QCD, COLA assumptions and
-user-entered Medicare extras still grow from the 2026 plan start. The retained
-matchInflation COLA mode does not substitute SSA's announced 3.6% for plan inflation.
+user-entered Medicare extras still grow from the 2026 plan start. This historical
+fixture's fixed 2.5% COLA does not substitute SSA's announced 3.6%; the current
+matchInflation library default does apply it to the step into 2027.
 
 The 2026 worksheet and closes are unchanged. For the 2027 bridge, RMD is
 1,869,198.1132075472 / 25.5 = 73,301.88679245283; QCD 15,375;

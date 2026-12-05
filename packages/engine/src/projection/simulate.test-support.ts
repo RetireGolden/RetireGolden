@@ -26,6 +26,8 @@ export function basePlan(): Plan {
     longevity: { planningAge: 90, source: 'manual' },
   }
   plan.assumptions.inflationPct = 0 // most tests reason in flat dollars
+  // Keep flat-dollar worksheets independent of announced projection COLAs.
+  plan.assumptions.ssCola = { mode: 'fixed', annualPct: 0 }
   plan.assumptions.defaultReturnPct = 0
   return plan
 }

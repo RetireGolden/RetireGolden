@@ -87,9 +87,9 @@ The registry is the machine-checked chain from a rule to its implementation and 
 | Engine source files | 486 |
 | Swept | 100.0% |
 | Grandfathered unswept baseline | 0 |
-| partial | 94 |
+| partial | 95 |
 | registered | 137 |
-| rule-free | 255 |
+| rule-free | 254 |
 | unswept | 0 |
 
 ## Per-directory rollup
@@ -112,7 +112,7 @@ The registry is the machine-checked chain from a rule to its implementation and 
 | rules | 68 | 0 | 22 | 46 | 0 |
 | scenarios | 11 | 0 | 0 | 11 | 0 |
 | schema | 11 | 0 | 0 | 11 | 0 |
-| socialSecurity | 24 | 5 | 13 | 6 | 0 |
+| socialSecurity | 24 | 6 | 13 | 5 | 0 |
 | spending | 5 | 0 | 0 | 5 | 0 |
 | strategies | 9 | 3 | 5 | 1 | 0 |
 | tax | 22 | 12 | 9 | 1 | 0 |
@@ -200,6 +200,7 @@ None.
 | projection/simulate.ts | 2026-09-06 | ordered annual projection orchestration. It keeps the earnings-test month counts (all months, and those withheld from a spouse or a widow(er) benefit) across years for annualSocialSecurity. Income, expense, contribution, growth, funding-policy, candidate-tax/ACA, withdrawal planning and character, action preflight/input preparation, forced-distribution/QCD/retirement-action execution, aggregate Roth-conversion execution (with the analysis-only additionalBracketFill option that the survivor page lever sets), accepted funding/application/year close, owned-IRA settlement, result assembly, and ACA/optimizer publication are delegated to explicitly attested coordinators. This caller retains longitudinal state initialization, annual input assembly, explicit phase ordering, thin live-state application adapters, transaction-binding construction, capture-sink selection, final settled YearResult/probe publication, and post-loop ProjectionResult assembly |
 | rmd/applicableAge.ts | 2026-09-05 | Law-derived 70½/July-1949 and age-72 cohort limbs plus IRA RBD-year derivation are registered at treas-reg-1-401-a-9-2-b-2-ii-iii-applicable-age-70-half-and-72 (enforcing applicableAgeAttainYears and deriveRbdComparison). Born-1959 contest, including deriveRbdComparison's conditional comparison/refusal, is now registered at treas-reg-1-401-a-9-2-b-2-v-applicable-age-1959 (adding deriveRbdComparison only; applicableAgeAttainYears sibling listings on treas-reg-1-401-a-9-2-b-2-ii-iii-applicable-age-70-half-and-72, irc-401-a-9-C-v-applicable-age, and treas-reg-1-401-a-9-5-d-1-ii-greater-of-employee-life-expectancy unchanged). SECURE 2.0 73/75 tiers on irc-401-a-9-C-v-applicable-age; QCD month-end 70½ on irc-408-d-8-B-ii-age-70-half. Residual: year-granular death-vs-RBD still consumes an asserted RBD-status fact when death falls in the RBD calendar year and does not observe an exact death date inside that year |
 | socialSecurity/analysis/credits.ts | 2026-12-01 | the covered-work credit estimate (covered-work-credit-estimate). Residual: the quarter-of-coverage counting of 42 U.S.C. 413(a)(2)(A) and 20 CFR 404.143(a), the historical annual amounts through 2026 and $50 a quarter before, has no general rule record; the 2027 published amount is registered under ssa-91-fr-67380-quarter-of-coverage-2027; the calculation record states and cites it |
+| socialSecurity/colaFactor.ts | 2026-12-04 | The published 2027 step is registered under ssa-91-fr-67380-program-parameters-2027. Residual: other inflation steps, fixed COLA and trust-fund haircut remain plan assumptions (social-security-cola-factor). |
 | socialSecurity/householdYear.ts | 2026-09-29 | one year of a household's Social Security, month by month where a month can differ, then the earnings test: the one year function the projection and the analysis models share; named by social-security-benefit-annual and the earnings-test, crediting, FRA-month, deceased-crediting, divorced-after-widowhood and widow(er)-reduction records; current-spouse dual entitlement delegates to the registered dualEntitlement helpers, the widow(er) entitlement month to survivorBenefit#widowEntitlementAgeMonths (for a former spouse, maritalBenefits#formerSpouseSurvivorEntitlementAgeMonths) and the widow(er) limit to survivorBenefitMonthly. Residual, as it was on annualSocialSecurity.ts: person and stream selection, candidate ordering, COLA, haircut and publication are ledger conventions with no rule record |
 | socialSecurity/maritalBenefits.ts | 2026-11-16 | Living-divorced, ordinary-widow, surviving-divorced duration, and surviving-divorced remarriage eligibility gates, plus half-PIA and survivor pricing, are named on this file; the first month of a former spouse's survivor benefit freed by the end of a marriage that a remarriage before 60, or a blank remarriage age, barred (formerSpouseSurvivorEntitlementAgeMonths) is named by usc-42-402-q-6-A-iii-widow-reduction-from-entitlement-month; the divorced-spouse amount delegates to the registered dualEntitlement.ts composition. Residual: claimant-has-claimed timing (claimantAge vs claimAge) is an engine convention with no record; survivor amount assembly is delegated to already-registered survivorBenefit.ts/claimFactor.ts/nra.ts without a borrowed pin here |
 | socialSecurity/openClaims.ts | 2026-09-28 | the whole-year claim-age grid, registered under usc-42-402-worker-claim-window-62-to-70 (gridClaimAges). Residual: the already-claimed test (a claim whose year is before the plan's start year is fixed: 42 U.S.C. 402(a), 20 CFR 404.621(a)(3), withdrawal under 404.640(b)(4) and suspension under 402(z) not modeled) has no rule record; the social-security-claim-age-sweep calculation record states and cites it |

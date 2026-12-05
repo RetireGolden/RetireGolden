@@ -1,3 +1,4 @@
+// 2026-12-04: refreshed display characterization for the announced 2027 3.6% COLA.
 import { PARAMETER_COMPONENTS } from '@retiregolden/engine/params'
 import { withAsyncParameterComponents } from '@retiregolden/engine/testing/parameterLanding'
 // 2026-12-01: long-horizon surface characterization values refreshed for the
@@ -176,9 +177,9 @@ describe('Results table cells are the engine figures, both dollar modes', () => 
       // Social Security taxation the 0% band room does not price.
       expect(changed.length).toBeGreaterThan(0)
       const y2078 = view.result.years.find((y) => y.year === 2078)!
-      // 88,597.00, rounded down to the dollar.
-      expect(gainsRoomFigure(table.cell(2078, 'Tax-free gains room'))).toBe('$88,597')
-      expect(retiredGainsRoomText(y2078, identity)).toBe('$307,369')
+      // 87,511.00, rounded down to the dollar.
+      expect(gainsRoomFigure(table.cell(2078, 'Tax-free gains room'))).toBe('$87,511')
+      expect(retiredGainsRoomText(y2078, identity)).toBe('$305,522')
     } finally {
       await page.unmount()
     }

@@ -81,9 +81,9 @@
   "attestations": {
     "totalFiles": 486,
     "byStatus": {
-      "partial": 94,
+      "partial": 95,
       "registered": 137,
-      "rule-free": 255,
+      "rule-free": 254,
       "unswept": 0
     },
     "sweptPct": 100,
@@ -462,6 +462,11 @@
       "note": "the covered-work credit estimate (covered-work-credit-estimate). Residual: the quarter-of-coverage counting of 42 U.S.C. 413(a)(2)(A) and 20 CFR 404.143(a), the historical annual amounts through 2026 and $50 a quarter before, has no general rule record; the 2027 published amount is registered under ssa-91-fr-67380-quarter-of-coverage-2027; the calculation record states and cites it"
     },
     {
+      "path": "socialSecurity/colaFactor.ts",
+      "sweptOn": "2026-12-04",
+      "note": "The published 2027 step is registered under ssa-91-fr-67380-program-parameters-2027. Residual: other inflation steps, fixed COLA and trust-fund haircut remain plan assumptions (social-security-cola-factor)."
+    },
+    {
       "path": "socialSecurity/householdYear.ts",
       "sweptOn": "2026-09-29",
       "note": "one year of a household's Social Security, month by month where a month can differ, then the earnings test: the one year function the projection and the analysis models share; named by social-security-benefit-annual and the earnings-test, crediting, FRA-month, deceased-crediting, divorced-after-widowhood and widow(er)-reduction records; current-spouse dual entitlement delegates to the registered dualEntitlement helpers, the widow(er) entitlement month to survivorBenefit#widowEntitlementAgeMonths (for a former spouse, maritalBenefits#formerSpouseSurvivorEntitlementAgeMonths) and the widow(er) limit to survivorBenefitMonthly. Residual, as it was on annualSocialSecurity.ts: person and stream selection, candidate ordering, COLA, haircut and publication are ledger conventions with no rule record"
@@ -698,9 +703,9 @@
       "directory": "socialSecurity",
       "files": 24,
       "byStatus": {
-        "partial": 5,
+        "partial": 6,
         "registered": 13,
-        "rule-free": 6
+        "rule-free": 5
       }
     },
     {

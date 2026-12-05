@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 /**
+ * 2026-12-04: refreshed the observed lever window for the announced 2027 COLA.
  * The survivor page's convert-early lever after B2-P1 slice 5 (owner decision
  * R16): the lever adds a 12% fill to the plan's own conversions, its cell
  * names the year whose dollars it is in, and a lever that adds nothing says
@@ -65,10 +66,10 @@ describe('the convert-early lever', () => {
     const page = text()
     const windows = [...container.querySelectorAll('[data-lever-window]')].map((cell) => (cell.textContent ?? '').replace(/\s+/gu, ' '))
     // Alex dies at 90 (2052): no room while both work, the plan's own conversions reach the fill through 2032, Sam's
-    // share is skipped from 2033 (Sam has no Roth account), and the IRA is empty from 2042 (the review's M1).
+    // share is skipped from 2033 (Sam has no Roth account), and the IRA is empty from 2043 (the review's M1).
     expect(windows).toContain(
       'no added conversions; no room left in the 12% bracket in 2026 and 2027; your plan already converts at or past the top of the 12% bracket in 2028 to 2032; ' +
-        'the ledger converted less than the fill asked in 2033 to 2041; no pre-tax balance it can convert in 2042 to 2052',
+        'the ledger converted less than the fill asked in 2033 to 2042; no pre-tax balance it can convert in 2043 to 2052',
     )
     const notes = [...container.querySelectorAll('[data-lever-notes]')].map((cell) => (cell.textContent ?? '').replace(/\s+/gu, ' '))
     expect(notes.length).toBe(windows.length)

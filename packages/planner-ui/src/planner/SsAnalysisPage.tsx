@@ -1158,7 +1158,7 @@ function BreakEvenTab({ personIds, personName }: { personIds: string[]; personNa
   const colaText =
     ssCola.mode === 'fixed'
       ? `a ${ssCola.annualPct}% yearly cost-of-living increase`
-      : `cost-of-living increases that match the plan's ${inflationPct}% inflation`
+      : `cost-of-living increases matching the plan's ${inflationPct}% inflation, except the announced 3.6% step into 2027 when the projection spans it; no start-year increase`
   const cutText = ssHaircut ? ` and the plan's ${ssHaircut.cutPct}% benefit cut from ${ssHaircut.fromYear}` : ''
 
   return (

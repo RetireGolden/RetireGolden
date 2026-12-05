@@ -161,7 +161,7 @@ const TABLE_2028: WalkthroughTable = {
       key: 'social-security',
       label: 'Social Security, gross for the year',
       hand: SOCIAL_SECURITY_2028,
-      derivation: "50,688 × 1.025². The retained matchInflation assumption applies even though SSA has announced 3.6% for 2027.",
+      derivation: "50,688 × 1.025². This historical worksheet explicitly selects fixed 2.5% COLA, rather than the current matchInflation default with its announced 2027 step.",
       contract: 'worksheets social-security-benefit-annual, social-security-cola-factor; YearIncomes.socialSecurity',
       select: (year) => year.incomes.socialSecurity,
     },
@@ -431,6 +431,7 @@ export const RMD_IRMAA_WALKTHROUGH: Walkthrough = {
   inputs:
     'Dana, single, Florida, born 1953-01-01, planning to 95. Cash 50,000 at 2%; traditional IRA 1,850,000 and a taxable brokerage of 400,000 (cost basis 280,000), both at the plan default return of 5%. Social Security PIA 3,200 a month, claimed at 70. A 15,000 qualified charitable distribution each year. Spending 110,000 a year plus 350 a month of Medicare extras. Inflation 2.5%, healthcare inflation 5.5%; no market series, so every year uses the plan assumptions.',
   contractNotes: [
+    'This historical hand worksheet explicitly uses fixed 2.5% COLA. The current library example uses matchInflation, including the announced 3.6% step into 2027; its later-year figures differ.',
     'The first projection year is a full calendar year and the entered balances are the prior December 31 balances: the projection takes a start year, never a date, and no year row has a proration term; the plan\'s June 2026 timestamp does not reach the ledger.',
     'The entered PIA is read in start-year dollars: the COLA factor compounds from the projection start and is 1 in 2026, so a benefit already being paid earns no cost-of-living adjustment for the years before the projection. Enter a PIA restated in current dollars.',
     'A cash account\'s growth is not taxable interest: taxable-yield rows exist only for taxable accounts, and the cash schema has no yield fields. The brokerage grows as pure price return because it declares no yield.',
@@ -712,5 +713,10 @@ export const RMD_IRMAA_WALKTHROUGH: Walkthrough = {
     },
     ],
   }, TABLE_2028],
-  build: buildRmdIrmaa,
+  build: () => {
+    const plan = buildRmdIrmaa()
+    // Preserve the independently derived worksheet; leave the library default unchanged.
+    plan.assumptions.ssCola = { mode: 'fixed', annualPct: 2.5 }
+    return plan
+  },
 }

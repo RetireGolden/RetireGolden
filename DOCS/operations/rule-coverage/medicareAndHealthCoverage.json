@@ -202,16 +202,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/data/year2027.federal.test.ts",
-          "line": 70,
+          "line": 75,
           "note": null,
           "tests": [
             {
               "title": "reads all modeled CMS figures, including the separate Part D benefit parameter",
-              "line": 73
+              "line": 78
             },
             {
               "title": "uses strict lower floors and the inclusive frozen top floor",
-              "line": 84
+              "line": 89
             }
           ]
         }

@@ -88,6 +88,9 @@ function valid(plan: Plan): Plan {
 
 function household(v: Variant): Plan {
   const plan = structuredClone(buildExampleCouple())
+  // Hold the historical pre-start worksheet's inflation-matched rate fixed.
+  // The current matchInflation default separately applies the announced 2027 COLA.
+  plan.assumptions.ssCola = { mode: 'fixed', annualPct: plan.assumptions.inflationPct }
   plan.id = 'saved-couple'
   plan.name = 'Our plan'
   plan.origin = 'user'

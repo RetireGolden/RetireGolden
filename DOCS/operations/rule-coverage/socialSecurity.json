@@ -1739,6 +1739,7 @@
       "dueOn": "2027-03-31",
       "implementedBy": [
         "packages/engine/src/params/data/year2027.ts",
+        "packages/engine/src/socialSecurity/colaFactor.ts",
         "packages/engine/src/socialSecurity/ssaWageData.ts"
       ],
       "implementations": [
@@ -1748,6 +1749,15 @@
             {
               "name": "ssaProgram2027",
               "line": 103
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/socialSecurity/colaFactor.ts",
+          "functions": [
+            {
+              "name": "socialSecurityColaFactor",
+              "line": 19
             }
           ]
         },
@@ -1795,7 +1805,7 @@
               "line": 52
             },
             {
-              "title": "discloses the retained default COLA mode: published pack is 3.6%, benefits still grow by plan inflation",
+              "title": "applies the announced 2027 COLA to projection benefits under matchInflation",
               "line": 57
             }
           ]

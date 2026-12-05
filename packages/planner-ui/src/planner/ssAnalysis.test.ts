@@ -72,7 +72,7 @@ describe('resolvePia / claimingPeople', () => {
     const plan = singlePlan()
     plan.household.people[0] = { ...plan.household.people[0]!, dob: '1960-05-01' }
     plan.assumptions.inflationPct = 0
-    plan.assumptions.ssCola = { mode: 'matchInflation' }
+    plan.assumptions.ssCola = { mode: 'fixed', annualPct: 0 } // the worksheet specifies zero COLA
     const earnings = Array.from({ length: 40 }, (_, i) => ({ year: 1982 + i, amount: 50_000 }))
     plan.incomes = [{ type: 'socialSecurity', id: id(), personId: 'p1', piaMonthly: null, earnings, claimAge: { years: 67, months: 0 } }]
     return parsePlanOk(plan)

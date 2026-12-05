@@ -1,3 +1,5 @@
+// 2026-12-04: announced 2027 COLA leaves conversion balances available
+// through 2042 instead of 2041 on the example couple; reason runs reflect it.
 // 2026-12-01: long-horizon surface characterization values refreshed for the
 // published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /**
@@ -87,13 +89,13 @@ const REASONS: Record<'example-couple' | 'bracket-fill-roth', Record<string, str
   'example-couple': {
     'alex@70': 'no-room 2026-2027; covered 2028-2032',
     'alex@75': 'no-room 2026-2027; covered 2028-2032; short 2033-2037',
-    'alex@80': 'no-room 2026-2027; covered 2028-2032; short 2033-2041; no-balance 2042',
-    'alex@85': 'no-room 2026-2027; covered 2028-2032; short 2033-2041; no-balance 2042-2047',
-    'alex@90': 'no-room 2026-2027; covered 2028-2032; short 2033-2041; no-balance 2042-2052',
+    'alex@80': 'no-room 2026-2027; covered 2028-2032; short 2033-2042',
+    'alex@85': 'no-room 2026-2027; covered 2028-2032; short 2033-2042; no-balance 2043-2047',
+    'alex@90': 'no-room 2026-2027; covered 2028-2032; short 2033-2042; no-balance 2043-2052',
     'sam@70': 'no-room 2026-2027; covered 2028-2032; short 2033-2034',
     'sam@75': 'no-room 2026-2027; covered 2028-2032; short 2033-2039',
-    'sam@80': 'no-room 2026-2027; covered 2028-2032; short 2033-2041; no-balance 2042-2044',
-    'sam@85': 'no-room 2026-2027; covered 2028-2032; short 2033-2041; no-balance 2042-2049',
+    'sam@80': 'no-room 2026-2027; covered 2028-2032; short 2033-2042; no-balance 2043-2044',
+    'sam@85': 'no-room 2026-2027; covered 2028-2032; short 2033-2042; no-balance 2043-2049',
   },
   'bracket-fill-roth': {
     'p1@75': 'covered 2026-2028',

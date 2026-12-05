@@ -19,8 +19,8 @@
  * (montecarlo/survival.ts#survivalCurve), with independent lives. The year's
  * benefits are scaled by the ledger's cost-of-living factor over its inflation
  * factor and by the trust-fund haircut, so a COLA below inflation or a haircut
- * lowers the real value (1 when the COLA matches inflation and there is no
- * haircut).
+ * lowers the real value. With no haircut, matching rates give scale 1; the
+ * announced 2027 step can differ from inflation and change real value.
  *
  * @see DOCS/calculations/social-security/social-security-expected-value.md
  */
@@ -115,9 +115,9 @@ function checkRate(discountRate: number): void {
 /**
  * The real value of a start-year dollar of benefit paid in `year`, for a year
  * from the start year through `endYear`: the ledger's COLA factor over its
- * inflation factor, times the haircut. Exactly 1 each year when the COLA
- * matches inflation and there is no haircut. The expected values here and the
- * survivor switching values (analysis/survivorSwitching.ts) scale by it.
+ * inflation factor, times the haircut. Without a haircut, inflation-matched
+ * steps preserve real value except for the announced 2027 step. Values here
+ * and in survivor switching (analysis/survivorSwitching.ts) scale by it.
  */
 export function realBenefitScale(options: Pick<ExpectedValueOptions, 'startYear' | 'assumptions'>, endYear: number): (year: number) => number {
   const { assumptions, startYear } = options
