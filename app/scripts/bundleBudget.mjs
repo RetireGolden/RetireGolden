@@ -184,8 +184,11 @@ export const LANDING_PATH_KIB = 800
  * highs glue chunk and its stub, which stay precached like every other chunk
  * so Optimize keeps working offline once its wasm is cached. About 130 KiB of
  * headroom remains.
+ *
+ * Raised 5400 -> 5500 for PR #886: vite 8.4.0, rolldown 1.3.4 and
+ * recharts 3.11.2 remeasured 5399.0 KiB, leaving 101.0 KiB headroom.
  */
-export const PRECACHE_KIB = 5400
+export const PRECACHE_KIB = 5500
 
 export const kib = (bytes) => bytes / 1024
 export const fmt = (n) => `${n.toFixed(1)} KiB`
