@@ -1,4 +1,8 @@
 /**
+ * 2026-12-04: benefits and resulting cash flows now include SSA's announced
+ * 3.6% COLA for the 2026 to 2027 matchInflation step; later inflation is unchanged.
+ * These report characterizations reflect that engine worksheet-backed change.
+ *
  * 2026-12-01: report characterization snapshots refreshed for published 2027
  * income-tax, SSA and Medicare components, December data vintage, provenance
  * and projection disclosures. Legal correctness is held by engine worksheets.

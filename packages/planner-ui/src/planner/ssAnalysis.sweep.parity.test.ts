@@ -158,7 +158,15 @@ function signed(value: number): string {
   return `${value > 0 ? '+' : '−'}${printed}`
 }
 
-const examples = EXAMPLE_PLANS.map((ex) => ({ id: ex.id, plan: { ...ex.build(), id: demoPlanId(ex.id), origin: 'example' as const, exampleSourceId: ex.id } }))
+// Historical retired-sweep comparison: preserve its original inflation-matched
+// rates with fixed COLA; current default examples are covered by UI goldens.
+const examples = EXAMPLE_PLANS.map((ex) => {
+  const plan = { ...ex.build(), id: demoPlanId(ex.id), origin: 'example' as const, exampleSourceId: ex.id }
+  if (plan.assumptions.ssCola.mode === 'matchInflation') {
+    plan.assumptions.ssCola = { mode: 'fixed', annualPct: plan.assumptions.inflationPct }
+  }
+  return { id: ex.id, plan }
+})
 const offered = examples.filter(({ plan }) => claimingPeople(plan, START).length > 0)
 
 const UNPRICED = [

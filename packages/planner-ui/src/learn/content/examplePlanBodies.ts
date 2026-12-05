@@ -85,7 +85,7 @@ const exampleUnderSavedSingleBody = exampleBody(
 const exampleBracketFillRothBody = exampleBody(
   `Morgan and Riley are retired with large traditional IRAs, Social Security, and a strategy to fill the 22% bracket with Roth conversions. QCDs offset part of the RMD tax bite.
 
-Each of them has a Roth IRA, because a conversion can land only in its owner's own Roth IRA: the year's conversion is sized for the household and split between them by their IRA balances. The conversion is sized before the year's spending is drawn, so once the cash reserve runs out in 2027 the spending comes out of the IRAs on top of the filled bracket: taxable income ends $72,615, $95,153 and $119,177 above the top of the 22% bracket in 2027, 2028 and 2029, taxed at 24%, and Results warns about it. Filling the bracket every year empties both IRAs by 2030, so the RMDs and the charitable gifts from the IRAs stop there, and the larger incomes of those years raise Medicare premiums two years later, from 2028 to 2031.`,
+Each of them has a Roth IRA, because a conversion can land only in its owner's own Roth IRA: the year's conversion is sized for the household and split between them by their IRA balances. The conversion is sized before the year's spending is drawn, so once the cash reserve runs out in 2027 the spending comes out of the IRAs on top of the filled bracket: taxable income ends $71,809, $94,253 and $118,167 above the top of the 22% bracket in 2027, 2028 and 2029, taxed at 24%, and Results warns about it. Filling the bracket every year empties both IRAs by 2030, so the RMDs and the charitable gifts from the IRAs stop there, and the larger incomes of those years raise Medicare premiums two years later, from 2028 to 2031.`,
   'Compare lifetime tax vs ending Roth balance, and watch conversion amounts year by year.',
 )
 
@@ -342,8 +342,8 @@ The deduction feels great every year. The problem surfaces at 52: nearly everyth
 
 Once their cash and small brokerage run dry, penalized 401(k) withdrawals carry the bridge years: $82,896 of early-withdrawal penalties from 2042 to 2045. Each withdrawal is ordinary income, so MAGI jumps. In a coverage year whose ACA figures are published and whose annual evidence is complete, that can reduce or eliminate the modeled credit. These bridge years come after the last published coverage year, so both plans budget the full marketplace premium.
 
-The identical savings budget, placed differently, avoids the penalties and lowers lifetime tax. Both versions run out of money in 2069; account placement still changes the cost of funding the bridge.`,
-  'Watch Results ages 52–59: penalties once the taxable money is gone, then compare taxes and penalties with the bridge version; both deplete in 2069.',
+The identical savings budget, placed differently, avoids the penalties and lowers lifetime tax. The control runs out of money in 2069, the bridge in 2070; account placement still changes the cost of funding the bridge.`,
+  'Watch Results ages 52–59: penalties once the taxable money is gone, then compare taxes and penalties with the bridge version; the control depletes in 2069 and the bridge in 2070.',
   {
     name: 'The Sam & Jordan household (all-401(k) version)',
     assumptions: [
@@ -363,9 +363,9 @@ const exampleBrokerageBridge401kBody = exampleBody(
 
 Because the gross budget is held constant, this plan pays more income tax during the accumulation years: the contributions above the match lose their deduction. That honesty is the tradeoff being taught.
 
-At 52 the brokerage is large. Cash covers the first bridge years, and selling the brokerage covers the rest at low capital-gains rates, so no early-withdrawal penalties apply and MAGI stays far below the control's from 2042 to 2045. Lower MAGI could preserve premium tax credit in a coverage year whose ACA figures are published, but these bridge years come after the last published coverage year, so both plans budget the full marketplace premium. Over its lifetime this plan pays less in tax and penalties than the control ($866,383 against $931,523, of which $82,896 is the control's penalties); both deplete in 2069, and neither reaches the end of the plan in 2078.
+At 52 the brokerage is large. Cash covers the first bridge years, and selling the brokerage covers the rest at low capital-gains rates, so no early-withdrawal penalties apply and MAGI stays far below the control's from 2042 to 2045. Lower MAGI could preserve premium tax credit in a coverage year whose ACA figures are published, but these bridge years come after the last published coverage year, so both plans budget the full marketplace premium. Over its lifetime this plan pays less in tax and penalties than the control ($868,183 against $940,580, of which $82,896 is the control's penalties); the control depletes in 2069 and the bridge in 2070, and neither reaches the end of the plan in 2078.
 
-The built-in scenario tests the popular "convert to Roth during the bridge" advice: each bridge year, 2038 to 2045, it sizes a conversion to the top of the 12% bracket. Only Sam holds a Roth IRA, so only his share of each year's amount converts, and Results says Jordan's share was skipped. On this plan it pays: lifetime tax falls from $866,383 to $531,482 and the money lasts to 2072 instead of 2069. The conversion tax comes out of the same bridge money, and the brokerage still lasts into 2046.`,
+The built-in scenario tests the popular "convert to Roth during the bridge" advice: each bridge year, 2038 to 2045, it sizes a conversion to the top of the 12% bracket. Only Sam holds a Roth IRA, so only his share of each year's amount converts, and Results says Jordan's share was skipped. On this plan it pays: lifetime tax falls from $868,183 to $531,482 and the money lasts to 2072 instead of 2070. The conversion tax comes out of the same bridge money, and the brokerage still lasts into 2046.`,
   'Compare bridge-year MAGI, penalties and the depletion year against the all-401(k) control; then run the conversion scenario and compare its lifetime tax and depletion year with the base plan.',
   {
     name: 'The Sam & Jordan household (bridge version)',

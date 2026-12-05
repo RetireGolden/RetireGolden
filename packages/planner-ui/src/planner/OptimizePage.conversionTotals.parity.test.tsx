@@ -1,3 +1,5 @@
+// 2026-12-04: displayed cleaned totals refreshed for announced 2027 3.6% COLA;
+// the engine COLA worksheet establishes the benefit change.
 // 2026-12-01: long-horizon surface characterization values refreshed for the
 // published 2027 IRS/SSA/CMS parameters; legal oracles remain in engine tests.
 /** @vitest-environment jsdom */
@@ -143,15 +145,15 @@ describe('the Optimize page reads the published totals (B2-P1 slice 3)', () => {
     // six-significant-digit reading, and the cleaned schedule executes the
     // requested amounts as read. Read at six digits, the new engine gives the
     // old totals.
-    ['bridge-early-retirement', '$1,135,301'],
+    ['bridge-early-retirement', '$1,134,186'],
     // Was $4,053,361 before engine 0.4.1. The example is in Michigan and its
     // owner, born 2004, converts before 59 and a half; Michigan now counts a
     // conversion toward its retirement deduction only from 59 and a half
     // (mi-treasury-roth-conversion-at-59-and-a-half), so 2027's conversion
     // executes $13,180.74 where it executed $16,465.61. The December 2026
     // landing of published 2027 IRS/SSA/CMS parameters moves the current
-    // cleaned total again, to $4,082,650.
-    ['trump-account-head-start', '$4,082,650'],
+    // cleaned total again, to $4,082,650; the announced 2027 COLA makes it $4,070,086.
+    ['trump-account-head-start', '$4,070,086'],
   ] as const) {
     it(`${id}: the mismatch sentence prints the cleaned schedule's total, and the hero names the unpriced credit`, async () => {
       const plan = appExamplePlanById(id)

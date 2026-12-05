@@ -14,7 +14,7 @@ import { resolveStreamPiaMonthly } from '../piaFromEarnings.js'
 import { AWI_BY_YEAR } from '../ssaWageData.js'
 
 function alone(dob: string, pia: number, claimYears: number, wagesInYear: (year: number) => number, inflationPct: number): PathHousehold {
-  const assumptions: Pick<Assumptions, 'inflationPct' | 'ssCola' | 'ssHaircut'> = { inflationPct, ssCola: { mode: 'matchInflation' }, ssHaircut: null }
+  const assumptions: Pick<Assumptions, 'inflationPct' | 'ssCola' | 'ssHaircut'> = { inflationPct, ssCola: { mode: 'fixed', annualPct: inflationPct }, ssHaircut: null }
   return {
     people: [{
       person: { id: 'p', name: 'p', dob },
@@ -143,7 +143,7 @@ it('prices a disabled worker\'s year at the disability maximum the caller gives,
       },
     ],
     startYear: 2026,
-    assumptions: { inflationPct: 0, ssCola: { mode: 'matchInflation' }, ssHaircut: null },
+    assumptions: { inflationPct: 0, ssCola: { mode: 'fixed', annualPct: 0 }, ssHaircut: null },
     wages: () => 0,
   })
   const total = (priced: PathHousehold): number => {

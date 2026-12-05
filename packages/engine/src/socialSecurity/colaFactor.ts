@@ -8,13 +8,13 @@
  * @see DOCS/calculations/social-security/social-security-cola-factor.md
  */
 import type { Assumptions } from '../model/plan.js'
+import { COLA_PCT_BY_YEAR } from './ssaWageData.js'
 
 /**
  * The cost-of-living factor for `year`, exactly 1 in `startYear`: the plan's
- * inflation factor from the start year when the COLA matches inflation, read
- * from `inflationFactorFrom` (the ledger passes its own, which follows a
- * Monte Carlo path's inflation series when one is supplied), or the fixed
- * annual COLA compounded from the start year.
+ * inflation factor, replacing only the step into 2027 with SSA's announced
+ * December 2026 increase, or the fixed annual COLA compounded from the start.
+ * The supplied inflation function follows the Monte Carlo path when present.
  */
 export function socialSecurityColaFactor(
   ssCola: Assumptions['ssCola'],
@@ -22,6 +22,14 @@ export function socialSecurityColaFactor(
   startYear: number,
   year: number,
 ): number {
+  // January 2027 payments use the December 2026 COLA (SSA 91 FR 67380).
+  // Split the path around that step so neither inflation nor a start-year PIA
+  // already indexed through December 2026 counts the increase a second time.
+  if (ssCola.mode === 'matchInflation' && startYear <= 2026 && year >= 2027) {
+    return inflationFactorFrom(startYear, 2026)
+      * (1 + COLA_PCT_BY_YEAR[2026]! / 100)
+      * (inflationFactorFrom(startYear, year) / inflationFactorFrom(startYear, 2027))
+  }
   return ssCola.mode === 'matchInflation'
     ? inflationFactorFrom(startYear, year)
     : Math.pow(1 + ssCola.annualPct / 100, year - startYear)

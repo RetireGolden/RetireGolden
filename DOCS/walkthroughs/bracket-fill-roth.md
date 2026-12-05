@@ -1,5 +1,12 @@
 # Walkthrough reference: "Bracket-fill Roth conversions", year 2026 by hand
 
+> Fixture revision 2026-12-04: this historical hand worksheet now explicitly
+> selects fixed 2.5% Social Security COLA, preserving its independent arithmetic.
+> References below to the original inflation-matched COLA describe that historical
+> assumption. The current library example keeps matchInflation and uses SSA's
+> announced 3.6% step into 2027; its later-year figures and example copy differ.
+> See [the COLA-factor worksheet](../calculations/social-security/social-security-cola-factor.md).
+
 The current 2027-and-later worksheet is part V, added on 2026-12-01 for
 the published 2027 parameter landing. Earlier 2027-and-later calculations below
 are retained as historical derivations and are superseded by that part; the
@@ -1882,8 +1889,9 @@ for tax parameters; [CMS 91 FR 74570](https://www.govinfo.gov/content/pkg/FR-202
 and [the official 2027 fact sheet](https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles)
 for premiums and IRMAA. These amounts apply unscaled in 2027; subsequent
 parameter years project from 2027. Plan spending, QCD, COLA assumptions and
-user-entered Medicare extras still grow from the 2026 plan start. The retained
-matchInflation COLA mode does not substitute SSA's announced 3.6% for plan inflation.
+user-entered Medicare extras still grow from the 2026 plan start. This historical
+fixture's fixed 2.5% COLA does not substitute SSA's announced 3.6%; the current
+matchInflation library default does apply it to the step into 2027.
 
 The 2026 closes and cents remain unchanged. Define, for year y >= 2027:
 k=1.025^(y−2027), i=1.025^(y−2026), h=1.055^(y−2026). Joint deduction,
@@ -1950,5 +1958,6 @@ Copy check (2026-12-01 correction): the taxable-income excess over the
 In 2027, 88,263.55367546869 need less 15,648.3263671064 opening cash
 is about 72,615.23; in 2028 it is about 95,153.27. In 2029,
 386,928.5871546052 − 38,452.875 − 229,298.90625 = 119,176.8059046052.
-The whole-dollar copy therefore reads $72,615, $95,153 and $119,177.
+The historical fixed-rate worksheet rounds to $72,615, $95,153 and $119,177.
+Current default example copy is held separately to the announced-COLA projection.
 The income-tax scale is k above, not cumulative inflation i from 2026.

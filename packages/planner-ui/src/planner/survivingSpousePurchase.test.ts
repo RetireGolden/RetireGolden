@@ -1,3 +1,4 @@
+// 2026-12-04: ending wealth characterization refreshed for the announced 2027 COLA.
 /**
  * The independent reviewer's surviving-spouse case (review M2): example-couple
  * with Alex's planning age 68 (Alex dies after 2030) and a qualified purchase
@@ -36,7 +37,7 @@ describe('a surviving spouse buys from the dead owner’s 401(k) (review M2)', (
     if (!parsed.ok) throw new Error(parsed.issues.join('; '))
     const view = projectPlan(parsed.plan, EXAMPLE_FIXED_YEAR)
     expect(view.result.years.find((y) => y.year === 2034)!.incomes.annuity).toBe(18_000)
-    expect(Math.round(view.summary.endingNetWorth)).toBe(4_771_841)
+    expect(Math.round(view.summary.endingNetWorth)).toBe(4_811_390)
   })
 
   it('loads a v6 file of that shape without renaming it to the dead owner', () => {

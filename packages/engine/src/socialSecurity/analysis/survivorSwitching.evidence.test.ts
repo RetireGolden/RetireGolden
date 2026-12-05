@@ -31,8 +31,8 @@ function expectedRanking(caseLabel: string): { label: string; expectedPv: number
     .map(([key, cells]) => ({ label: key.slice(caseLabel.length + 2), expectedPv: worksheetNumber(cells[0]!) }))
 }
 
-const matchInflation: SwitchingOptions['assumptions'] = { inflationPct: 2.5, ssCola: { mode: 'matchInflation' }, ssHaircut: null }
-const atA: SwitchingOptions = { discountRate: 0.02, assumptions: matchInflation }
+const worksheetCola: SwitchingOptions['assumptions'] = { inflationPct: 2.5, ssCola: { mode: 'fixed', annualPct: 2.5 }, ssHaircut: null }
+const atA: SwitchingOptions = { discountRate: 0.02, assumptions: worksheetCola }
 
 const caseA: SwitchingInput = {
   dob: { year: 1964, month: 6, day: 15 },
@@ -115,7 +115,7 @@ describeCalculation(
     it('case B: the plan\'s COLA drift and cut scale each year, so survivor at 60 then own at 70 ranks first; survivor ages start at 60', () => {
       expectRanking('B', caseB, atB)
       // Without the drift and cut the switch from own at 62 to survivor at 67 would rank first.
-      const flat = rankSwitchStrategies(caseB, { discountRate: 0.02, assumptions: matchInflation })
+      const flat = rankSwitchStrategies(caseB, { discountRate: 0.02, assumptions: worksheetCola })
       expect(label(flat[0]!.strategy)).toBe('Own at 62, switch to survivor at 67')
       expect(withinTolerance(flat[0]!.expectedPv, 357_348.56791882106, { rel: 1e-12 })).toBe(true)
     })
@@ -129,14 +129,14 @@ describeCalculation(
     // Case D: case B's widow with $40,000 of wages at 60 to 62 and no inflation.
     it('case D: her wages withhold part of each benefit before 67 and the months withheld raise it from 67, so survivor at 60 then own at 70 never switches', () => {
       const caseD: SwitchingInput = { ...caseB, wagesInYear: (year) => (year <= 2028 ? 40_000 : 0) }
-      const atD: SwitchingOptions = { discountRate: 0.02, assumptions: { inflationPct: 0, ssCola: { mode: 'matchInflation' }, ssHaircut: null } }
+      const atD: SwitchingOptions = { discountRate: 0.02, assumptions: { inflationPct: 0, ssCola: { mode: 'fixed', annualPct: 0 }, ssHaircut: null } }
       expectRanking('D', caseD, atD)
       const alone = expectedPvSwitch(caseD, { survivorClaimAge: 60, ownClaimAge: null }, atD)
       for (const ownClaimAge of [62, 67, 70]) {
         expect(expectedPvSwitch(caseD, { survivorClaimAge: 60, ownClaimAge }, atD)).toBe(alone)
       }
       // Paid in full, as before D-SS-ANALYSIS-EARNINGS-TEST: seven strategies, the switch to own at 70 second.
-      const unwithheld = rankSwitchStrategies(caseB, { discountRate: 0.02, assumptions: matchInflation })
+      const unwithheld = rankSwitchStrategies(caseB, { discountRate: 0.02, assumptions: worksheetCola })
       expect(unwithheld).toHaveLength(7)
       expect(label(unwithheld[1]!.strategy)).toBe('Survivor at 60, switch to own at 70')
     })
@@ -154,7 +154,7 @@ describeCalculation(
         deceasedEverReduced: false,
         wagesInYear: (year) => (year <= 2027 ? 50_000 : 0),
       }
-      const atE = (inflationPct: number): SwitchingOptions => ({ discountRate: 0, assumptions: { inflationPct, ssCola: { mode: 'matchInflation' }, ssHaircut: null } })
+      const atE = (inflationPct: number): SwitchingOptions => ({ discountRate: 0, assumptions: { inflationPct, ssCola: { mode: 'fixed', annualPct: inflationPct }, ssHaircut: null } })
       expectRanking('E', caseE, atE(0))
       const survivorAt60 = expectedPvSwitch(caseE, { survivorClaimAge: 60, ownClaimAge: 70 }, atE(0))
       expect(survivorAt60).toBe(expectedPvSwitch(caseE, { survivorClaimAge: 60, ownClaimAge: null }, atE(0)))

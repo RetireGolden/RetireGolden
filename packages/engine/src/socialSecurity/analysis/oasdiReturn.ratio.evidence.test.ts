@@ -22,7 +22,7 @@ function careerPlan(dob: string, firstYear: number, lastYear: number, amount = 5
   const plan = singlePersonPlan({ dob })
   plan.household.people[0] = { ...plan.household.people[0]!, sex: 'male' }
   plan.assumptions.inflationPct = 2.5
-  plan.assumptions.ssCola = { mode: 'matchInflation' }
+  plan.assumptions.ssCola = { mode: 'fixed', annualPct: 2.5 } // historical worksheet rate
   plan.incomes = [{
     type: 'socialSecurity',
     id: 'ss',
@@ -38,7 +38,7 @@ function careerPlan(dob: string, firstYear: number, lastYear: number, amount = 5
 function projectedCareerPlan(): Plan {
   const plan = singlePersonPlan({ dob: '1981-06-15', retirementAge: 65, planningAge: 90 })
   plan.assumptions.inflationPct = 2.5
-  plan.assumptions.ssCola = { mode: 'matchInflation' }
+  plan.assumptions.ssCola = { mode: 'fixed', annualPct: 2.5 } // historical worksheet rate
   plan.incomes = [{
     type: 'socialSecurity',
     id: 'ss',
@@ -136,7 +136,7 @@ describeCalculation(
       plan.household.people[0] = { ...plan.household.people[0]!, sex: 'male' }
       plan.household.people[1] = { ...plan.household.people[1]!, sex: 'female' }
       plan.assumptions.inflationPct = 2.5
-      plan.assumptions.ssCola = { mode: 'matchInflation' }
+      plan.assumptions.ssCola = { mode: 'fixed', annualPct: 2.5 } // historical worksheet rate
       // $10,000 a year gives a PIA below half the ex's 4,000, so the divorced-spouse benefit would be larger.
       const lowEarner = careerPlan('1960-05-01', 1982, 2021, 10_000)
       plan.incomes = [{ ...lowEarner.incomes[0]!, formerSpouses: [ex] } as Plan['incomes'][number]]

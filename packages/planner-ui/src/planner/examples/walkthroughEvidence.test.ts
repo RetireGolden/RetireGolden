@@ -11,6 +11,9 @@ import { EXAMPLE_FIXED_YEAR } from './exampleClock'
 import { WALKTHROUGHS, runWalkthrough, type Walkthrough } from './walkthroughs'
 
 /**
+ * 2026-12-04: historical RMD/IRMAA and Roth hand tables explicitly fix COLA
+ * at 2.5%; generated evidence discloses that difference from current defaults.
+ *
  * The walkthrough evidence files, DOCS/operations/walkthroughs/<id>.json, are
  * what the site renders: each hand table beside the engine's figures at the
  * commit the site pins, plus the plan as built. This suite computes each file

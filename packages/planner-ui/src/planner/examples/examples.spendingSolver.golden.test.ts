@@ -86,14 +86,17 @@ function span(first: number, last: number): number[] {
   // CMS CY 2027 Rate Announcement). Later years now project from 2027.
   // These library outputs are observed characterization, not legal oracles;
   // the source-derived atomic worksheets live in the engine tests.
+// Refreshed 2026-12-04: announced 3.6% COLA replaces the 2027 inflation
+// step only. Higher benefits change funding, tax and spending capacity; these
+// are observed characterization values, with legal oracles in engine tests.
 const EXPECTED: Record<string, SolverGolden> = {
-  'example-couple': { maxBaseAnnual: 117375, displayed: 117300, probes: 10, acaYears: [2028, 2029], reasons: [PARAMS] },
-  'under-saved-single': { maxBaseAnnual: 65532, displayed: 65500, probes: 10, acaYears: null, reasons: [] },
-  'bracket-fill-roth': { maxBaseAnnual: 101250, displayed: 101200, probes: 10, acaYears: null, reasons: [] },
+  'example-couple': { maxBaseAnnual: 117750, displayed: 117700, probes: 10, acaYears: [2028, 2029], reasons: [PARAMS] },
+  'under-saved-single': { maxBaseAnnual: 65813, displayed: 65800, probes: 10, acaYears: null, reasons: [] },
+  'bracket-fill-roth': { maxBaseAnnual: 101602, displayed: 101600, probes: 10, acaYears: null, reasons: [] },
   'early-retiree-aca': { maxBaseAnnual: 45938, displayed: 45900, probes: 9, acaYears: [2028], reasons: [PARAMS] },
-  'rmd-irmaa': { maxBaseAnnual: 131_485, displayed: 131_400, probes: 10, acaYears: null, reasons: [] },
+  'rmd-irmaa': { maxBaseAnnual: 131915, displayed: 131900, probes: 10, acaYears: null, reasons: [] },
   'inherited-ira-beneficiary': { maxBaseAnnual: 26719, displayed: 26700, probes: 10, acaYears: null, reasons: [] },
-  'survivor-years': { maxBaseAnnual: 59_063, displayed: 59_000, probes: 10, acaYears: null, reasons: [] },
+  'survivor-years': { maxBaseAnnual: 59625, displayed: 59600, probes: 10, acaYears: null, reasons: [] },
   'moving-state-tax': { maxBaseAnnual: 107911, displayed: 107900, probes: 10, acaYears: span(2028, 2030), reasons: [PARAMS] },
   'ltc-shock': { maxBaseAnnual: null, displayed: null, probes: 2, acaYears: span(2026, 2028), reasons: [BELOW_FPL, PARAMS] },
   'early-career-match': { maxBaseAnnual: 59_766, displayed: 59_700, probes: 9, acaYears: span(2028, 2065), reasons: [PARAMS] },
@@ -105,12 +108,12 @@ const EXPECTED: Record<string, SolverGolden> = {
   'hsa-stealth-retirement': { maxBaseAnnual: 54_688, displayed: 54_600, probes: 9, acaYears: span(2028, 2050), reasons: [PARAMS] },
   'salary-growth-escalation': { maxBaseAnnual: 68_204, displayed: 68_200, probes: 9, acaYears: span(2028, 2060), reasons: [PARAMS] },
   'guardrails-flex-goals': { maxBaseAnnual: null, displayed: null, probes: 2, acaYears: span(2026, 2028), reasons: [GUARDRAIL, PARAMS] },
-  'annuity-purchases-estate': { maxBaseAnnual: 114563, displayed: 114500, probes: 10, acaYears: null, reasons: [] },
+  'annuity-purchases-estate': { maxBaseAnnual: 115173, displayed: 115100, probes: 10, acaYears: null, reasons: [] },
   'glidepath-allocation': { maxBaseAnnual: 76048, displayed: 76000, probes: 9, acaYears: null, reasons: [] },
-  'hsa-property-depth': { maxBaseAnnual: 29_087, displayed: 29_000, probes: 9, acaYears: [2026, 2028, 2029], reasons: [BELOW_FPL, PARAMS] },
-  'fixed-target-spending': { maxBaseAnnual: 30_813, displayed: 30_800, probes: 9, acaYears: span(2026, 2028), reasons: [BELOW_FPL, PARAMS] },
-  'no-annuity-brokerage': { maxBaseAnnual: 116696, displayed: 116600, probes: 10, acaYears: null, reasons: [] },
-  'static-allocation-control': { maxBaseAnnual: 71_688, displayed: 71_600, probes: 9, acaYears: null, reasons: [] },
+  'hsa-property-depth': { maxBaseAnnual: 29485, displayed: 29400, probes: 9, acaYears: [2026, 2028, 2029], reasons: [BELOW_FPL, PARAMS] },
+  'fixed-target-spending': { maxBaseAnnual: 31266, displayed: 31200, probes: 9, acaYears: span(2026, 2028), reasons: [BELOW_FPL, PARAMS] },
+  'no-annuity-brokerage': { maxBaseAnnual: 117305, displayed: 117300, probes: 10, acaYears: null, reasons: [] },
+  'static-allocation-control': { maxBaseAnnual: 72173, displayed: 72100, probes: 9, acaYears: null, reasons: [] },
   'brokerage-no-hsa': { maxBaseAnnual: 28_290, displayed: 28_200, probes: 9, acaYears: span(2026, 2029), reasons: [BELOW_FPL, PARAMS] },
   // Restated 2026-09-28 (D-2027-PUBLISHED-FIGURES): North Carolina's enacted
   // rates (S.L. 2026-41: 3.49% from 2027, 3.24% from 2030, 2.99% after 2032)
@@ -211,7 +214,7 @@ describe('the unpriced years come from the run the answer rests on', () => {
 
 describe('guardrail feasibility is not monotone in the base amount', () => {
   it('depletes at a lower base and not at a higher one, with no Marketplace year', () => {
-    // Characterization counterexample refreshed for published 2027 inputs:
+    // Characterization counterexample refreshed for the announced 2027 COLA:
     // the lower amount still depletes while the higher amount survives.
     const example = EXAMPLE_PLANS.find((candidate) => candidate.id === 'example-couple')!
     const plan = example.build()
@@ -224,7 +227,7 @@ describe('guardrail feasibility is not monotone in the base amount', () => {
       return simulatePlan(variant, { startYear: EXAMPLE_FIXED_YEAR, taxCalculator: taxCalculatorFor(variant) })
     }
 
-    const lower = run(165_000)
+    const lower = run(166_500)
     const higher = run(167_300)
     expect(lower.years.some((year) => year.aca !== undefined)).toBe(false)
     expect(lower.depletionYear).toBe(2059)
@@ -254,6 +257,6 @@ describe('under guardrails a rounded amount that fails is not published', () => 
       return simulatePlan(variant, { startYear: EXAMPLE_FIXED_YEAR, taxCalculator: taxCalculatorFor(variant) })
     }
     expect(run(80_860).depletionYear).toBeNull()
-    expect(run(80_800).depletionYear).toBe(2083)
+    expect(run(80_800).depletionYear).toBe(2084)
   }, 120_000)
 })

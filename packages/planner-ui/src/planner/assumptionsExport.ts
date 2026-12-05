@@ -261,7 +261,7 @@ function lawTogglesGroup(plan: Plan, defaults: Plan['assumptions']): AssumptionG
       {
         id: 'ss-cola',
         label: 'Social Security COLA',
-        value: a.ssCola.mode === 'matchInflation' ? 'matches general inflation including announced years' : `fixed ${pct(a.ssCola.annualPct)}/yr including announced years`,
+        value: a.ssCola.mode === 'matchInflation' ? 'matches general inflation except the announced 3.6% step into 2027 when projected; no start-year increase' : `fixed ${pct(a.ssCola.annualPct)}/yr including announced years`,
         provenance: userOrDefault(a.ssCola, defaults.ssCola),
         sourceId: 'social-security',
       },

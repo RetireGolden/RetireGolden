@@ -103,3 +103,9 @@ Reviewed by: Codex (GPT-6-Sol), 2026-09-29, `DOCS/calculations/reviews/REVIEW-20
 
 
 2027 parameter landing fixture basis: The earnings-test case E explicitly freezes the SSA component at its 2026 published vintage; its later-year zero-inflation values isolate the crossing/crediting formula. It is a fixed-parameter worksheet, not a claim about current 2027 exemptions. Production 2027 exemption behavior has separate federal-parameter tests.
+
+Revision 2026-12-04: historical fixtures whose COLA matched inflation now
+explicitly select a fixed rate equal to their stated inflation rate (including
+zero). This preserves the independently derived worksheet figures after the
+announced 2027 exception was added to matchInflation. The announced-step
+worksheet is social-security/social-security-cola-factor.md.

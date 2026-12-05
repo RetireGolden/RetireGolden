@@ -226,3 +226,17 @@ describe('assumptionsExportJson', () => {
     expect(parsed.groups).toEqual(s.groups)
   })
 })
+
+it('discloses the announced step and start-year rule in COLA exports', () => {
+  const plan = fixturePlan()
+  plan.assumptions.ssCola = { mode: 'matchInflation' }
+  const matched = buildAssumptionsSnapshot(plan, 2026)
+  const text = assumptionsExportText(matched)
+  expect(text).toContain('announced 3.6% step into 2027')
+  expect(text).toContain('no start-year increase')
+  expect(text).not.toContain('matches general inflation including announced years')
+  plan.assumptions.ssCola = { mode: 'fixed', annualPct: 2.8 }
+  const fixed = assumptionsExportText(buildAssumptionsSnapshot(plan, 2026))
+  expect(fixed).toContain('fixed 2.8%/yr including announced years')
+  expect(fixed).not.toContain('announced 3.6% step into 2027')
+})

@@ -109,3 +109,9 @@ test seam. Its historical dollar characterizations and all formula/output
 assertions remain unchanged; current 2027 IRS/SSA/CMS publications are covered
 by separate annual-parameter evidence. Cases 1–4 remain the fixed 2026 inputs
 specified above and require no data update.
+
+Revision 2026-12-04: historical fixtures whose COLA matched inflation now
+explicitly select a fixed rate equal to their stated inflation rate (including
+zero). This preserves the independently derived worksheet figures after the
+announced 2027 exception was added to matchInflation. The announced-step
+worksheet is social-security/social-security-cola-factor.md.

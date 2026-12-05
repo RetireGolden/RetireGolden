@@ -189,19 +189,19 @@ describe('example copy figures', () => {
     }
     expect(bridgeBody).toContain(`MAGI stays far below the control's from ${penaltyYears.first} to ${penaltyYears.last}`)
 
-    // Characterization after the 2027 parameter landing: both deplete in the
-    // same year; the bridge still pays less lifetime tax and no penalties.
+    // The announced 2027 COLA lets the bridge last a year longer; it still
+    // pays less lifetime tax and no penalties.
     const bridgeDepletion = bridge.summary.depletionYear!
     const controlDepletion = control.summary.depletionYear!
     const planEnd = bridge.result.years.at(-1)!.year
-    expect(bridgeDepletion).toBe(controlDepletion)
+    expect(bridgeDepletion).toBeGreaterThan(controlDepletion)
     expect(bridgeDepletion).toBeLessThan(planEnd)
-    expect(controlTeaches).toContain(`both versions deplete in ${controlDepletion}`)
+    expect(controlTeaches).toContain(`the control depletes in ${controlDepletion} and the bridge in ${bridgeDepletion}`)
     expect(controlLookFor).toContain('compare the taxes and penalties with the bridge version')
-    expect(controlBody).toContain(`Both versions run out of money in ${controlDepletion}`)
-    expect(controlBody).toContain(`both deplete in ${controlDepletion}`)
-    expect(bridgeTeaches).toContain(`both versions deplete in ${bridgeDepletion}`)
-    expect(bridgeBody).toContain(`both deplete in ${bridgeDepletion}, and neither reaches the end of the plan in ${planEnd}`)
+    expect(controlBody).toContain(`The control runs out of money in ${controlDepletion}, the bridge in ${bridgeDepletion}`)
+    expect(controlBody).toContain(`the control depletes in ${controlDepletion} and the bridge in ${bridgeDepletion}`)
+    expect(bridgeTeaches).toContain(`the control depletes in ${controlDepletion} and the bridge in ${bridgeDepletion}`)
+    expect(bridgeBody).toContain(`the control depletes in ${controlDepletion} and the bridge in ${bridgeDepletion}, and neither reaches the end of the plan in ${planEnd}`)
 
     // Lifetime tax and penalties: more tax while saving, less over the lifetime.
     const retirementYear = Number(bridgePlan.household.people[0]!.dob.slice(0, 4)) + bridgePlan.household.people[0]!.retirementAge!

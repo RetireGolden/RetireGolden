@@ -61,6 +61,8 @@ describe('refine to the month: older first, repeated to the fixed point (review 
   for (const order of ['listed', 'reversed'] as const) {
     it(`${order}: from Jordan 70 and Taylor 67 it settles at 69y5m and 66y0m, $3,306,275`, () => {
       const listed = appExamplePlanById('annuity-purchases-estate')
+      // Preserve the historical multi-pass guard after the announced 2027 COLA.
+      listed.assumptions.ssCola = { mode: 'fixed', annualPct: listed.assumptions.inflationPct }
       const plan = order === 'listed' ? listed : reversed(listed)
       const sweep = estateSweep(plan, EXAMPLE_FIXED_YEAR)
       simulated.runs.length = 0

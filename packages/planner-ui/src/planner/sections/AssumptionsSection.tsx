@@ -150,8 +150,8 @@ export function AssumptionsSection() {
           />
           <SelectField
             label="Social Security COLA"
-            hint="The first year uses start-year dollars with no COLA growth factor. Later years follow this setting, including announced COLAs; published increases index an earnings-derived PIA before the projection."
-            help="How the annual cost-of-living adjustment is modeled: matched to general inflation, or set at a fixed rate."
+            hint="The first year has no COLA growth factor. Match inflation uses the announced 3.6% for the step into 2027, if the projection spans it; other steps use plan inflation. Fixed rate is unchanged. Published increases also index an earnings-derived PIA before the projection."
+            help="Match inflation uses plan inflation except for the announced step into 2027. Fixed rate uses the annual rate you enter throughout the projection."
             learn={LEARN.ssCola}
             value={a.ssCola.mode}
             options={[

@@ -6,6 +6,13 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
 
 - **Changed: HiGHS 1.16.0 and dependency refresh** (PR #886). The optimizer recognizes the new memory-limit and HiGHS-interrupt statuses and fails closed on them. Its wasm measures 3,985,864 bytes. Vite 8.4.0, rolldown 1.3.4, recharts 3.11.2 and victory-vendor 38.1.1 raise the measured chart vendor chunk; its budget moves from 380 to 400 KiB.
 
+- **Changed: announced 2027 Social Security COLA in projections** (2026-12-04).
+  Under matchInflation, the 2026→2027 benefit step uses SSA's published 3.6%
+  instead of plan inflation. Other steps retain plan/path inflation; fixed COLA
+  and the start-year factor of one are unchanged. Ledger, Monte Carlo and Social
+  Security analysis share the factor. With a $1,000/month 2026 benefit and 2.5%
+  inflation, 2027 pays $12,432 instead of $12,300.
+
 - **Added: the 2027 retirement-plan limits, Notice 2026-66** (2026-11-30). The IRS's
   `irsRetirementPlanLimits` component now has a 2027 record (`params/data/year2027.ts`), so a 2027
   projection reads the published limits instead of the 2026 ones grown at the plan's inflation:

@@ -115,9 +115,9 @@ describe('the spending solver page reads the engine on every example', () => {
       })
       if (example.id === 'under-saved-single') {
         const smile = rows.find((row) => row.shape === 'smile')!
-        // Characterization after published 2027 parameters: printed amounts
-        // differ by $4,800; exact feasible probes retain their own delta.
-        expect(smile.deltaVsFlatDollars).toBe(4_800)
+        // Characterization after announced 2027 3.6% COLA: printed amounts
+        // differ by $4,700; exact feasible probes retain their own delta.
+        expect(smile.deltaVsFlatDollars).toBe(4_700)
         expect(solves[1]!.result.feasibleBaseAnnual! - solves[0]!.result.feasibleBaseAnnual!).toBe(4_781)
       }
     }

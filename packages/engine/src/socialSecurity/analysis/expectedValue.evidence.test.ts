@@ -31,8 +31,8 @@ const rows = worksheetExpectedRows(WORKSHEET)
 const expectedOf = (label: string): number => worksheetNumber(rows.get(label)![0]!)
 const retiredOf = (label: string): number => worksheetNumber(rows.get(label)![1]!)
 
-const matchInflation = { inflationPct: 2.5, ssCola: { mode: 'matchInflation' as const }, ssHaircut: null }
-const options: ExpectedValueOptions = { startYear: 2026, discountRate: 0.02, assumptions: matchInflation }
+const worksheetCola = { inflationPct: 2.5, ssCola: { mode: 'fixed' as const, annualPct: 2.5 }, ssHaircut: null }
+const options: ExpectedValueOptions = { startYear: 2026, discountRate: 0.02, assumptions: worksheetCola }
 const single = { single: true }
 const dob = (iso: string) => ({ year: Number(iso.slice(0, 4)), month: Number(iso.slice(5, 7)), day: Number(iso.slice(8, 10)) })
 const claim = (years: number, months = 0) => ({ years, months })
@@ -163,7 +163,7 @@ describeCalculation(
       const plan = couplePlan({ p1Dob: '1962-04-15', p2Dob: '1964-09-02', p1PlanningAge: 92, p2PlanningAge: 95, p1RetirementAge: 66, p2RetirementAge: 64 })
       plan.household.people[0]!.sex = 'male'
       plan.household.people[1]!.sex = 'female'
-      plan.assumptions = { ...plan.assumptions, ...matchInflation }
+      plan.assumptions = { ...plan.assumptions, ...worksheetCola }
       plan.incomes = [
         { type: 'wages', id: 'wages-alex', personId: 'p1', annualGross: 140_000, endAge: null, realGrowthPct: 0 },
         { type: 'wages', id: 'wages-sam', personId: 'p2', annualGross: 85_000, endAge: null, realGrowthPct: 0 },
@@ -203,7 +203,7 @@ describeCalculation(
       const plan = couplePlan({ p1Dob: '1962-03-20', p2Dob: '1964-02-10', p1PlanningAge: 95, p2PlanningAge: 95 })
       plan.household.people[0]!.sex = 'male'
       plan.household.people[1]!.sex = 'female'
-      plan.assumptions = { ...plan.assumptions, ...matchInflation }
+      plan.assumptions = { ...plan.assumptions, ...worksheetCola }
       const firstHusband: FormerSpouse = { id: 'first', relationship: 'deceased', dob: '1958-05-10', piaMonthly: 3_000, marriageYears: 20, remarriedAtAge: 61 }
       plan.incomes = [
         socialSecurityIncome('ss-h', 2_200, 67, 'p1'),

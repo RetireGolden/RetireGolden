@@ -45,9 +45,12 @@ bend points: $1,712/$2,471/$3,223. The 2025 AWI is $72,800.33. The 2027 quarter-
 $1,970 per [91 FR 67384, Quarter of Coverage Amount](https://www.federalregister.gov/documents/full_text/html/2026/10/26/2026-21796.html#h-35).
 The COLA series keys the increase by its December effective year (2026).
 
-Projection benefits retain the selected COLA mode, including announced years.
-The default matchInflation plan uses 2.5% in 2027 when inflation is 2.5%,
-not the announced 3.6%. Published COLAs are used for pre-projection PIA
-indexing; they do not override a projection assumption. This parameter landing
-keeps scenario semantics stable; applying announcements to projections needs
-a separate audit of the fixed-rate and historical scenario worksheets.
+Under matchInflation, projections spanning the 2026 to 2027 step use SSA's
+announced 3.6% COLA for that step (effective December 2026, payable January
+2027), replacing plan/path inflation for that step only. Every other step,
+including 2028 onward, keeps plan/path inflation. Fixed user-set COLA is unchanged.
+The start-year factor stays one: a projection starting in 2027 already has
+start-year PIA dollars (earnings-history PIA indexing includes December 2026),
+so the ledger does not apply the increase again.
+Sources: [SSA COLA announcement](https://www.ssa.gov/cola/) and
+[2027 fact sheet](https://www.ssa.gov/news/en/cola/factsheets/2027.html).
