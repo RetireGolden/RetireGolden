@@ -73,8 +73,8 @@ uneven — read the table, not an average:
   `learningRegistry` 124 → 150, Recharts 331 → 380, `PlanRoutes` 267 → 300): enough for a feature
   landing in a known chunk. Before the calc audit they were worker 903 → 1000 and `useProjection`
   665 → 700; those baselines are in the section below.
-  `learningRegistry` now holds only metadata, about 0.9 KiB per article, so its 26 KiB of slack is
-  roughly 25 more articles.
+  The `learningRegistry` row held metadata at about 0.9 KiB per article, with 26 KiB of slack for
+  roughly 25 more articles; PR #886 retired the unmatched row when the metadata moved into the app entry.
 - The **loosest** rows are the ones with the most natural variation: the per-chunk default (260 KiB)
   has to fit whatever the next route chunk turns out to weigh, and CSS (45 → 64, ~42%; then
   64.3 → 72, see "Raising the stylesheet row" below) is small enough that percentages there mean
