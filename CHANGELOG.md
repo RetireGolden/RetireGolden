@@ -4,6 +4,8 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
 
 ## Unreleased
 
+- **Changed: HiGHS 1.16.0 and dependency refresh** (PR #886). The optimizer recognizes the new memory-limit and HiGHS-interrupt statuses and fails closed on them. Its wasm measures 3,985,864 bytes. Vite 8.4.0, rolldown 1.3.4, recharts 3.11.2 and victory-vendor 38.1.1 raise the measured chart vendor chunk; its budget moves from 380 to 400 KiB.
+
 - **Changed: announced 2027 Social Security COLA in projections** (2026-12-04).
   Under matchInflation, the 2026→2027 benefit step uses SSA's published 3.6%
   instead of plan inflation. Other steps retain plan/path inflation; fixed COLA

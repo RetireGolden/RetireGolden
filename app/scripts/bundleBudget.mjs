@@ -30,7 +30,8 @@ export const CHUNK_BUDGETS = [
     // 1058.4 KiB (903 KiB baseline). Parallel growth with useProjection (+162 KiB)
     // is engine projection/tax runtime in the worker graph, not a second worker
     // entry — the exactCount guard still passes at one chunk.
-    maxKiB: 1150,
+    // Nathan approved 12/4, r3-1 / r4-1: 1120.8 KiB measured; next hundred 1200.
+    maxKiB: 1200,
     // The load-bearing one. Bundlers build every worker ENTRY separately, so
     // they cannot share a chunk: a second worker entry means a second copy of
     // the ~740 KiB engine simulation core in dist/ and in the precache. That
@@ -46,32 +47,26 @@ export const CHUNK_BUDGETS = [
     // the hazard staticImportCycles() below now fails the build on. Same
     // bytes, now counted where they execute -- but not the same headroom:
     // 634.6 KiB under 640 was 0.8% slack, an unusually tight row; 665.2 KiB
-    // under 700 is 5.0%, the low end of the 5-21% band the per-class chunk
-    // rows are documented to sit in (DOCS/operations/bundle-budget.md).
+    // under 700 was 5.0%, the low end of the historical per-class band
+    // (DOCS/operations/bundle-budget.md). Current limits may be tighter.
     // That is a row set the way the others are, not allowance to spend:
     // growth here still has to be justified.
     // Raised 700 -> 900 for the authorized 60-item calculation audit: measured
     // 827.0 KiB (665 KiB baseline). Federal params, state tax packs, rules
     // records, and projection settlement paths landed in the simulation core.
+    // Nathan approved 12/4, r3-1: 895.0 KiB measured; next hundred remains 900,
+    // deliberately tight so growth is flagged quickly.
     maxKiB: 900,
   },
-  {
-    label: 'Learning Center registry',
-    // `articleIndex` is the metadata itself and `learningRegistry` is the
-    // selector layer that statically imports it; today they land in one chunk
-    // named for the registry, but a chunking change could emit either name.
-    // Matching both keeps the metadata under this limit instead of letting it
-    // slide into the looser per-chunk default under a new name.
-    match: /^(learningRegistry|articleIndex)-[^/]*\.js$/,
-    // Metadata only, since article bodies became per-article dynamic imports.
-    // ~0.9 KiB per article, so this is roughly 25 more articles of room; when
-    // it trips, raise it, do not put prose back into the index.
-    maxKiB: 150,
-  },
+  // PR #886: the registry and article index now live in the app entry,
+  // measured by ENTRY_KIB; no standalone registry chunk is emitted.
   {
     label: 'chart vendor (Recharts)',
     match: /^CartesianChart-[^/]*\.js$/,
-    maxKiB: 380,
+    // PR #886: vite 8.4.0, rolldown 1.3.4, recharts 3.11.2 and
+    // victory-vendor 38.1.1 measured 384.3 KiB; Nathan approved 400 on 12/4,
+    // deliberately tight so growth is flagged quickly.
+    maxKiB: 400,
   },
   {
     label: 'plan route group (PlanRoutes)',
@@ -100,7 +95,8 @@ export const CHUNK_BUDGETS = [
 // Raised 300 -> 420 for the authorized 60-item calculation audit: measured
 // 384.4 KiB (248 KiB baseline). The app entry's static graph now carries more
 // of the params/state/rules surface the shell initializes before lazy routes.
-export const ENTRY_KIB = 420
+// Nathan approved 12/4, r3-1 / r4-1: 410.4 KiB measured; next hundred 500.
+export const ENTRY_KIB = 500
 /** Every other JS chunk: route chunks, page chunks, shared vendor slices. */
 export const DEFAULT_CHUNK_KIB = 260
 /**
@@ -125,6 +121,8 @@ export const DEFAULT_CHUNK_KIB = 260
  * import; no other chunk moved. The new ceiling leaves about 150 KiB of
  * headroom, as the earlier raises did, so ordinary PRs do not trip it.
  */
+// Nathan approved 12/4, r3-1: 5277.2 KiB measured; next hundred remains 5300,
+// deliberately tight so growth is flagged quickly.
 export const TOTAL_JS_KIB = 5300
 /**
  * One stylesheet, and all of them.
@@ -158,6 +156,7 @@ export const TOTAL_CSS_KIB = 80
  * the measured size so the next ordinary feature does not peek over the way
  * 684.9 sat 15 KiB under 700.
  */
+// Nathan approved 12/4, r3-1: 773.0 KiB measured; next hundred remains 800.
 export const LANDING_PATH_KIB = 800
 /**
  * What the service worker precaches, i.e. what an install costs and what an
@@ -182,8 +181,11 @@ export const LANDING_PATH_KIB = 800
  * highs glue chunk and its stub, which stay precached like every other chunk
  * so Optimize keeps working offline once its wasm is cached. About 130 KiB of
  * headroom remains.
+ *
+ * Raised 5400 -> 5500 for PR #886: vite 8.4.0, rolldown 1.3.4 and
+ * recharts 3.11.2 remeasured 5399.0 KiB, leaving 101.0 KiB headroom.
  */
-export const PRECACHE_KIB = 5400
+export const PRECACHE_KIB = 5500
 
 export const kib = (bytes) => bytes / 1024
 export const fmt = (n) => `${n.toFixed(1)} KiB`

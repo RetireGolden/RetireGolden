@@ -39,20 +39,24 @@ the parse cost that dominates on a low-end device is paid on the decompressed by
 
 | Class | Limit | Measured when set | What it protects |
 |---|---|---|---|
-| planner Web Worker, and **exactly one of them** | 1150 KiB | 1058.4 KiB | The engine simulation core, shipped once |
+| planner Web Worker, and **exactly one of them** | 1200 KiB | 1120.8 KiB | The engine simulation core, shipped once |
 | engine simulation core (`useProjection`) | 900 KiB | 827.0 KiB | The deterministic ledger the analysis pages share |
-| Learning Center registry | 150 KiB | 124 KiB | Article *metadata* — bodies load per article |
-| chart vendor (`CartesianChart`) | 380 KiB | 331 KiB | Recharts and its d3 slices |
+| chart vendor (`CartesianChart`) | 400 KiB | 384.3 KiB | Recharts and its d3 slices |
 | plan route group (`PlanRoutes`), and **exactly one of them** | 300 KiB | 267 KiB | The lazy plan-route boundary staying route-sized |
-| app entry (the script `index.html` loads) | 420 KiB | 384.4 KiB | The chunk a cold visit blocks on first |
+| app entry (the script `index.html` loads) | 500 KiB | 410.4 KiB | The chunk a cold visit blocks on first |
 | every other JS chunk | 260 KiB | 129.2 KiB (`annualProjectionKernels`) | Route and page chunks staying route-sized |
 | all JS together | 5300 KiB | 5147.2 KiB | "Many new chunks", not just one fat one |
 | one stylesheet / all CSS | 72 / 80 KiB | 64.3 / 52 KiB | The token layer |
 | landing critical path | 800 KiB | 716.8 KiB | Entry + every `modulepreload`: what a cold visit blocks on |
-| PWA precache | 5400 KiB | 5267.8 KiB | Install cost, and the offline guarantee's price |
+| PWA precache | 5500 KiB | 5399.0 KiB | Install cost, and the offline guarantee's price |
 
-Each limit is the size measured when the budget landed plus headroom, and the headroom is deliberately
-uneven — read the table, not an average:
+PR #886 remeasured the merged tree with vite 8.4.0, rolldown 1.3.4, recharts 3.11.2 and victory-vendor 38.1.1. The chart vendor rose above its 380 KiB limit to 384.3 KiB; the admin authorized 400 KiB, leaving 15.7 KiB headroom. Other measured rows (KiB, uncompressed): worker 1120.7 / 1150; simulation core 895.0 / 900; PlanRoutes 283.4 / 300; entry 410.4 / 420; all JS 5276.2 / 5300; all CSS 71.3 / 80; landing 772.9 / 800; precache 5399.0 / 5500 (101.0 KiB headroom). No Learning Center registry chunk was emitted: the chunk module map places articleIndex.ts and learningRegistry.ts in the app entry. PR #886 removes the unmatched 150 KiB row; ENTRY_KIB and the landing and aggregate limits count those bytes. After merging main e2374b82, the respective measurements were worker 1120.8 / 1200, simulation core 895.0 / 900, chart 384.3 / 400, PlanRoutes 283.5 / 300, entry 410.4 / 500, all JS 5277.2 / 5300, all CSS 71.3 / 80, landing 773.0 / 800 and precache 5400.0 / 5500 KiB.
+
+Nathan approved 12/4, r3-1 / r4-1: the worker and entry limits move to the next hundred above the merged measurements; the next hundreds for simulation core, all JS and landing are their existing limits.
+
+Headroom is deliberately uneven. Under Nathan's 12/4 approval, the next round-hundred limits
+above the measured sizes leave `useProjection` (895.0 / 900), chart vendor (384.3 / 400), and
+all JS (5277.2 / 5300) deliberately tight, so growth is flagged quickly:
 
 - The **aggregate** rows used to be the tightest. The landing critical path
   (596 → 700, then 684.9 → 800 for the vite 8.3 / react 19.3 bump; see below)
@@ -66,12 +70,12 @@ uneven — read the table, not an average:
   justified. The two sum rows are meant to stop absorbing ordinary feature work
   without a note, not to fail CI on noise. "Raising the precache row" below is
   the 4550 worked example; the 4800 / 4900 raise and the calc-audit raise follow it.
-- The **per-class chunk** rows sit near 5–21% (worker 1058.4 → 1150, `useProjection` 827 → 900,
-  `learningRegistry` 124 → 150, Recharts 331 → 380, `PlanRoutes` 267 → 300): enough for a feature
-  landing in a known chunk. Before the calc audit they were worker 903 → 1000 and `useProjection`
+- The **per-class chunk** rows historically had about 5–21% headroom (worker 1058.4 → 1150, `useProjection` 827 → 900,
+  `learningRegistry` 124 → 150, Recharts 331 → 380, `PlanRoutes` 267 → 300). Current headroom varies;
+  the deliberately tight rows above flag growth quickly. Before the calc audit they were worker 903 → 1000 and `useProjection`
   665 → 700; those baselines are in the section below.
-  `learningRegistry` now holds only metadata, about 0.9 KiB per article, so its 26 KiB of slack is
-  roughly 25 more articles.
+  The `learningRegistry` row held metadata at about 0.9 KiB per article, with 26 KiB of slack for
+  roughly 25 more articles; PR #886 retired the unmatched row when the metadata moved into the app entry.
 - The **loosest** rows are the ones with the most natural variation: the per-chunk default (260 KiB)
   has to fit whatever the next route chunk turns out to weigh, and CSS (45 → 64, ~42%; then
   64.3 → 72, see "Raising the stylesheet row" below) is small enough that percentages there mean
@@ -428,7 +432,7 @@ grouping bodies (by category, say) to trade some of the on-demand granularity ba
 
 Both rows were tightened to the new measurement in the same change. Putting article prose back into the
 index — an eager import from `articleIndex.ts`, or an article body inlined on a metadata entry — is what
-the `learningRegistry` row now exists to catch.
+the former `learningRegistry` row was intended to catch. PR #886 retired that unmatched row when the metadata moved into the entry; the entry and landing limits now bound it.
 
 ## Taking bytes back: six reductions, no cap moved
 

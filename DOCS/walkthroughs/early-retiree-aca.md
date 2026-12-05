@@ -415,8 +415,7 @@ Duplicate) keeps its `premiumField` contracts, and one saved before plan schema 
 
 **A5. Which years are actionable, and what the example's copy says (restated 2026-09-27).** On the engine since
 decision D-ACA-2027-TABLE (2026-09-26), **2026 and 2027 are actionable ACA years**: each coverage year has published
-figures (`params/acaCoverageYears.ts`), and 2027 carries the informational code `income-tax-parameters-projected`
-because its income-tax figures are the 2026 ones projected at the plan's 2.5%. **2028** has a contract but no published
+figures (`params/acaCoverageYears.ts`), and 2027 publishes `actionable` alone because `irsIncomeTax2027` has landed. **2028** has a contract but no published
 coverage-year figures, so it reports `tax-year-parameters-unsupported` and funds the gross premium. The conversions
 fill the top of the **10% bracket** (`topOfBracket`), not the cliff (`acaCliff`): the sizing reads only the bracket,
 and the builder chose that target because it keeps the baseline under the cliff where filling the 12% bracket would
@@ -605,7 +604,7 @@ half-cent tolerance.
 
 | Row | Figure | Value | Derivation |
 |---|---|---|---|
-| 48 to 51 | the gate, pricing, `readiness`, `supportCodes` | **`actionable`**; **['actionable', 'income-tax-parameters-projected']** | no blocking code: the 2027 coverage year has a published block, so `tax-year-parameters-unsupported` is not raised; the quote is priced; the informational code is appended at publication because the income-tax pack is a stand-in |
+| 48 to 51 | the gate, pricing, `readiness`, `supportCodes` | **`actionable`**; **['actionable']** | no blocking code: the 2027 coverage year has a published block, so `tax-year-parameters-unsupported` is not raised; the quote is priced, and `irsIncomeTax2027` has landed, so no projected-income code is appended |
 | 52 | `aca.householdMagi` | **29,212.50** (one-sided 0.01 below) | AGI 29,212.50 + 0 + 0 + 0 + 0 |
 | 55 | `aca.federalPovertyLine` | **15,960** | the HHS 2026 guideline as published, not 15,960 × 1.025 = 16,359 and not 15,650 × 1.025 = 16,041.25 |
 | 56 | `aca.fplPct` | **183.0357%** (exact 29,212.5 / 159.6) | 29,212.50 ÷ 15,960 × 100 |

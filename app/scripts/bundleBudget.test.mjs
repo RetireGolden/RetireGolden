@@ -127,7 +127,7 @@ describe('evaluateBudget — oversize', () => {
   it('fails a chunk over its class budget', () => {
     const build = healthyBuild()
     build.assets = build.assets.map((a) =>
-      a.name.startsWith('planner.worker') ? { ...a, bytes: 1200 * KIB } : a,
+      a.name.startsWith('planner.worker') ? { ...a, bytes: (CHUNK_BUDGETS.find((row) => row.label === 'planner Web Worker').maxKiB + 1) * KIB } : a,
     )
     expect(failureText(evaluateBudget(build))).toContain('planner Web Worker')
   })

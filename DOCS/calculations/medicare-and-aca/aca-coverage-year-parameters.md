@@ -41,7 +41,7 @@ Alaska, two people: `19,950 + 7,100 = 27,050`; cliff `4 × 27,050 = 108,200`. Ha
 
 ## Expected
 
-Poverty line `15,960`; FPL percentage `183.0357142857` (published unrounded); applicable percentage `5.94`; contribution `1,735.22`; credit `10,924.78`; net premium `1,735.22`; support codes `actionable, income-tax-parameters-projected`; Alaska and Hawaii two-person cliffs `108,200` and `99,560`; 2028 a stand-in. Tolerance: exact for the poverty lines and cliffs, `1e-9` for the percentages, absolute `$0.005` for dollar floats.
+Poverty line `15,960`; FPL percentage `183.0357142857` (published unrounded); applicable percentage `5.94`; contribution `1,735.22`; credit `10,924.78`; net premium `1,735.22`; support codes `actionable`; Alaska and Hawaii two-person cliffs `108,200` and `99,560`; 2028 a stand-in. Tolerance: exact for the poverty lines and cliffs, `1e-9` for the percentages, absolute `$0.005` for dollar floats.
 
 ## Wrong readings
 
@@ -49,7 +49,7 @@ Poverty line `15,960`; FPL percentage `183.0357142857` (published unrounded); ap
 - The published 2027 guidelines scaled by plan inflation: poverty line `15,960 × 1.025 = 16,359`, FPL percentage `178.5714%`, read at `178`, applicable percentage `5.69%`, credit `10,997.81`.
 - The 2026 table carried forward with the 2027 guidelines: read at `183`, applicable percentage `5.78%`, credit `10,971.52`.
 - The unrounded reading on the right figures: applicable percentage `5.9385714286%`, credit `10,925.19`.
-- Refusing 2027 because its income-tax figures are not published: credit `null` and the gross `12,660` budgeted.
+- Refusing 2027 despite its published ACA and income-tax figures: credit `null` and the gross `12,660` budgeted.
 
 ## Family
 
