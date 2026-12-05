@@ -82,8 +82,26 @@ describe('runMonteCarlo (pool entry; sync fallback in this environment)', () => 
     const elapsedMs = performance.now() - started
     expect(summary.pathCount).toBe(1000)
     // Single-threaded fallback; the worker pool divides this across cores.
-    expect(elapsedMs).toBeLessThan(15_000)
-  }, 20_000)
+    //
+    // Budget rationale (wall-clock, so it must be sized for the slowest runner
+    // that runs this file, not a developer machine):
+    //  - `test planner-ui` runs under v8 coverage with two test files in
+    //    parallel (vite.config.ts `maxWorkers: 2`) on a shared hosted runner.
+    //    There this test normally passes in ~13.1 s; locally it takes ~3.0 s
+    //    plain and ~5.0 s under coverage, so the runner is ~2.6x slower than a
+    //    developer machine even before contention.
+    //  - The previous 15 s cap sat only ~1.9 s (~15%) above that typical pass
+    //    and failed twice at 15,309 ms (main, right after #890 merged) and
+    //    15,073 ms (PR #886 Azure run 47461030801, attempt 2), i.e. 309 ms and
+    //    73 ms over, with no code change in the simulated path.
+    //  - 30 s is ~2.3x the typical CI pass and ~2x the worst observed CI
+    //    run: the observed run-to-run spread (~+17%) no longer trips it, while
+    //    a real regression of the per-path cost (>= ~2.3x slower, or paths
+    //    that stop completing) still fails here. The Vitest timeout below is
+    //    set above the budget so a miss is reported by this assertion, with
+    //    the measured time, instead of as an opaque test timeout.
+    expect(elapsedMs).toBeLessThan(30_000)
+  }, 45_000)
 
   it('runs frontiers through the async pool facade', async () => {
     const plan = basePlan()

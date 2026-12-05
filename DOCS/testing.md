@@ -215,6 +215,11 @@ recompute the worksheet without reverse-engineering the app.
 - Do not hide assumptions in fixture builders.
 - Do not compare against external tools without documenting assumption differences
   (see [external-oracles.md](external-oracles.md)).
+- Do not size a wall-clock performance assertion to a developer machine. CI runs under coverage, with files in
+  parallel, on shared hosted runners (about 2.6x slower than a laptop for the Monte Carlo pool test). Budget from
+  the observed CI pass time with about 2x headroom, put the CI evidence and the regression the budget still
+  catches in a comment next to the assertion, and set the Vitest timeout above the budget so a miss reports the
+  measured time (see `packages/planner-ui/src/mc/pool.test.ts`).
 - Do not chase 100% global coverage before the high-impact calculation tests are in place.
 
 ## Refactors that must not move a number
