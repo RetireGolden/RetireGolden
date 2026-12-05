@@ -53,9 +53,7 @@ export const CHUNK_BUDGETS = [
     // Raised 700 -> 900 for the authorized 60-item calculation audit: measured
     // 827.0 KiB (665 KiB baseline). Federal params, state tax packs, rules
     // records, and projection settlement paths landed in the simulation core.
-    // PR #886: vite 8.4.0 / rolldown 1.3.4 / recharts 3.11.2
-    // measured 895.0 KiB; 1000 leaves 105.0 KiB headroom.
-    maxKiB: 1000,
+    maxKiB: 900,
   },
   {
     label: 'Learning Center registry',
@@ -129,9 +127,7 @@ export const DEFAULT_CHUNK_KIB = 260
  * import; no other chunk moved. The new ceiling leaves about 150 KiB of
  * headroom, as the earlier raises did, so ordinary PRs do not trip it.
  */
-// PR #886: vite 8.4.0 / rolldown 1.3.4 / recharts 3.11.2 measured
-// 5276.2 KiB; 5400 leaves 123.8 KiB headroom.
-export const TOTAL_JS_KIB = 5400
+export const TOTAL_JS_KIB = 5300
 /**
  * One stylesheet, and all of them.
  *
@@ -164,9 +160,7 @@ export const TOTAL_CSS_KIB = 80
  * the measured size so the next ordinary feature does not peek over the way
  * 684.9 sat 15 KiB under 700.
  */
-// PR #886: vite 8.4.0 / rolldown 1.3.4 / recharts 3.11.2 measured
-// 772.9 KiB; 900 leaves 127.1 KiB headroom.
-export const LANDING_PATH_KIB = 900
+export const LANDING_PATH_KIB = 800
 /**
  * What the service worker precaches, i.e. what an install costs and what an
  * offline visit is guaranteed. The HiGHS wasm (~3 MB) and the Learn

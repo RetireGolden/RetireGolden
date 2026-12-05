@@ -192,8 +192,8 @@ trustPolicyExclude:
 #   deliberate pin change, never a quiet in-range resolve. The two measured
 #   figures that change still has to re-measure by hand are the HiGHS wasm bytes in DOCS/features/optimizer.md
 #   (3,431,156 bytes at highs 1.15.2; 3,531,401 at 1.15.4, re-measured
-#   2026-10-24; 3,985,864 bytes at highs 1.16.0) and the chart vendor budget line in
-#   DOCS/operations/bundle-budget.md (400 KiB); neither is a reason to hold
+#   2026-10-24) and the chart vendor budget line in
+#   DOCS/operations/bundle-budget.md (380 KiB); neither is a reason to hold
 #   a floor, because neither is checked by the pin.
 #   Known consequence, measured by running this file's resolve gate from
 #   scratch on 2026-09-04: with the pins gone, a no-lockfile resolve picks
