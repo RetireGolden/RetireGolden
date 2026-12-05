@@ -30,7 +30,7 @@ export const CHUNK_BUDGETS = [
     // 1058.4 KiB (903 KiB baseline). Parallel growth with useProjection (+162 KiB)
     // is engine projection/tax runtime in the worker graph, not a second worker
     // entry — the exactCount guard still passes at one chunk.
-    // Nathan approved 12/4, r3-1: 1120.8 KiB measured; next hundred 1200.
+    // Nathan approved 12/4, r3-1 / r4-1: 1120.8 KiB measured; next hundred 1200.
     maxKiB: 1200,
     // The load-bearing one. Bundlers build every worker ENTRY separately, so
     // they cannot share a chunk: a second worker entry means a second copy of
@@ -57,19 +57,8 @@ export const CHUNK_BUDGETS = [
     // Nathan approved 12/4, r3-1: 895.0 KiB measured; next hundred remains 900.
     maxKiB: 900,
   },
-  {
-    label: 'Learning Center registry',
-    // `articleIndex` is the metadata itself and `learningRegistry` is the
-    // selector layer that statically imports it; today they land in one chunk
-    // named for the registry, but a chunking change could emit either name.
-    // Matching both keeps the metadata under this limit instead of letting it
-    // slide into the looser per-chunk default under a new name.
-    match: /^(learningRegistry|articleIndex)-[^/]*\.js$/,
-    // Metadata only, since article bodies became per-article dynamic imports.
-    // ~0.9 KiB per article, so this is roughly 25 more articles of room; when
-    // it trips, raise it, do not put prose back into the index.
-    maxKiB: 150,
-  },
+  // PR #886: the registry and article index now live in the app entry,
+  // measured by ENTRY_KIB; no standalone registry chunk is emitted.
   {
     label: 'chart vendor (Recharts)',
     match: /^CartesianChart-[^/]*\.js$/,
@@ -104,7 +93,7 @@ export const CHUNK_BUDGETS = [
 // Raised 300 -> 420 for the authorized 60-item calculation audit: measured
 // 384.4 KiB (248 KiB baseline). The app entry's static graph now carries more
 // of the params/state/rules surface the shell initializes before lazy routes.
-// Nathan approved 12/4, r3-1: 410.4 KiB measured; next hundred 500.
+// Nathan approved 12/4, r3-1 / r4-1: 410.4 KiB measured; next hundred 500.
 export const ENTRY_KIB = 500
 /** Every other JS chunk: route chunks, page chunks, shared vendor slices. */
 export const DEFAULT_CHUNK_KIB = 260
