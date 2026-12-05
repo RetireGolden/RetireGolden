@@ -82,8 +82,33 @@ describe('runMonteCarlo (pool entry; sync fallback in this environment)', () => 
     const elapsedMs = performance.now() - started
     expect(summary.pathCount).toBe(1000)
     // Single-threaded fallback; the worker pool divides this across cores.
-    expect(elapsedMs).toBeLessThan(15_000)
-  }, 20_000)
+    //
+    // Budget rationale (wall-clock, so it must be sized for the slowest runner
+    // that runs this file, not a developer machine):
+    //  - `test planner-ui` runs under v8 coverage with two test files in
+    //    parallel (vite.config.ts `maxWorkers: 2`) on a shared hosted runner.
+    //    There this test normally passes in ~13.1 s; locally, one file alone,
+    //    it takes ~3.0 s plain and ~5.0 s under coverage. The CI-to-local gap
+    //    (~2.6x vs the coverage run) bundles runner speed and parallel-file
+    //    contention; the two are not separated by these measurements.
+    //  - The previous 15 s cap sat only ~1.9 s (~15%) above that typical pass
+    //    and failed twice at 15,309 ms (main, right after #890 merged) and
+    //    15,073 ms (PR #886 Azure run 47461030801, attempt 2), i.e. 309 ms and
+    //    73 ms over, with no code change in the simulated path.
+    //  - 30 s is ~2x the worst observed CI run (~2.3x the typical pass), so the
+    //    observed run-to-run spread (~+17%) no longer trips it. A completed run
+    //    that is ~3x or more slower than today's typical CI pass fails here
+    //    reliably; a 2.3-3x slowdown lands near the cap and may fail only
+    //    intermittently. This is a coarse smoke gate, not a calibrated
+    //    benchmark. It cannot interrupt a run that never finishes: the
+    //    single-threaded fallback blocks the event loop, so only a completed
+    //    run is measured.
+    //  - The Vitest timeout below (2x the budget) is set well above it so a
+    //    completed run up to ~4.5x slower than typical is reported by this
+    //    assertion with the measured time; beyond that it still fails, as a
+    //    timeout.
+    expect(elapsedMs).toBeLessThan(30_000)
+  }, 60_000)
 
   it('runs frontiers through the async pool facade', async () => {
     const plan = basePlan()
