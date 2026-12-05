@@ -51,7 +51,7 @@ the parse cost that dominates on a low-end device is paid on the decompressed by
 | landing critical path | 800 KiB | 716.8 KiB | Entry + every `modulepreload`: what a cold visit blocks on |
 | PWA precache | 5500 KiB | 5399.0 KiB | Install cost, and the offline guarantee's price |
 
-PR #886 remeasured the merged tree with vite 8.4.0, rolldown 1.3.4, recharts 3.11.2 and victory-vendor 38.1.1. The chart vendor rose above its 380 KiB limit to 384.3 KiB; the admin authorized 400 KiB, leaving 15.7 KiB headroom. Other measured rows (KiB, uncompressed): worker 1120.7 / 1150; simulation core 895.0 / 900; PlanRoutes 283.4 / 300; entry 410.4 / 420; all JS 5276.2 / 5300; all CSS 71.3 / 80; landing 772.9 / 800; precache 5399.0 / 5500 (101.0 KiB headroom). No Learning Center registry chunk was emitted.
+PR #886 remeasured the merged tree with vite 8.4.0, rolldown 1.3.4, recharts 3.11.2 and victory-vendor 38.1.1. The chart vendor rose above its 380 KiB limit to 384.3 KiB; the admin authorized 400 KiB, leaving 15.7 KiB headroom. Other measured rows (KiB, uncompressed): worker 1120.7 / 1150; simulation core 895.0 / 900; PlanRoutes 283.4 / 300; entry 410.4 / 420; all JS 5276.2 / 5300; all CSS 71.3 / 80; landing 772.9 / 800; precache 5399.0 / 5500 (101.0 KiB headroom). No Learning Center registry chunk was emitted. After merging main e2374b82, the respective measurements were worker 1120.8 / 1150, simulation core 895.0 / 900, chart 384.3 / 400, PlanRoutes 283.5 / 300, entry 410.4 / 420, all JS 5277.2 / 5300, all CSS 71.3 / 80, landing 773.0 / 800 and precache 5400.0 / 5500 KiB.
 
 Each limit is the size measured when the budget landed plus headroom, and the headroom is deliberately
 uneven — read the table, not an average:
