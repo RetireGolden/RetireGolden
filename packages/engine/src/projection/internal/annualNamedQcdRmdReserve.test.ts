@@ -78,6 +78,24 @@ describe('annualNamedQcdRmdReserve', () => {
     expect(result.reserveByOwner.has('p2')).toBe(false)
   })
 
+  it('keeps back on each source the gift it carries before anything else', () => {
+    // p1 gives 2,000 from ira-a and 4,000 from ira-b; takes 6,000 and 4,000.
+    // Reserve min(6,000, 10,000) = 6,000: ira-a keeps back its 2,000 gift,
+    // ira-b its 4,000. Rejected (ledger order alone): 6,000 on ira-a and
+    // nothing on ira-b, which leaves ira-b's own take to empty it under its
+    // 4,000 gift.
+    const result = annualNamedQcdRmdReserve({
+      ...base,
+      sizingRun: committedRun([
+        { donor: 'p1', source: 'ira-a', cents: 200_000 },
+        { donor: 'p1', source: 'ira-b', cents: 400_000 },
+      ]),
+    })
+    expect(result.reserveByOwner.get('p1')).toBe(6_000)
+    expect(result.cutByAccount.get('ira-a')).toBe(2_000)
+    expect(result.cutByAccount.get('ira-b')).toBe(4_000)
+  })
+
   it('caps the reserve at the take when the gift is larger', () => {
     // p2 gives 12,000; take 5,000. Reserve 5,000; the other 7,000 is beyond.
     const result = annualNamedQcdRmdReserve({

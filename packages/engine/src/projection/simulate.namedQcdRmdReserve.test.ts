@@ -411,3 +411,69 @@ describe('two gifts in one year', () => {
     expect(byAction.get('gift-b')?.rmdCoordination.rmdSatisfiedAmount).toBe(0)
   })
 })
+
+describe('the reserve places the cut where each gift comes from', () => {
+  // Two IRAs of 500,000 each on the prior December 31; a qualified annuity
+  // bought from each with 492,000 leaves 8,000 in each before the forced
+  // distribution. Each IRA's own requirement is 500,000 / 24.6 = 20,325.20,
+  // 40,650.41 in all; only 8,000 + 8,000 = 16,000 can be distributed. Gifts:
+  // 6,000 from each IRA.
+  //   reserve  = min(12,000 gifts, 16,000 take) = 12,000, placed 6,000 on
+  //              each source (1.408-8(e)(1)(i) leaves placement free)
+  //   cash     = 2,000 + 2,000 = 4,000; gifts 12,000; both IRAs end at 0
+  //   distributed toward the requirement = 4,000 + 12,000 = 16,000, so the
+  //   section 4974(a) shortfall is 40,650.41 - 16,000 = 24,650.41 and the
+  //   excise is 25 percent of it, 6,162.60.
+  // Rejected (the cut placed in ledger order without regard to where each
+  // gift comes from: 8,000 on the first IRA and 4,000 on the second, which
+  // leaves the second IRA 4,000 for its 6,000 gift, so verification fails
+  // and the reserve stands down): cash 16,000, no gift, MAGI 16,000.
+  function annuityFrom(accountId: string): Account {
+    return {
+      type: 'annuity',
+      id: `annuity-${accountId}`,
+      name: 'Qualified annuity',
+      ownerPersonId: 'p1',
+      annualReturnPct: 0,
+      startAge: 75,
+      monthlyAmount: 0,
+      colaPct: 0,
+      taxablePct: 100,
+      purchase: { year: TAX_YEAR, premium: 492_000, fundingAccountId: accountId, taxQualification: 'qualified' },
+    }
+  }
+  function giftFrom(source: string, executionDate: string): QualifiedCharitableDistributionRequest {
+    const base = namedQcd(6_000, source)
+    return {
+      ...base,
+      actionId: asActionId(`gift-${source}`),
+      executionDate,
+      allocation: { ...base.allocation, allocationId: asAllocationId(`gift-${source}-allocation`) },
+    }
+  }
+  const year = run(donorPlan({
+    id: 'reserve-two-depleted-sources',
+    accounts: [
+      ira('ira-a', IRA_DOLLARS),
+      ira('ira-b', IRA_DOLLARS),
+      annuityFrom('ira-a'),
+      annuityFrom('ira-b'),
+      cashAccount('cash', 200_000),
+    ],
+    requests: [giftFrom('ira-a', `${TAX_YEAR}-08-01`), giftFrom('ira-b', `${TAX_YEAR}-08-02`)],
+  }))
+
+  it('pays both gifts and only the rest of the available take in cash', () => {
+    expect(year.qcd).toBeCloseTo(12_000, 6)
+    expect(year.rmd).toBeCloseTo(4_000, 6)
+    expect(year.magi).toBeCloseTo(4_000, 6)
+    expect(year.magi).not.toBeCloseTo(16_000, 2)
+    expect(year.balances['ira-a']).toBeCloseTo(0, 6)
+    expect(year.balances['ira-b']).toBeCloseTo(0, 6)
+  })
+
+  it('leaves the shortfall excise where the distributions put it', () => {
+    expect(0.25 * (2 * R - 16_000)).toBeCloseTo(6_162.60, 2)
+    expect(year.rmdShortfallExciseTax).toBeCloseTo(0.25 * (2 * R - 16_000), 6)
+  })
+})

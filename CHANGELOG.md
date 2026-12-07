@@ -11,7 +11,8 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
   RMD reserve now holds the part of each donor's owned-IRA requirement a scheduled gift will
   satisfy out of the forced cash distribution, sized by a dry run of the same executor with
   every reservable cash take held back (so a gift whose source the full cash take would empty
-  can still execute) and verified by a second over exactly the inputs the gift will see;
+  can still execute), placed on each source up to the gift it carries before anywhere else,
+  and verified by a second over exactly the inputs the gift will see;
   where that check fails, or a gift source pays a 72(t) series that year (an expired election
   does not count), the reserve stands down and the requirement is paid in cash as before. A
   year with a named gift now runs the QCD executor up to three times per annual pass (two dry

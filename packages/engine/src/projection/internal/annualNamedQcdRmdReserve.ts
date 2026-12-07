@@ -29,13 +29,15 @@
  *    executor's requirement pool carries only the current year, so the
  *    catch-up stays cash (a disclosed limit: a gift dated before April 1 could
  *    lawfully count toward it). Gift dollars above the reserve remain an
- *    ordinary QCD beyond the requirement. The cut is placed on the gift's own
- *    source accounts first, then on the owner's other owned IRAs in ledger
- *    order -- 1.408-8(e)(1)(i) makes the placement free, and source-first
- *    keeps the source able to fund the gift: with the cut placed that way the
- *    source holds at least the gift the sizing run executed whenever the
- *    reserve is the gift itself, so verification turns only on the gift's
- *    character, not on its capacity.
+ *    ordinary QCD beyond the requirement. 1.408-8(e)(1)(i) makes the placement
+ *    of the cut free, so it is placed where the gifts come from: first each
+ *    source keeps back the smaller of its own take and the gift it carries,
+ *    then the rest of the reserve goes on the sources and after them the
+ *    owner's other owned IRAs, in ledger order, never past an account's own
+ *    take. Placed that way, every source holds at least the gift the sizing
+ *    run executed from it whenever the reserve is the whole gift, however
+ *    many depleted sources the donor has, so verification turns only on the
+ *    gift's character, not on its capacity.
  * 2. VERIFICATION. The executor again, over exactly the inputs the rank-6 run
  *    will read once the reserve is applied: each source net of its REDUCED
  *    take, each owner's requirement open by exactly the reserve. The reserve
@@ -181,12 +183,17 @@ export function annualNamedQcdRmdReserve(
   }
 
   const giftByOwner = new Map<string, number>()
+  /** Per owner, the gift dollars each source account carries. */
+  const giftBySourceByOwner = new Map<string, Map<string, number>>()
   for (const entry of run.evidence) {
     const ownerId = String(entry.donorPersonId)
-    giftByOwner.set(
-      ownerId,
-      (giftByOwner.get(ownerId) ?? 0) + ledgerCentsToPlanDollars(entry.executedAmount),
-    )
+    const gift = ledgerCentsToPlanDollars(entry.executedAmount)
+    giftByOwner.set(ownerId, (giftByOwner.get(ownerId) ?? 0) + gift)
+    if (!(gift > 0)) continue
+    const bySource = giftBySourceByOwner.get(ownerId) ?? new Map<string, number>()
+    const sourceId = String(entry.sourceAccountId)
+    bySource.set(sourceId, (bySource.get(sourceId) ?? 0) + gift)
+    giftBySourceByOwner.set(ownerId, bySource)
   }
 
   const reservable = annualNamedQcdRmdReservable(input)
@@ -196,18 +203,32 @@ export function annualNamedQcdRmdReserve(
     const reserve = Math.min(gift, reservable.get(ownerId) ?? 0)
     if (!(reserve > 0)) continue
     const ownedIras = ownedIrasOf(input.accounts, ownerId)
-    const ordered = [
-      ...ownedIras.filter((row) => sourceIds.has(row.accountId)),
-      ...ownedIras.filter((row) => !sourceIds.has(row.accountId)),
-    ]
+    const giftBySource = giftBySourceByOwner.get(ownerId) ?? new Map<string, number>()
+    const takeLeft = new Map(ownedIras.map((row) => [
+      row.accountId,
+      Math.max(0, input.plannedTakeByAccount.get(row.accountId) ?? 0),
+    ] as const))
     let remaining = reserve
-    for (const row of ordered) {
-      if (remaining <= 0) break
-      const take = Math.max(0, input.plannedTakeByAccount.get(row.accountId) ?? 0)
-      const cut = Math.min(take, remaining)
-      if (cut <= 0) continue
-      cutByAccount.set(row.accountId, cut)
+    const place = (accountId: string, limit: number): void => {
+      const cut = Math.min(takeLeft.get(accountId) ?? 0, limit, remaining)
+      if (!(cut > 0)) return
+      cutByAccount.set(accountId, (cutByAccount.get(accountId) ?? 0) + cut)
+      takeLeft.set(accountId, (takeLeft.get(accountId) ?? 0) - cut)
       remaining -= cut
+    }
+    // First each source keeps back as much of its own take as its own gift,
+    // so no source's gift depends on cash held back in another IRA.
+    for (const row of ownedIras) {
+      if (remaining <= 0) break
+      place(row.accountId, giftBySource.get(row.accountId) ?? 0)
+    }
+    // Then whatever is left, sources first, then the owner's other IRAs.
+    for (const row of [
+      ...ownedIras.filter((entry) => sourceIds.has(entry.accountId)),
+      ...ownedIras.filter((entry) => !sourceIds.has(entry.accountId)),
+    ]) {
+      if (remaining <= 0) break
+      place(row.accountId, Number.POSITIVE_INFINITY)
     }
     // Floating residue only: the owner's takes sum to at least the reserve.
     reserveByOwner.set(ownerId, reserve - Math.max(0, remaining))
