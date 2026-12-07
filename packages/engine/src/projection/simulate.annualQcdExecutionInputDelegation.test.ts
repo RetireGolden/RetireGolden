@@ -204,11 +204,13 @@ describe('simulatePlan delegates named-QCD execution input', () => {
     // committed pass.
     const calls = expectSeamRan(seam, 6)
     const [sizing, verification, call] = calls.slice(-3)
-    // Sizing sees the source net of its whole forced take and the requirement
-    // open by the most the reserve could hold: the whole $21,097.05.
+    // Sizing sees the source with its whole forced take held back (the most
+    // cash the reserve could keep in it, so the full $500,000) and the
+    // requirement open by the most the reserve could hold: the whole
+    // $21,097.05. Rejected: the source net of the whole take, $478,902.95.
     expect(sizing?.input.balances.find((balance) => balance.accountId === 'ira'))
       .toEqual(expect.objectContaining({
-        balancePlanDollars: expect.closeTo(500_000 - requiredRmd, 8),
+        balancePlanDollars: 500_000,
       }))
     expect(sizing?.input.ownerRmd).toEqual([expect.objectContaining({
       unsatisfiedPlanDollars: expect.closeTo(requiredRmd, 8),

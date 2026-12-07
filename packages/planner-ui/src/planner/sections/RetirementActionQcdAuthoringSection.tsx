@@ -142,7 +142,9 @@ function GiftOutcome({
           In this projection the gift could not be counted toward the year&apos;s required
           distribution, so the required amount is paid in cash and the gift comes out of the
           IRA on top of it. This happens when holding the cash back would change the gift
-          itself, for example a gift capped by the account balance.
+          itself, for example a gift capped by the account balance or by the IRA&apos;s
+          after-tax basis, or when the gift&apos;s source account pays a 72(t) series that
+          year.
         </p>
       ) : null}
     </div>

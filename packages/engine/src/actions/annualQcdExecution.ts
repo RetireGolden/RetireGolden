@@ -60,9 +60,14 @@ export interface AnnualQcdExecutionIssue {
  * cash distribution (the RMD reserve,
  * `treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd`), so that part is
  * still open when the gift settles and the gift is reported as
- * `satisfiedFromTheRemainingRequirement`. The answer is
- * `requirementAlreadyDistributedBeforeTheGift` only where the reserve stood
- * down and the requirement was paid in cash first.
+ * `satisfiedFromTheRemainingRequirement`. The value is per gift: it is
+ * `requirementAlreadyDistributedBeforeTheGift` whenever this gift satisfied
+ * nothing of a nonzero requirement, which happens either where the reserve
+ * stood down and the requirement was paid in cash first, or where an earlier
+ * gift in the same batch already met the whole requirement. A consumer that
+ * needs to tell those apart reads the donor's other entries: a sibling with a
+ * nonzero `rmdSatisfiedAmount` means the requirement was met by a gift, not by
+ * cash.
  */
 export interface AnnualQcdRmdCoordinationEvidence {
   readonly predicate: 'qcdRmdCoordination'

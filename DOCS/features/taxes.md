@@ -410,10 +410,16 @@ Two boundaries are worth reading before citing this arm:
   1.408-8(g)(1), (b)(3)). Only the balance is paid in cash and taxed, `YearResult.rmd` is that cash amount, and the
   IRA gives up the requirement once. The record carries `rmdSatisfiedAmount` and
   `coordination: 'satisfiedFromTheRemainingRequirement'`; a gift above the requirement is a QCD beyond it for the
-  excess. The reserve is sized by a dry run of the same executor and verified by a second over exactly the inputs
-  the gift will see, so every eligibility gate bounds it; where the check fails (a balance-capped gift the reserve
-  would grow past its exclusion), or a gift source carries a 72(t) election, the reserve stands down, the
-  requirement is paid in cash, and the record says `requirementAlreadyDistributedBeforeTheGift`. Registered
+  excess. The reserve is sized by a dry run of the same executor with every reservable cash take held back (so a
+  gift whose source the full cash take would empty can still execute) and verified by a second over exactly the
+  inputs the gift will see, so every eligibility gate bounds it; where the check fails (a gift the reserve would
+  grow past its exclusion), or a gift source pays a 72(t) series that year (an expired election does not count),
+  the reserve stands down, the requirement is paid in cash, and the record says
+  `requirementAlreadyDistributedBeforeTheGift`. That value is per gift and means only that this gift satisfied
+  nothing: with two gifts in a year it is also what a second gift carries once the first met the requirement, so
+  the planner reads the donor's other gifts before saying the requirement was paid in cash. An April 1 catch-up
+  of a deferred first-year requirement (opt-in deferral only) is never reserved, even for a gift dated before
+  April 1 that could lawfully count toward it; that shape overstates cash income. Registered
   `settled` (`treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd`). The aggregate `qcdAnnual` arm reaches the
   same answer through its `qcdFromRmd` overlay, and the two arms never apply in one year.
 - **§170 deduction treatment is a refusal, not a calculation.** The tax-character post-pass classifies each gift's

@@ -309,3 +309,105 @@ describe('the reserve stands down rather than leave a requirement unpaid', () =>
       .toBe('requirementAlreadyDistributedBeforeTheGift')
   })
 })
+
+describe('the reserve sizes against the cash it can hold back', () => {
+  // A qualified annuity bought with 492,000 of the IRA leaves 8,000 in it
+  // before the forced distribution (the partial-shortfall fixture of
+  // `rmdShortfallExcise.test.ts`). R is still the prior December 31 balance
+  // over 24.6: 20,325.20, of which only 8,000 can be distributed.
+  //   reserve  = min(6,000 gift, 8,000 take) = 6,000
+  //   cash     = 8,000 - 6,000 = 2,000; gift 6,000; IRA ends at 0
+  //   distributed toward R = 2,000 + 6,000 = 8,000 (1.408-8(g)(1)), so the
+  //   section 4974(a) shortfall is 20,325.20 - 8,000 = 12,325.20 and the
+  //   excise is 25 percent of it, 3,081.30 -- the same as without the gift.
+  // Rejected (sizing net of the whole cash take): the 8,000 leaves as cash,
+  // the empty source refuses the gift, MAGI 8,000.
+  // Rejected (the reserve dropping the gift from the distributed amount):
+  // excise 25% x (20,325.20 - 2,000) = 4,581.30.
+  const annuity: Account = {
+    type: 'annuity',
+    id: 'annuity-ira-2026',
+    name: 'Qualified annuity',
+    ownerPersonId: 'p1',
+    annualReturnPct: 0,
+    startAge: 75,
+    monthlyAmount: 0,
+    colaPct: 0,
+    taxablePct: 100,
+    purchase: { year: TAX_YEAR, premium: 492_000, fundingAccountId: 'ira', taxQualification: 'qualified' },
+  }
+  const year = run(donorPlan({
+    id: 'reserve-depleted-source',
+    accounts: [ira('ira', IRA_DOLLARS), annuity, cashAccount('cash', 200_000)],
+    requests: [namedQcd(6_000)],
+  }))
+
+  it('pays the gift and only the rest of the available take in cash', () => {
+    expect(year.qcd).toBeCloseTo(6_000, 6)
+    expect(year.rmd).toBeCloseTo(2_000, 6)
+    expect(year.magi).toBeCloseTo(2_000, 6)
+    expect(year.magi).not.toBeCloseTo(8_000, 2)
+    expect(year.balances.ira).toBeCloseTo(0, 6)
+  })
+
+  it('leaves the shortfall excise where the distributions put it', () => {
+    expect(0.25 * (R - 8_000)).toBeCloseTo(3_081.30, 2)
+    expect(year.rmdShortfallExciseTax).toBeCloseTo(0.25 * (R - 8_000), 6)
+  })
+})
+
+describe('an expired 72(t) election does not stand the reserve down', () => {
+  // A series begun at 55 ended by 64 (IRC 72(t)(4)(A): the later of five
+  // years or 59 and a half); at 75 it pays nothing, so nothing debits the
+  // source between the forced distribution and the gift. The worksheet is the
+  // below-the-requirement case: cash 20,325.20 - 20,000 = 325.20.
+  // Rejected (any election on the source stands down): cash 20,325.20.
+  it('reserves exactly as for an IRA with no election', () => {
+    const year = run(donorPlan({
+      id: 'reserve-expired-sepp',
+      accounts: [
+        ira('ira', IRA_DOLLARS, { sepp: { startAge: 55, method: 'rmd' } }),
+        cashAccount('cash', 200_000),
+      ],
+      requests: [namedQcd(20_000)],
+    }))
+    expect(year.qcd).toBeCloseTo(20_000, 6)
+    expect(year.rmd).toBeCloseTo(R - 20_000, 6)
+    expect(year.rmd).not.toBeCloseTo(R, 2)
+  })
+})
+
+describe('two gifts in one year', () => {
+  // Gift A 30,000 on August 1, gift B 1,000 on September 1, one donor.
+  //   reserve = min(31,000, 20,325.20) = 20,325.20; cash 0; IRA out 31,000
+  //   A satisfies all 20,325.20 (1.408-8(b)(3): distributions count in order
+  //   until the year's requirement is met); B satisfies nothing, being past
+  //   the requirement A already met.
+  // Rejected: cash 20,325.20 with both gifts on top (IRA out 51,325.20).
+  function gift(id: string, dollars: number, executionDate: string): QualifiedCharitableDistributionRequest {
+    const base = namedQcd(dollars)
+    return {
+      ...base,
+      actionId: asActionId(id),
+      executionDate,
+      allocation: { ...base.allocation, allocationId: asAllocationId(`${id}-allocation`) },
+    }
+  }
+  const year = run(donorPlan({
+    id: 'reserve-two-gifts',
+    requests: [gift('gift-a', 30_000, `${TAX_YEAR}-08-01`), gift('gift-b', 1_000, `${TAX_YEAR}-09-01`)],
+  }))
+
+  it('counts the first gift toward the requirement and the second beyond it', () => {
+    expect(year.rmd).toBe(0)
+    expect(year.qcd).toBeCloseTo(31_000, 6)
+    expect(IRA_DOLLARS - year.balances.ira!).toBeCloseTo(31_000, 6)
+    const execution = year.qcdActionExecution
+    expect(execution?.committed).toBe(true)
+    if (execution?.committed !== true) return
+    expect(execution.totalRmdSatisfiedAmount).toBe(2_032_520)
+    const byAction = new Map(execution.evidence.map((entry) => [String(entry.actionId), entry]))
+    expect(byAction.get('gift-a')?.rmdCoordination.rmdSatisfiedAmount).toBe(2_032_520)
+    expect(byAction.get('gift-b')?.rmdCoordination.rmdSatisfiedAmount).toBe(0)
+  })
+})

@@ -17,16 +17,25 @@
  * rank 6, so the reserve is decided before the gift exists, by two dry runs
  * of the same pure executor:
  *
- * 1. SIZING. Each source is shown net of its whole planned forced take, and
- *    each owner's requirement open by the most the reserve could hold. The
- *    reserve per owner is min(the gift dollars that donor's batch executes,
- *    the owner's current-year owned-IRA cash take). The take excludes an
- *    April 1 catch-up of a deferred first-year requirement: that amount is due
- *    by April 1 and a later-dated gift cannot meet it, so it stays cash. Gift
- *    dollars above the reserve remain an ordinary QCD beyond the requirement.
- *    The cut is placed on the gift's own source accounts first, then on the
- *    owner's other owned IRAs in ledger order -- 1.408-8(e)(1)(i) makes the
- *    placement free, and source-first keeps the source able to fund the gift.
+ * 1. SIZING. Each reserving owner's owned IRAs are shown with NONE of their
+ *    planned forced take moved -- the most cash the reserve could ever hold
+ *    back -- and each owner's requirement open by the most the reserve could
+ *    hold. Sizing against the reduced take instead would be circular: a gift
+ *    whose source the full cash take would empty could never execute in the
+ *    sizing run, so it could never earn the reserve that would let it execute.
+ *    The reserve per owner is min(the gift dollars that donor's batch
+ *    executes, the owner's current-year owned-IRA cash take). The take
+ *    excludes an April 1 catch-up of a deferred first-year requirement: the
+ *    executor's requirement pool carries only the current year, so the
+ *    catch-up stays cash (a disclosed limit: a gift dated before April 1 could
+ *    lawfully count toward it). Gift dollars above the reserve remain an
+ *    ordinary QCD beyond the requirement. The cut is placed on the gift's own
+ *    source accounts first, then on the owner's other owned IRAs in ledger
+ *    order -- 1.408-8(e)(1)(i) makes the placement free, and source-first
+ *    keeps the source able to fund the gift: with the cut placed that way the
+ *    source holds at least the gift the sizing run executed whenever the
+ *    reserve is the gift itself, so verification turns only on the gift's
+ *    character, not on its capacity.
  * 2. VERIFICATION. The executor again, over exactly the inputs the rank-6 run
  *    will read once the reserve is applied: each source net of its REDUCED
  *    take, each owner's requirement open by exactly the reserve. The reserve
@@ -34,13 +43,27 @@
  *    every owner. The executor is deterministic, so the real run, reading the
  *    same inputs, satisfies the same amount; the caller asserts it.
  *
+ * What lets verification stand for rank 6 is that nothing between the ranks
+ * changes an input the executor reads. It reads the gift sources' balances
+ * (non-source balances are filtered out) and, for its pool capacity, the
+ * pre-distribution owned-IRA snapshot, which no debit touches. Between the
+ * ranks the phase runs, in order: the forced-distribution debit loop (exactly
+ * the take the dry runs net out); the election-year owner draws, which debit
+ * only accounts that opened the year as beneficiary accounts, never an
+ * accepted gift source; the inherited-IRA distributions, on non-aggregated
+ * accounts only; the legacy aggregate QCD, which stands down in any year with
+ * a named request; and the 72(t) SEPP pass, the one debit that can reach an
+ * owned IRA. So a source whose SEPP series pays this year
+ * (`seppActiveThisYear`, the same `seppActive` gate that pass applies; an
+ * expired election pays nothing and does not count) stands the reserve down.
+ * A new debit added between the ranks must join that list or this guard.
+ *
  * Where the verification does not hold -- a reserve that would enlarge a
- * balance-capped gift past what its exclusion allows, so the batch refuses --
- * or a gift source carries a 72(t) election (the SEPP pass is the one debit
- * that reaches an owned IRA between the two ranks, so the inputs could not be
- * known), the reserve stands down whole and the year is exactly what it was
- * without one: the requirement distributed in cash, any gift beyond it. That
- * is the fail-closed direction; the requirement is never left undistributed.
+ * gift past what its exclusion allows, so the batch refuses -- or a gift
+ * source pays a SEPP distribution this year, the reserve stands down whole and
+ * the year is exactly what it was without one: the requirement distributed in
+ * cash, any gift beyond it. That is the fail-closed direction; the requirement
+ * is never left undistributed.
  *
  * Pure: the caller owns the executor calls and every balance write.
  */
@@ -55,8 +78,11 @@ export interface AnnualNamedQcdRmdReserveAccount {
   readonly ownerPersonId: string
   /** Owned IRA in this year's owner aggregation (1.408-8(e)(2)(i)). */
   readonly ownedIraThisYear: boolean
-  /** True when the account carries a 72(t) SEPP election. */
-  readonly hasSeppElection: boolean
+  /**
+   * True when the account's 72(t) SEPP series pays a distribution this year
+   * (`seppActive`); an expired or not-yet-started election is false.
+   */
+  readonly seppActiveThisYear: boolean
 }
 
 export interface AnnualNamedQcdRmdReservableInput {
@@ -83,10 +109,33 @@ export interface AnnualNamedQcdRmdReserveResult {
   readonly cutByAccount: ReadonlyMap<string, number>
 }
 
-export const NO_NAMED_QCD_RMD_RESERVE: AnnualNamedQcdRmdReserveResult = Object.freeze({
-  reserveByOwner: new Map<string, number>(),
-  cutByAccount: new Map<string, number>(),
-})
+/**
+ * The stand-down: no reserve. A fresh value on every call, so no caller can
+ * reach another pass's maps through a shared singleton.
+ */
+export function noNamedQcdRmdReserve(): AnnualNamedQcdRmdReserveResult {
+  return Object.freeze({
+    reserveByOwner: new Map<string, number>(),
+    cutByAccount: new Map<string, number>(),
+  })
+}
+
+/**
+ * Step 1's balance view: each reserving owner's owned IRAs with their whole
+ * planned take held back, the most cash the reserve could keep in them.
+ */
+export function annualNamedQcdRmdSizingCut(
+  input: Readonly<AnnualNamedQcdRmdReservableInput>,
+  reservableByOwner: ReadonlyMap<string, number>,
+): ReadonlyMap<string, number> {
+  const cut = new Map<string, number>()
+  for (const row of input.accounts) {
+    if (!row.ownedIraThisYear || !reservableByOwner.has(row.ownerPersonId)) continue
+    const take = Math.max(0, input.plannedTakeByAccount.get(row.accountId) ?? 0)
+    if (take > 0) cut.set(row.accountId, take)
+  }
+  return cut
+}
 
 function ownedIrasOf(
   accounts: readonly Readonly<AnnualNamedQcdRmdReserveAccount>[],
@@ -122,13 +171,13 @@ export function annualNamedQcdRmdReserve(
   input: Readonly<AnnualNamedQcdRmdReserveInput>,
 ): AnnualNamedQcdRmdReserveResult {
   const run = input.sizingRun
-  if (run === null || !run.committed) return NO_NAMED_QCD_RMD_RESERVE
+  if (run === null || !run.committed) return noNamedQcdRmdReserve()
   const accountById = new Map(input.accounts.map((row) => [row.accountId, row] as const))
   const sourceIds = new Set(run.evidence
     .filter((entry) => entry.executedAmount > 0)
     .map((entry) => String(entry.sourceAccountId)))
-  if ([...sourceIds].some((id) => accountById.get(id)?.hasSeppElection !== false)) {
-    return NO_NAMED_QCD_RMD_RESERVE
+  if ([...sourceIds].some((id) => accountById.get(id)?.seppActiveThisYear !== false)) {
+    return noNamedQcdRmdReserve()
   }
 
   const giftByOwner = new Map<string, number>()
@@ -163,7 +212,7 @@ export function annualNamedQcdRmdReserve(
     // Floating residue only: the owner's takes sum to at least the reserve.
     reserveByOwner.set(ownerId, reserve - Math.max(0, remaining))
   }
-  if (reserveByOwner.size === 0) return NO_NAMED_QCD_RMD_RESERVE
+  if (reserveByOwner.size === 0) return noNamedQcdRmdReserve()
   return Object.freeze({ reserveByOwner, cutByAccount })
 }
 

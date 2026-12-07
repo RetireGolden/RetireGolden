@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import type { ExecuteAnnualQcdsResult } from '../../actions/index.js'
 import {
-  NO_NAMED_QCD_RMD_RESERVE,
   annualNamedQcdRmdReservable,
   annualNamedQcdRmdReserve,
   annualNamedQcdRmdReserveHolds,
+  annualNamedQcdRmdSizingCut,
+  noNamedQcdRmdReserve,
 } from './annualNamedQcdRmdReserve.js'
 
 /**
@@ -32,10 +33,10 @@ function committedRun(
 }
 
 const accounts = [
-  { accountId: 'ira-a', ownerPersonId: 'p1', ownedIraThisYear: true, hasSeppElection: false },
-  { accountId: 'ira-b', ownerPersonId: 'p1', ownedIraThisYear: true, hasSeppElection: false },
-  { accountId: 'k401', ownerPersonId: 'p1', ownedIraThisYear: false, hasSeppElection: false },
-  { accountId: 'ira-p2', ownerPersonId: 'p2', ownedIraThisYear: true, hasSeppElection: false },
+  { accountId: 'ira-a', ownerPersonId: 'p1', ownedIraThisYear: true, seppActiveThisYear: false },
+  { accountId: 'ira-b', ownerPersonId: 'p1', ownedIraThisYear: true, seppActiveThisYear: false },
+  { accountId: 'k401', ownerPersonId: 'p1', ownedIraThisYear: false, seppActiveThisYear: false },
+  { accountId: 'ira-p2', ownerPersonId: 'p2', ownedIraThisYear: true, seppActiveThisYear: false },
 ]
 const plannedTakeByAccount = new Map([
   ['ira-a', 6_000],
@@ -87,19 +88,44 @@ describe('annualNamedQcdRmdReserve', () => {
     expect(result.cutByAccount.get('ira-p2')).toBe(5_000)
   })
 
-  it('reserves nothing for an uncommitted run or a SEPP source', () => {
-    expect(annualNamedQcdRmdReserve({ ...base, sizingRun: null }))
-      .toBe(NO_NAMED_QCD_RMD_RESERVE)
+  it('reserves nothing for an uncommitted run or a source paying a SEPP series', () => {
+    const none = noNamedQcdRmdReserve()
+    expect(annualNamedQcdRmdReserve({ ...base, sizingRun: null })).toEqual(none)
     expect(annualNamedQcdRmdReserve({
       ...base,
       sizingRun: { committed: false } as unknown as ExecuteAnnualQcdsResult,
-    })).toBe(NO_NAMED_QCD_RMD_RESERVE)
+    })).toEqual(none)
     expect(annualNamedQcdRmdReserve({
       ...base,
       accounts: accounts.map((row) =>
-        row.accountId === 'ira-a' ? { ...row, hasSeppElection: true } : row),
+        row.accountId === 'ira-a' ? { ...row, seppActiveThisYear: true } : row),
       sizingRun: committedRun([{ donor: 'p1', source: 'ira-a', cents: 100_000 }]),
-    })).toBe(NO_NAMED_QCD_RMD_RESERVE)
+    })).toEqual(none)
+  })
+
+  it('hands every stand-down its own empty maps', () => {
+    // A shared stand-down value would let one pass's write reach the next.
+    const first = annualNamedQcdRmdReserve({ ...base, sizingRun: null })
+    const second = annualNamedQcdRmdReserve({ ...base, sizingRun: null })
+    expect(first.reserveByOwner.size).toBe(0)
+    expect(first.cutByAccount.size).toBe(0)
+    expect(first.cutByAccount).not.toBe(second.cutByAccount)
+    expect(first.reserveByOwner).not.toBe(second.reserveByOwner)
+  })
+})
+
+describe('annualNamedQcdRmdSizingCut', () => {
+  it('holds back the whole take of each reserving owner\'s IRAs and nothing else', () => {
+    // Sizing shows the most cash the reserve could keep in the IRAs: for p1,
+    // ira-a 6,000 and ira-b 4,000; never the 401(k) (not reservable), and
+    // nothing for p2, who has no reservable amount in this call. Rejected: a
+    // sizing view net of the whole take, which would refuse a gift the full
+    // cash take empties its source for.
+    const cut = annualNamedQcdRmdSizingCut(
+      { accounts, plannedTakeByAccount, aprilFirstCatchUpByOwner: new Map() },
+      new Map([['p1', 10_000]]),
+    )
+    expect([...cut]).toEqual([['ira-a', 6_000], ['ira-b', 4_000]])
   })
 })
 
@@ -119,6 +145,6 @@ describe('annualNamedQcdRmdReserveHolds', () => {
       reserve,
     )).toBe(false)
     expect(annualNamedQcdRmdReserveHolds(undefined, reserve)).toBe(false)
-    expect(annualNamedQcdRmdReserveHolds(undefined, NO_NAMED_QCD_RMD_RESERVE)).toBe(true)
+    expect(annualNamedQcdRmdReserveHolds(undefined, noNamedQcdRmdReserve())).toBe(true)
   })
 })

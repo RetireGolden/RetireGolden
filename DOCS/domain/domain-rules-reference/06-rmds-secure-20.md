@@ -138,10 +138,12 @@
   distribution (Treas. Reg. 1.408-8(g)(1), (b)(3)): before the forced distributions are paid, an RMD reserve holds
   the part of each donor's owned-IRA requirement the scheduled gift will satisfy out of the cash distribution, so
   only the balance is paid in cash and taxed and the IRA gives up the requirement once. The reserve is sized by a
-  dry run of the same executor and verified by a second over exactly the inputs the gift will see, so it never
-  exceeds what the gift settles; where the check fails, or a gift source carries a 72(t) election, it stands down
-  and the requirement is paid in cash as before. An April 1 catch-up of a deferred first-year requirement is
-  never reserved. The record publishes the satisfied amount as `rmdSatisfiedAmount` with `coordination:
+  dry run of the same executor, with every reservable cash take held back, and verified by a second over exactly
+  the inputs the gift will see, so it never exceeds what the gift settles; where the check fails, or a gift source
+  pays a 72(t) series that year, it stands down and the requirement is paid in cash as before. An April 1 catch-up
+  of a deferred first-year requirement is never reserved, because the executor's pool carries only the current
+  year; a gift dated before April 1 could lawfully count toward that catch-up, so that opt-in-deferral shape
+  overstates cash income (a disclosed limit). The record publishes the satisfied amount as `rmdSatisfiedAmount` with `coordination:
   'satisfiedFromTheRemainingRequirement'`; a gift above the requirement is a QCD beyond it for the excess
   (`treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd`, `settled`). Worked example: age 75, a $500,000 IRA,
   $500,000 / 24.6 = $20,325.20 required; a $20,000 named gift leaves $325.20 paid in cash and taxed. One boundary

@@ -18,6 +18,7 @@ import {
   type NonpersistedActionPersonAliveEvidence,
 } from '../../strategies/accountEligibility.js'
 import { startRothFiveYearPeriod, type RothBasisState } from '../../strategies/rothBasis.js'
+import { seppActive } from '../../strategies/sepp.js'
 import { annualOwnerRmdPlan } from './annualOwnerRmdPlan.js'
 import { planElectionYearOwnerRmdDraws } from './annualOwnedAccountDrawsPhase.js'
 import {
@@ -38,7 +39,8 @@ import {
 import { annualRetirementActionPreflight } from './annualRetirementActionPreflight.js'
 import { annualQcdExecutionInput } from './annualQcdExecutionInput.js'
 import {
-  NO_NAMED_QCD_RMD_RESERVE,
+  annualNamedQcdRmdSizingCut,
+  noNamedQcdRmdReserve,
   annualNamedQcdRmdReservable,
   annualNamedQcdRmdReserve,
   annualNamedQcdRmdReserveHolds,
@@ -691,14 +693,15 @@ export function annualForcedDistributionQcdAndRetirementActionsPhase(
   // A named gift scheduled for this year counts toward the owner's
   // requirement, so the part of the requirement it will satisfy is held out of
   // the forced cash distribution here, before rank 3 moves it. Sized by one
-  // dry run of the rank-6 executor and verified by a second over exactly the
+  // dry run of the rank-6 executor with every reservable take held back, and
+  // verified by a second over exactly the
   // inputs rank 6 will read; `annualNamedQcdRmdReserve` states the procedure
   // and why it fails closed. The real run is held to it below. Nothing here
   // runs, and nothing changes, in a year with no named gift.
   const namedQcdRmdReserve = ((): AnnualNamedQcdRmdReserveResult => {
     if (!passRetirementActions.some((request) =>
       request.year === year && request.kind === 'qcd')) {
-      return NO_NAMED_QCD_RMD_RESERVE
+      return noNamedQcdRmdReserve()
     }
     const reservableInput = {
       accounts: rmdBalances.map((state) => Object.freeze({
@@ -706,14 +709,21 @@ export function annualForcedDistributionQcdAndRetirementActionsPhase(
         ownerPersonId: state.account.ownerPersonId ?? primary.id,
         ownedIraThisYear: state.account.type === 'traditional' &&
           state.account.kind === 'ira' && isAggregatedIraThisYear(state.account),
-        hasSeppElection: state.account.type === 'traditional' &&
-          state.account.sepp !== undefined,
+        // The SEPP pass below pays only an active series, by this same gate;
+        // an expired election moves nothing between the ranks.
+        seppActiveThisYear: ((): boolean => {
+          if (state.account.type !== 'traditional') return false
+          const election = state.account.sepp
+          if (election === undefined) return false
+          const owner = stateOf(state.account.ownerPersonId ?? primary.id)
+          return owner.alive && seppActive(election.startAge, owner.ageAttained)
+        })(),
       })),
       plannedTakeByAccount: rmdTakeByAccount,
       aprilFirstCatchUpByOwner,
     }
     const reservableByOwner = annualNamedQcdRmdReservable(reservableInput)
-    if (reservableByOwner.size === 0) return NO_NAMED_QCD_RMD_RESERVE
+    if (reservableByOwner.size === 0) return noNamedQcdRmdReserve()
     const requests = annualRetirementActionPreflight(Object.freeze({
       taxYear: year,
       retirementActions: Object.freeze([...passRetirementActions]),
@@ -790,14 +800,17 @@ export function annualForcedDistributionQcdAndRetirementActionsPhase(
     }
     const sized = annualNamedQcdRmdReserve({
       ...reservableInput,
-      sizingRun: dryRun(new Map(), reservableByOwner),
+      sizingRun: dryRun(
+        annualNamedQcdRmdSizingCut(reservableInput, reservableByOwner),
+        reservableByOwner,
+      ),
     })
-    if (sized.reserveByOwner.size === 0) return NO_NAMED_QCD_RMD_RESERVE
+    if (sized.reserveByOwner.size === 0) return noNamedQcdRmdReserve()
     const verification = dryRun(sized.cutByAccount, sized.reserveByOwner)
     return verification !== null &&
       annualNamedQcdRmdReserveHolds(verification, sized)
       ? sized
-      : NO_NAMED_QCD_RMD_RESERVE
+      : noNamedQcdRmdReserve()
   })()
   for (const [accountId, cut] of namedQcdRmdReserve.cutByAccount) {
     rmdTakeByAccount.set(accountId, (rmdTakeByAccount.get(accountId) ?? 0) - cut)

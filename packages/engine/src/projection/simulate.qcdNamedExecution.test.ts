@@ -189,6 +189,42 @@ describe('a named QCD moves the first charitable dollars', () => {
       .toBeCloseTo(later(withoutGift)?.irmaaSurcharge ?? -1, 6)
   })
 
+  it('carries the reserve into the IRMAA two-year lookback across a tier', () => {
+    // 42 U.S.C. 1395r(i)(4)(B), 20 CFR 418.1135: the 2028 income-related
+    // premium reads 2026 MAGI. A 3,000,000 IRA at 76 owes 3,000,000 / 23.7 =
+    // 126,582.28 for 2026; a 100,000 gift (inside the 2026 111,000 QCD limit)
+    // satisfies 100,000 of it, so 2026 MAGI is 26,582.28 with the gift and
+    // 126,582.28 without. The 2027 pack's single tier-one threshold is 112,000
+    // and tier two starts above 141,000; 2028 indexes those, and 126,582.28 sits
+    // between them under any indexing below 11 percent, while 26,582.28 is
+    // under every tier. So the gift moves 2028 from tier one to no surcharge.
+    // Rejected (the reserve's income reduction lost before the lookback): both
+    // 2028 years in tier one on 126,582.28.
+    const bigIra = 3_000_000
+    const required = bigIra / 23.7
+    const gift = asPositiveUsdCents(100_000 * 100)
+    const request = namedQcd({ requestedAmount: gift })
+    const accounts = [ira('ira', bigIra), cashAccount('cash', 200_000)]
+    const withGift = project(donorPlan({
+      id: 'qcd-named-execution-irmaa-tier',
+      accounts,
+      requests: [{ ...request, allocation: { ...request.allocation, requestedAmount: gift } }],
+    }), TAX_YEAR + 2)
+    const withoutGift = project(donorPlan({
+      id: 'qcd-named-execution-irmaa-tier-none', accounts, requests: [],
+    }), TAX_YEAR + 2)
+    const in2028 = (years: YearResult[]) => years.find((row) => row.year === TAX_YEAR + 2)
+
+    expect(required).toBeCloseTo(126_582.28, 2)
+    expect(in2028(withGift)?.irmaaLookbackMagiYear).toBe(TAX_YEAR)
+    expect(in2028(withGift)?.irmaaLookbackMagi).toBeCloseTo(required - 100_000, 6)
+    expect(in2028(withoutGift)?.irmaaLookbackMagi).toBeCloseTo(required, 6)
+    expect(in2028(withGift)?.irmaaTier).toBe(0)
+    expect(in2028(withGift)?.irmaaSurcharge).toBe(0)
+    expect(in2028(withoutGift)?.irmaaTier).toBe(1)
+    expect(in2028(withoutGift)?.irmaaSurcharge).toBeGreaterThan(0)
+  })
+
   it('publishes an executed qcdExecutor record carrying the executed date', () => {
     const publication = gifted.retirementActionPublication
 

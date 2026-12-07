@@ -214,36 +214,36 @@
       "label": "logical live-state snapshot and exact map handoff",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1403,
-        1435
+        1416,
+        1448
       ],
       "anchors": [
         {
-          "line": 1403,
+          "line": 1416,
           "text": "const qcdGiftPlan = annualLegacyQcdGiftPlan({"
         },
         {
-          "line": 1408,
+          "line": 1421,
           "text": "people: peopleStates.map((state) => ({"
         },
         {
-          "line": 1415,
+          "line": 1428,
           "text": "ownedIraRmdGrossByOwner,"
         },
         {
-          "line": 1416,
+          "line": 1429,
           "text": "balances: rmdBalances.map((state, balanceIndex) => ({"
         },
         {
-          "line": 1425,
+          "line": 1438,
           "text": "qcd = qcdGiftPlan.qcd"
         },
         {
-          "line": 1433,
+          "line": 1446,
           "text": "const qcdGrossByOwner = qcdGiftPlan.qcdGrossByOwner"
         },
         {
-          "line": 1435,
+          "line": 1448,
           "text": "const qcdFromRmdByOwner = qcdGiftPlan.qcdFromRmdByOwner"
         }
       ]
@@ -253,60 +253,60 @@
       "label": "whole-plan logical IRA identity normalization, sequential balance and amount validation",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1440,
-        1473
+        1453,
+        1486
       ],
       "anchors": [
         {
-          "line": 1440,
+          "line": 1453,
           "text": "const validatedQcdGiftDebitIntents: Array<{"
         },
         {
-          "line": 1449,
+          "line": 1462,
           "text": "const remainingQcdGiftBalanceByIndex = new Map<number, number>()"
         },
         {
-          "line": 1450,
+          "line": 1463,
           "text": "for (const intent of qcdGiftPlan.debitIntents) {"
         },
         {
-          "line": 1454,
+          "line": 1467,
           "text": "const balanceIndex = intent.balanceIndex"
         },
         {
-          "line": 1455,
+          "line": 1468,
           "text": "const sourceAccountId = intent.sourceAccountId"
         },
         {
-          "line": 1456,
+          "line": 1469,
           "text": "const ownerId = intent.ownerId"
         },
         {
-          "line": 1457,
+          "line": 1470,
           "text": "const sourceBalanceBefore = intent.sourceBalanceBefore"
         },
         {
-          "line": 1458,
+          "line": 1471,
           "text": "const amount = intent.amount"
         },
         {
-          "line": 1459,
+          "line": 1472,
           "text": "const state = rmdBalances[balanceIndex]"
         },
         {
-          "line": 1463,
+          "line": 1476,
           "text": "if ("
         },
         {
-          "line": 1465,
+          "line": 1478,
           "text": "!isAggregatedIra(state.account) ||"
         },
         {
-          "line": 1471,
+          "line": 1484,
           "text": "planDollarsMoveNoLedgerCent(amount) ||"
         },
         {
-          "line": 1473,
+          "line": 1486,
           "text": "amount > remainingBalance"
         }
       ],
@@ -317,28 +317,28 @@
       "label": "sequential shadow-balance advance and immutable scalar record cache",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1479,
-        1493
+        1492,
+        1506
       ],
       "anchors": [
         {
-          "line": 1479,
+          "line": 1492,
           "text": "const sourceBalanceAfter = remainingBalance - amount"
         },
         {
-          "line": 1480,
+          "line": 1493,
           "text": "remainingQcdGiftBalanceByIndex.set("
         },
         {
-          "line": 1484,
+          "line": 1497,
           "text": "validatedQcdGiftDebitIntents.push({"
         },
         {
-          "line": 1492,
+          "line": 1505,
           "text": "})"
         },
         {
-          "line": 1493,
+          "line": 1506,
           "text": "}"
         }
       ]
@@ -348,28 +348,28 @@
       "label": "caller-owned history snapshot and donor identity validation",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1494,
-        1501
+        1507,
+        1514
       ],
       "anchors": [
         {
-          "line": 1494,
+          "line": 1507,
           "text": "const qcdGiftOffsetHistoryUnprovableDonorIds = ["
         },
         {
-          "line": 1495,
+          "line": 1508,
           "text": "...qcdGiftPlan.offsetHistoryUnprovableDonorIds,"
         },
         {
-          "line": 1497,
+          "line": 1510,
           "text": "const qcdGiftPersonIds = new Set("
         },
         {
-          "line": 1500,
+          "line": 1513,
           "text": "if (qcdGiftOffsetHistoryUnprovableDonorIds.some((donorId) =>"
         },
         {
-          "line": 1501,
+          "line": 1514,
           "text": "!qcdGiftPersonIds.has(donorId))) {"
         }
       ],
@@ -380,44 +380,44 @@
       "label": "logical pro-rata debit, single runtime identity, deferred character and history writes",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1507,
-        1549
+        1520,
+        1562
       ],
       "anchors": [
         {
-          "line": 1507,
+          "line": 1520,
           "text": "for (const debit of validatedQcdGiftDebitIntents) {"
         },
         {
-          "line": 1508,
+          "line": 1521,
           "text": "const state = rmdBalances[debit.balanceIndex]!"
         },
         {
-          "line": 1511,
+          "line": 1524,
           "text": "state.balance = debit.sourceBalanceAfter"
         },
         {
-          "line": 1517,
+          "line": 1530,
           "text": "recordAnnualRetirementRuntimeOccurrence({"
         },
         {
-          "line": 1527,
+          "line": 1540,
           "text": "const giftApplication = recordAnnualRetirementRuntimeApplication({"
         },
         {
-          "line": 1537,
+          "line": 1550,
           "text": "if (giftApplication.applicationKind === 'debit') {"
         },
         {
-          "line": 1538,
+          "line": 1551,
           "text": "deferredLegacyQcdDistributions.push({"
         },
         {
-          "line": 1547,
+          "line": 1560,
           "text": "for (const donorId of qcdGiftOffsetHistoryUnprovableDonorIds) {"
         },
         {
-          "line": 1548,
+          "line": 1561,
           "text": "namedQcdOffsetHistoryUnprovable.add(donorId)"
         }
       ]
