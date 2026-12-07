@@ -4,13 +4,6 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
-const expiry = Date.parse('2026-12-08T00:00:00Z')
-
-function allowedExemptions(entries: unknown[], now: number): boolean {
-  return (now < expiry || entries.length === 0) &&
-    entries.every((entry) => ['cross-spawn@7.1.2', 'minimatch@11.0.10'].includes(String(entry)))
-}
-
 describe('dependency security', () => {
   it('excludes vulnerable lockfile versions', () => {
     const lock = readFileSync(new URL('../../pnpm-lock.yaml', import.meta.url), 'utf8')
@@ -29,23 +22,10 @@ describe('dependency security', () => {
     }
   })
 
-  it('limits temporary release-age exemptions to the approved packages', () => {
+  it('has no release-age exemptions', () => {
     // Ask pnpm to parse its configuration, including all valid YAML layouts.
     const output = execFileSync('pnpm', ['config', 'get', 'minimumReleaseAgeExclude', '--json'], { cwd: root, encoding: 'utf8' })
     const entries: unknown = output.trim() ? JSON.parse(output) : []
-    if (entries == null) return
-    expect(Array.isArray(entries)).toBe(true)
-    // The rollover suite shifts Date in this process; a fresh Node process
-    // reads the real wall clock for this repository policy deadline.
-    const now = Number(execFileSync(process.execPath, ['-e', 'process.stdout.write(String(Date.now()))'], { encoding: 'utf8' }))
-    expect(allowedExemptions(entries as unknown[], now), 'Unapproved or expired release-age exemptions').toBe(true)
-  })
-
-  it('permits early removal and rejects exemptions after expiry', () => {
-    expect(allowedExemptions([], expiry - 1)).toBe(true)
-    expect(allowedExemptions(['cross-spawn@7.1.2'], expiry - 1)).toBe(true)
-    expect(allowedExemptions(['other'], expiry - 1)).toBe(false)
-    expect(allowedExemptions(['minimatch@11.0.10'], expiry)).toBe(false)
-    expect(allowedExemptions([], expiry)).toBe(true)
+    expect(entries == null ? [] : entries).toEqual([])
   })
 })

@@ -12,13 +12,6 @@ linkWorkspacePackages: true
 # Supply-chain defaults Semgrep asked for (pnpm 10 workspace settings).
 blockExoticSubdeps: true
 minimumReleaseAge: 10080
-# TEMPORARY: Nathan approved these exemptions on 2026-12-04 for
-# GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f,
-# and GHSA-3924-r96c-gp9w. Remove once both patched releases are older
-# than seven days (approximately 2026-12-07).
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.2
-  - minimatch@11.0.10
 trustPolicy: no-downgrade
 
 # Reviewed 2026-11-20: rolldown@1.2.19's optional wasm32-wasi binding adds
@@ -142,8 +135,7 @@ trustPolicyExclude:
 #   range whose floor is 11.0.1 or later.
 #   The target is pinned to 11.0.10 for GHSA-3924-r96c-gp9w; pnpm does
 #   not apply the separate 11.x override recursively to this override.
-#   The exact pin limits the temporary release-age exemption to the reviewed
-#   version in this dependency path; future patch upgrades require a pin edit.
+#   Future patch upgrades require a pin edit.
 #
 # cross-spawn@>=7.0.0 <7.1.1: 7.1.2
 #   eslint declares ^7.0.6; the pin excludes the affected releases in
