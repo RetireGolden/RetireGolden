@@ -32,6 +32,11 @@ const DOB = '1950-03-01'
 const THRESHOLD_YEAR = 2020
 const GIFT_DOLLARS = 20_000
 const IRA_DOLLARS = 500_000
+/**
+ * The 2026 requirement on that IRA at age 76: 500,000 / 23.7 (Uniform Lifetime
+ * Table, Treas. Reg. 1.401(a)(9)-9(c)) = 21,097.046413502...
+ */
+const REQUIRED_DOLLARS = IRA_DOLLARS / 23.7
 
 function ira(id: string, balance: number, basis = 0): Extract<Account, { type: 'traditional' }> {
   const account = traditionalAccount(id, balance, 'p1', 'ira')
@@ -139,8 +144,15 @@ describe('a named QCD moves the first charitable dollars', () => {
   const gifted = run(donorPlan({ id: 'qcd-named-execution-gift' }))
   const ungifted = run(donorPlan({ id: 'qcd-named-execution-no-gift', requests: [] }))
 
-  it('debits the named source IRA by exactly the gift', () => {
-    expect(ungifted.balances.ira - gifted.balances.ira).toBeCloseTo(GIFT_DOLLARS, 6)
+  it('debits the named source IRA by the requirement once, the gift inside it', () => {
+    // Treas. Reg. 1.408-8(g)(1): the gift counts toward the requirement, so the
+    // IRA gives up 21,097.05 in all (1,097.05 cash + 20,000 gift) with or
+    // without the gift. Rejected: the requirement in cash and the gift on top,
+    // 21,097.05 + 20,000 = 41,097.05.
+    expect(IRA_DOLLARS - gifted.balances.ira!).toBeCloseTo(REQUIRED_DOLLARS, 6)
+    expect(IRA_DOLLARS - ungifted.balances.ira!).toBeCloseTo(REQUIRED_DOLLARS, 6)
+    expect(IRA_DOLLARS - gifted.balances.ira!)
+      .not.toBeCloseTo(REQUIRED_DOLLARS + GIFT_DOLLARS, 6)
   })
 
   it('publishes the gift as the year’s charitable total', () => {
@@ -148,27 +160,25 @@ describe('a named QCD moves the first charitable dollars', () => {
     expect(gifted.qcd).toBeCloseTo(GIFT_DOLLARS, 6)
   })
 
-  it('leaves AGI and MAGI where the year without the gift left them', () => {
-    // The whole exclusion, stated as the thing a reader can check: a $20,000
-    // distribution that added nothing to income. The RMD was distributed in
-    // cash before the gift was sized and stays taxed; the gift is beyond it and
-    // never entered income, so there is nothing to subtract and nothing to
-    // phantom-deduct either.
-    expect(gifted.magi).toBeCloseTo(ungifted.magi, 6)
-    // The control that keeps the line above from being vacuous. In this
-    // household MAGI is exactly the year's forced IRA distribution, so income
-    // demonstrably tracks dollars leaving this IRA -- and the gift's $20,000
-    // still is not in it.
-    expect(gifted.rmd).toBeGreaterThan(0)
-    expect(gifted.magi).toBeCloseTo(gifted.rmd, 6)
+  it('takes only the unsatisfied part of the requirement into AGI and MAGI', () => {
+    // In this household MAGI is exactly the year's forced IRA cash
+    // distribution. Without the gift that is the whole 21,097.05 requirement;
+    // with it, the gift satisfies 20,000 of it (Treas. Reg. 1.408-8(g)(1)) and
+    // only 21,097.05 - 20,000 = 1,097.05 is paid in cash and taxed. Rejected:
+    // MAGI unchanged at 21,097.05 with the gift paid on top.
+    expect(ungifted.rmd).toBeCloseTo(REQUIRED_DOLLARS, 6)
+    expect(ungifted.magi).toBeCloseTo(REQUIRED_DOLLARS, 6)
+    expect(gifted.rmd).toBeCloseTo(REQUIRED_DOLLARS - GIFT_DOLLARS, 6)
+    expect(gifted.magi).toBeCloseTo(REQUIRED_DOLLARS - GIFT_DOLLARS, 6)
+    expect(gifted.magi).not.toBeCloseTo(ungifted.magi, 6)
     expect(gifted.qcd).toBeCloseTo(GIFT_DOLLARS, 6)
   })
 
   it('changes IRMAA two years later exactly as the year without the gift does', () => {
     // AGI carries the exclusion transitively: MAGI descends from the same
-    // ordinary base, and IRMAA reads MAGI on a two-year lookback. Nothing in
-    // the named arm touches either, so a gift that produced no income cannot
-    // produce a surcharge.
+    // ordinary base, and IRMAA reads MAGI on a two-year lookback. The gift
+    // only lowers MAGI here, and both years sit below the first tier, so it
+    // cannot produce a surcharge.
     const withGift = project(donorPlan({ id: 'qcd-named-execution-irmaa' }), TAX_YEAR + 2)
     const withoutGift = project(
       donorPlan({ id: 'qcd-named-execution-irmaa-none', requests: [] }), TAX_YEAR + 2,
@@ -216,7 +226,9 @@ describe('a named QCD moves the first charitable dollars', () => {
     const facts = execution.evidence[0].derivedFacts
     expect(execution.totalExecutedAmount).toBe(GIFT_DOLLARS * 100)
     expect(execution.totalExcludableAmount).toBe(GIFT_DOLLARS * 100)
-    expect(execution.totalRmdSatisfiedAmount).toBe(0)
+    // The whole gift sits inside the 21,097.05 requirement, so all 20,000 of it
+    // satisfies the requirement.
+    expect(execution.totalRmdSatisfiedAmount).toBe(GIFT_DOLLARS * 100)
     expect(facts).toMatchObject({
       charitableDistributionAmount: GIFT_DOLLARS * 100,
       qualifiedCharitableDistributionAmount: GIFT_DOLLARS * 100,
@@ -235,31 +247,27 @@ describe('a named QCD moves the first charitable dollars', () => {
     expect(facts.otherwiseTaxableAmountBefore).toBe(IRA_DOLLARS * 100)
   })
 
-  it('answers the RMD-coordination row rather than leaving a bare zero', () => {
+  it('answers the RMD-coordination row with the part the gift satisfied', () => {
     // The WS1 matrix asks every QCD to state the portion satisfying the
-    // donor's applicable RMD. This household has a real required distribution,
-    // and the gift satisfies none of it -- because the annual pass had already
-    // distributed the whole requirement in cash before the gift was sized. The
-    // typed disclosure says exactly that, so a consumer cannot read the zero
-    // as "this donor had no requirement". The gap it discloses is registered:
+    // donor's applicable RMD. The reserve held 20,000 of the 21,097.05
+    // requirement (2,109,705 cents) out of cash, so 20,000 was still open when
+    // the gift settled, the gift met all of it, and nothing was left open.
     // treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd.
     const execution = gifted.qcdActionExecution
 
     expect(execution?.committed).toBe(true)
     if (execution?.committed !== true) return
-    expect(gifted.rmd).toBeGreaterThan(0)
     expect(execution.evidence[0].rmdCoordination).toMatchObject({
       predicate: 'qcdRmdCoordination',
       donorPersonId: 'p1',
       scope: 'ownedIra',
       inheritedFromPersonId: null,
-      rmdRemainingBefore: 0,
-      rmdSatisfiedAmount: 0,
+      rmdRequiredAmount: 2_109_705,
+      rmdRemainingBefore: GIFT_DOLLARS * 100,
+      rmdSatisfiedAmount: GIFT_DOLLARS * 100,
       rmdRemainingAfter: 0,
-      coordination: 'requirementAlreadyDistributedBeforeTheGift',
+      coordination: 'satisfiedFromTheRemainingRequirement',
     })
-    expect(execution.evidence[0].rmdCoordination.rmdRequiredAmount)
-      .toBe(Math.round(gifted.rmd * 100))
   })
 
   it('closes the owned-IRA runtime source series on the occurrence that explains it', () => {
@@ -303,20 +311,34 @@ describe('a named QCD moves the first charitable dollars', () => {
     expect(forward.balances.ira).toBeCloseTo(reversed.balances.ira, 6)
     expect(forward.balances['ira-2']).toBeCloseTo(reversed.balances['ira-2']!, 6)
     expect(forward.qcd).toBeCloseTo(reversed.qcd, 6)
-    expect(forward.balances['ira-2']! - forward.balances.ira!)
-      .toBeCloseTo(GIFT_DOLLARS, 6)
+    // Each IRA owes 500,000 / 23.7 = 21,097.05. The reserve holds the 20,000
+    // the gift satisfies out of the named source's own share first, so each
+    // IRA gives up exactly its own requirement: 'ira' as 1,097.05 cash plus
+    // the 20,000 gift, 'ira-2' as 21,097.05 cash. Rejected (the gift drawn on
+    // top of both cash requirements): 'ira' 20,000 lower than 'ira-2'.
+    for (const year of [forward, reversed]) {
+      expect(IRA_DOLLARS - year.balances.ira!).toBeCloseTo(REQUIRED_DOLLARS, 6)
+      expect(IRA_DOLLARS - year.balances['ira-2']!).toBeCloseTo(REQUIRED_DOLLARS, 6)
+      expect(year.rmd).toBeCloseTo(2 * REQUIRED_DOLLARS - GIFT_DOLLARS, 6)
+    }
+    const execution = forward.qcdActionExecution
+    expect(execution?.committed).toBe(true)
+    if (execution?.committed !== true) return
+    expect(execution.evidence[0].sourceAccountId).toBe('ira')
   })
 })
 
 describe('a named QCD the source cannot cover', () => {
   /**
-   * A $40,000 gift against a $25,000 IRA. The year's forced distribution comes
-   * out first and leaves $23,945.147679…, which is the point: the balance the
-   * gift drains is not a whole number of cents.
+   * A $40,000 gift against a $25,000.007679 IRA, which is the point: the
+   * balance the gift drains is not a whole number of cents. The year's
+   * requirement, 25,000.007679 / 23.7 = 1,054.85, is satisfied by the gift
+   * through the RMD reserve, so no cash leaves the account first and the gift
+   * drains the whole balance down to the sub-cent residue.
    */
   const DRAINED_PLAN = {
     id: 'qcd-named-execution-trimmed',
-    accounts: [ira('ira', 25_000), cashAccount('cash', 200_000)],
+    accounts: [ira('ira', 25_000.007679), cashAccount('cash', 200_000)],
     requests: [namedQcd({
       requestedAmount: asPositiveUsdCents(40_000 * 100),
       allocation: {
@@ -332,13 +354,15 @@ describe('a named QCD the source cannot cover', () => {
     const record = year.retirementActionPublication?.records[0]
 
     // Exact, because the figure is exact: the gift takes every whole cent the
-    // account can fund and not one it cannot.
-    expect(year.qcd).toBe(23_945.14)
+    // account can fund and not one it cannot. The requirement is met by the
+    // gift, so no cash distribution precedes it.
+    expect(year.qcd).toBe(25_000)
+    expect(year.rmd).toBe(0)
     expect(record).toMatchObject({
       outcome: 'partial',
       readiness: 'actionable',
       executedDate: `${TAX_YEAR}-08-01`,
-      executedAmount: 2_394_514,
+      executedAmount: 2_500_000,
     })
     expect(record?.reasons.map((reason) => reason.code)).toEqual(['qcd-balance-trimmed'])
 
@@ -372,7 +396,7 @@ describe('a named QCD the source cannot cover', () => {
       expect(year.balances.ira).toBeGreaterThanOrEqual(0)
       expect(year.balances.ira).toBeLessThan(0.01)
     }
-    expect(years[0]?.qcd).toBe(23_945.14)
+    expect(years[0]?.qcd).toBe(25_000)
     expect(years[1]?.qcd).toBe(0)
     expect(years[2]?.qcd).toBe(0)
   })

@@ -446,18 +446,21 @@ describe('named-QCD authoring', () => {
     const record = authored?.retirementActionPublication?.records[0]
 
     // The end-to-end consequence, on the same terms the engine fixture states
-    // it: the source IRA falls by the gift, the year publishes it, and income
-    // is where the ungifted year left it.
+    // it. The donor is 76 and owes 500,000 / 23.7 = 21,097.05 (Uniform Lifetime
+    // Table, Treas. Reg. 1.401(a)(9)-9(c)); the gift counts toward it (Treas.
+    // Reg. 1.408-8(g)(1)), so the IRA gives up the requirement once either way,
+    // only 21,097.05 - 20,000 = 1,097.05 is paid in cash, and income is 20,000
+    // below the ungifted year's.
     expect(record?.outcome).toBe('executed')
     expect(record?.executedAmount).toBe(FIXTURE_GIFT_DOLLARS * 100)
     expect(record?.executedDate).toBe(FIXTURE_GIFT_DATE)
     expect(record?.reasons).toEqual([])
     expect(authored?.qcd).toBeCloseTo(FIXTURE_GIFT_DOLLARS, 6)
     expect(ungifted?.qcd).toBe(0)
-    expect((ungifted?.balances.ira ?? 0) - (authored?.balances.ira ?? 0))
-      .toBeCloseTo(FIXTURE_GIFT_DOLLARS, 6)
-    expect(authored?.magi).toBeCloseTo(ungifted?.magi ?? -1, 6)
-    expect(authored?.rmd).toBeGreaterThan(0)
+    expect(authored?.balances.ira).toBeCloseTo(FIXTURE_IRA_DOLLARS - FIXTURE_IRA_DOLLARS / 23.7, 6)
+    expect(ungifted?.balances.ira).toBeCloseTo(FIXTURE_IRA_DOLLARS - FIXTURE_IRA_DOLLARS / 23.7, 6)
+    expect((ungifted?.magi ?? 0) - (authored?.magi ?? 0)).toBeCloseTo(FIXTURE_GIFT_DOLLARS, 6)
+    expect(authored?.rmd).toBeCloseTo(FIXTURE_IRA_DOLLARS / 23.7 - FIXTURE_GIFT_DOLLARS, 6)
     expect(authored?.qcdActionPrerequisites?.[0]?.eligibility.donor.age70HalfThresholdDate)
       .toBe(FIXTURE_THRESHOLD_DATE)
   })

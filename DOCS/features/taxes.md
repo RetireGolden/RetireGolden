@@ -404,14 +404,18 @@ that code names an unestablished stage, not a year-specific calendar test, and i
 
 Two boundaries are worth reading before citing this arm:
 
-- **RMD coordination is not modeled.** The annual pass distributes the whole required amount in cash before any
-  gift is sized, so every named gift is modeled as beyond the requirement and `rmdSatisfiedAmount` is
-  structurally zero. The record does not omit that — it carries a typed `coordination` field saying
-  `requirementAlreadyDistributedBeforeTheGift` — but the projection overstates ordinary income by the satisfiable
-  amount and draws the IRA down by that amount twice. This is registered `approximated` with
-  `errorDirection: 'overstatesTax'` (`treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd`) and pinned by a
-  `produced` fixture. The aggregate `qcdAnnual` arm *does* model the coordination, so the two arms answer the same
-  household differently.
+- **RMD coordination is modeled by an RMD reserve.** Before the forced distributions are paid, the part of each
+  donor's owned-IRA requirement a scheduled same-year named gift will satisfy is held out of the cash
+  distribution (`projection/internal/annualNamedQcdRmdReserve.ts`), and the gift then satisfies it (Treas. Reg.
+  1.408-8(g)(1), (b)(3)). Only the balance is paid in cash and taxed, `YearResult.rmd` is that cash amount, and the
+  IRA gives up the requirement once. The record carries `rmdSatisfiedAmount` and
+  `coordination: 'satisfiedFromTheRemainingRequirement'`; a gift above the requirement is a QCD beyond it for the
+  excess. The reserve is sized by a dry run of the same executor and verified by a second over exactly the inputs
+  the gift will see, so every eligibility gate bounds it; where the check fails (a balance-capped gift the reserve
+  would grow past its exclusion), or a gift source carries a 72(t) election, the reserve stands down, the
+  requirement is paid in cash, and the record says `requirementAlreadyDistributedBeforeTheGift`. Registered
+  `settled` (`treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd`). The aggregate `qcdAnnual` arm reaches the
+  same answer through its `qcdFromRmd` overlay, and the two arms never apply in one year.
 - **§170 deduction treatment is a refusal, not a calculation.** The tax-character post-pass classifies each gift's
   `charitableDeductionRequirement`, and the executor refuses the whole batch — `charitableDeductionUnsupported`,
   surfaced as `qcd-nonqcd-deduction-unsupported` — whenever any gift leaves a positive §170 amount to deduct. A

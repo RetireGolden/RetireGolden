@@ -404,36 +404,36 @@
       "label": "owner-character invocation with annual state-tax character publication independent of capture",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1229,
-        1248
+        1605,
+        1624
       ],
       "anchors": [
         {
-          "line": 1229,
+          "line": 1605,
           "text": "const qcdQualifiedFromRmdByOwner = new Map<string, number>()"
         },
         {
-          "line": 1231,
+          "line": 1607,
           "text": "const expectedQcdOwnerIds = new Set<string>(qcdGrossByOwner.keys())"
         },
         {
-          "line": 1236,
+          "line": 1612,
           "text": "materializeAnnualLegacyQcdOwnerCharacterPlanResult("
         },
         {
-          "line": 1237,
+          "line": 1613,
           "text": "annualLegacyQcdOwnerCharacterPlan({"
         },
         {
-          "line": 1241,
+          "line": 1617,
           "text": "preDistributionAggregateIraBalance,"
         },
         {
-          "line": 1243,
+          "line": 1619,
           "text": "qcdOffsetConsumedByDonor: namedQcdOffsetConsumedByDonor,"
         },
         {
-          "line": 1247,
+          "line": 1623,
           "text": "[...expectedQcdOwnerIds],"
         }
       ]
@@ -443,16 +443,16 @@
       "label": "ordered owner-row iteration and contradiction selection",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1249,
-        1250
+        1625,
+        1626
       ],
       "anchors": [
         {
-          "line": 1249,
+          "line": 1625,
           "text": "for (const row of qcdOwnerCharacterPlan.rows) {"
         },
         {
-          "line": 1250,
+          "line": 1626,
           "text": "if (row.contradictoryOffsetLedger) {"
         }
       ],
@@ -463,40 +463,40 @@
       "label": "ordered owner offset, character and income folds",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1256,
-        1271
+        1632,
+        1647
       ],
       "anchors": [
         {
-          "line": 1256,
+          "line": 1632,
           "text": "if (row.qcdOffsetConsumedWrite !== null) {"
         },
         {
-          "line": 1257,
+          "line": 1633,
           "text": "namedQcdOffsetConsumedByDonor.set("
         },
         {
-          "line": 1260,
+          "line": 1636,
           "text": ")"
         },
         {
-          "line": 1262,
+          "line": 1638,
           "text": "qcdQualifiedFromRmdByOwner.set(row.ownerId, row.qualifiedFromRmd)"
         },
         {
-          "line": 1267,
+          "line": 1643,
           "text": "qcdIncomeOffset += row.incomeOffsetDelta"
         },
         {
-          "line": 1268,
+          "line": 1644,
           "text": "if (row.nonQualifiedOrdinaryIncomeDelta > 0) {"
         },
         {
-          "line": 1270,
+          "line": 1646,
           "text": "row.nonQualifiedOrdinaryIncomeDelta"
         },
         {
-          "line": 1271,
+          "line": 1647,
           "text": "}"
         }
       ]
@@ -506,36 +506,36 @@
       "label": "all four closed-union cash-flow publications",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1272,
-        1285
+        1648,
+        1661
       ],
       "anchors": [
         {
-          "line": 1272,
+          "line": 1648,
           "text": "for (const write of row.cashFlowWrites) {"
         },
         {
-          "line": 1273,
+          "line": 1649,
           "text": "switch (write.target) {"
         },
         {
-          "line": 1274,
+          "line": 1650,
           "text": "case 'exclusionFromRmd':"
         },
         {
-          "line": 1277,
+          "line": 1653,
           "text": "case 'ordinaryFromRmd':"
         },
         {
-          "line": 1280,
+          "line": 1656,
           "text": "case 'exclusionBeyondRmd':"
         },
         {
-          "line": 1283,
+          "line": 1659,
           "text": "case 'ordinaryBeyondRmd':"
         },
         {
-          "line": 1285,
+          "line": 1661,
           "text": "break"
         }
       ],
@@ -546,36 +546,36 @@
       "label": "exact helper-owned pro-rata object publication",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1292,
-        1300
+        1668,
+        1676
       ],
       "anchors": [
         {
-          "line": 1292,
+          "line": 1668,
           "text": "if (row.iraProRataWrite !== null) {"
         },
         {
-          "line": 1293,
+          "line": 1669,
           "text": "const readSnapshot = row.iraProRataReadSnapshot!"
         },
         {
-          "line": 1294,
+          "line": 1670,
           "text": "iraProRata.set(row.ownerId, readSnapshot)"
         },
         {
-          "line": 1295,
+          "line": 1671,
           "text": "qcdProRataIdentityByReadSnapshot.set("
         },
         {
-          "line": 1297,
+          "line": 1673,
           "text": "row.iraProRataWrite,"
         },
         {
-          "line": 1300,
+          "line": 1676,
           "text": "}"
         },
         {
-          "line": 1299,
+          "line": 1675,
           "text": "}"
         }
       ],

@@ -4,6 +4,21 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
 
 ## Unreleased
 
+- **Fixed: a named QCD counts toward the year's required distribution** (2026-12-07).
+  Treas. Reg. 1.408-8(g)(1) counts a qualified charitable distribution toward the
+  requirement, but the named-QCD arm paid the whole RMD in cash at phase rank 3 and debited
+  the gift on top at rank 6, overstating ordinary income and drawing the IRA down twice. An
+  RMD reserve now holds the part of each donor's owned-IRA requirement a scheduled gift will
+  satisfy out of the forced cash distribution, sized by a dry run of the same executor and
+  verified by a second over exactly the inputs the gift will see; where that check fails, or
+  a gift source carries a 72(t) election, the reserve stands down and the requirement is paid
+  in cash as before. Age 75, a $500,000 IRA ($500,000 / 24.6 = $20,325.20 required) and a
+  $20,000 gift: $325.20 is paid in cash and taxed (was $20,325.20), and the IRA gives up
+  $20,325.20 (was $40,325.20). `YearResult.rmd` is the cash amount; the executed record
+  reports `rmdSatisfiedAmount` with `coordination: 'satisfiedFromTheRemainingRequirement'`.
+  `treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd` is settled (fix count 60 to 59), and
+  the planner's named-gift hint now appears only when the reserve stood down.
+
 - **Changed: HiGHS 1.16.0 and dependency refresh** (PR #886). The optimizer recognizes the new memory-limit and HiGHS-interrupt statuses and fails closed on them. Its wasm measures 3,985,864 bytes. Vite 8.4.0, rolldown 1.3.4, recharts 3.11.2 and victory-vendor 38.1.1 raise the measured chart vendor chunk; its budget moves from 380 to 400 KiB.
 
 - **Changed: announced 2027 Social Security COLA in projections** (2026-12-04).

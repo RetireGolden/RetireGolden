@@ -224,7 +224,7 @@
           "functions": [
             {
               "name": "annualForcedDistributionQcdAndRetirementActionsPhase",
-              "line": 354
+              "line": 363
             }
           ]
         },
@@ -2063,13 +2063,11 @@
     },
     {
       "id": "treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd",
-      "title": "Named QCD modelled as beyond the required distribution",
-      "classification": "approximated",
-      "errorDirection": "overstatesTax",
-      "approximation": {
-        "kind": "fix"
-      },
-      "conventionRationale": "Direction of error: restrictive, by the amount of the required distribution the gift could have satisfied, and the balance sheet is drawn down by that same amount again. A donor with a $21,097 required distribution who schedules a $20,000 gift intends to give $20,000 out of the requirement and take $1,097 in cash: $1,097 of ordinary income and $21,097 out of the IRA. The projection distributes all $21,097 in cash first and then debits the gift separately: $21,097 of ordinary income and $41,097 out of the IRA. Ordinary income is overstated by the satisfiable amount and the IRA is understated by it, so the error compounds through every figure that reads either. The cause is ordering, not missing facts. The gift settles at phase rank 6 and the forced distributions at rank 3, and the ranks are themselves statutory: Treas. Reg. 1.408A-4 A-6(b) forbids a conversion from absorbing an unsatisfied requirement, which puts the gift ahead of the conversions, and 1.408-8(b)(3) satisfies the requirement in the order distributions actually occur, which is what makes an earlier cash distribution irrevocable. The retirement path is an RMD reserve: hold a scheduled same-year gift amount out of the forced cash distribution before rank 3 runs, which is the shape the plan already contemplates for conversion-linked withdrawals. Until it lands the executed record states the coordination truthfully rather than omitting it: `rmdSatisfiedAmount` is zero and the typed `coordination` field says the requirement had already been distributed before the gift.",
+      "title": "Named QCD counts toward the required distribution",
+      "classification": "settled",
+      "errorDirection": null,
+      "approximation": null,
+      "conventionRationale": "Worked example. A 75 year old donor whose IRA held $500,000 on the prior December 31 owes $500,000 / 24.6 = $20,325.20 (Uniform Lifetime Table, Treas. Reg. 1.401(a)(9)-9(c)). With a $20,000 named gift the reserve holds $20,000 out of the cash distribution: $325.20 is paid in cash and is ordinary income, the gift is excluded under 408(d)(8)(A), and the IRA gives up $20,325.20 in all. Before the reserve the projection paid the whole $20,325.20 in cash and debited the gift on top: $20,325.20 of income and $40,325.20 out of the IRA. With a $30,000 gift the cash distribution is zero, the gift satisfies the whole $20,325.20, and the other $9,674.80 is a QCD beyond the requirement. Ordering. The forced distributions run at phase rank 3 and the gift settles at rank 6, and both ranks stay where the statute puts them: 1.408A-4 A-6(b) forbids a conversion from absorbing an unsatisfied requirement, so the gift still precedes the conversions, and 1.408-8(b)(3) satisfies the requirement in the order distributions occur, which is why the reserve is decided before rank 3 rather than corrected after it. Sizing. The reserve is decided by a dry run of the same executor the gift settles through, so every eligibility gate it applies (age 70 and a half, the 408(d)(8) annual limit, the post 70 and a half section 219 offset, the source being an owned IRA, the source balance, and the commit gate that refuses a gift section 170 would have to consider) bounds the reserve exactly as it bounds the gift. The reserve is the smaller of the gift the executor will settle and the donor current year owned IRA cash take; an April 1 catch up of a deferred first year requirement is not reservable, because a gift dated later in the year cannot meet it. A second dry run over exactly the inputs the gift will see once the reserve is applied must satisfy at least the reserve, and the settled gift is then asserted to have done so. Where that check fails, which happens when a balance capped gift would grow past what its exclusion allows once the cash stays in the account, or where a gift source carries a 72(t) election whose payment could land between the two ranks, the reserve stands down whole and the requirement is paid in cash as before; the requirement is never left undistributed. Scope. The reserve covers the owned IRA aggregation of 1.408-8(e), the same one the engine sweeps RMDs across. A gift from an inherited IRA is out of scope under irc-408-d-8-beneficiary-ira-source, so an inherited requirement is never reserved. The executed record publishes what the gift satisfied as rmdSatisfiedAmount, with coordination satisfiedFromTheRemainingRequirement; the reserved dollars never enter the year cash, income or forced distribution total, so no income offset rides on them.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "staticStatute",
@@ -2079,7 +2077,8 @@
       "dueOn": "2027-08-05",
       "implementedBy": [
         "packages/engine/src/actions/annualQcdExecution.ts",
-        "packages/engine/src/projection/simulate.ts"
+        "packages/engine/src/projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
+        "packages/engine/src/projection/internal/annualNamedQcdRmdReserve.ts"
       ],
       "implementations": [
         {
@@ -2087,16 +2086,29 @@
           "functions": [
             {
               "name": "executeAnnualQcds",
-              "line": 517
+              "line": 519
             }
           ]
         },
         {
-          "path": "packages/engine/src/projection/simulate.ts",
+          "path": "packages/engine/src/projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
           "functions": [
             {
-              "name": "simulatePlan",
-              "line": 426
+              "name": "annualForcedDistributionQcdAndRetirementActionsPhase",
+              "line": 363
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/internal/annualNamedQcdRmdReserve.ts",
+          "functions": [
+            {
+              "name": "annualNamedQcdRmdReserve",
+              "line": 121
+            },
+            {
+              "name": "annualNamedQcdRmdReserveHolds",
+              "line": 192
             }
           ]
         }
@@ -2107,12 +2119,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 690,
-          "note": "a scheduled gift cannot displace cash already distributed",
+          "line": 691,
+          "note": "a scheduled gift displaces the cash it satisfies",
           "tests": [
             {
-              "title": "taxes the whole required distribution beside an excluded gift",
-              "line": 704
+              "title": "taxes only the part of the requirement the gift did not satisfy",
+              "line": 705
             }
           ]
         }

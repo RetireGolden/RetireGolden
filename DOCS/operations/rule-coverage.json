@@ -4,14 +4,14 @@
   "registry": {
     "total": 614,
     "byClassification": {
-      "approximated": 116,
+      "approximated": 115,
       "outOfScope": 78,
-      "settled": 412,
+      "settled": 413,
       "unsettled": 8
     },
     "approximatedByKind": {
       "convention": 25,
-      "fix": 60,
+      "fix": 59,
       "needs-fact": 31
     },
     "byVolatility": {
@@ -79,10 +79,10 @@
     }
   },
   "attestations": {
-    "totalFiles": 486,
+    "totalFiles": 487,
     "byStatus": {
       "partial": 95,
-      "registered": 137,
+      "registered": 138,
       "rule-free": 254,
       "unswept": 0
     },
@@ -661,10 +661,10 @@
     },
     {
       "directory": "projection",
-      "files": 132,
+      "files": 133,
       "byStatus": {
         "partial": 42,
-        "registered": 23,
+        "registered": 24,
         "rule-free": 67
       }
     },

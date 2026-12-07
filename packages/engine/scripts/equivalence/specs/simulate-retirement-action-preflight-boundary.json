@@ -269,28 +269,28 @@
       "label": "annual action, balance snapshot, baseline and release contract",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1662,
-        1673
+        2040,
+        2051
       ],
       "anchors": [
         {
-          "line": 1662,
+          "line": 2040,
           "text": "const retirementActionPreflight = annualRetirementActionPreflight(Object.freeze({"
         },
         {
-          "line": 1664,
+          "line": 2042,
           "text": "retirementActions: Object.freeze([...passRetirementActions]),"
         },
         {
-          "line": 1665,
+          "line": 2043,
           "text": "balances: Object.freeze(annualIdKeyedBalances.map((state) =>"
         },
         {
-          "line": 1670,
+          "line": 2048,
           "text": "annualLiabilityBaseline:"
         },
         {
-          "line": 1672,
+          "line": 2050,
           "text": "linkedGroupRelease,"
         }
       ]
@@ -300,28 +300,28 @@
       "label": "all executor-routing and linked-group output handoffs",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1674,
-        1688
+        2052,
+        2066
       ],
       "anchors": [
         {
-          "line": 1674,
+          "line": 2052,
           "text": "const currentYearOrdinaryActions = retirementActionPreflight.ordinaryActions"
         },
         {
-          "line": 1677,
+          "line": 2055,
           "text": "const currentYearQcdExecutionActions ="
         },
         {
-          "line": 1681,
+          "line": 2059,
           "text": "const mixedKindScheduleBlocked ="
         },
         {
-          "line": 1683,
+          "line": 2061,
           "text": "const linkedGroupAssessmentRequests ="
         },
         {
-          "line": 1687,
+          "line": 2065,
           "text": "const conversionLinkedWithdrawalGroups ="
         }
       ]
