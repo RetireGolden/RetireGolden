@@ -1,9 +1,21 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
+function parseExemptions(output: string): unknown {
+  const value = output.trim()
+  return !value || value === 'undefined' ? [] : (JSON.parse(value) ?? [])
+}
+
+function readExemptions(cwd: string): unknown {
+  const output = execFileSync('corepack', ['pnpm@10.34.5', 'config', 'get', 'minimumReleaseAgeExclude', '--json'], { cwd, encoding: 'utf8' })
+  return parseExemptions(output)
+}
+
 describe('dependency security', () => {
   it('excludes vulnerable lockfile versions', () => {
     const lock = readFileSync(new URL('../../pnpm-lock.yaml', import.meta.url), 'utf8')
@@ -23,9 +35,21 @@ describe('dependency security', () => {
   })
 
   it('has no release-age exemptions', () => {
-    // Ask pnpm to parse its configuration, including all valid YAML layouts.
-    const output = execFileSync('pnpm', ['config', 'get', 'minimumReleaseAgeExclude', '--json'], { cwd: root, encoding: 'utf8' })
-    const entries: unknown = output.trim() ? JSON.parse(output) : []
-    expect(entries == null ? [] : entries).toEqual([])
+    expect(readExemptions(root)).toEqual([])
+  })
+
+  it('reads release-age exemptions from workspace configuration', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'dependency-security-'))
+    try {
+      const workspace = join(dir, 'pnpm-workspace.yaml')
+      writeFileSync(workspace, 'packages: []\n')
+      expect(readExemptions(dir)).toEqual([])
+      writeFileSync(workspace, 'packages: []\nminimumReleaseAgeExclude:\n  - example@1.0.0\n')
+      expect(readExemptions(dir)).toEqual(['example@1.0.0'])
+      expect(parseExemptions('null')).toEqual([])
+      expect(parseExemptions('undefined')).toEqual([])
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })
