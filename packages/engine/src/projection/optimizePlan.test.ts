@@ -1857,7 +1857,15 @@ describe('committed retirement-action movement in the optimizer bridge', () => {
     const ledger = simulatePlan(plan, opts).years[0]!
     expect(ledger.qcdActionExecution?.committed).toBe(true)
     expect(ledger.qcd).toBeCloseTo(20_000, 6)
-    const NAMED_QCD_INCOME_OFFSET = Number(ledger.qcdActionExecution!.totalRmdSatisfiedAmount) / 100
+    // Treas. Reg. 1.408-8(g)(1), (b)(3): the gift counts toward the year's
+    // requirement, so only the balance leaves as cash. Hand worksheet: the
+    // 800,000 IRA at age 76 (Uniform Lifetime divisor 23.7) owes 800,000 /
+    // 23.7 = 33,755.27; the 20,000 gift carries 20,000 of it and 13,755.27 is
+    // the forced cash take. Rejected reading: the whole 33,755.27 in cash with
+    // the gift on top.
+    const REQUIRED = 800_000 / 23.7
+    expect(Number(ledger.qcdActionExecution!.totalRmdSatisfiedAmount)).toBe(2_000_000)
+    expect(ledger.rmd).toBeCloseTo(REQUIRED - 20_000, 2)
 
     // The gift, and nothing else. The same year takes an RMD and funds
     // spending out of the aggregate arms, and neither belongs here: the LP
@@ -1873,20 +1881,19 @@ describe('committed retirement-action movement in the optimizer bridge', () => {
     // `ordinaryIncomeBase`, not a committed-conversion floor.
     expect(probe.exogenousStrategyAccountMovement).toEqual([])
     expect(probe.committedConversionOrdinaryIncome).toBe(0)
-    // The gift's income side is `namedQcdIncomeOffset`, and it reaches the LP
-    // on the same term the aggregate arm's does — read from the executor's own
-    // published `totalRmdSatisfiedAmount` rather than assumed from the gift and
-    // the RMD, because §408(d)(8)(D) reaches only a distribution that would
-    // otherwise have been includible and the executor is the authority on how
-    // much of this gift was. In THIS fixture that figure is zero (the RMD was
-    // already satisfied before the gift executed), so the term is zero — which
-    // is exactly the point: it reports the ledger's answer and not the size of
-    // the gift. The aggregate arm's non-zero case is covered by
+    // The gift's income side. The reserve already took the 20,000 the gift
+    // satisfies out of the forced take the LP re-decides as `wt` (the probe's
+    // forced figure is the 13,755.27 cash take), so the LP never charges income
+    // or credits cash on those dollars and there is nothing left to exclude or
+    // divert. Rejected reading: a 20,000 exclusion and diversion on top of the
+    // reduced take, which would remove the gift from income and cash twice.
+    // The aggregate arm's non-zero case is covered by
     // `optimizePlan.adversarialFindings.test.ts`. The two arms are mutually
     // exclusive (a named request stands the scalar down), so this term is one
     // arm's or the other's and never a sum of both.
-    expect(probe.forcedDistributionOrdinaryIncomeExclusion)
-      .toBeCloseTo(NAMED_QCD_INCOME_OFFSET, 6)
+    expect(probe.rmd).toBeCloseTo(REQUIRED - 20_000, 2)
+    expect(probe.forcedDistributionOrdinaryIncomeExclusion).toBe(0)
+    expect(probe.forcedDistributionCashDiversion).toBe(0)
     expect(committedActionMovementForYear(optimizerOpeningBuckets(plan).bucketByAccountId, probe))
       .toEqual({
         trad: -20_000,

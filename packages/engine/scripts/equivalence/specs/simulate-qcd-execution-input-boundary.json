@@ -306,28 +306,28 @@
       "label": "post-forced-distribution QCD preparation snapshot",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1711,
-        1753
+        2102,
+        2144
       ],
       "anchors": [
         {
-          "line": 1711,
+          "line": 2102,
           "text": "const qcdExecutionInput = annualQcdExecutionInput(Object.freeze({"
         },
         {
-          "line": 1716,
+          "line": 2107,
           "text": "people: Object.freeze(people.map((person) => Object.freeze({"
         },
         {
-          "line": 1721,
+          "line": 2112,
           "text": "balances: Object.freeze(rmdBalances.map((state) => Object.freeze({"
         },
         {
-          "line": 1738,
+          "line": 2129,
           "text": "ownerBasis: Object.freeze([...iraBasisByOwner].map("
         },
         {
-          "line": 1750,
+          "line": 2141,
           "text": "offsetHistoryUnprovableDonorIds: Object.freeze(["
         }
       ]
@@ -337,12 +337,12 @@
       "label": "prerequisite publication and retained executor handoff",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1754,
-        1754
+        2145,
+        2145
       ],
       "anchors": [
         {
-          "line": 1754,
+          "line": 2145,
           "text": "const qcdActionPrerequisiteResult = qcdExecutionInput.prerequisite"
         }
       ]
@@ -352,16 +352,16 @@
       "label": "caller-owned named-QCD executor call",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1795,
-        1796
+        2176,
+        2177
       ],
       "anchors": [
         {
-          "line": 1795,
+          "line": 2176,
           "text": "if (qcdExecutionInput.status === 'ready') {"
         },
         {
-          "line": 1796,
+          "line": 2177,
           "text": "qcdActionExecution = executeAnnualQcds(qcdExecutionInput.executorInput)"
         }
       ]

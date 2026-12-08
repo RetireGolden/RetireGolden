@@ -555,8 +555,14 @@ export interface QcdGiftProjection {
   readonly executedDate: string | null
   readonly age70HalfThresholdDate: string | null
   /**
-   * The year's required distribution came out in cash before the gift was
-   * sized, so the gift is modelled on top of it rather than inside it.
+   * The engine could not count this executed gift toward the year's required
+   * distribution, so the requirement was paid in cash and the gift sits on top
+   * of it. Read off the engine's typed `coordination` disclosure: normally the
+   * engine's RMD reserve lets the gift satisfy the requirement, and this is
+   * the case where that reserve stood down. The per-gift value is the same
+   * when an earlier gift by the same donor already met the requirement, so a
+   * sibling that satisfied part of it rules this out: that gift is beyond a
+   * requirement another gift met, and nothing was paid in cash for it.
    */
   readonly beyondRequiredDistribution: boolean
 }
@@ -647,9 +653,11 @@ export function projectNamedQcdGifts(
       age70HalfThresholdDate:
         prerequisite?.eligibility.donor.age70HalfThresholdDate ?? null,
       beyondRequiredDistribution:
-        year.rmd > 0 &&
-        rmdCoordination !== undefined &&
-        rmdCoordination.rmdSatisfiedAmount === 0,
+        executedAmountCents > 0 &&
+        rmdCoordination?.coordination === 'requirementAlreadyDistributedBeforeTheGift' &&
+        !(execution?.committed === true && execution.evidence.some((entry) =>
+          entry.donorPersonId === rmdCoordination.donorPersonId &&
+          entry.rmdCoordination.rmdSatisfiedAmount > 0)),
     })
   }
   return outcomes

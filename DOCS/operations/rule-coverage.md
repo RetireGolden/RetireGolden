@@ -12,12 +12,12 @@ The registry is the machine-checked chain from a rule to its implementation and 
 | Metric | Count |
 | --- | ---: |
 | Total rules | 614 |
-| Classification: approximated | 116 |
+| Classification: approximated | 115 |
 | Classification: outOfScope | 78 |
-| Classification: settled | 412 |
+| Classification: settled | 413 |
 | Classification: unsettled | 8 |
 | Approximated kind: convention | 25 |
-| Approximated kind: fix | 60 |
+| Approximated kind: fix | 59 |
 | Approximated kind: needs-fact | 31 |
 | Volatility: annuallyIndexed | 98 |
 | Volatility: awaitingGuidance | 14 |
@@ -84,11 +84,11 @@ The registry is the machine-checked chain from a rule to its implementation and 
 
 | Metric | Value |
 | --- | ---: |
-| Engine source files | 486 |
+| Engine source files | 487 |
 | Swept | 100.0% |
 | Grandfathered unswept baseline | 0 |
 | partial | 95 |
-| registered | 137 |
+| registered | 138 |
 | rule-free | 254 |
 | unswept | 0 |
 
@@ -107,7 +107,7 @@ The registry is the machine-checked chain from a rule to its implementation and 
 | model | 13 | 6 | 0 | 7 | 0 |
 | montecarlo | 13 | 2 | 0 | 11 | 0 |
 | params | 20 | 2 | 15 | 3 | 0 |
-| projection | 132 | 42 | 23 | 67 | 0 |
+| projection | 133 | 42 | 24 | 67 | 0 |
 | rmd | 6 | 1 | 4 | 1 | 0 |
 | rules | 68 | 0 | 22 | 46 | 0 |
 | scenarios | 11 | 0 | 0 | 11 | 0 |

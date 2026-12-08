@@ -55,12 +55,19 @@ export interface AnnualQcdExecutionIssue {
  * `coordination` is a typed disclosure in the shape the age-70.5 threshold
  * already uses (`calculation: 'addCalendarMonths846WithMonthEndClamp'`): a
  * consumer must not be able to read `rmdSatisfiedAmount: 0` off a record
- * without also reading why it is zero. In this projection the answer is nearly
- * always `requirementAlreadyDistributedBeforeTheGift`, because the annual pass
- * distributes the whole required amount in cash before any gift is sized. That
- * models every named gift as beyond the RMD and is a registered approximation
- * -- see `treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd`, which states
- * the direction of the error and names the RMD-reserve work that retires it.
+ * without also reading why it is zero. In the projection, the annual pass holds
+ * the part of the requirement a scheduled gift will satisfy out of the forced
+ * cash distribution (the RMD reserve,
+ * `treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd`), so that part is
+ * still open when the gift settles and the gift is reported as
+ * `satisfiedFromTheRemainingRequirement`. The value is per gift: it is
+ * `requirementAlreadyDistributedBeforeTheGift` whenever this gift satisfied
+ * nothing of a nonzero requirement, which happens either where the reserve
+ * stood down and the requirement was paid in cash first, or where an earlier
+ * gift in the same batch already met the whole requirement. A consumer that
+ * needs to tell those apart reads the donor's other entries: a sibling with a
+ * nonzero `rmdSatisfiedAmount` means the requirement was met by a gift, not by
+ * cash.
  */
 export interface AnnualQcdRmdCoordinationEvidence {
   readonly predicate: 'qcdRmdCoordination'

@@ -18,6 +18,7 @@ import {
   type NonpersistedActionPersonAliveEvidence,
 } from '../../strategies/accountEligibility.js'
 import { startRothFiveYearPeriod, type RothBasisState } from '../../strategies/rothBasis.js'
+import { seppActive } from '../../strategies/sepp.js'
 import { annualOwnerRmdPlan } from './annualOwnerRmdPlan.js'
 import { planElectionYearOwnerRmdDraws } from './annualOwnedAccountDrawsPhase.js'
 import {
@@ -38,6 +39,15 @@ import {
 import { annualRetirementActionPreflight } from './annualRetirementActionPreflight.js'
 import { annualQcdExecutionInput } from './annualQcdExecutionInput.js'
 import {
+  annualNamedQcdRmdSizingCut,
+  noNamedQcdRmdReserve,
+  annualNamedQcdRmdReservable,
+  annualNamedQcdRmdReserve,
+  annualNamedQcdRmdReserveHolds,
+  annualNamedQcdRmdSatisfiedCentsByOwner,
+  type AnnualNamedQcdRmdReserveResult,
+} from './annualNamedQcdRmdReserve.js'
+import {
   annualOrdinaryWithdrawalBoundary,
   type AnnualOrdinaryWithdrawalBoundaryResult,
 } from './annualOrdinaryWithdrawalBoundary.js'
@@ -56,6 +66,7 @@ import {
   executeRothConversions,
   ledgerCentsToPlanDollars,
   planDollarsMoveNoLedgerCent,
+  planDollarsToLedgerCents,
   type ActionId,
   type ConversionLinkedWithdrawalGroupLiabilityRun,
   type ExecuteAnnualQcdsResult,
@@ -628,6 +639,22 @@ export function annualForcedDistributionQcdAndRetirementActionsPhase(
    * routing below caps against this rather than the whole forced total.
    */
   let ownedIraRmdTotal = 0
+  // The April 1 catch-up of a deferred first-year requirement, per owner,
+  // read before the planner's operations retire the deferral below. It is
+  // part of this year's owned-IRA take but not of this year's requirement,
+  // and a gift dated later in the year cannot meet it, so the named-QCD RMD
+  // reserve never holds it out of cash.
+  const aprilFirstCatchUpByOwner = new Map<string, number>()
+  for (const deferred of deferredFirstRmdByApplicablePlan.values()) {
+    if (deferred.dueYear !== year) continue
+    if (deferred.applicablePlan.kind !== 'ownedTraditionalIras') continue
+    const ownerId = deferred.applicablePlan.payeePersonId
+    aprilFirstCatchUpByOwner.set(
+      ownerId,
+      (aprilFirstCatchUpByOwner.get(ownerId) ?? 0) +
+        Math.max(0, deferred.requiredAmount - deferred.distributedBeforeDueYear),
+    )
+  }
   const ownerRmdPlan = annualOwnerRmdPlan({
     balances: rmdBalances,
     startOfYearBalance,
@@ -662,6 +689,136 @@ export function annualForcedDistributionQcdAndRetirementActionsPhase(
   const rmdTakeByAccount = new Map(
     [...plannedRmdTakeByAccount].map(([accountId, take]) => [accountId, Number(take)]),
   )
+  // --- The named-QCD RMD reserve (Treas. Reg. 1.408-8(g)(1), (b)(3)) -------
+  // A named gift scheduled for this year counts toward the owner's
+  // requirement, so the part of the requirement it will satisfy is held out of
+  // the forced cash distribution here, before rank 3 moves it. Sized by one
+  // dry run of the rank-6 executor with every reservable take held back, and
+  // verified by a second over exactly the
+  // inputs rank 6 will read; `annualNamedQcdRmdReserve` states the procedure
+  // and why it fails closed. The real run is held to it below. Nothing here
+  // runs, and nothing changes, in a year with no named gift.
+  const namedQcdRmdReserve = ((): AnnualNamedQcdRmdReserveResult => {
+    if (!passRetirementActions.some((request) =>
+      request.year === year && request.kind === 'qcd')) {
+      return noNamedQcdRmdReserve()
+    }
+    const reservableInput = {
+      accounts: rmdBalances.map((state) => Object.freeze({
+        accountId: state.account.id,
+        ownerPersonId: state.account.ownerPersonId ?? primary.id,
+        ownedIraThisYear: state.account.type === 'traditional' &&
+          state.account.kind === 'ira' && isAggregatedIraThisYear(state.account),
+        // The SEPP pass below pays only an active series, by this same gate;
+        // an expired election moves nothing between the ranks.
+        seppActiveThisYear: ((): boolean => {
+          if (state.account.type !== 'traditional') return false
+          const election = state.account.sepp
+          if (election === undefined) return false
+          const owner = stateOf(state.account.ownerPersonId ?? primary.id)
+          return owner.alive && seppActive(election.startAge, owner.ageAttained)
+        })(),
+      })),
+      plannedTakeByAccount: rmdTakeByAccount,
+      aprilFirstCatchUpByOwner,
+    }
+    const reservableByOwner = annualNamedQcdRmdReservable(reservableInput)
+    if (reservableByOwner.size === 0) return noNamedQcdRmdReserve()
+    const requests = annualRetirementActionPreflight(Object.freeze({
+      taxYear: year,
+      retirementActions: Object.freeze([...passRetirementActions]),
+      balances: Object.freeze(annualIdKeyedBalances.map((state) =>
+        Object.freeze({
+          accountId: state.account.id,
+          balancePlanDollars: state.balance,
+        }))),
+      annualLiabilityBaseline:
+        annualLiabilityBaseline === null ? 'unavailable' : 'read',
+      linkedGroupRelease,
+    })).qcdExecutionActions
+    // The rank-6 input, as it will stand if the given cuts are applied: the
+    // same builder, the same snapshots, each source net of the take the
+    // debit loop below will actually move (a take that moves no ledger cent
+    // moves nothing there either), and each owner's requirement open by the
+    // given amount on top of what the planner left open.
+    const dryRun = (
+      cutByAccount: ReadonlyMap<string, number>,
+      openByOwner: ReadonlyMap<string, number>,
+    ): ExecuteAnnualQcdsResult | null => {
+      const prepared = annualQcdExecutionInput(Object.freeze({
+        taxYear: year,
+        plan: passPlan,
+        primaryPersonId: primary.id,
+        requests,
+        people: Object.freeze(people.map((person) => Object.freeze({
+          personId: person.id,
+          dob: person.dob,
+          alive: stateOf(person.id).alive,
+        }))),
+        balances: Object.freeze(rmdBalances.map((state) => {
+          const take = (rmdTakeByAccount.get(state.account.id) ?? 0) -
+            (cutByAccount.get(state.account.id) ?? 0)
+          const moved = state.account.type !== 'traditional' || take <= 0 ||
+            planDollarsMoveNoLedgerCent(take) ? 0 : take
+          return Object.freeze({
+            accountId: state.account.id,
+            ownerPersonId: state.account.ownerPersonId ?? null,
+            isAggregatedIra: isAggregatedIra(state.account),
+            balancePlanDollars: state.balance - moved,
+            preDistributionBalancePlanDollars:
+              preDistributionOwnedIraBalance.get(state.account.id) ?? 0,
+          })
+        })),
+        ownerRmd: Object.freeze([...new Set(
+          requests.map((request) => String(request.donorPersonId)),
+        )].map((ownerPersonId) => Object.freeze({
+          ownerPersonId,
+          requiredPlanDollars: iraRmdRequiredByOwner.get(ownerPersonId) ?? 0,
+          unsatisfiedPlanDollars:
+            (iraRmdUnsatisfiedByOwner.get(ownerPersonId) ?? 0) +
+            (openByOwner.get(ownerPersonId) ?? 0),
+        }))),
+        ownerBasis: Object.freeze([...iraBasisByOwner].map(
+          ([ownerPersonId, basisPlanDollars]) => Object.freeze({
+            ownerPersonId,
+            basisPlanDollars,
+          }),
+        )),
+        priorOffsets: Object.freeze([...namedQcdOffsetConsumedByDonor].map(
+          ([donorPersonId, consumedAmountCents]) => Object.freeze({
+            donorPersonId,
+            consumedAmountCents,
+          }),
+        )),
+        offsetHistoryUnprovableDonorIds: Object.freeze([
+          ...namedQcdOffsetHistoryUnprovable,
+        ]),
+      }))
+      return prepared.status === 'ready'
+        ? executeAnnualQcds(prepared.executorInput) as ExecuteAnnualQcdsResult
+        : null
+    }
+    const sized = annualNamedQcdRmdReserve({
+      ...reservableInput,
+      sizingRun: dryRun(
+        annualNamedQcdRmdSizingCut(reservableInput, reservableByOwner),
+        reservableByOwner,
+      ),
+    })
+    if (sized.reserveByOwner.size === 0) return noNamedQcdRmdReserve()
+    const verification = dryRun(sized.cutByAccount, sized.reserveByOwner)
+    return verification !== null &&
+      annualNamedQcdRmdReserveHolds(verification, sized)
+      ? sized
+      : noNamedQcdRmdReserve()
+  })()
+  for (const [accountId, cut] of namedQcdRmdReserve.cutByAccount) {
+    rmdTakeByAccount.set(accountId, (rmdTakeByAccount.get(accountId) ?? 0) - cut)
+  }
+  // The reserve stays out of `iraRmdUnsatisfiedByOwner`: it is open only for
+  // the gift, which reads it beside that map at rank 6, and once the gift has
+  // satisfied it (asserted there) the conversion executor's 1.408A-4 A-6(b)
+  // gate reads the planner's own unmet figure, untouched.
   for (const state of rmdBalances) {
     // Only traditional accounts were ever entered above; the guard is here
     // so the account narrows for `kind` rather than being asserted.
@@ -1966,8 +2123,8 @@ export function annualForcedDistributionQcdAndRetirementActionsPhase(
     )].map((ownerPersonId) => Object.freeze({
       ownerPersonId,
       requiredPlanDollars: iraRmdRequiredByOwner.get(ownerPersonId) ?? 0,
-      unsatisfiedPlanDollars:
-        iraRmdUnsatisfiedByOwner.get(ownerPersonId) ?? 0,
+      unsatisfiedPlanDollars: (iraRmdUnsatisfiedByOwner.get(ownerPersonId) ?? 0) +
+        (namedQcdRmdReserve.reserveByOwner.get(ownerPersonId) ?? 0),
     }))),
     ownerBasis: Object.freeze([...iraBasisByOwner].map(
       ([ownerPersonId, basisPlanDollars]) => Object.freeze({
@@ -2001,28 +2158,18 @@ export function annualForcedDistributionQcdAndRetirementActionsPhase(
   /** Gross dollars a named gift moved out of an owned IRA this year. */
   let namedQcdExecuted = 0
   /**
-   * The share of that gift that satisfied a still-unmet owned-IRA RMD, and
-   * the income reduction riding on it.
+   * The share of that gift that satisfied an owned-IRA requirement which
+   * forced cash had NOT already covered, and the income reduction riding on
+   * it -- the give-back the year's cash and income totals subtract.
    *
-   * Both are structurally zero today, not merely usually zero, and the proof
-   * is worth writing down because it is also the warning. `rmdSatisfiedByAction`
-   * is `min(executed, rmdRemainingBefore)`, and `rmdRemainingBefore` is this
-   * owner's unmet IRA requirement after the sweep above -- which can only be
-   * positive when every one of the owner's aggregated IRAs is empty. An empty
-   * IRA is also an empty gift source, so `executed` is zero whenever
-   * `rmdRemainingBefore` is not, and the product is zero either way. Dollars
-   * taken beyond the RMD never entered income or cash, so offsetting them
-   * would be a phantom deduction; the exclusion shows up instead as a
-   * distribution that produced no income at all.
-   *
-   * The seams are wired anyway because the RMD-reserve slice named in
-   * `treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd` makes them
-   * reachable. When it lands, DO NOT trust the two lines below: a reserve
-   * holds gift dollars out of the forced distribution, so those dollars never
-   * become cash and never enter income in the first place, and giving them
-   * back here would subtract them a second time. The give-back arithmetic has
-   * to be re-derived against whatever the reserve actually leaves in
-   * `rmdTotal` and `rmdNontaxable`, not carried forward from this shape.
+   * The RMD reserve is NOT in it. Reserved dollars were held out of the
+   * forced distribution at rank 3, so they never entered `rmdTotal`, cash, or
+   * income; giving them back here would subtract them a second time. What the
+   * reserve satisfied is published on the executed record
+   * (`rmdSatisfiedAmount`, `coordination`) and nowhere in these two figures.
+   * Only a satisfied amount past the reserve -- the requirement left open by
+   * something other than the reserve, such as a deferred first-year amount --
+   * reaches them, exactly as before the reserve existed.
    */
   let namedQcdRmdSatisfied = 0
   let namedQcdIncomeOffset = 0
@@ -2115,21 +2262,22 @@ export function annualForcedDistributionQcdAndRetirementActionsPhase(
           entry.derivedFacts.deductibleContributionOffsetApplied,
         )
       }
-      namedQcdRmdSatisfied = ledgerCentsToPlanDollars(
-        qcdActionExecution.totalRmdSatisfiedAmount,
-      )
-      // Structurally zero today: the annual pass distributes the whole
-      // required amount in cash before any named gift is sized, so the
-      // executor publishes totalRmdSatisfiedAmount of zero on every current
-      // shape (treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd). A cap
-      // of `ownedIraRmdTotal - rmdNontaxable` used to sit here; that is the
-      // requirement's taxable share, the pre-408(d)(8)(D) ceiling the
-      // aggregate arm no longer uses, and it was removed so it cannot go
-      // live wrong. The day the RMD-reserve slice makes this positive, the
-      // offset must be capped by the donor's aggregate includible amount,
-      // the measure the aggregate arm computes, not by the requirement's
-      // taxable share. A checkpoint pin holds this equal to the executor's
-      // published figure so that day forces the statutory-cap decision.
+      // Per owner: what the gift satisfied, less what the reserve had held
+      // out for it. Compared in exact cents, the unit the executor reports.
+      const satisfiedCentsByOwner =
+        annualNamedQcdRmdSatisfiedCentsByOwner(qcdActionExecution)
+      let giveBackCents = 0
+      for (const [ownerId, satisfiedCents] of satisfiedCentsByOwner) {
+        const reserve = namedQcdRmdReserve.reserveByOwner.get(ownerId) ?? 0
+        giveBackCents += Math.max(
+          0,
+          satisfiedCents - planDollarsToLedgerCents(reserve),
+        )
+      }
+      namedQcdRmdSatisfied = ledgerCentsToPlanDollars(asUsdCents(giveBackCents))
+      // The offset rides only the give-back above, never the reserve. A
+      // reserved dollar was never income, so there is nothing to offset; the
+      // exclusion shows up as a distribution that produced no income at all.
       namedQcdIncomeOffset = namedQcdRmdSatisfied
       qcd += namedQcdExecuted
     } else if (qcdLimitStandIn && qcdActionExecution.issues.some((issue) =>
@@ -2152,6 +2300,15 @@ export function annualForcedDistributionQcdAndRetirementActionsPhase(
         'Plan the gift in a year whose limit is published, or model it with the recurring QCD amount instead.',
       )
     }
+  }
+  // The reserve's promise, held. Every reserving owner's gift must have
+  // satisfied at least what was held out of cash for it; the verification
+  // dry run in `annualNamedQcdRmdReserve` read these same inputs, which is why
+  // this cannot fail, and it is asserted rather than assumed because the
+  // alternative is a requirement left neither distributed nor reported -- the
+  // one outcome 1.408-8(b)(3) does not allow.
+  if (!annualNamedQcdRmdReserveHolds(qcdActionExecution, namedQcdRmdReserve)) {
+    throw new Error('Named QCD satisfied less of the requirement than its RMD reserve held out')
   }
   let rothConversionActionExecution: ExecuteRothConversionsResult | undefined
   /**

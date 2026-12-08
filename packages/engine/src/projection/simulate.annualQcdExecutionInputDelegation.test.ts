@@ -187,15 +187,37 @@ describe('simulatePlan delegates named-QCD execution input', () => {
 
   it('hands the coordinator the live post-RMD balance and complete owner seeds', () => {
     const year = run()
-    // Uniform Lifetime Table age-76 divisor: 23.7. With no growth, the forced
-    // distribution is $500,000 / 23.7 and this QCD seam must see the remainder,
-    // not the $500,000 pre-distribution snapshot it separately carries.
+    // Uniform Lifetime Table age-76 divisor: 23.7. With no growth, the
+    // requirement is $500,000 / 23.7 = $21,097.05. The $20,000 gift is below
+    // it, so Treas. Reg. 1.408-8(g)(1) and (b)(3) let the gift carry $20,000
+    // of it: the reserve holds that much out of the forced cash take, and the
+    // rank-6 seam sees the balance net of only the $1,097.05 cash part, with
+    // the reserved $20,000 still open on the owner's requirement. Rejected
+    // reading: the whole $21,097.05 already distributed and nothing open.
     const requiredRmd = 500_000 / 23.7
-    const postRmdBalance = 500_000 - requiredRmd
+    const reserve = GIFT_DOLLARS
+    const postRmdBalance = 500_000 - (requiredRmd - reserve)
 
     expect(year.qcd).toBe(GIFT_DOLLARS)
-    // One discarded settlement counterfactual pass, then the committed pass.
-    const call = expectSeamRan(seam, 2).at(-1)
+    // Per settlement pass: the reserve's sizing and verification dry runs,
+    // then the rank-6 run. One discarded counterfactual pass, then the
+    // committed pass.
+    const calls = expectSeamRan(seam, 6)
+    const [sizing, verification, call] = calls.slice(-3)
+    // Sizing sees the source with its whole forced take held back (the most
+    // cash the reserve could keep in it, so the full $500,000) and the
+    // requirement open by the most the reserve could hold: the whole
+    // $21,097.05. Rejected: the source net of the whole take, $478,902.95.
+    expect(sizing?.input.balances.find((balance) => balance.accountId === 'ira'))
+      .toEqual(expect.objectContaining({
+        balancePlanDollars: 500_000,
+      }))
+    expect(sizing?.input.ownerRmd).toEqual([expect.objectContaining({
+      unsatisfiedPlanDollars: expect.closeTo(requiredRmd, 8),
+    })])
+    // Verification reads exactly what the rank-6 run reads.
+    expect(verification?.input.balances).toEqual(call?.input.balances)
+    expect(verification?.input.ownerRmd).toEqual(call?.input.ownerRmd)
     expect(call?.input.requests.map((request) => request.actionId))
       .toEqual(['delegated-qcd'])
     expect(call?.input.balances.find((balance) => balance.accountId === 'ira'))
@@ -208,7 +230,7 @@ describe('simulatePlan delegates named-QCD execution input', () => {
     expect(call?.input.ownerRmd).toEqual([expect.objectContaining({
       ownerPersonId: 'p1',
       requiredPlanDollars: expect.closeTo(requiredRmd, 8),
-      unsatisfiedPlanDollars: 0,
+      unsatisfiedPlanDollars: reserve,
     })])
     expect(call?.input.ownerBasis).toEqual([{
       ownerPersonId: 'p1',
@@ -225,7 +247,9 @@ describe('simulatePlan delegates named-QCD execution input', () => {
 
     const year = run()
 
-    const calls = expectSeamRan(seam, 2)
+    // A hostile sizing run executes no gift, so the reserve stands down
+    // before its verification run: sizing plus rank 6, in each of two passes.
+    const calls = expectSeamRan(seam, 4)
     expect(calls.every((call) => call.natural.status === 'ready'), label).toBe(true)
     expect(year.qcd).toBe(0)
     expect(year.balances.ira).toBeGreaterThan(0)

@@ -208,24 +208,24 @@
       "label": "no-action defaults, guarded boundary invocation, and scalar consumption",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1946,
-        1973
+        2362,
+        2389
       ],
       "anchors": [
         {
-          "line": 1946,
+          "line": 2362,
           "text": "let retirementActionExecution:"
         },
         {
-          "line": 1953,
+          "line": 2369,
           "text": "if (currentYearOrdinaryExecutionActions.length > 0) {"
         },
         {
-          "line": 1954,
+          "line": 2370,
           "text": "const ordinaryWithdrawalBoundary = annualOrdinaryWithdrawalBoundary({"
         },
         {
-          "line": 1973,
+          "line": 2389,
           "text": "if (ordinaryWithdrawalBoundary.balanceOperations.length !== balances.length) {"
         }
       ],
@@ -236,20 +236,20 @@
       "label": "ordinary-withdrawal positional operation selection",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1976,
-        1980
+        2392,
+        2396
       ],
       "anchors": [
         {
-          "line": 1976,
+          "line": 2392,
           "text": "for (const [index, operation] of"
         },
         {
-          "line": 1978,
+          "line": 2394,
           "text": "if (operation.kind === 'none') continue"
         },
         {
-          "line": 1980,
+          "line": 2396,
           "text": "if (state === undefined || state.account.id !== operation.accountId) {"
         }
       ],
@@ -260,20 +260,20 @@
       "label": "ordinary-withdrawal basis and balance mutation",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1983,
-        1986
+        2399,
+        2402
       ],
       "anchors": [
         {
-          "line": 1983,
+          "line": 2399,
           "text": "if (operation.closingCostBasis !== null) {"
         },
         {
-          "line": 1984,
+          "line": 2400,
           "text": "state.costBasis = operation.closingCostBasis"
         },
         {
-          "line": 1986,
+          "line": 2402,
           "text": "state.balance = operation.closingBalance"
         }
       ]
