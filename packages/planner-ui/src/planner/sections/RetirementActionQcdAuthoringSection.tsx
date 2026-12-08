@@ -139,10 +139,12 @@ function GiftOutcome({
       ) : null}
       {outcome.beyondRequiredDistribution ? (
         <p className="card-hint">
-          In this projection the year&apos;s required distribution is taken in cash before the
-          gift, so the gift is modeled as coming out of the IRA on top of it. If you intend the
-          gift to come out of your required amount, this projection will show a larger IRA
-          drawdown and more ordinary income than you would see in practice.
+          In this projection the gift could not be counted toward the year&apos;s required
+          distribution, so the required amount is paid in cash and the gift comes out of the
+          IRA on top of it. This happens when holding the cash back would change the gift
+          itself, for example a gift capped by the account balance or by the IRA&apos;s
+          after-tax basis, or when the gift&apos;s source account pays a 72(t) series that
+          year.
         </p>
       ) : null}
     </div>

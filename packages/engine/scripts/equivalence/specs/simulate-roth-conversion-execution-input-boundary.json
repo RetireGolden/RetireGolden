@@ -208,28 +208,28 @@
       "label": "post-RMD and post-withdrawal conversion preparation snapshot",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        1991,
-        2026
+        2407,
+        2442
       ],
       "anchors": [
         {
-          "line": 1991,
+          "line": 2407,
           "text": "const rothConversionExecutionInput = annualRothConversionExecutionInput(Object.freeze({"
         },
         {
-          "line": 2000,
+          "line": 2416,
           "text": "balances: Object.freeze(balances.map((state) => Object.freeze({"
         },
         {
-          "line": 2004,
+          "line": 2420,
           "text": "ownerRmd: Object.freeze([...new Set(currentYearConversionActions.map((request) =>"
         },
         {
-          "line": 2011,
+          "line": 2427,
           "text": "ownerBasis: Object.freeze([...iraBasisByOwner].map((["
         },
         {
-          "line": 2017,
+          "line": 2433,
           "text": "ordinaryWithdrawalEvidence: Object.freeze(retirementActionExecution?.evidence.map("
         }
       ]
@@ -239,16 +239,16 @@
       "label": "shared narrowed linked-group verdict",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        2033,
-        2034
+        2449,
+        2450
       ],
       "anchors": [
         {
-          "line": 2033,
+          "line": 2449,
           "text": "const effectiveLinkedWithdrawalGroups ="
         },
         {
-          "line": 2034,
+          "line": 2450,
           "text": "rothConversionExecutionInput.effectiveLinkedWithdrawalGroups"
         }
       ]
@@ -258,16 +258,16 @@
       "label": "caller-owned named-conversion executor call",
       "file": "projection/internal/annualForcedDistributionQcdAndRetirementActionsPhase.ts",
       "lines": [
-        2035,
-        2037
+        2451,
+        2453
       ],
       "anchors": [
         {
-          "line": 2035,
+          "line": 2451,
           "text": "if (rothConversionExecutionInput.status === 'ready') {"
         },
         {
-          "line": 2037,
+          "line": 2453,
           "text": "rothConversionExecutionInput.executorInput,"
         }
       ]

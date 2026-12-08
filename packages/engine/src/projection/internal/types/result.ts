@@ -185,7 +185,16 @@ export interface YearResult {
    * plan; computed after every elective deferral has landed.
    */
   employerMatch: number
-  /** Forced traditional-account distributions (included in withdrawals.traditional). */
+  /**
+   * Forced traditional-account cash distributions (included in
+   * withdrawals.traditional). In a year with a named QCD this is the cash
+   * part only: the part of the requirement the gift satisfies is held out of
+   * the forced distribution by the RMD reserve and leaves as the gift, so the
+   * year's requirement is this plus `qcdActionExecution.totalRmdSatisfiedAmount`
+   * (each record's `rmdRequiredAmount` carries the requirement itself). The
+   * aggregate `qcdAnnual` arm instead publishes the whole requirement here and
+   * its routed gift as `qcdFromRmd`.
+   */
   rmd: number
   /**
    * Final owner-RMD obligations for verified midyear spouse elections.  The

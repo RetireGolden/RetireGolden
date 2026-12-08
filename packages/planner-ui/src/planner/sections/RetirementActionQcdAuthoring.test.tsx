@@ -18,6 +18,7 @@ import { simulatePlan } from '@retiregolden/engine/projection/simulate'
 import { PlanCtx } from '../planContextCore'
 import {
   mintQcdCharityDesignationId,
+  projectNamedQcdGifts,
   qcdNotEvaluatedFrame,
   QCD_CHARITY_ATTESTATIONS,
   QCD_REFUSAL_FRAME,
@@ -446,18 +447,21 @@ describe('named-QCD authoring', () => {
     const record = authored?.retirementActionPublication?.records[0]
 
     // The end-to-end consequence, on the same terms the engine fixture states
-    // it: the source IRA falls by the gift, the year publishes it, and income
-    // is where the ungifted year left it.
+    // it. The donor is 76 and owes 500,000 / 23.7 = 21,097.05 (Uniform Lifetime
+    // Table, Treas. Reg. 1.401(a)(9)-9(c)); the gift counts toward it (Treas.
+    // Reg. 1.408-8(g)(1)), so the IRA gives up the requirement once either way,
+    // only 21,097.05 - 20,000 = 1,097.05 is paid in cash, and income is 20,000
+    // below the ungifted year's.
     expect(record?.outcome).toBe('executed')
     expect(record?.executedAmount).toBe(FIXTURE_GIFT_DOLLARS * 100)
     expect(record?.executedDate).toBe(FIXTURE_GIFT_DATE)
     expect(record?.reasons).toEqual([])
     expect(authored?.qcd).toBeCloseTo(FIXTURE_GIFT_DOLLARS, 6)
     expect(ungifted?.qcd).toBe(0)
-    expect((ungifted?.balances.ira ?? 0) - (authored?.balances.ira ?? 0))
-      .toBeCloseTo(FIXTURE_GIFT_DOLLARS, 6)
-    expect(authored?.magi).toBeCloseTo(ungifted?.magi ?? -1, 6)
-    expect(authored?.rmd).toBeGreaterThan(0)
+    expect(authored?.balances.ira).toBeCloseTo(FIXTURE_IRA_DOLLARS - FIXTURE_IRA_DOLLARS / 23.7, 6)
+    expect(ungifted?.balances.ira).toBeCloseTo(FIXTURE_IRA_DOLLARS - FIXTURE_IRA_DOLLARS / 23.7, 6)
+    expect((ungifted?.magi ?? 0) - (authored?.magi ?? 0)).toBeCloseTo(FIXTURE_GIFT_DOLLARS, 6)
+    expect(authored?.rmd).toBeCloseTo(FIXTURE_IRA_DOLLARS / 23.7 - FIXTURE_GIFT_DOLLARS, 6)
     expect(authored?.qcdActionPrerequisites?.[0]?.eligibility.donor.age70HalfThresholdDate)
       .toBe(FIXTURE_THRESHOLD_DATE)
   })
@@ -726,6 +730,52 @@ describe('named-QCD authoring', () => {
       `The deterministic actionId ${derivedActionId} is already reserved by this Plan; the allocator will not suffix or replace it.`,
     )
     expect(mounted.current().strategies.retirementActions).toEqual([])
+  })
+
+  it('flags a gift as beyond the requirement only when cash paid the requirement', () => {
+    // Donor 76 in 2026: R = 500,000 / 23.7 = 21,097.05 (Treas. Reg.
+    // 1.401(a)(9)-9(c)). Gift A 30,000 on August 1 meets all of it (1.408-8
+    // (g)(1), (b)(3)); gift B 1,000 on September 1 meets nothing because A
+    // already did, and no cash was paid. Neither gets the cash-first hint.
+    // Rejected: B flagged, because its own satisfied amount is zero.
+    const gift = (id: string, dollars: number, executionDate: string) => {
+      const base = namedGift(FIXTURE_TAX_YEAR)
+      if (base.kind !== 'qcd') throw new Error('expected a QCD request')
+      return {
+        ...base,
+        actionId: id,
+        executionDate,
+        requestedAmount: dollars * 100,
+        allocation: { ...base.allocation, allocationId: `${id}-allocation`, requestedAmount: dollars * 100 },
+        charity: { ...base.charity, designationId: `${id}-charity` },
+      } as typeof base
+    }
+    const twoGifts = giftPlan()
+    twoGifts.strategies.retirementActions = [
+      gift('gift-a', 30_000, `${FIXTURE_TAX_YEAR}-08-01`),
+      gift('gift-b', 1_000, `${FIXTURE_TAX_YEAR}-09-01`),
+    ]
+    const outcomes = projectNamedQcdGifts(twoGifts, FIXTURE_TAX_YEAR, createFlatTaxCalculator(0))
+    expect(outcomes.get('gift-a')?.status).toBe('executing')
+    expect(outcomes.get('gift-b')?.status).toBe('executing')
+    expect(outcomes.get('gift-a')?.beyondRequiredDistribution).toBe(false)
+    expect(outcomes.get('gift-b')?.beyondRequiredDistribution).toBe(false)
+
+    // Where the reserve stands down the hint is true and shown: IRA 100,000
+    // with 4,050 of basis, gift 96,000. Counting it toward R = 100,000 / 23.7
+    // = 4,219.41 would keep the whole 100,000 in the IRA, and 96,000 exceeds
+    // the 95,950 the exclusion can cover (408(d)(8)(D)), so R is paid in cash
+    // and the gift, capped by what is left, sits on top of it.
+    const capped = giftPlan()
+    const ira = capped.accounts.find((account) => account.id === IRA_ID)!
+    if (ira.type !== 'traditional') throw new Error('expected IRA')
+    capped.accounts = capped.accounts.map((account) =>
+      account.id === IRA_ID ? { ...ira, balance: 100_000, nondeductibleBasis: 4_050 } : account)
+    capped.strategies.retirementActions = [gift('gift-capped', 96_000, `${FIXTURE_TAX_YEAR}-08-01`)]
+    const cappedOutcome = projectNamedQcdGifts(capped, FIXTURE_TAX_YEAR, createFlatTaxCalculator(0))
+      .get('gift-capped')
+    expect(cappedOutcome?.status).toBe('executing')
+    expect(cappedOutcome?.beyondRequiredDistribution).toBe(true)
   })
 
   it('shows the stand-down in the gift section and beside the recurring amount', async () => {

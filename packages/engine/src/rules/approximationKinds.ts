@@ -296,6 +296,15 @@
  *   usc-42-415-f-2-post-entitlement-pia-recomputation, which needs the PIA
  *   recomputed inside the projection from the wages of later years.
  *
+ * Fixed, settled and removed from this list (2026-12-07):
+ * - treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd, fix: a named
+ *   charitable gift scheduled for a year now counts toward its donor's
+ *   required distribution. The part of the requirement the gift will meet is
+ *   held out of the cash distribution before it is paid, so only the balance
+ *   is paid in cash and taxed, and the account gives up the requirement once
+ *   rather than the requirement and the gift. Until then every named gift was
+ *   paid on top of a requirement already paid in full.
+ *
  * This text is published. `scripts/rules-coverage.mjs` writes each entry onto
  * its rule in the ledger (`DOCS/operations/rule-coverage/`), and the public
  * methodology site renders it in its known-limits table, so every string must
@@ -425,7 +434,6 @@ export const APPROXIMATION_KINDS: Readonly<Record<ApproximatedTaxRuleId, Approxi
   'treas-reg-1-1275-7-f-1-deflation-adjustment-income': { kind: 'fix' },
   'treas-reg-1-401-a-9-5-d-1-ii-greater-of-employee-life-expectancy': { kind: 'convention', reason: "after a death past the required beginning date, an inherited IRA entered without beneficiary details, or with details that describe a case the planner does not schedule (a death before 2020, several heirs sharing one account, an heir of an heir, a workplace plan, or details that are missing or conflict), has each yearly amount divided by the heir's life expectancy alone, even when the owner's birth year was entered, because the rest of the schedule cannot be set from those details; once complete details for a case the planner schedules are entered, including the owner's birth year, the longer of the heir's and the owner's life expectancy is used" },
   'treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract': { kind: 'fix' },
-  'treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd': { kind: 'fix' },
   'treas-reg-1-408-8-projection-sub-cent-distribution-discharge': { kind: 'convention', reason: 'a sub-cent amount cannot be transferred or represented in the exact-cent journal' },
   'treas-reg-1-72-5-b-2-joint-and-survivor-expected-return': { kind: 'fix' },
   'treas-reg-1-72-7-refund-feature-investment-adjustment': { kind: 'fix' },

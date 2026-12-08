@@ -279,23 +279,35 @@ describe('the named-QCD donor ledgers across a rolled-back annual pass', () => {
       .toBe(settled.years[0]?.qcdActionExecution?.totalExcludableAmount)
   })
 
-  it('pins the executor’s RMD-satisfied figure at zero, the offset’s sole input', () => {
-    // The offset used to be capped at the requirement's taxable share — the
-    // pre-408(d)(8)(D) ceiling — behind a value that is structurally zero
-    // today: the annual pass distributes the whole required amount in cash
-    // before any named gift is sized, so the executor publishes
-    // totalRmdSatisfiedAmount of zero on every current shape
-    // (treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd). The wrong cap is
-    // gone; this pin holds the offset equal to the published figure, so the
-    // day the RMD-reserve slice makes it positive, this fails and forces the
-    // statutory aggregate-includible cap decision rather than letting a
-    // removed formula's absence pass silently.
+  it('never turns the reserve the gift satisfied into an income offset', () => {
+    // The offset is the executor's satisfied figure LESS the RMD reserve
+    // (treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd): reserved dollars
+    // were held out of the forced cash distribution, so they never entered
+    // income, and subtracting them again would be a phantom deduction. Here
+    // the reserve is the whole satisfied amount, so the offset is zero.
+    //
+    // Hand worksheet (2026, age 76, 0 percent return, flat tax 0). The
+    // requirement is 500,000 / 23.7 = 21,097.05 (Uniform Lifetime Table,
+    // Treas. Reg. 1.401(a)(9)-9(c)); the 20,000 gift satisfies 20,000 of it, so
+    // 1,097.05 is paid in cash. Form 8606: line 6 = 500,000 - 21,097.05 =
+    // 478,902.95; line 7 = 1,097.05 (the QCD is excluded from line 7 by the
+    // instructions); line 9 = 480,000; line 10 = 10,000 / 480,000; line 11 =
+    // 1,097.05 x 10,000 / 480,000 = 22.86 nontaxable; taxable 1,074.19.
+    // Rejected: the old engine's whole requirement in cash, 21,097.05 x
+    // 470,000 / 480,000 = 20,657.53 taxable; and an offset riding on the
+    // reserve, 1,074.19 - 20,000, which no income can absorb.
     const result = project(donorPlan({
-      id: 'qcd-offset-checkpoint-dormant-cap',
+      id: 'qcd-offset-checkpoint-reserve',
       requests: [namedQcd()],
     }))
-    const execution = result.years[0]?.qcdActionExecution
+    const year = result.years[0]
+    const execution = year?.qcdActionExecution
     expect(execution?.committed).toBe(true)
-    expect(execution?.totalRmdSatisfiedAmount).toBe(0)
+    expect(execution?.totalRmdSatisfiedAmount).toBe(GIFT_DOLLARS * 100)
+    const cash = IRA_DOLLARS / 23.7 - GIFT_DOLLARS
+    const taxable = cash - cash * IRA_BASIS_DOLLARS / (IRA_DOLLARS - GIFT_DOLLARS)
+    expect(taxable).toBeCloseTo(1_074.19, 2)
+    expect(year?.magi).toBeCloseTo(taxable, 2)
+    expect(year?.magi).not.toBeCloseTo(20_657.53, 0)
   })
 })

@@ -134,12 +134,20 @@
   exclusion limit must be a sourced figure for the action's own year: a gift past the parameter pack is refused
   and stands the aggregate arm down for that year too (`irc-408-d-8-A-named-qcd-limit-after-the-pack-year`,
   `outOfScope` — the aggregate arm extrapolates its limit by plan inflation, and the named arm does not inherit
-  that because only it claims an action executed). Two boundaries remain. The annual pass distributes the whole
-  required amount in cash before any gift is sized, so every named gift is modeled as beyond the requirement and
-  the record's `rmdSatisfiedAmount` is structurally zero — stated on the record through a typed `coordination`
-  field rather than left to be inferred, and registered `approximated` / `overstatesTax` with a `produced` fixture
-  (`treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd`); the aggregate arm does model the coordination, so the
-  two arms answer the same household differently. And the executor refuses the whole batch whenever any gift
+  that because only it claims an action executed). A named gift counts toward its donor's required
+  distribution (Treas. Reg. 1.408-8(g)(1), (b)(3)): before the forced distributions are paid, an RMD reserve holds
+  the part of each donor's owned-IRA requirement the scheduled gift will satisfy out of the cash distribution, so
+  only the balance is paid in cash and taxed and the IRA gives up the requirement once. The reserve is sized by a
+  dry run of the same executor, with every reservable cash take held back, and verified by a second over exactly
+  the inputs the gift will see, so it never exceeds what the gift settles; where the check fails, or a gift source
+  pays a 72(t) series that year, it stands down and the requirement is paid in cash as before. An April 1 catch-up
+  of a deferred first-year requirement is never reserved, because the executor's pool carries only the current
+  year; a gift dated before April 1 could lawfully count toward that catch-up, so that opt-in-deferral shape
+  overstates cash income (a disclosed limit). The record publishes the satisfied amount as `rmdSatisfiedAmount` with `coordination:
+  'satisfiedFromTheRemainingRequirement'`; a gift above the requirement is a QCD beyond it for the excess
+  (`treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd`, `settled`). Worked example: age 75, a $500,000 IRA,
+  $500,000 / 24.6 = $20,325.20 required; a $20,000 named gift leaves $325.20 paid in cash and taxed. One boundary
+  remains: the executor refuses the whole batch whenever any gift
   leaves a positive section 170 amount to deduct, so no named QCD produces a charitable deduction — a wholly
   excluded gift leaves no §170 amount either (`irc-408-d-8-E-excluded-qcd-no-section-170-double-benefit`). An
   accepted QCD is already age-70½-eligible, so it is never an under-59½ distribution and carries no freestanding

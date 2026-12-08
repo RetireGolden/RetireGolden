@@ -621,12 +621,13 @@ describe('the routed carve leaves a one-cent bound on the published denominator'
 })
 
 // --------------------------------------------------------------------------
-// Named QCD modelled as beyond the required distribution
+// Named QCD counts toward the required distribution
 // --------------------------------------------------------------------------
 
-// A 237,000 dollar IRA at age 76 distributes 237,000 / 23.7 = 10,000, and the
+// A 237,000 dollar IRA at age 76 distributes 237,000 / 23.7 = 10,000 (Uniform
+// Lifetime Table, Treas. Reg. 1.401(a)(9)-9(c), age 76 divisor 23.7), and the
 // scheduled gift is well inside it, so the whole of the gift is an amount the
-// requirement could have absorbed.
+// requirement can absorb.
 const NAMED_IRA_BALANCE = 237_000
 const NAMED_REQUIRED_DISTRIBUTION = 10_000
 const NAMED_GIFT = 6_000
@@ -690,48 +691,49 @@ function attestedNamedGiftPlan(): { readonly plan: Plan; readonly iraAccountId: 
 describeRule('treas-reg-1-408-8-g-projection-named-qcd-beyond-rmd', {
   readings: {
     // 1.408-8(g)(1) takes the gift into account against section 401(a)(9), so
-    // 6,000 of the 10,000 requirement is met by the gift and only the 4,000
-    // balance has to come out as taxable cash.
+    // 6,000 of the 10,000 requirement is met by the gift and only the
+    // 10,000 - 6,000 = 4,000 balance has to come out as taxable cash.
     regulationGiftSatisfiesTheRequirement: NAMED_REQUIRED_DISTRIBUTION - NAMED_GIFT,
-    // The projection distributes the whole requirement in cash at phase rank 3
-    // and debits the gift separately at rank 6, so all 10,000 stays in income.
-    engineDistributesTheWholeRequirementFirst: NAMED_REQUIRED_DISTRIBUTION,
+    // The rejected reading, and the engine before the RMD reserve: the whole
+    // requirement distributed in cash at phase rank 3 and the gift debited
+    // separately at rank 6, so all 10,000 stays in income.
+    wholeRequirementDistributedFirst: NAMED_REQUIRED_DISTRIBUTION,
   },
   accepted: 'regulationGiftSatisfiesTheRequirement',
-  produced: 'engineDistributesTheWholeRequirementFirst',
-  note: 'a scheduled gift cannot displace cash already distributed',
-}, ({ accepted, produced }) => {
-  it('taxes the whole required distribution beside an excluded gift', () => {
+  note: 'a scheduled gift displaces the cash it satisfies',
+}, ({ accepted, readings }) => {
+  it('taxes only the part of the requirement the gift did not satisfy', () => {
     const { plan, iraAccountId } = attestedNamedGiftPlan()
     const year = year2026(plan)
     const execution = year.qcdActionExecution
 
-    // Both readings rest on this exact requirement and this exact gift, and on
-    // the gift having actually moved: a refused gift would put MAGI on the
-    // produced figure for the wrong reason.
-    expect(year.rmd).toBeCloseTo(NAMED_REQUIRED_DISTRIBUTION, 6)
+    // The gift actually moved; a refused gift would put MAGI on the rejected
+    // figure for the wrong reason.
     expect(year.qcd).toBeCloseTo(NAMED_GIFT, 6)
     expect(execution?.committed).toBe(true)
 
-    expect(year.magi).toBeCloseTo(produced, 6)
-    expect(year.magi).not.toBeCloseTo(accepted, 6)
+    // Cash forced distribution and MAGI are both the 4,000 balance.
+    expect(year.rmd).toBeCloseTo(accepted, 6)
+    expect(year.magi).toBeCloseTo(accepted, 6)
+    expect(year.magi).not.toBeCloseTo(readings.wholeRequirementDistributedFirst, 6)
 
-    // The balance-sheet half of the same error: the IRA gives up the whole
-    // requirement and the gift, where the coordinated transaction would have
-    // taken the requirement alone.
+    // The balance-sheet half: the IRA gives up the 10,000 requirement once
+    // (4,000 cash + 6,000 gift), not 10,000 + 6,000 = 16,000.
     expect(NAMED_IRA_BALANCE - (year.balances[iraAccountId] ?? 0))
-      .toBeCloseTo(NAMED_REQUIRED_DISTRIBUTION + NAMED_GIFT, 6)
+      .toBeCloseTo(NAMED_REQUIRED_DISTRIBUTION, 6)
+    expect(NAMED_IRA_BALANCE - (year.balances[iraAccountId] ?? 0))
+      .not.toBeCloseTo(NAMED_REQUIRED_DISTRIBUTION + NAMED_GIFT, 6)
 
-    // And the record says so rather than leaving the zero to be interpreted.
+    // And the record says the gift satisfied 6,000 of the requirement.
     if (execution?.committed !== true) return
-    expect(execution.totalRmdSatisfiedAmount).toBe(0)
+    expect(execution.totalRmdSatisfiedAmount).toBe(NAMED_GIFT * 100)
     expect(execution.evidence[0].rmdCoordination).toMatchObject({
       predicate: 'qcdRmdCoordination',
       rmdRequiredAmount: NAMED_REQUIRED_DISTRIBUTION * 100,
-      rmdRemainingBefore: 0,
-      rmdSatisfiedAmount: 0,
+      rmdRemainingBefore: NAMED_GIFT * 100,
+      rmdSatisfiedAmount: NAMED_GIFT * 100,
       rmdRemainingAfter: 0,
-      coordination: 'requirementAlreadyDistributedBeforeTheGift',
+      coordination: 'satisfiedFromTheRemainingRequirement',
     })
   })
 })
