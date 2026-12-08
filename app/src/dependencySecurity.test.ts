@@ -12,7 +12,7 @@ function parseExemptions(output: string): unknown {
 }
 
 function readExemptions(cwd: string): unknown {
-  const output = execFileSync('corepack', ['pnpm@10.34.5', 'config', 'get', 'minimumReleaseAgeExclude', '--json'], { cwd, encoding: 'utf8' })
+  const output = execFileSync('pnpm', ['config', 'get', 'minimumReleaseAgeExclude', '--json'], { cwd, encoding: 'utf8' })
   return parseExemptions(output)
 }
 
