@@ -658,12 +658,12 @@
         },
         {
           "path": "packages/engine/src/params/params.test.ts",
-          "line": 145,
+          "line": 146,
           "note": null,
           "tests": [
             {
               "title": "sends the first post-window cohort straight to 75",
-              "line": 149
+              "line": 150
             }
           ]
         }
@@ -1823,12 +1823,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/params.test.ts",
-          "line": 236,
+          "line": 237,
           "note": null,
           "tests": [
             {
               "title": "fixes owner RMD at 73 and refuses inherited comparison only when contested candidates disagree",
-              "line": 289
+              "line": 290
             }
           ]
         }
@@ -2772,12 +2772,12 @@
         },
         {
           "path": "packages/engine/src/params/params.test.ts",
-          "line": 648,
+          "line": 720,
           "note": null,
           "tests": [
             {
               "title": "carries the published cap on a ten-thousand-dollar step",
-              "line": 652
+              "line": 724
             }
           ]
         }

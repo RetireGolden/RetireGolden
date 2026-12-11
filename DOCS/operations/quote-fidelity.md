@@ -264,3 +264,16 @@ determination was fetched from the Federal Register full-text endpoint and
 registered under `ssa-91-fr-67380-quarter-of-coverage-2027`. Its two declared
 quotation segments verify as `ELISION-EXACT`. The historical SSA table capture
 through 2026 is unchanged; the new annual row has this separate authority.
+
+2026-12-11 scoped refresh: `irc-415-d-cost-of-living-adjustment-anchor` was
+rechecked with `node packages/engine/scripts/verify-quotes.mjs --filter
+irc-415-d-cost-of-living-adjustment-anchor --refresh --json` and poppler
+26.10.0. Both existing observations were replaced and five authority rows
+added from that generated output, following the scoped-update convention
+above. The canonical 415 URL resolves, and the 415(d) passage recopied from
+its current rendering verifies as `ELISION-EXACT`; all four statutory
+borrowing provisions verify as `EXACT`. The QLAC inflation passage is
+SECURE 2.0 §202(a)(2)(B), set out as a statutory note under IRC 401(a)(9).
+Notices 2025-67 and 2026-66 verify as `PDF-WORD-LEVEL`. Unrelated ledger
+observations and the original full-run timestamp are preserved. The coverage
+artifacts were then regenerated with `pnpm rules:coverage`.

@@ -851,17 +851,17 @@
   ],
   "quoteFidelity": {
     "generatedAt": "2026-09-23T22:50:50.754Z",
-    "entryCount": 1937,
+    "entryCount": 1942,
     "fetched": 0,
     "cached": 433,
     "counts": {
-      "ELISION-EXACT": 154,
+      "ELISION-EXACT": 155,
       "ELISION-PUNCTUATION": 1,
-      "EXACT": 1257,
+      "EXACT": 1261,
       "PDF-NOT-VERIFIABLE": 1,
-      "PDF-WORD-LEVEL": 498,
+      "PDF-WORD-LEVEL": 499,
       "PUNCTUATION": 4,
-      "UNFETCHABLE": 22
+      "UNFETCHABLE": 21
     },
     "amendments": [
       {
@@ -4102,7 +4102,7 @@
           {
             "id": "irc-415-d-cost-of-living-adjustment-anchor",
             "citation": "IRC 415(d)(1), (d)(2), (d)(3)(D), (d)(4)(B)",
-            "verdict": "UNFETCHABLE"
+            "verdict": "ELISION-EXACT"
           },
           {
             "id": "usc-42-1395r-a-3-part-b-standard-premium",
@@ -4138,6 +4138,47 @@
           {
             "id": "irc-402A-e-3-A-plesa-participant-contribution-cap",
             "citation": "IRS Notice 2026-66",
+            "verdict": "PDF-WORD-LEVEL"
+          }
+        ]
+      },
+      {
+        "on": "2026-12-11",
+        "note": "Scoped 415(d) anchor refresh using verify-quotes.mjs --filter irc-415-d-cost-of-living-adjustment-anchor --refresh --json and poppler 26.10.0. Replaced both existing observations and added five authorities from live primary sources: four EXACT statutory borrowing provisions, one ELISION-EXACT 415(d) quote and two PDF-WORD-LEVEL IRS notices. The canonical 415 URL replaces the HTTP 404 citation; its quote was recopied for the current page rendering. The QLAC note is SECURE 2.0 §202(a)(2)(B). Unrelated observations and the original full-run timestamp are preserved.",
+        "entries": [
+          {
+            "id": "irc-415-d-cost-of-living-adjustment-anchor",
+            "citation": "IRC 415(d)(1), (d)(2), (d)(3)(D), (d)(4)(B)",
+            "verdict": "ELISION-EXACT"
+          },
+          {
+            "id": "irc-415-d-cost-of-living-adjustment-anchor",
+            "citation": "Notice 2025-67, section on the section 415 limitations",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irc-415-d-cost-of-living-adjustment-anchor",
+            "citation": "IRC 402(g)(4)",
+            "verdict": "EXACT"
+          },
+          {
+            "id": "irc-415-d-cost-of-living-adjustment-anchor",
+            "citation": "IRC 414(v)(2)(C)",
+            "verdict": "EXACT"
+          },
+          {
+            "id": "irc-415-d-cost-of-living-adjustment-anchor",
+            "citation": "IRC 414(v)(7)(E)",
+            "verdict": "EXACT"
+          },
+          {
+            "id": "irc-415-d-cost-of-living-adjustment-anchor",
+            "citation": "SECURE 2.0 Act §202(a)(2)(B), Pub. L. 117-328, div. T (statutory note under IRC 401(a)(9))",
+            "verdict": "EXACT"
+          },
+          {
+            "id": "irc-415-d-cost-of-living-adjustment-anchor",
+            "citation": "Notice 2026-66, section on the section 415 limitations",
             "verdict": "PDF-WORD-LEVEL"
           }
         ]

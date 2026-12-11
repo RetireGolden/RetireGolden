@@ -2507,12 +2507,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/params.test.ts",
-          "line": 614,
+          "line": 615,
           "note": null,
           "tests": [
             {
               "title": "carries the adjusted threshold on a five-thousand-dollar step",
-              "line": 618
+              "line": 619
             }
           ]
         },
@@ -2660,8 +2660,8 @@
       "volatility": "annuallyIndexed",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-12-01",
-      "dueOn": "2027-03-31",
+      "verifiedOn": "2026-12-11",
+      "dueOn": "2027-04-10",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
         "packages/engine/src/params/data/year2027.ts",
@@ -2712,16 +2712,24 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/params.test.ts",
-          "line": 628,
+          "line": 629,
           "note": null,
           "tests": [
             {
               "title": "moves the annual additions limit on a thousand-dollar step",
-              "line": 632
+              "line": 633
             },
             {
               "title": "leaves every borrowing limit on the step its own provision names",
-              "line": 638
+              "line": 639
+            },
+            {
+              "title": "documents both published annual additions limits without replacing 2026",
+              "line": 692
+            },
+            {
+              "title": "uses the canonical 415 statute URL and no view.xhtml authorities",
+              "line": 709
             }
           ]
         }
@@ -2732,12 +2740,37 @@
         {
           "kind": "statute",
           "citation": "IRC 415(d)(1), (d)(2), (d)(3)(D), (d)(4)(B)",
-          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section415&num=0&edition=prelim"
+          "url": "https://uscode.house.gov/us/usc/t26/s415/"
         },
         {
           "kind": "irsNotice",
           "citation": "Notice 2025-67, section on the section 415 limitations",
           "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf"
+        },
+        {
+          "kind": "statute",
+          "citation": "IRC 402(g)(4)",
+          "url": "https://uscode.house.gov/us/usc/t26/s402/"
+        },
+        {
+          "kind": "statute",
+          "citation": "IRC 414(v)(2)(C)",
+          "url": "https://uscode.house.gov/us/usc/t26/s414/"
+        },
+        {
+          "kind": "statute",
+          "citation": "IRC 414(v)(7)(E)",
+          "url": "https://uscode.house.gov/us/usc/t26/s414/"
+        },
+        {
+          "kind": "statute",
+          "citation": "SECURE 2.0 Act §202(a)(2)(B), Pub. L. 117-328, div. T (statutory note under IRC 401(a)(9))",
+          "url": "https://uscode.house.gov/us/usc/t26/s401/"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Notice 2026-66, section on the section 415 limitations",
+          "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf"
         }
       ]
     },

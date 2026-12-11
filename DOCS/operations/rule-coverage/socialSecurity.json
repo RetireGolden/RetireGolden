@@ -67,16 +67,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/params.test.ts",
-          "line": 330,
+          "line": 331,
           "note": "Values are the annual gate the projection uses, twelve times the published monthly amount.",
           "tests": [
             {
               "title": "derives the monthly amount from the wage index the regulation names",
-              "line": 335
+              "line": 336
             },
             {
               "title": "gates SSDI on the 2026 substantial gainful activity amount",
-              "line": 344
+              "line": 345
             }
           ]
         }
@@ -1221,16 +1221,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/params.test.ts",
-          "line": 591,
+          "line": 592,
           "note": "Values are the joint adjusted base amount, above which up to 85 percent of the benefit is included.",
           "tests": [
             {
               "title": "keeps the joint amounts at the figures the statute states",
-              "line": 596
+              "line": 597
             },
             {
               "title": "is the opposite of the standard deduction, which does double",
-              "line": 605
+              "line": 606
             }
           ]
         }
@@ -1703,12 +1703,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/params.test.ts",
-          "line": 665,
+          "line": 737,
           "note": null,
           "tests": [
             {
               "title": "defaults to the combined-OASDI depletion projection",
-              "line": 672
+              "line": 744
             }
           ]
         }
@@ -4450,16 +4450,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/params.test.ts",
-          "line": 557,
+          "line": 558,
           "note": "Values are the lower annual exempt amount, twelve times the monthly one.",
           "tests": [
             {
               "title": "derives the lower exempt amount from the wage index rather than from prices",
-              "line": 562
+              "line": 563
             },
             {
               "title": "derives the higher exempt amount from its own base and reference year",
-              "line": 575
+              "line": 576
             }
           ]
         },
@@ -5640,12 +5640,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/params.test.ts",
-          "line": 536,
+          "line": 537,
           "note": "The price reading takes the 2025 base of 176,100 and the benefit increase the same notice announces for 2026.",
           "tests": [
             {
               "title": "derives the base from the wage index rather than from prices",
-              "line": 541
+              "line": 542
             }
           ]
         }
