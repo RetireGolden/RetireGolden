@@ -176,6 +176,14 @@ interface QuoteFidelitySummary {
 export const QUOTE_FIDELITY_SERIOUS_VERDICTS = ['ABSENT', 'TRUNCATED', 'ELISION-BROKEN', 'UNFETCHABLE'] as const
 const QUOTE_FIDELITY_ADVISORY_VERDICTS = ['PUNCTUATION', 'ELISION-PUNCTUATION', 'PDF-NOT-VERIFIABLE'] as const
 
+function quoteFidelityVerdictClass(verdict: string): 'serious' | 'advisory' | 'ok' {
+  return (QUOTE_FIDELITY_SERIOUS_VERDICTS as readonly string[]).includes(verdict)
+    ? 'serious'
+    : (QUOTE_FIDELITY_ADVISORY_VERDICTS as readonly string[]).includes(verdict)
+      ? 'advisory'
+      : 'ok'
+}
+
 /** One shard's entry in the index: where to read it and how many rules it holds. */
 export interface CoverageShardEntry {
   /** Record-module basename, e.g. `statesWest`. */
@@ -743,12 +751,14 @@ function quoteFidelitySummary(
   const amendments: QuoteFidelitySummary['amendments'][number][] = []
   if (parsed.amendments !== undefined) {
     if (!Array.isArray(parsed.amendments)) throw new Error('quote-fidelity amendments must be an array')
-    const verdictByKey = new Map(
-      ledgerResults.map((result: unknown) =>
-        isRecord(result)
-          ? [String(result.id) + '\u0000' + String(result.citation), typeof result.verdict === 'string' ? result.verdict : '']
-          : ['', '']),
-    )
+    const verdictsByKey = new Map<string, Set<string>>()
+    for (const result of ledgerResults as unknown[]) {
+      if (!isRecord(result)) throw new Error('quote-fidelity ledger result must be an object')
+      const key = String(result.id) + '\u0000' + String(result.citation)
+      const verdicts = verdictsByKey.get(key) ?? new Set<string>()
+      verdicts.add(typeof result.verdict === 'string' ? result.verdict : '')
+      verdictsByKey.set(key, verdicts)
+    }
     for (const amendment of parsed.amendments as unknown[]) {
       if (
         !isRecord(amendment) ||
@@ -765,13 +775,19 @@ function quoteFidelitySummary(
         if (!isRecord(entry) || typeof entry.id !== 'string' || typeof entry.citation !== 'string') {
           throw new Error('every quote-fidelity amendment entry must carry id and citation')
         }
-        const verdict = verdictByKey.get(entry.id + '\u0000' + entry.citation)
-        if (verdict === undefined) {
+        const verdicts = verdictsByKey.get(entry.id + '\u0000' + entry.citation)
+        if (verdicts === undefined) {
           throw new Error('quote-fidelity amendment names an entry the ledger does not hold: ' + entry.id + ' / ' + entry.citation)
         }
-        if (verdict === '') {
+        if (verdicts.has('')) {
           throw new Error('quote-fidelity amendment entry has no ledger verdict: ' + entry.id + ' / ' + entry.citation)
         }
+        if (new Set([...verdicts].map(quoteFidelityVerdictClass)).size > 1) {
+          throw new Error('quote-fidelity amendment has conflicting verdict classes: ' + entry.id + ' / ' + entry.citation)
+        }
+        // Multiple observations in one class share the same display bucket.
+        // Retain the existing representative verdict only after checking all.
+        const verdict = [...verdicts].at(-1) ?? ''
         return { id: entry.id, citation: entry.citation, verdict }
       })
       amendments.push({ on: amendment.on, note: amendment.note, entries })
@@ -905,12 +921,7 @@ function buildMarkdown(manifest: CoverageReportManifest, rules: readonly Coverag
     )
   } else {
     const fidelity = manifest.quoteFidelity
-    const classOf = (verdict: string): string =>
-      (QUOTE_FIDELITY_SERIOUS_VERDICTS as readonly string[]).includes(verdict)
-        ? 'serious'
-        : (QUOTE_FIDELITY_ADVISORY_VERDICTS as readonly string[]).includes(verdict)
-          ? 'advisory'
-          : 'ok'
+    const classOf = quoteFidelityVerdictClass
     const classTotal = (wanted: string): number =>
       countRows(fidelity.counts).reduce((sum, [verdict, count]) => (classOf(verdict) === wanted ? sum + count : sum), 0)
     const provenance =

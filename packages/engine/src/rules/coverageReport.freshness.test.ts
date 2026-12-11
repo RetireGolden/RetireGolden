@@ -1054,6 +1054,38 @@ describe('quote-fidelity ledger amendments', () => {
     expect(report.markdown).not.toContain('Amended on 2026-12-01: 1 entry verified')
   })
 
+  it('refuses conflicting classes for same-citation authorities in either ledger order', () => {
+    const authority = (url: string) => ({ kind: 'statute', citation: 'Fix. Code 1', url, quotedText: 'synthetic quote' })
+    const duplicateRegistry = {
+      'fixture-rule': { ...syntheticRule('Synthetic'), authority: [
+        authority('https://example.gov/1'), authority('https://other.gov/1'),
+      ] },
+    } as unknown as typeof TAX_RULE_REGISTRY
+    // A citation-only amendment cannot distinguish two hosts' observations.
+    // Reversing the rows must never let an EXACT twin hide an UNFETCHABLE one;
+    // the same ambiguity applies between advisory and informational classes.
+    for (const verdicts of [
+      ['UNFETCHABLE', 'EXACT'], ['EXACT', 'UNFETCHABLE'],
+      ['PUNCTUATION', 'EXACT'], ['EXACT', 'PUNCTUATION'],
+      ['UNFETCHABLE', 'PUNCTUATION'], ['PUNCTUATION', 'UNFETCHABLE'],
+    ]) {
+      const results = verdicts.map((verdict, index) => ({
+        id: 'fixture-rule', citation: 'Fix. Code 1',
+        url: index === 0 ? 'https://example.gov/1' : 'https://other.gov/1', verdict,
+      }))
+      const ledger = JSON.stringify({
+        generatedAt: '2026-09-23T00:00:00.000Z', entryCount: 2,
+        counts: Object.fromEntries(verdicts.map((verdict) => [verdict, 1])), results,
+        amendments: [{ on: '2026-12-11', note: 'Two sources.', entries: [{ id: 'fixture-rule', citation: 'Fix. Code 1' }] }],
+      })
+      expect(() => buildCoverageReport({
+        registry: duplicateRegistry, attestations: COVERAGE_ATTESTATIONS, baselineUnswept: BASELINE_UNSWEPT,
+        testSources: {}, quoteFidelityLedger: ledger, dueOnFor: () => '2027-01-01', symbolLineFor: () => 47,
+        recordModules: [['synthetic', duplicateRegistry]], approximationKinds: {},
+      })).toThrow(/conflicting verdict classes/u)
+    }
+  })
+
   it('refuses an amendment that names an entry the ledger does not hold', () => {
     const amendment = { on: '2026-09-26', note: 'x', entries: [{ id: 'fixture-rule', citation: 'Fix. Code 2' }] }
     expect(() => build(ledgerWith([amendment]))).toThrow(/does not hold/u)

@@ -111,6 +111,10 @@ it does not reconstruct amendment-time outcomes. Its JSON declares
 labels the statuses as current, not statuses on the amendment date. A later
 successful refresh can therefore coexist with an older note recording HTTP 404
 without claiming the source was verified on that older date.
+An amendment that names only a rule ID and citation can refer to multiple
+authority observations. Generation refuses that entry if those observations
+have different verdict classes (serious, advisory, or informational), so their
+order cannot hide a failed retrieval behind a successful sibling.
 
 ### ADVISORY — faithful, but not literally character-exact
 
