@@ -26,7 +26,7 @@ Recharts stacks each width on a transparent base so the band is drawn from p10 t
 <Line dataKey="p50" ... name="Median" />
 ```
 
-- No `stackId`, no transparent base series. Recharts 3.11.2 (installed for PR #886) draws a range area whenever an `Area`'s value is a two-element array: `lib/cartesian/Area.js:620-633` sets `isRange` and uses `value[0]` as the baseline (`:673-688`). The tooltip entry's value is `getValueByDataKey(payload, dataKey)` (`lib/state/selectors/combiners/combineTooltipPayload.js:150-161, 166-186`), which is the array, so the formatter must handle it (`fmtMoney(Number([a, b]))` is `fmtMoney(NaN)`, which prints "—").
+- No `stackId`, no transparent base series. Recharts 3.11.3 (installed for the #898-#901 consolidation, rechecked from 3.11.2) draws a range area whenever an `Area`'s value is a two-element array: `lib/cartesian/Area.js:620-633` sets `isRange` and uses `value[0]` as the baseline (`:673-688`). The tooltip entry's value is `getValueByDataKey(payload, dataKey)` (`lib/state/selectors/combiners/combineTooltipPayload.js:150-161, 166-186`), which is the array, so the formatter must handle it (`fmtMoney(Number([a, b]))` is `fmtMoney(NaN)`, which prints "—").
 - The formatter only formats; the two numbers are engine values, selected unchanged.
 - Labels are the implementer's (and the copywriter's) call; the ones above say what the band is.
 
@@ -79,7 +79,7 @@ feeds: none. Reads `monte-carlo-investable-fan-percentiles`.
 
 ## Provenance
 
-Derived by: claude (opus 5.5), 2026-09-26; tooltip strings by `scripts/independent.mjs`; Recharts behaviour originally read from installed 3.10.1 source and rechecked against 3.11.2 for PR #886. Checked by: a separate Claude (Opus 5.5) instance that did not derive it, which recomputed every value with its own scripts and ran the engine where a claim was numeric (RetireGolden-Docs `calculations/bidirectional-validation-plan-2026-09-13/evidence/b2p1-slice2-check.md`): every expected value reproduces; its corrections are applied in the implementation section. Reviewed by: pending at the time; the catalog asks for a reviewer of a different agent family, so the record was `unreviewed` until the review below.
+Derived by: claude (opus 5.5), 2026-09-26; tooltip strings by `scripts/independent.mjs`; Recharts behaviour originally read from installed 3.10.1 source and rechecked against 3.11.2 for PR #886 and 3.11.3 for the #898-#901 consolidation (the cited Area.js and combineTooltipPayload.js lines still hold). Checked by: a separate Claude (Opus 5.5) instance that did not derive it, which recomputed every value with its own scripts and ran the engine where a claim was numeric (RetireGolden-Docs `calculations/bidirectional-validation-plan-2026-09-13/evidence/b2p1-slice2-check.md`): every expected value reproduces; its corrections are applied in the implementation section. Reviewed by: pending at the time; the catalog asks for a reviewer of a different agent family, so the record was `unreviewed` until the review below.
 
 Reviewed by: Codex (GPT-6-Sol), 2026-09-29, `DOCS/calculations/reviews/REVIEW-2026-09-29-codex-4-monte-carlo-optimizer.md`.
 
