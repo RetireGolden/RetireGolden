@@ -6,11 +6,11 @@ production dependency tree (direct + transitive, excluding TypeScript-only
 @types/* packages that never reach the runtime bundle).
 
 Source:      pnpm list --prod --depth Infinity (workspace root)
-Attributed:  38 packages, sha256 ea82bc92b75cabd36821cd39b970782f3602bd9038c3ff227a032a1d46f143da
+Attributed:  38 packages, sha256 aa8e0277cac01541f69c773cd307be21f2e462bb9042c92f3a924af14f84f3da
 
 ================================================================================
 
-@reduxjs/toolkit (2.15.0)
+@reduxjs/toolkit (2.16.0)
 License: MIT
 Author: Mark Erikson <mark@isquaredsoftware.com>
 Homepage: https://redux-toolkit.js.org
@@ -564,7 +564,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 --------------------------------------------------------------------------------
 
-immer (11.2.13)
+immer (11.2.14)
 License: MIT
 Author: Michel Weststrate <info@michel.codes>
 Homepage: https://github.com/immerjs/immer#readme
@@ -758,7 +758,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-recharts (3.11.2)
+recharts (3.11.3)
 License: MIT
 Author: recharts group
 Homepage: https://github.com/recharts/recharts
