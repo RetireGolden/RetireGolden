@@ -863,6 +863,7 @@
       "PUNCTUATION": 4,
       "UNFETCHABLE": 21
     },
+    "amendmentVerdictBasis": "latestLedgerObservation",
     "amendments": [
       {
         "on": "2026-09-26",

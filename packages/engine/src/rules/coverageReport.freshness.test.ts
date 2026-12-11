@@ -997,7 +997,7 @@ describe('quote-fidelity ledger amendments', () => {
       amendments: [{ ...amendment, entries: [{ id: 'fixture-rule', citation: 'Fix. Code 1', verdict: 'EXACT' }] }],
     })
     expect(report.markdown).toContain(
-      'Amended on 2026-09-26: 1 entry verified individually after that run (fixture-rule, Fix. Code 1). Re-verified from source.',
+      'Amendment recorded on 2026-09-26; latest ledger status (not status on that date): 1 entry currently verified (fixture-rule, Fix. Code 1). Re-verified from source.',
     )
   })
 
@@ -1027,12 +1027,31 @@ describe('quote-fidelity ledger amendments', () => {
       recordModules: [['synthetic', twoEntryRegistry]], approximationKinds: {},
     })
     expect(report.markdown).toContain(
-      'Amended on 2026-11-03: 1 entry added or re-checked after that run and not confirmed by verify-quotes (fixture-rule, Fix. Code 2: UNFETCHABLE). Proxy refused.',
+      'Amendment recorded on 2026-11-03; latest ledger status (not status on that date): 1 entry currently unconfirmed by verify-quotes (fixture-rule, Fix. Code 2: UNFETCHABLE). Proxy refused.',
     )
     expect(report.markdown).toContain(
-      'Amended on 2026-11-04: 1 entry verified individually after that run (fixture-rule, Fix. Code 1); 1 entry added or re-checked after that run and not confirmed by verify-quotes (fixture-rule, Fix. Code 2: UNFETCHABLE). Mixed.',
+      'Amendment recorded on 2026-11-04; latest ledger status (not status on that date): 1 entry currently verified (fixture-rule, Fix. Code 1); 1 entry currently unconfirmed by verify-quotes (fixture-rule, Fix. Code 2: UNFETCHABLE). Mixed.',
     )
     expect(report.markdown).not.toContain('Amended on 2026-11-03: 1 entry verified individually')
+  })
+
+  it('distinguishes a later successful observation from an older failed refresh', () => {
+    const entries = [{ id: 'fixture-rule', citation: 'Fix. Code 1' }]
+    const report = build(ledgerWith([
+      { on: '2026-12-01', note: 'Retrieval returned HTTP 404 on December 1.', entries },
+      { on: '2026-12-11', note: 'Canonical URL verified on December 11.', entries },
+    ]))
+    expect(report.manifest.quoteFidelity).toMatchObject({
+      amendmentVerdictBasis: 'latestLedgerObservation',
+      amendments: [
+        { on: '2026-12-01', entries: [{ verdict: 'EXACT' }] },
+        { on: '2026-12-11', entries: [{ verdict: 'EXACT' }] },
+      ],
+    })
+    expect(report.markdown).toContain(
+      'Amendment recorded on 2026-12-01; latest ledger status (not status on that date): 1 entry currently verified (fixture-rule, Fix. Code 1). Retrieval returned HTTP 404 on December 1.',
+    )
+    expect(report.markdown).not.toContain('Amended on 2026-12-01: 1 entry verified')
   })
 
   it('refuses an amendment that names an entry the ledger does not hold', () => {

@@ -104,6 +104,14 @@ evidence across refreshes. A failed refreshed retrieval therefore replaces an ea
 `UNFETCHABLE` for that citation; prior successful results remain only in Git history and must not
 be carried forward as though the current refresh verified the source.
 
+Amendment dates and notes record when a scoped update was made and its historical
+context. The coverage report joins those entries to the **latest ledger** verdicts;
+it does not reconstruct amendment-time outcomes. Its JSON declares
+`amendmentVerdictBasis: latestLedgerObservation`, and every rendered amendment
+labels the statuses as current, not statuses on the amendment date. A later
+successful refresh can therefore coexist with an older note recording HTTP 404
+without claiming the source was verified on that older date.
+
 ### ADVISORY — faithful, but not literally character-exact
 
 `PUNCTUATION` and `ELISION-PUNCTUATION` mean the quote matched only after one or more ladder rungs, and the
@@ -157,7 +165,7 @@ break in the HTML. So `EXACT` means *"a literal substring once whitespace is nor
 | `exact` | nothing beyond the whitespace baseline above | The contract the field states. |
 | `apostrophe` | U+2019 U+02BC U+2032 → U+0027 | LII and most irs.gov pages render the possessive U+2019; uscode, govinfo and eCFR render U+0027. |
 | `quote-marks` | U+201C U+201D → U+0022 | LII wraps statutory defined terms in curly quotes; the other hosts use straight. |
-| `dashes` | U+2014 U+2013 U+2212 U+2010 U+2011 → `-` | The same structural dash is an em dash on LII/govinfo/eCFR and a plain hyphen-minus on uscode. |
+| `dashes` | U+2014 U+2013 U+2212 U+2010 U+2011 → `-` | The same structural dash is an em dash on LII/govinfo/eCFR and canonical US Code pages; legacy US Code pages use a plain hyphen-minus. |
 | `dash-spacing` | whitespace around `-` | Sources set the structural dash tight (`the sum of—(A)`); registry quotes commonly write ` - `. |
 | `spaces` | U+00A0 and friends → space | HTML sources emit no-break spaces inside statutory text; they survive entity decoding. |
 | `fractions` | `½` `1⁄2` `701/2` → `70 1/2` | uscode sets `age 59½` tight, eCFR sets `age 70 1⁄2` with U+2044, PDFs yield `701/2`. |
@@ -182,7 +190,7 @@ notes column is prose and is not compared.
 
 | Host | Possessive apostrophe | Structural dash | Section sign | Also worth knowing |
 |---|---|---|---|---|
-| `uscode.house.gov` | **U+0027** (straight), exclusively | **U+002D** plain hyphen, set tight: `the excess of-(I)` | `§` in notes; the statutory body spells out "section" | Straight U+0022 double quotes around amended text. `½` is U+00BD set tight (`age 59½`). U+2013 appears only inside Pub. L. numbers, never as a structural dash. |
+| `uscode.house.gov` | **U+0027** (straight), legacy baseline | **U+002D** plain hyphen on legacy `view.xhtml` pages; canonical `/us/usc/` pages also render U+2014 em dashes | `§` in notes; the statutory body spells out "section" | These baseline measurements describe the legacy rendering. The canonical 415(d) page checked on 2026-12-11 uses U+2014 with a U+2060 word joiner. Copy the cited page's actual characters; do not replace its em dashes with the legacy hyphen. Legacy amended text uses U+0022 double quotes and U+00BD in `age 59½`. |
 | `www.govinfo.gov` | **U+0027** | **U+2014** em dash, tight: `paragraph (1)—(A)` | `§` | Straight double quotes. Embeds `<!-- PDFPage:NNNN -->` comments *inside words*, so tag stripping must not insert a space. |
 | `www.law.cornell.edu` | **U+2019** (curly) | **U+2014** em dash | `§` | Curly U+201C/U+201D double quotes around defined terms. Some CFR pages use the U+2044 fraction slash (`70 1⁄2`). LII's CFR pages carry far less text than the eCFR original — **prefer eCFR when citing a regulation**. |
 | `www.ecfr.gov` | **U+0027** | **U+2014** em dash | `§` | Renders halves as `70 1⁄2` with U+2044 *and surrounding spaces*. Straight double quotes. |

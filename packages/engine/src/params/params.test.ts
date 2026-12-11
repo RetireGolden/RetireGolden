@@ -647,7 +647,7 @@ describe('parameter pack provenance', () => {
     // In §202, subsection (c) addresses effective dates and enforcement;
     // the QLAC inflation provision is (a)(2)(B).
     const anchor = TAX_RULE_REGISTRY['irc-415-d-cost-of-living-adjustment-anchor']
-    it.each([
+    const borrowingAuthorities = [
       {
         citation: 'IRC 402(g)(4)',
         url: 'https://uscode.house.gov/us/usc/t26/s402/',
@@ -676,7 +676,8 @@ describe('parameter pack provenance', () => {
         base: 'the base period shall be the calendar quarter beginning July 1 of the year of enactment of this Act',
         rounding: 'rounded to the next lowest multiple of $10,000',
       },
-    ])('quotes the borrowing mechanism, base and rounding for $citation', ({ citation, url, mechanism, base, rounding }) => {
+    ] as const
+    function expectBorrowingAuthority({ citation, url, mechanism, base, rounding }: typeof borrowingAuthorities[number]): void {
       const authority = anchor.authority.find((entry) => entry.citation.includes(citation))
       expect(authority).toBeDefined()
       expect(authority?.kind).toBe('statute')
@@ -687,6 +688,22 @@ describe('parameter pack provenance', () => {
       if (citation === 'IRC 414(v)(2)(C)') {
         expect(authority?.quotedText).toContain('the base period taken into account shall be the calendar quarter beginning July 1, 2024')
       }
+    }
+
+    it('quotes the 402(g)(4) borrowing mechanism, base and rounding', () => {
+      expectBorrowingAuthority(borrowingAuthorities[0])
+    })
+
+    it('quotes the 414(v)(2)(C) borrowing mechanism, bases and rounding', () => {
+      expectBorrowingAuthority(borrowingAuthorities[1])
+    })
+
+    it('quotes the 414(v)(7)(E) borrowing mechanism, base and rounding', () => {
+      expectBorrowingAuthority(borrowingAuthorities[2])
+    })
+
+    it('quotes the SECURE 2.0 202(a)(2)(B) borrowing mechanism, base and rounding', () => {
+      expectBorrowingAuthority(borrowingAuthorities[3])
     })
 
     it('documents both published annual additions limits without replacing 2026', () => {

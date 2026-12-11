@@ -27,7 +27,7 @@
  *
  * @typedef {object} HostConvention
  * @property {string|null} apostrophe   Possessive/contraction apostrophe codepoint, or null if mixed.
- * @property {string} structuralDash    The dash that introduces an enumerated list in the source text.
+ * @property {string} structuralDash    Baseline list-introducing dash; notes qualify path-specific renderings.
  * @property {string} sectionSign       How a section reference is written.
  * @property {string} notes             Anything else a fix has to know about this host.
  */
@@ -48,8 +48,10 @@ export const HOST_CONVENTIONS = Object.freeze(Object.assign(Object.create(null),
     structuralDash: '-',
     sectionSign: '§ in notes; the statutory body spells out "section"',
     notes:
-      'Straight U+0022 double quotes around amended text. Vulgar fraction U+00BD set tight: "age 59½". ' +
-      'U+2013 appears only inside Pub. L. numbers, never as a structural dash.',
+      'Baseline measurements describe legacy view.xhtml pages: U+002D structural hyphens, ' +
+      'straight U+0022 double quotes and U+00BD in "age 59½". Canonical /us/usc/ pages can render ' +
+      'U+2014 em dashes with a U+2060 word joiner (415(d), checked 2026-12-11). ' +
+      'Copy the cited page\'s actual characters, not a host-wide assumed dash.',
   },
   'www.govinfo.gov': {
     apostrophe: "'",

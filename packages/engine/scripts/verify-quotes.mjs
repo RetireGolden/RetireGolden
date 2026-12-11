@@ -258,7 +258,7 @@ const LADDER = Object.freeze([
   },
   {
     name: 'dashes',
-    why: 'The same structural dash is U+2014 on LII/govinfo/eCFR and a plain U+002D on uscode.house.gov.',
+    why: 'The same structural dash is U+2014 on LII/govinfo/eCFR and canonical US Code pages; legacy US Code pages use U+002D.',
     apply: (s) => s.replace(/[\u2014\u2013\u2212\u2010\u2011]/g, '-'),
   },
   {
