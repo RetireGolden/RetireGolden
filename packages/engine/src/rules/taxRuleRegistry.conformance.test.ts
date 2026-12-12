@@ -2610,13 +2610,19 @@ describe('periodic re-verification', () => {
     expect(DEFAULT_REVERIFICATION_INTERVAL_DAYS.annuallyIndexed).toBeLessThanOrEqual(365)
   })
 
-  it('reports nothing due on the most recent verification date', () => {
-    // Derived rather than hard-coded: rules are verified on different days, and
-    // a fixed date would drift into meaninglessness as records are added.
-    const latest = taxRuleIds
-      .map((ruleId) => TAX_RULE_REGISTRY[ruleId].verifiedOn)
-      .reduce((newest, date) => (date > newest ? date : newest))
-    expect(taxRulesDueForVerification(latest)).toEqual([])
+  it('does not report a rule due on its own verification date', () => {
+    // A newly verified rule says nothing about the currency of other rules:
+    // older awaiting-guidance records can already be due on that newer date.
+    // Check every record against its own date, grouping the queries by date.
+    const verifiedDates = new Set(taxRuleIds.map((ruleId) => TAX_RULE_REGISTRY[ruleId].verifiedOn))
+    for (const verifiedOn of verifiedDates) {
+      const due = taxRulesDueForVerification(verifiedOn)
+      for (const ruleId of taxRuleIds) {
+        if (TAX_RULE_REGISTRY[ruleId].verifiedOn === verifiedOn) {
+          expect(due).not.toContain(ruleId)
+        }
+      }
+    }
   })
 
   it('refuses an interval table missing a volatility rather than never reporting due', () => {

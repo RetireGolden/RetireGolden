@@ -857,7 +857,7 @@ export const contributionAndDeferralLimitRecords = {
   'irc-415-d-cost-of-living-adjustment-anchor': {
     title: 'Section 415(d) is the adjustment mechanism the other retirement limits borrow',
     statement:
-      'IRC 415(d) directs the Secretary to adjust the defined benefit limit and the 40,000 defined contribution limit in 415(c)(1)(A) for cost of living, measured on the calendar quarter ending September 30 of the preceding year against a base period of the calendar quarter beginning July 1, 2001, by procedures similar to those used for Social Security benefit adjustments, with any increase in the 415(c)(1)(A) amount rounded down to a multiple of 1,000. For 2026 that limit is 72,000, up from 70,000. The reason to record the mechanism rather than only the figure is that the 402(g) elective deferral limit, the 414(v) catch-up amounts, the Roth catch-up wage threshold and the QLAC premium cap all adjust by reference back to this same subsection, each with its own base period and its own rounding step. They move together, and none of them is ever a smooth multiple of the prior year.',
+      'IRC 415(d) directs the Secretary to adjust the defined benefit limit and the 40,000 defined contribution limit in 415(c)(1)(A) for cost of living, measured on the calendar quarter ending September 30 of the preceding year against a base period of the calendar quarter beginning July 1, 2001, by procedures similar to those used for Social Security benefit adjustments, with any increase in the 415(c)(1)(A) amount rounded down to a multiple of 1,000. For 2026 that limit is 72,000, up from 70,000. For 2027 that limit is 75,000, up from 72,000. The reason to record the mechanism rather than only the figure is that the 402(g) elective deferral limit, the 414(v) catch-up amounts, the Roth catch-up wage threshold and the QLAC premium cap all adjust by reference back to this same subsection, each with its own base period and its own rounding step. They move together, and none of them is ever a smooth multiple of the prior year.',
     classification: 'settled',
     contraryReading: null,
     errorDirection: null,
@@ -867,20 +867,50 @@ export const contributionAndDeferralLimitRecords = {
     authority: [{
       kind: 'statute',
       citation: 'IRC 415(d)(1), (d)(2), (d)(3)(D), (d)(4)(B)',
-      url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section415&num=0&edition=prelim',
+      url: 'https://uscode.house.gov/us/usc/t26/s415/',
       quotedText:
-        'The Secretary shall adjust annually- (A) the $160,000 amount in subsection (b)(1)(A), (B) in the case of a participant who is separated from service, the amount taken into account under subsection (b)(1)(B), and (C) the $40,000 amount in subsection (c)(1)(A), for increases in the cost-of-living in accordance with regulations prescribed by the Secretary. (2) Method The regulations prescribed under paragraph (1) shall provide for- (A) an adjustment with respect to any calendar year based on the increase in the applicable index for the calendar quarter ending September 30 of the preceding calendar year over such index for the base period, and (B) adjustment procedures which are similar to the procedures used to adjust benefit amounts under section 215(i)(2)(A) of the Social Security Act. ... The base period taken into account for purposes of paragraph (1)(C) is the calendar quarter beginning July 1, 2001. ... Any increase under subparagraph (C) of paragraph (1) which is not a multiple of $1,000 shall be rounded to the next lowest multiple of $1,000.',
+        'The Secretary shall adjust annually⁠— (A) the $160,000 amount in subsection (b)(1)(A), (B) in the case of a participant who is separated from service, the amount taken into account under subsection (b)(1)(B), and (C) the $40,000 amount in subsection (c)(1)(A), for increases in the cost-of-living in accordance with regulations prescribed by the Secretary. (2) Method The regulations prescribed under paragraph (1) shall provide for⁠— (A) an adjustment with respect to any calendar year based on the increase in the applicable index for the calendar quarter ending September 30 of the preceding calendar year over such index for the base period, and (B) adjustment procedures which are similar to the procedures used to adjust benefit amounts under section 215(i)(2)(A) of the Social Security Act. ... The base period taken into account for purposes of paragraph (1)(C) is the calendar quarter beginning July 1, 2001. ... Any increase under subparagraph (C) of paragraph (1) which is not a multiple of $1,000 shall be rounded to the next lowest multiple of $1,000.',
     }, {
       kind: 'irsNotice',
       citation: 'Notice 2025-67, section on the section 415 limitations',
       url: 'https://www.irs.gov/pub/irs-drop/n-25-67.pdf',
       quotedText:
         'The limitation for defined contribution plans under section 415(c)(1)(A) is increased in 2026 from $70,000 to $72,000. The Code provides that various other amounts are to be adjusted at the same time and in the same manner as the limitation of section 415(b)(1)(A).',
+    }, {
+      kind: 'statute',
+      citation: 'IRC 402(g)(4)',
+      url: 'https://uscode.house.gov/us/usc/t26/s402/',
+      quotedText:
+        'In the case of taxable years beginning after December 31, 2006, the Secretary shall adjust the $15,000 amount under paragraph (1)(B) at the same time and in the same manner as under section 415(d), except that the base period shall be the calendar quarter beginning July 1, 2005, and any increase under this paragraph which is not a multiple of $500 shall be rounded to the next lowest multiple of $500.',
+    }, {
+      kind: 'statute',
+      citation: 'IRC 414(v)(2)(C)',
+      url: 'https://uscode.house.gov/us/usc/t26/s414/',
+      quotedText:
+        'In the case of a year beginning after December 31, 2006, the Secretary shall adjust annually the $5,000 amount in subparagraph (B)(i) and the $2,500 amount in subparagraph (B)(ii) for increases in the cost-of-living at the same time and in the same manner as adjustments under section 415(d); except that the base period taken into account shall be the calendar quarter beginning July 1, 2005, and any increase under this subparagraph which is not a multiple of $500 shall be rounded to the next lower multiple of $500. In the case of a year beginning after December 31, 2025, the Secretary shall adjust annually the adjusted dollar amounts applicable under clauses (i) and (ii) of subparagraph (E) for increases in the cost-of-living at the same time and in the same manner as adjustments under the preceding sentence; except that the base period taken into account shall be the calendar quarter beginning July 1, 2024. (ii) Other employers In the case of a year beginning after December 31, 2024, the Secretary shall adjust annually the dollar amount described in subparagraph (B)(iii) in the manner provided under clause (i) of this subparagraph, except that the base period taken into account shall be the calendar quarter beginning July 1, 2023.',
+    }, {
+      kind: 'statute',
+      citation: 'IRC 414(v)(7)(E)',
+      url: 'https://uscode.house.gov/us/usc/t26/s414/',
+      quotedText:
+        'In the case of a year beginning after December 31, 2024, the Secretary shall adjust annually the $145,000 amount in subparagraph (A) for increases in the cost-of-living at the same time and in the same manner as adjustments under 415(d); except that the base period taken into account shall be the calendar quarter beginning July 1, 2023, and any increase under this subparagraph which is not a multiple of $5,000 shall be rounded to the next lower multiple of $5,000.',
+    }, {
+      kind: 'statute',
+      citation: 'SECURE 2.0 Act §202(a)(2)(B), Pub. L. 117-328, div. T (statutory note under IRC 401(a)(9))',
+      url: 'https://uscode.house.gov/us/usc/t26/s401/',
+      quotedText:
+        'The Secretary (or delegate) shall amend Q&A–17(d)(2)(i) of Treas. Reg. section 1.401(a)(9)–6 to provide that, in the case of calendar years beginning on or after January 1 of the second year following the year of enactment of this Act [div. T of Pub. L. 117-328, enacted in 2022], the $200,000 dollar limitation (as increased by subparagraph (A)) will be adjusted at the same time and in the same manner as the limits are adjusted under section 415(d) of the Internal Revenue Code of 1986, except that the base period shall be the calendar quarter beginning July 1 of the year of enactment of this Act, and any increase to such dollar limitation which is not a multiple of $10,000 will be rounded to the next lowest multiple of $10,000.',
+    }, {
+      kind: 'irsNotice',
+      citation: 'Notice 2026-66, section on the section 415 limitations',
+      url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
+      quotedText:
+        'The limitation for defined contribution plans under section 415(c)(1)(A) is increased in 2027 from $72,000 to $75,000.',
     }],
     volatility: 'annuallyIndexed',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-12-01',
+    verifiedOn: '2026-12-11',
     implementedBy: [
       'packages/engine/src/params/data/year2026.ts',
       'packages/engine/src/params/data/year2027.ts',

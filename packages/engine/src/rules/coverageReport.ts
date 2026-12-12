@@ -157,11 +157,13 @@ interface QuoteFidelitySummary {
   /**
    * Entries added or re-checked after the run that `generatedAt` names, each
    * amendment with its date and a reason, so the ledger never passes a merged
-   * entry off as part of that run. Each entry carries the verdict the ledger
-   * records for it, so an entry whose verdict is serious (UNFETCHABLE, say)
-   * is not reported as verified. Empty when the ledger is one run's output.
-   * `verdict` is additive within version 5.
+   * entry off as part of that run. Each entry carries its latest ledger
+   * verdict, not its outcome on the amendment date. The dated note preserves
+   * historical context; the ledger does not store per-amendment observations.
+   * Empty when the ledger is one run's output. `verdict` and its basis are
+   * additive within version 5.
    */
+  readonly amendmentVerdictBasis: 'latestLedgerObservation'
   readonly amendments: readonly {
     readonly on: string
     readonly note: string
@@ -173,6 +175,14 @@ interface QuoteFidelitySummary {
 // quoteVerdicts.test.ts asserts the two are equal, so they cannot drift.
 export const QUOTE_FIDELITY_SERIOUS_VERDICTS = ['ABSENT', 'TRUNCATED', 'ELISION-BROKEN', 'UNFETCHABLE'] as const
 const QUOTE_FIDELITY_ADVISORY_VERDICTS = ['PUNCTUATION', 'ELISION-PUNCTUATION', 'PDF-NOT-VERIFIABLE'] as const
+
+function quoteFidelityVerdictClass(verdict: string): 'serious' | 'advisory' | 'ok' {
+  return (QUOTE_FIDELITY_SERIOUS_VERDICTS as readonly string[]).includes(verdict)
+    ? 'serious'
+    : (QUOTE_FIDELITY_ADVISORY_VERDICTS as readonly string[]).includes(verdict)
+      ? 'advisory'
+      : 'ok'
+}
 
 /** One shard's entry in the index: where to read it and how many rules it holds. */
 export interface CoverageShardEntry {
@@ -741,12 +751,14 @@ function quoteFidelitySummary(
   const amendments: QuoteFidelitySummary['amendments'][number][] = []
   if (parsed.amendments !== undefined) {
     if (!Array.isArray(parsed.amendments)) throw new Error('quote-fidelity amendments must be an array')
-    const verdictByKey = new Map(
-      ledgerResults.map((result: unknown) =>
-        isRecord(result)
-          ? [String(result.id) + '\u0000' + String(result.citation), typeof result.verdict === 'string' ? result.verdict : '']
-          : ['', '']),
-    )
+    const verdictsByKey = new Map<string, Set<string>>()
+    for (const result of ledgerResults as unknown[]) {
+      if (!isRecord(result)) throw new Error('quote-fidelity ledger result must be an object')
+      const key = String(result.id) + '\u0000' + String(result.citation)
+      const verdicts = verdictsByKey.get(key) ?? new Set<string>()
+      verdicts.add(typeof result.verdict === 'string' ? result.verdict : '')
+      verdictsByKey.set(key, verdicts)
+    }
     for (const amendment of parsed.amendments as unknown[]) {
       if (
         !isRecord(amendment) ||
@@ -763,13 +775,19 @@ function quoteFidelitySummary(
         if (!isRecord(entry) || typeof entry.id !== 'string' || typeof entry.citation !== 'string') {
           throw new Error('every quote-fidelity amendment entry must carry id and citation')
         }
-        const verdict = verdictByKey.get(entry.id + '\u0000' + entry.citation)
-        if (verdict === undefined) {
+        const verdicts = verdictsByKey.get(entry.id + '\u0000' + entry.citation)
+        if (verdicts === undefined) {
           throw new Error('quote-fidelity amendment names an entry the ledger does not hold: ' + entry.id + ' / ' + entry.citation)
         }
-        if (verdict === '') {
+        if (verdicts.has('')) {
           throw new Error('quote-fidelity amendment entry has no ledger verdict: ' + entry.id + ' / ' + entry.citation)
         }
+        if (new Set([...verdicts].map(quoteFidelityVerdictClass)).size > 1) {
+          throw new Error('quote-fidelity amendment has conflicting verdict classes: ' + entry.id + ' / ' + entry.citation)
+        }
+        // Multiple observations in one class share the same display bucket.
+        // Retain the existing representative verdict only after checking all.
+        const verdict = [...verdicts].at(-1) ?? ''
         return { id: entry.id, citation: entry.citation, verdict }
       })
       amendments.push({ on: amendment.on, note: amendment.note, entries })
@@ -781,6 +799,7 @@ function quoteFidelitySummary(
     fetched: typeof parsed.fetched === 'number' && Number.isFinite(parsed.fetched) ? parsed.fetched : null,
     cached: typeof parsed.cached === 'number' && Number.isFinite(parsed.cached) ? parsed.cached : null,
     counts: Object.fromEntries(Object.entries(counts).sort(([left], [right]) => compareStrings(left, right))),
+    amendmentVerdictBasis: 'latestLedgerObservation',
     amendments,
   }
 }
@@ -889,7 +908,7 @@ function buildMarkdown(manifest: CoverageReportManifest, rules: readonly Coverag
     '',
     'Each rule carries title, errorDirection (null unless the rule is approximated), approximation (null unless the rule is approximated; otherwise its kind from packages/engine/src/rules/approximationKinds.ts: fix alone, since where the fix goes is the rule\'s own implementations; needs-fact with missingInput, the fact the plan does not collect; or convention with reason, why the approximation is kept), conventionRationale and contraryReading (null when unused), deduplicated authority identities (kind, citation, url), per-fixture detail (path, line, optional note, and the it() tests scanned from the fixture source, each with its own 1-based line), and implementations (per implementing file, the conformance-enforced operative function names with their 1-based declaration lines). Every line number is recomputed from source on each generation and the freshness suite fails when the committed index or any committed shard drifts from the sources in the same commit, so at any commit that passes CI the published lines are exact for that commit. This markdown file is the human summary and does not repeat them.',
     '',
-    'The index\'s registry totals also carry approximatedByKind, the approximated rules counted by kind (convention, fix, needs-fact), every kind present and the three summing to byClassification.approximated. It and approximation are additive within version 5: a reader that does not know them ignores them, and one that needs them requires them. So is the verdict each quote-fidelity amendment entry carries, the verdict the ledger records for that entry.',
+    'The index\'s registry totals also carry approximatedByKind, the approximated rules counted by kind (convention, fix, needs-fact), every kind present and the three summing to byClassification.approximated. It and approximation are additive within version 5: a reader that does not know them ignores them, and one that needs them requires them. So are the verdict each quote-fidelity amendment entry carries and amendmentVerdictBasis: latestLedgerObservation. These verdicts describe the current ledger, not the outcome on the amendment date; the dated notes retain historical context.',
     '',
     'Version 5 is a breaking discriminator for strict version checks: manifest.rules moved out of the index into the shards. Version 4 added fixtures[].tests and per-function lines in place of the flat title and name lists of version 3.',
     '',
@@ -902,12 +921,7 @@ function buildMarkdown(manifest: CoverageReportManifest, rules: readonly Coverag
     )
   } else {
     const fidelity = manifest.quoteFidelity
-    const classOf = (verdict: string): string =>
-      (QUOTE_FIDELITY_SERIOUS_VERDICTS as readonly string[]).includes(verdict)
-        ? 'serious'
-        : (QUOTE_FIDELITY_ADVISORY_VERDICTS as readonly string[]).includes(verdict)
-          ? 'advisory'
-          : 'ok'
+    const classOf = quoteFidelityVerdictClass
     const classTotal = (wanted: string): number =>
       countRows(fidelity.counts).reduce((sum, [verdict, count]) => (classOf(verdict) === wanted ? sum + count : sum), 0)
     const provenance =
@@ -923,23 +937,22 @@ function buildMarkdown(manifest: CoverageReportManifest, rules: readonly Coverag
         fidelity.entryCount +
         ' authority entries.',
       ...fidelity.amendments.map((amendment) => {
-        // An entry the ledger records with a serious verdict was added or
-        // re-checked after the run but not confirmed, so it is not counted
-        // among the verified ones.
+        // These are current observations, not amendment-time outcomes: a later
+        // refresh can replace the verdict of an entry named by an older note.
         const entryCount = (count: number): string => count + ' ' + (count === 1 ? 'entry' : 'entries')
         const verified = amendment.entries.filter((entry) => classOf(entry.verdict) !== 'serious')
         const unconfirmed = amendment.entries.filter((entry) => classOf(entry.verdict) === 'serious')
         const parts = [
           ...(verified.length === 0 ? [] : [
-            entryCount(verified.length) + ' verified individually after that run (' +
+            entryCount(verified.length) + ' currently verified (' +
               verified.map((entry) => entry.id + ', ' + entry.citation).join('; ') + ')',
           ]),
           ...(unconfirmed.length === 0 ? [] : [
-            entryCount(unconfirmed.length) + ' added or re-checked after that run and not confirmed by verify-quotes (' +
+            entryCount(unconfirmed.length) + ' currently unconfirmed by verify-quotes (' +
               unconfirmed.map((entry) => entry.id + ', ' + entry.citation + ': ' + entry.verdict).join('; ') + ')',
           ]),
         ]
-        return 'Amended on ' + amendment.on + ': ' + parts.join('; ') + '. ' + amendment.note
+        return 'Amendment recorded on ' + amendment.on + '; latest ledger status (not status on that date): ' + parts.join('; ') + '. ' + amendment.note
       }),
       '',
       classTotal('serious') +

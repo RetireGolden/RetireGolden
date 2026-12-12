@@ -1233,12 +1233,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/params.test.ts",
-          "line": 518,
+          "line": 519,
           "note": "The twenty cents between them is the repayment amount, which the promulgated figure carries and a re-derivation from the actuarial rate drops.",
           "tests": [
             {
               "title": "carries the promulgated premium rather than half the actuarial rate",
-              "line": 525
+              "line": 526
             }
           ]
         }
@@ -1695,40 +1695,40 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/params.test.ts",
-          "line": 370,
+          "line": 371,
           "note": "Values are the top-tier MAGI floor for a single filer in a 2032 premium year at 2 percent inflation.",
           "tests": [
             {
               "title": "resumes indexing after 2027 from a base one year behind the general one",
-              "line": 385
+              "line": 386
             },
             {
               "title": "separates the three readings by the tier a household lands in",
-              "line": 396
+              "line": 397
             },
             {
               "title": "holds the top tier still for every premium year through 2027",
-              "line": 403
+              "line": 404
             },
             {
               "title": "never stops indexing the rows beneath the top one",
-              "line": 411
+              "line": 412
             },
             {
               "title": "carves out the 150 percent joint figure with the individual one",
-              "line": 422
+              "line": 423
             },
             {
               "title": "keeps rounding the top row once a post-freeze pack carries it forward",
-              "line": 440
+              "line": 441
             },
             {
               "title": "refuses a pack year that cannot measure from the August 2026 base when no explicit base is given",
-              "line": 457
+              "line": 458
             },
             {
               "title": "measures a 2027 pack's resumed top row from the August 2026 base on a varying inflation path",
-              "line": 474
+              "line": 475
             }
           ]
         }

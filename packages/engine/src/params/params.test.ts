@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { deriveRbdComparison } from '../rmd/applicableAge.js'
 import { describeRule } from '../rules/describeRule.js'
+import { TAX_RULE_REGISTRY } from '../rules/taxRuleRegistry.js'
 import { SGA_ANNUAL_MONTHS, ssdiSuspendedBySga } from '../socialSecurity/disability.js'
 
 import {
@@ -638,6 +639,94 @@ describe('parameter pack provenance', () => {
     it('leaves every borrowing limit on the step its own provision names', () => {
       expect(pack.contributionLimits.rothCatchUpWageThreshold % 5_000).toBe(0)
       expect(pack.annuities.qlacPremiumCap % 10_000).toBe(0)
+    })
+
+    // Primary-source excerpts, not values inferred from registry prose:
+    // uscode.house.gov/us/usc/t26/s402/ (g)(4), s414/ (v)(2)(C),
+    // (v)(7)(E), and s401/ (SECURE 2.0 §202(a)(2)(B) statutory note).
+    // In §202, subsection (c) addresses effective dates and enforcement;
+    // the QLAC inflation provision is (a)(2)(B).
+    const anchor = TAX_RULE_REGISTRY['irc-415-d-cost-of-living-adjustment-anchor']
+    const borrowingAuthorities = [
+      {
+        citation: 'IRC 402(g)(4)',
+        url: 'https://uscode.house.gov/us/usc/t26/s402/',
+        mechanism: 'at the same time and in the same manner as under section 415(d)',
+        base: 'the base period shall be the calendar quarter beginning July 1, 2005',
+        rounding: 'rounded to the next lowest multiple of $500',
+      },
+      {
+        citation: 'IRC 414(v)(2)(C)',
+        url: 'https://uscode.house.gov/us/usc/t26/s414/',
+        mechanism: 'at the same time and in the same manner as adjustments under section 415(d)',
+        base: 'the base period taken into account shall be the calendar quarter beginning July 1, 2005',
+        rounding: 'rounded to the next lower multiple of $500',
+      },
+      {
+        citation: 'IRC 414(v)(7)(E)',
+        url: 'https://uscode.house.gov/us/usc/t26/s414/',
+        mechanism: 'at the same time and in the same manner as adjustments under 415(d)',
+        base: 'the base period taken into account shall be the calendar quarter beginning July 1, 2023',
+        rounding: 'rounded to the next lower multiple of $5,000',
+      },
+      {
+        citation: 'SECURE 2.0 Act §202(a)(2)(B)',
+        url: 'https://uscode.house.gov/us/usc/t26/s401/',
+        mechanism: 'will be adjusted at the same time and in the same manner as the limits are adjusted under section 415(d)',
+        base: 'the base period shall be the calendar quarter beginning July 1 of the year of enactment of this Act',
+        rounding: 'rounded to the next lowest multiple of $10,000',
+      },
+    ] as const
+    function expectBorrowingAuthority({ citation, url, mechanism, base, rounding }: typeof borrowingAuthorities[number]): void {
+      const authority = anchor.authority.find((entry) => entry.citation.includes(citation))
+      expect(authority).toBeDefined()
+      expect(authority?.kind).toBe('statute')
+      expect(authority?.url).toBe(url)
+      for (const excerpt of [mechanism, base, rounding]) {
+        expect(authority?.quotedText).toContain(excerpt)
+      }
+      if (citation === 'IRC 414(v)(2)(C)') {
+        expect(authority?.quotedText).toContain('the base period taken into account shall be the calendar quarter beginning July 1, 2024')
+      }
+    }
+
+    it('quotes the 402(g)(4) borrowing mechanism, base and rounding', () => {
+      expectBorrowingAuthority(borrowingAuthorities[0])
+    })
+
+    it('quotes the 414(v)(2)(C) borrowing mechanism, bases and rounding', () => {
+      expectBorrowingAuthority(borrowingAuthorities[1])
+    })
+
+    it('quotes the 414(v)(7)(E) borrowing mechanism, base and rounding', () => {
+      expectBorrowingAuthority(borrowingAuthorities[2])
+    })
+
+    it('quotes the SECURE 2.0 202(a)(2)(B) borrowing mechanism, base and rounding', () => {
+      expectBorrowingAuthority(borrowingAuthorities[3])
+    })
+
+    it('documents both published annual additions limits without replacing 2026', () => {
+      // IRS Notices 2025-67 and 2026-66, first page, 415(c)(1)(A).
+      // https://www.irs.gov/pub/irs-drop/n-25-67.pdf
+      // https://www.irs.gov/pub/irs-drop/n-26-66.pdf
+      const notice2026 = anchor.authority.find((entry) => entry.citation.includes('Notice 2025-67'))
+      expect(notice2026?.quotedText).toContain('The limitation for defined contribution plans under section 415(c)(1)(A) is increased in 2026 from $70,000 to $72,000.')
+      const notice2027 = anchor.authority.find((entry) => entry.citation.includes('Notice 2026-66'))
+      expect(notice2027?.kind).toBe('irsNotice')
+      expect(notice2027?.url).toBe('https://www.irs.gov/pub/irs-drop/n-26-66.pdf')
+      expect(notice2027?.quotedText).toBe('The limitation for defined contribution plans under section 415(c)(1)(A) is increased in 2027 from $72,000 to $75,000.')
+      expect(anchor.statement).toContain('For 2026 that limit is 72,000, up from 70,000.')
+      expect(anchor.statement).toContain('For 2027 that limit is 75,000, up from 72,000.')
+      expect(packForYear(2027).pack.contributionLimits.section415cLimit).toBe(75_000)
+      expect(anchor.classification).toBe('settled')
+      expect(anchor.errorDirection).toBeNull()
+    })
+
+    it('uses the canonical 415 statute URL and no view.xhtml authorities', () => {
+      const statute = anchor.authority.find((entry) => entry.citation.startsWith('IRC 415(d)'))
+      expect(statute?.url).toBe('https://uscode.house.gov/us/usc/t26/s415/')
+      expect(anchor.authority.every((entry) => !entry.url.includes('view.xhtml'))).toBe(true)
     })
   })
 
