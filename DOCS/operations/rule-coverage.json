@@ -4183,6 +4183,17 @@
             "verdict": "PDF-WORD-LEVEL"
           }
         ]
+      },
+      {
+        "on": "2026-12-14",
+        "note": "Added the Treas. Reg. 1.408-8(h)(1) authority to treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract WITHOUT a live verifier run: www.ecfr.gov was not reachable from the session that made the change. Its quote and URL are byte-identical to the already-verified 1.408-8(h)(1) entry on treas-reg-1-401-a-9-5-b-4-qlac-excluded-from-the-rmd-account-balance (same quoteSha256 7b1f6a195fc909ce), so that entry's EXACT observation is carried over rather than re-observed. A networked verify-quotes.mjs --filter run should confirm it. No other entries changed.",
+        "entries": [
+          {
+            "id": "treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract",
+            "citation": "Treas. Reg. 1.408-8(h)(1)",
+            "verdict": "EXACT"
+          }
+        ]
       }
     ]
   }

@@ -655,21 +655,20 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
   /**
    * The QLAC premium limitation as one running total per owner, Treas. Reg.
    * 1.401(a)(9)-6(q)(2)(ii): every premium paid for any QLAC of the same
-   * individual reduces what the next one may use. Seeded with the purchases the
-   * Plan dates before the start, each measured against its own year's indexed
-   * cap, then carried through every year's purchase pass.
-   * @see internal/annualAnnuityPurchaseFunding.ts#qlacPremiumOwnerKey
+   * individual reduces what the next one may use. Opened with the premiums the
+   * Plan records for QLACs dated before the start, at their recorded amounts,
+   * then carried through every year's purchase pass.
+   * @see internal/annualAnnuityPurchaseFunding.ts#qlacPremiumsPaidBeforeProjection
    */
-  const qlacPremiumsBeforeStart = qlacPremiumsPaidBeforeProjection(
-    plan.accounts,
-    startYear,
-    (purchaseYear) => {
-      const purchaseParameters = packForYear(purchaseYear)
-      return purchaseParameters.pack.annuities.qlacPremiumCap *
-        componentScale(purchaseParameters, 'irsRetirementPlanLimits', purchaseYear, inflFactorFrom)
-    },
+  const qlacPremiumsPaidByOwner = new Map(
+    qlacPremiumsPaidBeforeProjection(plan.accounts, startYear),
   )
-  const qlacPremiumsPaidByOwner = new Map(qlacPremiumsBeforeStart.byOwner)
+  /**
+   * Contract id to the fraction of its quoted payments it pays, written by the
+   * purchase pass when a premium was reduced (QLAC cap or funding shortfall).
+   * @see internal/annualAnnuityPurchaseFunding.ts#annuityPayoutScale
+   */
+  const annuityPayoutScaleByContract = new Map<string, number>()
   const annuityStagingCandidates = ownedIraFundedAnnuityContracts(plan)
     .filter(({ contract, ownerPersonId }) => {
       // The PAYMENT owner, not the pool owner: `startAge` is measured against
@@ -687,11 +686,13 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
       // decided by nothing but the start year: a 400,000 dollar QLAC seeded at
       // 400,000 pre-start where the same purchase inside the projection was
       // reduced to the cap.
-      // And the cap it is held to is the owner's running total, not a fresh
-      // allowance per contract (Treas. Reg. 1.401(a)(9)-6(q)(2)(ii)): a second
-      // pre-start QLAC is seeded at what was left of the cap after the first.
+      const purchaseParameters = packForYear(contract.purchase!.year)
       const cappedPremium = contract.purchase!.qlac === true
-        ? qlacPremiumsBeforeStart.eligibleByContract.get(contract.id) ?? 0
+        ? Math.min(
+          contract.purchase!.premium,
+          purchaseParameters.pack.annuities.qlacPremiumCap *
+            componentScale(purchaseParameters, 'irsRetirementPlanLimits', contract.purchase!.year, inflFactorFrom),
+        )
         : contract.purchase!.premium
       annuityContractValue.set(
         contract.id,
@@ -1547,6 +1548,7 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
       qlacPremiumCap: pack.annuities.qlacPremiumCap,
       limitGrowth,
       qlacPremiumsPaidByOwner,
+      annuityPayoutScaleByContract,
       rebalanceRealizedGains,
       warnings,
       exogenousStrategyDebits,
@@ -1837,6 +1839,7 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
       annuityExclusionState,
       annuityContractValue,
       annuityContractPoolOwner,
+      annuityPayoutScaleByContract,
     })
 
     incomes.annuity = pensionAndAnnuity.annuityIncome

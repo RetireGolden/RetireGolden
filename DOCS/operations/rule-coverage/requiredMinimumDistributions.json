@@ -1972,7 +1972,7 @@
           "functions": [
             {
               "name": "annualAnnuityPurchaseFunding",
-              "line": 160
+              "line": 167
             }
           ]
         },
@@ -2001,16 +2001,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 931,
+          "line": 935,
           "note": "the QLAC carve-out",
           "tests": [
             {
               "title": "computes the requirement on what the account kept",
-              "line": 943
+              "line": 947
             },
             {
               "title": "reaches the regulation’s base by a mechanism that is not the regulation",
-              "line": 950
+              "line": 954
             }
           ]
         }
@@ -2404,7 +2404,7 @@
           "functions": [
             {
               "name": "annualAnnuityPurchaseFunding",
-              "line": 160
+              "line": 167
             }
           ]
         },
@@ -2424,24 +2424,24 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 786,
+          "line": 790,
           "note": "a deferred contract that is not a QLAC",
           "tests": [
             {
               "title": "refuses a deferred contract that is not a QLAC",
-              "line": 801
+              "line": 805
             },
             {
               "title": "admits the same contract the moment it is declared a QLAC",
-              "line": 817
+              "line": 821
             },
             {
               "title": "admits an immediate contract bought after the required beginning date",
-              "line": 824
+              "line": 828
             },
             {
               "title": "leaves the requirement on the household that bought no contract untouched",
-              "line": 839
+              "line": 843
             }
           ]
         }
@@ -2477,7 +2477,7 @@
       "classification": "settled",
       "errorDirection": null,
       "approximation": null,
-      "conventionRationale": "THE BOUND IS A BIRTH MONTH, NOT THE CONSTANT 85, and the record leads with that because it is the only part a reader would otherwise assume was a bug. The regulation’s deadline is a DATE and this model’s start ages are calendar years, so the two have to be bridged, and the bridge is the same one the required-beginning-date record is built on: simulatePlan pays a contract twelve monthly amounts in the calendar year the owner attains startAge (startCalendarYear = dobYear + startAge, the guaranteed-income pass), so the engine’s model of commencement is January 1 of that year. Ask of each candidate start age whether that January 1 falls on or before the first day of the month next following the 85th anniversary. A start age of 85 or lower commences no later than January 1 of the year the owner attains 85, and the deadline is at the earliest February 1 of that same year (a January birthday), so every such contract clears it. A start age of 87 or higher is late for everyone. A start age of 86 is the whole question: it commences on January 1 of the year the owner attains 86, which for a birthday in any month but December is a full year after a deadline that fell in the previous calendar year; but for a DECEMBER birthday the 85th anniversary is in December and the first day of the next month IS that January 1, so the contract commences on the last day the regulation permits, exactly. The ceiling is therefore 85, and 86 for a December birth. WHY THE DECEMBER CASE IS NOT TIDIED AWAY. It is the same arithmetic that gives the neighbouring bound its + 1, which exists because THAT deadline (April 1 of the year following attainment of the applicable age) also falls in the calendar year after the one the age names. Refusing 86 for a December-born owner would be a refusal stricter than the authority for it, and it would force that household to model a contract commencing a full year before the one they actually hold; a refusal stricter than its authority is not this rule, which is the discipline the neighbouring record’s second term was written to state. THE TEST IS DERIVED, NOT DECLARED. A Plan already carries the contract’s startAge and the owner’s date of birth, so no new field is added. OWNER RESOLUTION AT PARSE, LOAD AND PROJECTION VERSUS THE GENERATOR. Historical parse, load and projection seams resolve the IRA owner as the named person when that id resolves in the household, or the first household member when the account carries no ownerPersonId; but planCrossFieldChecks rejects null or dangling ids on individually owned accounts (traditional included), so a stored parsed plan does not legally carry those shapes. The projection additionally suppresses dangling annuity contract owners rather than inventing a substitute. THE GENERATOR IS A RAW CALLER ON THE IN-MEMORY PLAN: it gates and sizes the QLAC candidate only when the selected traditional account’s ownerPersonId resolves to a household member, uses that person’s age and identity for the younger-than-83 product gate and min(85, max(age + 1, 80)) preferred start (a product-policy window of 80–83, not the statutory 85/December-86 ceiling enforced at parse above), and suppresses the candidate entirely when the id is null or dangling rather than substituting the primary or first person. Treas. Reg. 1.408-8(a)(3) substitutes the IRA owner for the employee when applying the § 401(a)(9) rules underlying (q)(1)(ii); that substitution governs whose birth month anchors the legal deadline; it does not supply the generator’s <83 product gate. THE MESSAGE NAMES THE OTHER BOX ONLY WHEN THE OTHER BOX WOULD WORK. Each of the two refusals has two conceivable remedies (move the start age, or change which bound applies by ticking or unticking QLAC), and the second is a dead end whenever the other bound refuses the same age too. A QLAC refused at a start age of 90 cannot be rescued by unticking the box, because the required-beginning-date bound is lower still in every case but an annuitization bought at that very age; a non-QLAC refused at 90 cannot be rescued by ticking it, because 90 is past this ceiling as well. Both messages are therefore derived from which of the two shapes the plan could actually store, and the earlier message’s unconditional \"or tick QLAC\" was corrected to match when this bound landed. THE SAME DERIVATION GOVERNS EVERY SURFACE THAT NAMES THE BOX, added on review because two of them had been left asserting what the parse had stopped asserting. The accounts editor’s field help and the load-repair notice each carried an unconditional claim that the QLAC box is the way to start later, and neither is reliably true: the required-beginning-date ceiling is the LATER of the applicable RMD age plus one and the owner’s age in the purchase year, so it climbs with a late annuitization and overtakes the QLAC’s fixed 85 or 86: an owner buying at 96 is held to 95 without the box and would be dropped to 85 by ticking it. Both now compare the two ceilings for the owner in front of them, offer the box only where it admits a later start, and otherwise say which age the other shape would impose. The editor reads both ceilings from one helper, and the load repair carries both numbers on the repair record, so no surface re-derives the comparison for itself. WHAT \"ONE SEAM\" DOES AND DOES NOT MEAN, tightened on a second review that found the migration and the editor disagreeing about a limit that is not in this record at all. A Plan will not store an annuity start age past ANNUITY_MAX_START_AGE, which is the model’s own projection range and not a tax rule; nothing here says a contract commencing at 96 is unlawful. That constant is now exported once and read by the schema that enforces it, the editor, and the load repair, because all three had been carrying their own copy. It is applied to the ceiling a message OFFERS, since a suggestion has to name a start age the household can actually store, and deliberately NOT to the ceiling that decides whether the stand-down fires: the repair exists because a shape has no legal expression, and a start age this program merely declines to project is not that shape. Capping the trigger would destroy a lawful purchase for a range limit, and would not even buy the parse, because the stand-down preserves the start age on purpose. Such a document is refused whole, with the schema naming the field that is out of range. THE REPAIR, AND WHY IT IS A STAND-DOWN. A stored document carrying the shape has its purchase cleared and its monthly amount zeroed, so the premium never leaves the funding balance and the contract pays nothing. The same three repairs were available as for the neighbouring bound and the same two are refused by the never-richer bar the load seam is under. Unticking the QLAC box is the mirror of the relabel that record refuses, and is richer for a second reason of its own: it lifts the statutory premium cap the household’s own election put the contract under, and it lands the contract on the required-beginning-date bound, which is lower than the ceiling it just failed. Advancing the start age would pay a monthly amount quoted for a deferred start across years nobody bought it for, and the argument is stronger here than next door because a QLAC’s entire pricing IS its deferral. The stand-down is the strictly poorer direction and it leaves the account in the plan carrying its name and start age, so the household can see what happened and re-author it. WHAT THIS RECORD DOES NOT COVER. How large the premium may be is a different rule, registered at treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit for its value and at treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract for the running total the engine keeps per owner. Where the contract’s value sits once paid is treas-reg-1-401-a-9-5-b-4-qlac-excluded-from-the-rmd-account-balance, whose statement has always said a QLAC may defer \"as late as the month after the owner’s eighty-fifth birthday\"; until 2026-08-07 that sentence described a limit nothing in the engine enforced, and it now describes one that is enforced at parse, at load and in the projection. Paragraphs (q)(1)(i), (iv) and (v) impose further conditions on a QLAC (the premium limitation, the absence of a commutation benefit or cash surrender right after the required beginning date, and the contract’s own statement that it is intended to be a QLAC) and are not modelled; a Plan has no field for the last two, and a household that ticks the QLAC box is taken at its word that the contract it bought is one.",
+      "conventionRationale": "THE BOUND IS A BIRTH MONTH, NOT THE CONSTANT 85, and the record leads with that because it is the only part a reader would otherwise assume was a bug. The regulation’s deadline is a DATE and this model’s start ages are calendar years, so the two have to be bridged, and the bridge is the same one the required-beginning-date record is built on: simulatePlan pays a contract twelve monthly amounts in the calendar year the owner attains startAge (startCalendarYear = dobYear + startAge, the guaranteed-income pass), so the engine’s model of commencement is January 1 of that year. Ask of each candidate start age whether that January 1 falls on or before the first day of the month next following the 85th anniversary. A start age of 85 or lower commences no later than January 1 of the year the owner attains 85, and the deadline is at the earliest February 1 of that same year (a January birthday), so every such contract clears it. A start age of 87 or higher is late for everyone. A start age of 86 is the whole question: it commences on January 1 of the year the owner attains 86, which for a birthday in any month but December is a full year after a deadline that fell in the previous calendar year; but for a DECEMBER birthday the 85th anniversary is in December and the first day of the next month IS that January 1, so the contract commences on the last day the regulation permits, exactly. The ceiling is therefore 85, and 86 for a December birth. WHY THE DECEMBER CASE IS NOT TIDIED AWAY. It is the same arithmetic that gives the neighbouring bound its + 1, which exists because THAT deadline (April 1 of the year following attainment of the applicable age) also falls in the calendar year after the one the age names. Refusing 86 for a December-born owner would be a refusal stricter than the authority for it, and it would force that household to model a contract commencing a full year before the one they actually hold; a refusal stricter than its authority is not this rule, which is the discipline the neighbouring record’s second term was written to state. THE TEST IS DERIVED, NOT DECLARED. A Plan already carries the contract’s startAge and the owner’s date of birth, so no new field is added. OWNER RESOLUTION AT PARSE, LOAD AND PROJECTION VERSUS THE GENERATOR. Historical parse, load and projection seams resolve the IRA owner as the named person when that id resolves in the household, or the first household member when the account carries no ownerPersonId; but planCrossFieldChecks rejects null or dangling ids on individually owned accounts (traditional included), so a stored parsed plan does not legally carry those shapes. The projection additionally suppresses dangling annuity contract owners rather than inventing a substitute. THE GENERATOR IS A RAW CALLER ON THE IN-MEMORY PLAN: it gates and sizes the QLAC candidate only when the selected traditional account’s ownerPersonId resolves to a household member, uses that person’s age and identity for the younger-than-83 product gate and min(85, max(age + 1, 80)) preferred start (a product-policy window of 80–83, not the statutory 85/December-86 ceiling enforced at parse above), and suppresses the candidate entirely when the id is null or dangling rather than substituting the primary or first person. Treas. Reg. 1.408-8(a)(3) substitutes the IRA owner for the employee when applying the § 401(a)(9) rules underlying (q)(1)(ii); that substitution governs whose birth month anchors the legal deadline; it does not supply the generator’s <83 product gate. THE MESSAGE NAMES THE OTHER BOX ONLY WHEN THE OTHER BOX WOULD WORK. Each of the two refusals has two conceivable remedies (move the start age, or change which bound applies by ticking or unticking QLAC), and the second is a dead end whenever the other bound refuses the same age too. A QLAC refused at a start age of 90 cannot be rescued by unticking the box, because the required-beginning-date bound is lower still in every case but an annuitization bought at that very age; a non-QLAC refused at 90 cannot be rescued by ticking it, because 90 is past this ceiling as well. Both messages are therefore derived from which of the two shapes the plan could actually store, and the earlier message’s unconditional \"or tick QLAC\" was corrected to match when this bound landed. THE SAME DERIVATION GOVERNS EVERY SURFACE THAT NAMES THE BOX, added on review because two of them had been left asserting what the parse had stopped asserting. The accounts editor’s field help and the load-repair notice each carried an unconditional claim that the QLAC box is the way to start later, and neither is reliably true: the required-beginning-date ceiling is the LATER of the applicable RMD age plus one and the owner’s age in the purchase year, so it climbs with a late annuitization and overtakes the QLAC’s fixed 85 or 86: an owner buying at 96 is held to 95 without the box and would be dropped to 85 by ticking it. Both now compare the two ceilings for the owner in front of them, offer the box only where it admits a later start, and otherwise say which age the other shape would impose. The editor reads both ceilings from one helper, and the load repair carries both numbers on the repair record, so no surface re-derives the comparison for itself. WHAT \"ONE SEAM\" DOES AND DOES NOT MEAN, tightened on a second review that found the migration and the editor disagreeing about a limit that is not in this record at all. A Plan will not store an annuity start age past ANNUITY_MAX_START_AGE, which is the model’s own projection range and not a tax rule; nothing here says a contract commencing at 96 is unlawful. That constant is now exported once and read by the schema that enforces it, the editor, and the load repair, because all three had been carrying their own copy. It is applied to the ceiling a message OFFERS, since a suggestion has to name a start age the household can actually store, and deliberately NOT to the ceiling that decides whether the stand-down fires: the repair exists because a shape has no legal expression, and a start age this program merely declines to project is not that shape. Capping the trigger would destroy a lawful purchase for a range limit, and would not even buy the parse, because the stand-down preserves the start age on purpose. Such a document is refused whole, with the schema naming the field that is out of range. THE REPAIR, AND WHY IT IS A STAND-DOWN. A stored document carrying the shape has its purchase cleared and its monthly amount zeroed, so the premium never leaves the funding balance and the contract pays nothing. The same three repairs were available as for the neighbouring bound and the same two are refused by the never-richer bar the load seam is under. Unticking the QLAC box is the mirror of the relabel that record refuses, and is richer for a second reason of its own: it lifts the statutory premium cap the household’s own election put the contract under, and it lands the contract on the required-beginning-date bound, which is lower than the ceiling it just failed. Advancing the start age would pay a monthly amount quoted for a deferred start across years nobody bought it for, and the argument is stronger here than next door because a QLAC’s entire pricing IS its deferral. The stand-down is the strictly poorer direction and it leaves the account in the plan carrying its name and start age, so the household can see what happened and re-author it. WHAT THIS RECORD DOES NOT COVER. How large the premium may be is a different rule, registered at treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit for its value and at treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract for the running total the engine keeps per owner. Where the contract’s value sits once paid is treas-reg-1-401-a-9-5-b-4-qlac-excluded-from-the-rmd-account-balance, whose statement has always said a QLAC may defer \"as late as the month after the owner’s eighty-fifth birthday\"; until 2026-08-07 that sentence described a limit nothing in the engine enforced, and it now describes one that is enforced at parse, at load and in the projection. Paragraph (q)(1)(i), the premium limitation, is modelled, as the running total registered at treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract. Paragraphs (q)(1)(iv) and (v) impose further conditions on a QLAC (the absence of a commutation benefit or cash surrender right after the required beginning date, and the contract’s own statement that it is intended to be a QLAC) and are not modelled; a Plan has no field for either, and a household that ticks the QLAC box is taken at its word that the contract it bought is one.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "staticStatute",
@@ -2535,7 +2535,7 @@
           "functions": [
             {
               "name": "annualAnnuityPurchaseFunding",
-              "line": 160
+              "line": 167
             }
           ]
         },
@@ -2555,28 +2555,28 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 868,
+          "line": 872,
           "note": "a QLAC deferred past 85",
           "tests": [
             {
               "title": "refuses a QLAC that commences after the owner’s 85th birthday",
-              "line": 881
+              "line": 885
             },
             {
               "title": "admits the same contract one year earlier",
-              "line": 892
+              "line": 896
             },
             {
               "title": "gives a December-born owner the extra year the deadline actually gives them",
-              "line": 898
+              "line": 902
             },
             {
               "title": "does not send the household to a refusal the other box would give them",
-              "line": 910
+              "line": 914
             },
             {
               "title": "warns rather than staying silent for a caller that skips the parse",
-              "line": 922
+              "line": 926
             }
           ]
         }
@@ -2617,7 +2617,7 @@
       "classification": "settled",
       "errorDirection": null,
       "approximation": null,
-      "conventionRationale": "PINNED FIGURES. A 76-year-old with a 1,000,000 dollar traditional IRA and a 0 percent return pays two 150,000 dollar QLAC premiums in 2026 out of that IRA, 300,000 together against a 210,000 cap. The 2026 requirement, 1,000,000 over the age-76 Uniform Lifetime divisor of 23.7, is 42,194.09 on every reading, because it rests on the prior December 31 balance. The first premium has the whole cap and uses 150,000; the second has 60,000 of room, so 90,000 stays in the IRA. December 31, 2026 is 747,805.91 and the 2027 requirement over 22.9 is 32,655.28. The rejected per-contract reading, which this engine produced until 2026-12-14, put the whole 300,000 outside the base for 657,805.91 and 28,725.15, understating the requirement by 3,930.13 in that year and every year after. A premium paid in an EARLIER projected year counts the same way: 150,000 in 2026 and 150,000 in 2027 leaves the second one 220,000 less 150,000, 70,000 of room against the 2027 cap Notice 2026-66 publishes, and the 2028 requirement is 31,933.21 rather than the 28,296.84 a per-contract test gives or the 32,387.75 a total measured against the stale 2026 cap gives. Two contracts that together stay under the cap are untouched, and a couple whose spouses each pay 150,000 out of their own IRA are each under their own cap and also untouched. WHOSE TOTAL. The owner is the owner of the account that pays the premium, because that is whose plan or IRA buys the contract and whose required-distribution base the contract leaves; a caller-built funding account that names no owner falls back to the contract’s annuitant, and a contract naming neither is a total of its own. ORDER. The regulation measures as of a payment date and a Plan carries only a purchase year, so purchases within one year are ordered by Plan account order, the same order the purchase pass funds them in, which makes the reduction deterministic and lands it on the later-listed contract. WHAT IS COUNTED. A projected purchase charges the total with the premium actually funded, after any reduction for the room left and for a funding shortfall, because the subsection counts premiums paid; a pre-start purchase charges it with its eligible premium, since the year it was paid is one the ledger never ran. WHAT THIS RECORD TAKES AS GIVEN. The regulation says a premium above the limitation means the contract is not a QLAC and supplies a correction mechanism rather than an arithmetic haircut. This record does not re-derive that; it takes the engine’s own settled convention for a single over-cap contract (reduce the premium to the cap, warn, and treat the excess as ineligible) from treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit, which also settles the cap’s value and its projected-year indexing; neither is restated here. WHAT A PLAN CANNOT TELL IT. A Plan has no field for QLAC premiums paid under an arrangement it does not model at all; a contract bought before the start is an annuity account whose purchase year precedes it, and that is the only prior premium the total can see. A household that bought a QLAC it has not entered is taken at its word, the same way a household that ticks the QLAC box is taken at its word that the contract is one. The decision generator that proposes a QLAC at the cap still sizes its candidate against the whole cap rather than the owner’s remaining room; the projection holds the purchase to the room and warns, but the candidate’s quoted monthly amount is priced on the premium it proposed.",
+      "conventionRationale": "PINNED FIGURES. A 76-year-old with a 1,000,000 dollar traditional IRA and a 0 percent return pays two 150,000 dollar QLAC premiums in 2026 out of that IRA, 300,000 together against a 210,000 cap. The 2026 requirement, 1,000,000 over the age-76 Uniform Lifetime divisor of 23.7, is 42,194.09 on every reading, because it rests on the prior December 31 balance. The first premium has the whole cap and uses 150,000; the second has 60,000 of room, so 90,000 stays in the IRA. December 31, 2026 is 747,805.91 and the 2027 requirement over 22.9 is 32,655.28. The rejected per-contract reading, which this engine produced until 2026-12-14, put the whole 300,000 outside the base for 657,805.91 and 28,725.15, understating the requirement by 3,930.13 in that year, and by a changing amount in every later year as the two balances diverge. A premium paid in an EARLIER projected year counts the same way: 150,000 in 2026 and 150,000 in 2027 leaves the second one 220,000 less 150,000, 70,000 of room against the 2027 cap Notice 2026-66 publishes, and the 2028 requirement is 31,933.21 rather than the 28,296.84 a per-contract test gives or the 32,387.75 a total measured against the stale 2026 cap gives. Two contracts that together stay under the cap are untouched, and a couple whose spouses each pay 150,000 out of their own IRA are each under their own cap and also untouched. WHOSE TOTAL. The individual is the living person the contract is bought for, which is its annuitant. Plan validation makes that the funding account’s owner for every qualified purchase except a surviving spouse buying from the dead spouse’s account, which keeps the dead owner’s id; IRC 402(c)(9) treats the spouse as if the spouse were the employee, so that purchase spends the survivor’s own total, beside the contracts the survivor buys from their own accounts, and the dead owner’s earlier premiums stay on the dead owner’s. A caller-built contract that names no annuitant falls back to the funding account’s owner, and a contract naming neither is a total of its own. ORDER. The regulation measures as of a payment date and a Plan carries only a purchase year, so purchases within one year are ordered by Plan account order, the same order the purchase pass funds them in, which makes the reduction deterministic and lands it on the later-listed contract. WHAT IS COUNTED. A projected purchase charges the total with the premium actually funded, after any reduction for the room left and for a funding shortfall, because the subsection counts premiums paid; a pre-start purchase charges it with its RECORDED premium, because that money has already moved and (q)(2)(ii)(B) counts the premiums paid for every other contract intended to be a QLAC. The engine does not re-judge a pre-start purchase against the cap of its year: it carries no QLAC cap before 2026, and a Plan has no field recording whether an over-limit premium was corrected or refunded, so a household whose recorded premium already reflects a correction is counted at that figure. Two recorded 150,000 premiums before the start therefore leave a 2027 purchase no room at all, where a history haircut to a 210,000 cap would have left it 10,000. The pre-start contract’s own opening value for line 6 is seeded as it was before this change, at its quoted premium held to the cap the parameters carry for its purchase year, which for a year before 2026 is the 2026 figure. WHAT THIS RECORD TAKES AS GIVEN. The regulation says a premium above the limitation means the contract is not a QLAC and supplies a correction mechanism rather than an arithmetic haircut. This record does not re-derive that; it takes the engine’s own settled convention for a single over-cap contract (reduce the premium to the cap, warn, and treat the excess as ineligible) from treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit, which also settles the cap’s value and its projected-year indexing; neither is restated here. WHAT A PLAN CANNOT TELL IT. A Plan has no field for QLAC premiums paid under an arrangement it does not model at all; a contract bought before the start is an annuity account whose purchase year precedes it, and that is the only prior premium the total can see. A household that bought a QLAC it has not entered is taken at its word, the same way a household that ticks the QLAC box is taken at its word that the contract is one. PAYMENTS FOLLOW THE PREMIUM. A Plan quotes a contract’s monthly amount for the premium it names, and the engine holds no annuity pricing, so a premium reduced at the purchase pass (to the room left under this cap, or to what the funding account could pay) pays the quote scaled by funded over requested premium, and a premium funded with nothing pays nothing. That is a linear pricing convention, not an actuarial price. Two 150,000 QLACs quoting 1,000 a month each therefore pay 12,000 and 4,800 a year once they start, not 24,000. The decision generator that proposes a QLAC at the cap still sizes its candidate against the whole cap rather than the owner’s remaining room; the projection holds the purchase to the room, warns, and scales its payments the same way.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "staticStatute",
@@ -2628,6 +2628,7 @@
       "implementedBy": [
         "packages/engine/src/projection/internal/annualAnnuityPurchaseApplicationPhase.ts",
         "packages/engine/src/projection/internal/annualAnnuityPurchaseFunding.ts",
+        "packages/engine/src/projection/internal/annualPensionAndAnnuityIncome.ts",
         "packages/engine/src/projection/simulate.ts"
       ],
       "implementations": [
@@ -2636,7 +2637,7 @@
           "functions": [
             {
               "name": "annualAnnuityPurchaseApplicationPhase",
-              "line": 101
+              "line": 109
             }
           ]
         },
@@ -2645,15 +2646,28 @@
           "functions": [
             {
               "name": "annualAnnuityPurchaseFunding",
+              "line": 167
+            },
+            {
+              "name": "annuityPayoutScale",
               "line": 160
             },
             {
               "name": "qlacPremiumOwnerKey",
-              "line": 93
+              "line": 99
             },
             {
               "name": "qlacPremiumsPaidBeforeProjection",
-              "line": 118
+              "line": 125
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/internal/annualPensionAndAnnuityIncome.ts",
+          "functions": [
+            {
+              "name": "annualPensionAndAnnuityIncome",
+              "line": 192
             }
           ]
         },
@@ -2673,60 +2687,93 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 1053,
+          "line": 1060,
           "note": "two contracts against one cap",
           "tests": [
             {
               "title": "holds the second same-year QLAC to what the first left of the cap",
-              "line": 1068
+              "line": 1075
             },
             {
               "title": "warns that the second premium was reduced to the room left",
-              "line": 1082
+              "line": 1089
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 1098,
+          "line": 1105,
           "note": "a premium paid in an earlier projected year",
           "tests": [
             {
               "title": "carries the earlier year's premium into the next year's limitation",
-              "line": 1116
+              "line": 1123
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 1145,
+          "line": 1154,
           "note": "a QLAC bought before the projection start",
           "tests": [
             {
               "title": "charges the pre-start premium against the first projected purchase",
-              "line": 1154
+              "line": 1163
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 1171,
+          "line": 1189,
+          "note": "recorded pre-start premiums above the cap",
+          "tests": [
+            {
+              "title": "leaves no room after recorded premiums already past the cap",
+              "line": 1198
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
+          "line": 1226,
+          "note": "the payments of a reduced contract",
+          "tests": [
+            {
+              "title": "pays a reduced contract the share of its quote its premium bought",
+              "line": 1234
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
+          "line": 1260,
+          "note": "a surviving spouse buying from the decedent's account",
+          "tests": [
+            {
+              "title": "holds both of the survivor's purchases to the survivor's one cap",
+              "line": 1294
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
+          "line": 1310,
           "note": "two contracts under the cap together",
           "tests": [
             {
               "title": "leaves both premiums outside the base and warns about nothing",
-              "line": 1183
+              "line": 1322
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 1203,
+          "line": 1342,
           "note": "a couple, one cap each",
           "tests": [
             {
               "title": "gives each spouse a whole cap of their own",
-              "line": 1237
+              "line": 1376
             }
           ]
         }
@@ -2805,7 +2852,7 @@
           "functions": [
             {
               "name": "annualAnnuityPurchaseFunding",
-              "line": 160
+              "line": 167
             }
           ]
         },

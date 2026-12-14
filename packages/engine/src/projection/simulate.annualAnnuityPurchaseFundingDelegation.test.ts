@@ -427,6 +427,29 @@ describe('simulatePlan delegates annual annuity-purchase funding', () => {
     ])
   })
 
+  it('threads one live per-owner QLAC total through every year, charged with each applied row', () => {
+    // Treas. Reg. 1.401(a)(9)-6(q)(2)(ii) reduces next year's limitation by
+    // this year's QLAC premiums, so simulatePlan must hand the planner the SAME
+    // caller-owned map each year, charged by the application phase with the
+    // funded amount of the row it applied (the injected 13 here, not the
+    // planner's own 10).
+    const value = plan()
+    value.accounts = value.accounts.map((account) =>
+      account.type === 'annuity' && account.id === 'qualified-annuity' && account.purchase
+        ? { ...account, purchase: { ...account.purchase, qlac: true } }
+        : account)
+    seam.reset()
+    hostile.mode = 'normal'
+    simulatePlan(validatePlan(value), {
+      startYear: YEAR,
+      horizonEndYear: YEAR + 1,
+      taxCalculator: createFlatTaxCalculator(0),
+    })
+    const [first, second] = expectSeamRan(seam, 2)
+    expect(second!.input.qlacPremiumsPaidByOwner).toBe(first!.input.qlacPremiumsPaidByOwner)
+    expect([...second!.input.qlacPremiumsPaidByOwner.entries()]).toEqual([['p1', 13]])
+  })
+
   it('rejects same-cardinality rows that lose their Plan position', () => {
     hostile.mode = 'wrong-position'
     seam.reset()

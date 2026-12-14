@@ -36,6 +36,7 @@ import type { SimulatorAnnualRetirementRuntimeOccurrence } from '../annualRetire
 import type { SimulatorRetirementRuntimeApplication } from '../types.js'
 import {
   annualAnnuityPurchaseFunding,
+  annuityPayoutScale,
   qlacPremiumOwnerKey,
 } from './annualAnnuityPurchaseFunding.js'
 import type { SimulatorRetirementRuntimeApplicationWithoutOrdinal } from './annualContributionReconciliationPhase.js'
@@ -67,6 +68,13 @@ export interface AnnualAnnuityPurchaseApplicationPhaseInput {
    * every QLAC premium it applies, so next year's pass starts from it.
    */
   readonly qlacPremiumsPaidByOwner: Map<string, number>
+  /**
+   * Live contract id to the fraction of its quoted payments the contract pays,
+   * written for every applied purchase (funded / requested premium; see
+   * `annuityPayoutScale`). The income pass reads it; a contract never written
+   * here (bought before the projection, or never purchased) pays its quote.
+   */
+  readonly annuityPayoutScaleByContract: Map<string, number>
   /**
    * This year's realized gains so far. The start-of-year rebalance has already
    * folded into it, so the purchase fold continues from a non-zero base.
@@ -109,6 +117,7 @@ export function annualAnnuityPurchaseApplicationPhase(
     qlacPremiumCap,
     limitGrowth,
     qlacPremiumsPaidByOwner,
+    annuityPayoutScaleByContract,
     warnings,
     exogenousStrategyDebits,
     annuityContractValue,
@@ -181,6 +190,10 @@ export function annualAnnuityPurchaseApplicationPhase(
       const key = qlacPremiumOwnerKey(account, funding.account)
       qlacPremiumsPaidByOwner.set(key, (qlacPremiumsPaidByOwner.get(key) ?? 0) + row.funded)
     }
+    annuityPayoutScaleByContract.set(
+      account.id,
+      annuityPayoutScale(account.purchase.premium, row.funded),
+    )
     yearSites?.recordAnnuityPurchase(row.record)
     // The premium leaves an LP bucket for a contract the LP does not carry.
     // Captured here rather than from the occurrence below, which is emitted

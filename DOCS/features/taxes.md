@@ -781,9 +781,10 @@ rules and citations: [domain rules §17](../domain/domain-rules-reference/17-gua
   period, so only the earnings portion is ordinary income; the account's `taxablePct` is derived from the
   ratio. A **qualified** (traditional-funded) purchase is fully ordinary income, and its premium leaving the
   traditional balance shrinks future RMDs; a **QLAC** additionally defers the premium out of the RMD base
-  until payouts begin (capped at the SECURE 2.0 statutory limit, one running total per owner across every
-  QLAC that owner buys, including earlier years' purchases; the excess over the room left stays in the RMD
-  base with a warning).
+  until payouts begin (capped at the SECURE 2.0 statutory limit, one running total per individual across
+  every QLAC bought for that person, including earlier years' and recorded pre-start purchases; the excess
+  over the room left stays in the RMD base with a warning, and a contract whose premium was reduced pays
+  its quote scaled by funded / requested premium).
 - **Estate beneficiary + heir tax by class.** The after-tax estate no longer applies one flat traditional
   haircut: each account's `estateBeneficiary` routes its ending balance to a spouse (no terminal income-tax
   haircut under the comparison convention — assumes continued deferral at the horizon; does not establish a

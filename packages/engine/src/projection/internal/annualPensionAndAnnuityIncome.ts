@@ -113,6 +113,12 @@ export interface AnnualPensionAndAnnuityIncomeInput {
   >
   readonly annuityContractValue: ReadonlyMap<string, number>
   readonly annuityContractPoolOwner: ReadonlyMap<string, string>
+  /**
+   * Contract id to the fraction of its quoted payments a purchased contract
+   * pays, written by the purchase pass from funded / requested premium. A
+   * contract with no entry pays its quote.
+   */
+  readonly annuityPayoutScaleByContract: ReadonlyMap<string, number>
 }
 
 export interface AnnualPensionAndAnnuityIncomeResult {
@@ -255,8 +261,16 @@ export function annualPensionAndAnnuityIncome(
     }
 
     const yearsSinceStart = input.year - startCalendarYear
+    // A purchase reduced at the purchase pass (the QLAC cap's room, or a
+    // funding shortfall) bought a proportionally smaller contract: the quote
+    // is scaled by funded / requested premium, and a contract funded with
+    // nothing pays nothing (annualAnnuityPurchaseFunding.ts#annuityPayoutScale).
+    const payoutScale = account.type === 'annuity'
+      ? input.annuityPayoutScaleByContract.get(account.id) ?? 1
+      : 1
+    if (payoutScale <= 0) continue
     const grown = account.monthlyAmount * 12 *
-      Math.pow(1 + account.colaPct / 100, yearsSinceStart)
+      Math.pow(1 + account.colaPct / 100, yearsSinceStart) * payoutScale
 
     if (account.type === 'pension') {
       const survivor = input.peopleStates.find(

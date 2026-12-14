@@ -139,6 +139,7 @@ function annualInput(
     annuityExclusionState: new Map(),
     annuityContractValue: new Map(),
     annuityContractPoolOwner: new Map(),
+    annuityPayoutScaleByContract: new Map(),
   }
 }
 

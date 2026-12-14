@@ -34,6 +34,14 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/params/acaC
 
 ## Captured failing output
 
+Re-executed 2026-12-01 against the 2027 parameter landing in progress, based
+on `de3363dd`, because the published 2027 records changed the fixture's title
+and inputs. The documented production mutation is unchanged. The mutant failed; the
+original production bytes were restored and the named baseline suite passed.
+The failing output below was captured with NO_COLOR=1 and FORCE_COLOR=0;
+only volatile timing summary lines and the local checkout path were removed.
+Exit code: 1.
+
 Re-executed for the QLAC premium running total (`treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract`), because that change moved the lines this receipt quotes; the mutation is unchanged, and the hunk header and capture are refreshed against this head. The baseline is green (acaCoverageYears.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
 ```

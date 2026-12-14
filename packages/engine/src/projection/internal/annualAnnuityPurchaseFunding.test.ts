@@ -7,6 +7,7 @@ import {
   LATE_NON_QLAC_QUALIFIED_START_WARNING,
   LATE_QLAC_START_WARNING,
   annualAnnuityPurchaseFunding,
+  annuityPayoutScale,
   qlacPremiumOwnerKey,
   qlacPremiumsPaidBeforeProjection,
   type AnnuityPurchaseFundingBalanceView,
@@ -210,7 +211,7 @@ describe('annualAnnuityPurchaseFunding — exact arithmetic and warnings', () =>
     expect(row.funded).toBe(150)
     expect(row.warnings).toEqual([
       LATE_QLAC_START_WARNING,
-      'A QLAC premium above the $200 cap was reduced to the cap (the excess is not QLAC-eligible).',
+      'A QLAC premium above the $200 cap was reduced to the cap for "qlac" (owned by Pat): the excess is not QLAC-eligible, and the contract\'s payments are scaled to the premium paid.',
       ANNUITY_PURCHASE_SHORTFALL_WARNING,
     ])
   })
@@ -286,8 +287,8 @@ describe('annualAnnuityPurchaseFunding — exact arithmetic and warnings', () =>
     // the first left of that owner's cap (Treas. Reg. 1.401(a)(9)-6(q)(2)(ii)):
     // the first spent all $200, leaving $0.
     expect(actual).toEqual([
-      ['A QLAC premium above the $200 cap was reduced to the cap (the excess is not QLAC-eligible).'],
-      ['A QLAC premium above the $0 left of its owner\'s $200 cap was reduced to that amount (premiums already paid for the owner\'s other QLACs count against the cap; the excess is not QLAC-eligible).'],
+      ['A QLAC premium above the $200 cap was reduced to the cap for "qualified-qlac-at-age-85" (owned by Pat): the excess is not QLAC-eligible, and the contract\'s payments are scaled to the premium paid.'],
+      ['A QLAC premium above the $0 left of its owner\'s $200 cap was reduced to that amount for "nonqualified-qlac-late" (owned by Pat): premiums already paid for the owner\'s other QLACs count against the cap, the excess is not QLAC-eligible, and the contract\'s payments are scaled to the premium paid.'],
       [LATE_NON_QLAC_QUALIFIED_START_WARNING],
       [],
     ])
@@ -349,8 +350,8 @@ describe('annualAnnuityPurchaseFunding — the QLAC cap as one running total per
       startAge: 85,
       purchase: { year, premium, fundingAccountId, taxQualification: 'qualified', qlac: true },
     })
-  const roomWarning = (room: string, cap: string) =>
-    `A QLAC premium above the ${room} left of its owner's ${cap} cap was reduced to that amount (premiums already paid for the owner's other QLACs count against the cap; the excess is not QLAC-eligible).`
+  const roomWarning = (room: string, cap: string, name: string, owner = 'Pat') =>
+    `A QLAC premium above the ${room} left of its owner's ${cap} cap was reduced to that amount for "${name}" (owned by ${owner}): premiums already paid for the owner's other QLACs count against the cap, the excess is not QLAC-eligible, and the contract's payments are scaled to the premium paid.`
 
   it('measures a purchase against what earlier years already spent, without mutating the input', () => {
     const paid = new Map([[PRIMARY.id, 150]])
@@ -363,7 +364,7 @@ describe('annualAnnuityPurchaseFunding — the QLAC cap as one running total per
     // 200 - 150 = 50 of room; 70 stays in the funding account.
     expect(row.funded).toBe(50)
     expect(row.closingBalance).toBe(950)
-    expect(row.warnings).toEqual([roomWarning('$50', '$200')])
+    expect(row.warnings).toEqual([roomWarning('$50', '$200', 'later')])
     expect([...paid.entries()]).toEqual([[PRIMARY.id, 150]])
   })
 
@@ -380,8 +381,8 @@ describe('annualAnnuityPurchaseFunding — the QLAC cap as one running total per
     // 120 of 200; then 80 left of 200; then 0 left.
     expect(funded).toEqual([
       [120, []],
-      [80, [roomWarning('$80', '$200')]],
-      [0, [roomWarning('$0', '$200')]],
+      [80, [roomWarning('$80', '$200', 'second')]],
+      [0, [roomWarning('$0', '$200', 'third')]],
     ])
   })
 
@@ -399,10 +400,10 @@ describe('annualAnnuityPurchaseFunding — the QLAC cap as one running total per
     expect(next.warnings).toEqual([])
   })
 
-  it('keeps one total per owner of the funding account, never one per household', () => {
+  it('keeps one total per individual, never one per household', () => {
     const spouse = { ...PRIMARY, id: 'p2', name: 'Sam' }
     const rows = call(
-      [qlac('mine', 150, 'mine-ira'), qlac('theirs', 150, 'their-ira')],
+      [qlac('mine', 150, 'mine-ira'), { ...qlac('theirs', 150, 'their-ira'), ownerPersonId: spouse.id }],
       [
         funding('traditional', 1_000, 0, 'mine-ira'),
         funding('traditional', 1_000, 0, 'their-ira', { ownerPersonId: spouse.id }),
@@ -416,33 +417,63 @@ describe('annualAnnuityPurchaseFunding — the QLAC cap as one running total per
     expect(rows.map((row) => row.kind === 'purchase' ? row.funded : null)).toEqual([150, 150])
   })
 
-  it('keys a premium by the funding owner, then the annuitant, then the contract alone', () => {
-    expect(qlacPremiumOwnerKey({ id: 'c', ownerPersonId: 'annuitant' }, { ownerPersonId: 'payer' })).toBe('payer')
-    expect(qlacPremiumOwnerKey({ id: 'c', ownerPersonId: 'annuitant' }, { ownerPersonId: null })).toBe('annuitant')
+  it('keys a premium by the annuitant, then the funding owner, then the contract alone', () => {
+    // The annuitant is the individual the contract is bought for; it differs
+    // from the funding owner only for a surviving spouse buying from the dead
+    // spouse's account, whose id the account keeps.
+    expect(qlacPremiumOwnerKey({ id: 'c', ownerPersonId: 'survivor' }, { ownerPersonId: 'decedent' })).toBe('survivor')
+    expect(qlacPremiumOwnerKey({ id: 'c', ownerPersonId: null }, { ownerPersonId: 'payer' })).toBe('payer')
     expect(qlacPremiumOwnerKey({ id: 'c', ownerPersonId: null }, undefined)).not.toBe(
       qlacPremiumOwnerKey({ id: 'd', ownerPersonId: null }, undefined),
     )
   })
 
-  it('seeds the pre-start total in purchase-year order, then Plan order, against each year\'s cap', () => {
+  it('puts a survivor\'s purchase from the dead spouse\'s account on the survivor\'s own total', () => {
+    const survivor = { ...PRIMARY, id: 'p2', name: 'Sam' }
+    const rows = call(
+      [
+        { ...qlac('own', 150, 'own-ira'), ownerPersonId: survivor.id },
+        { ...qlac('from-decedent', 150, 'decedent-ira'), ownerPersonId: survivor.id },
+      ],
+      [
+        funding('traditional', 1_000, 0, 'own-ira', { ownerPersonId: survivor.id }),
+        funding('traditional', 1_000, 0, 'decedent-ira'),
+      ],
+      {
+        qlacPremiumCap: 100,
+        limitGrowth: 2,
+        peopleById: new Map([[PRIMARY.id, PRIMARY], [survivor.id, survivor]]),
+        // The decedent's own earlier QLAC premium is the decedent's, not Sam's.
+        qlacPremiumsPaidByOwner: new Map([[PRIMARY.id, 200]]),
+      },
+    )
+    // Sam: 150 of 200, then 50 left; Pat's 200 touches neither.
+    expect(rows.map((row) => row.kind === 'purchase' ? row.funded : null)).toEqual([150, 50])
+    const second = rows[1]!
+    if (second.kind !== 'purchase') throw new Error('expected purchase')
+    expect(second.warnings).toEqual([roomWarning('$50', '$200', 'from-decedent', 'Sam')])
+  })
+
+  it('opens the pre-start total at every recorded QLAC premium, without re-judging it', () => {
     const ira = funding('traditional', 0).account
     const accounts: Account[] = [
       ira,
-      qlac('2024-b', 90, 'fund', 2024),
-      qlac('2023', 100, 'fund', 2023),
-      qlac('2024-a', 90, 'fund', 2024),
+      qlac('2024', 150, 'fund', 2024),
+      qlac('2025', 150, 'fund', 2025),
       qlac('in-projection', 90, 'fund', 2026),
       qlac('dangling', 90, 'missing', 2023),
       annuity('not-a-qlac', 90, 'fund', { purchase: { year: 2023, premium: 90, fundingAccountId: 'fund', taxQualification: 'qualified' } }),
     ]
-    // Caps: 2023 -> 150, 2024 -> 200. 2023: 100 of 150. 2024-b (listed first in
-    // the Plan): min(90, 200 - 100) = 90. 2024-a: min(90, 200 - 190) = 10.
-    const seeded = qlacPremiumsPaidBeforeProjection(accounts, 2026, (year) => (year === 2023 ? 150 : 200))
-    expect([...seeded.eligibleByContract.entries()]).toEqual([
-      ['2023', 100],
-      ['2024-b', 90],
-      ['2024-a', 10],
-    ])
-    expect([...seeded.byOwner.entries()]).toEqual([[PRIMARY.id, 200]])
+    // 150 + 150 = 300, recorded, even though it exceeds any single year's cap:
+    // the money has moved and the Plan records no correction.
+    expect([...qlacPremiumsPaidBeforeProjection(accounts, 2026).entries()]).toEqual([[PRIMARY.id, 300]])
+  })
+
+  it('scales a reduced contract\'s quote by funded / requested premium', () => {
+    expect(annuityPayoutScale(150, 150)).toBe(1)
+    expect(annuityPayoutScale(150, 150 - ANNUAL_FUNDING_TOLERANCE_PLAN_DOLLARS)).toBe(1)
+    expect(annuityPayoutScale(150, 60)).toBe(0.4)
+    expect(annuityPayoutScale(150, 0)).toBe(0)
+    expect(annuityPayoutScale(0, 0)).toBe(1)
   })
 })

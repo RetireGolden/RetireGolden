@@ -307,12 +307,14 @@
  *
  * Fixed, settled and removed from this list (2026-12-14):
  * - treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract, fix:
- *   the QLAC premium cap is now one running total per owner across every
- *   contract, seeded with the QLACs the plan dates before the projection and
- *   charged with every QLAC premium funded in an earlier projected year or
- *   earlier in the same year's purchase order. A premium above the room left
- *   is reduced to it with a warning, and the excess stays in the funding
- *   account. Until then each contract was held to the whole cap on its own.
+ *   the QLAC premium cap is now one running total per individual across
+ *   every contract bought for that person, opened at the premiums the plan
+ *   records for QLACs dated before the projection and charged with every QLAC
+ *   premium funded in an earlier projected year or earlier in the same year's
+ *   purchase order. A premium above the room left is reduced to it with a
+ *   warning, the excess stays in the funding account, and the contract pays
+ *   the share of its quote its premium bought. Until then each contract was
+ *   held to the whole cap on its own.
  *
  * This text is published. `scripts/rules-coverage.mjs` writes each entry onto
  * its rule in the ledger (`DOCS/operations/rule-coverage/`), and the public
