@@ -2699,23 +2699,34 @@
         },
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 1139,
-          "note": "two contracts under the cap together",
+          "line": 1145,
+          "note": "a QLAC bought before the projection start",
           "tests": [
             {
-              "title": "leaves both premiums outside the base and warns about nothing",
-              "line": 1151
+              "title": "charges the pre-start premium against the first projected purchase",
+              "line": 1154
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
           "line": 1171,
+          "note": "two contracts under the cap together",
+          "tests": [
+            {
+              "title": "leaves both premiums outside the base and warns about nothing",
+              "line": 1183
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
+          "line": 1203,
           "note": "a couple, one cap each",
           "tests": [
             {
               "title": "gives each spouse a whole cap of their own",
-              "line": 1205
+              "line": 1237
             }
           ]
         }

@@ -284,31 +284,31 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 1228,
+          "line": 1260,
           "note": "the character of the premium",
           "tests": [
             {
               "title": "reports no income for a 200,000 dollar premium paid out of the IRA",
-              "line": 1249
+              "line": 1281
             },
             {
               "title": "reports the same income as the household that bought nothing",
-              "line": 1256
+              "line": 1288
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 1263,
+          "line": 1295,
           "note": "the funding arms",
           "tests": [
             {
               "title": "refuses to draw a non-qualified premium from a traditional account",
-              "line": 1293
+              "line": 1325
             },
             {
               "title": "admits the qualified arm from the same account",
-              "line": 1304
+              "line": 1336
             }
           ]
         }
