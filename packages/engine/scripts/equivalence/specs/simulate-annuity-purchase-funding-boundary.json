@@ -1,7 +1,7 @@
 {
   "schema": "retiregolden.equivalence-reach-spec/1",
   "name": "simulate-annuity-purchase-funding-boundary",
-  "why": "Measured reach for the annual purchased-annuity funding boundary extracted from simulatePlan. Four dedicated block-V members run in all four equivalence modes and discriminate ordered taxable gain/loss folding, shared-source shadow debits and basis, fractional equity-comp basis arithmetic, partial and zero funding, QLAC cap-before-shortfall warnings, qualified runtime debit/credit ordering, optimizer debits, ledger publication, investment-in-contract carry, and cross-year selection. Entries exclude only validated-input-impossible guard bodies and late-start warning bodies that parsePlan refuses before a corpus member can run; focused helper and delegation tests pin those supported direct-call contracts.",
+  "why": "Measured reach for the annual purchased-annuity funding boundary extracted from simulatePlan. Four dedicated block-V members run in all four equivalence modes and discriminate ordered taxable gain/loss folding, shared-source shadow debits and basis, fractional equity-comp basis arithmetic, partial and zero funding, per-owner QLAC cap and room-before-shortfall warnings, qualified runtime debit/credit ordering, optimizer debits, ledger publication, investment-in-contract carry, and cross-year selection. Entries exclude only validated-input-impossible guard bodies and late-start warning bodies that parsePlan refuses before a corpus member can run; focused helper and delegation tests pin those supported direct-call contracts.",
   "entries": [
     {
       "id": "V.helper.ownerBirthYear",
@@ -128,7 +128,7 @@
         244,
         267
       ],
-      "note": "RE-MEASURED on 2026-12-14: the QLAC cap is measured against the owner running total (the room left after every QLAC premium the owner already paid) rather than against the whole cap per contract; the preceding comment lines are left outside the entry.",
+      "note": "RE-MEASURED on 2026-12-14: the QLAC cap is measured against the owner running total (the room left after every QLAC premium the owner already paid) rather than against the whole cap per contract; the preceding comment lines are left outside the entry. Block member v3 measures both cap arms and the shortfall after them: p1's QLAC is reduced to the whole 210,000 cap and fully funded; p2's QLACs have their own room because p1's premiums do not count against p2, so p2's 50,000 QLAC leaves 160,000, and p2's 300,000 QLAC is reduced to that room (the room warning) and then to its 150,000 source (the shortfall warning). With the fourth, non-QLAC contract that is four runtime debits followed by four contract credits.",
       "anchors": [
         {
           "line": 244,

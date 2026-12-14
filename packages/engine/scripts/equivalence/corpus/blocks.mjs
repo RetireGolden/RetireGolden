@@ -3648,24 +3648,37 @@ function blockV() {
   }
 
   {
-    // The first QLAC proves the cap changes funding, while the second emits a
-    // cap warning and then a funding shortfall. All three contracts use
-    // qualified sources, so three runtime debits must precede three contract
-    // credits. Until schema v7 the contracts had no owner and the ownerless
-    // account fallback resolved each to primary; v7 requires an annuity to
-    // name its annuitant, so each names p1, the primary that fallback resolved
-    // to and whom the v7 migration names.
-    const plan = singlePersonPlan({ dob: '1970-12-15', planningAge: 90 })
+    // The first QLAC (p1's) proves the cap changes funding: its 300,000
+    // premium is reduced to p1's whole 210,000 2026 cap, which its 250,000
+    // source covers. p1's premiums do not count against p2, so p2 has its own
+    // 210,000 room: p2's first QLAC pays 50,000 of it, and p2's second QLAC's
+    // 300,000 premium is reduced to the 160,000 left (the room warning) and
+    // then, against a 150,000 source, to that balance (the shortfall warning).
+    // All four contracts are funded from qualified sources, so four runtime
+    // debits must precede four contract credits. Until schema v7 the
+    // contracts had no owner and the ownerless account fallback resolved each
+    // to the primary; v7 requires an annuity to name its annuitant, so p1's
+    // contracts name p1, the primary that fallback resolved to and whom the v7
+    // migration names. The p2 contracts and their sources were added when the
+    // QLAC cap became a per-owner running total.
+    const plan = couplePlan({ p1Dob: '1970-12-15', p2Dob: '1970-12-15', p1PlanningAge: 90, p2PlanningAge: 90 })
     plan.assumptions.defaultReturnPct = 0
     plan.accounts = [
       qualified('traditional', 'v3-qlac-cap-source', 250_000, { annualReturnPct: 0 }),
-      qualified('traditional', 'v3-qlac-shortfall-source', 150_000, { annualReturnPct: 0 }),
+      qualified('traditional', 'v3-qlac-prior-source', 50_000, { ownerPersonId: 'p2', annualReturnPct: 0 }),
+      qualified('traditional', 'v3-qlac-shortfall-source', 150_000, { ownerPersonId: 'p2', annualReturnPct: 0 }),
       qualified('traditional', 'v3-qualified-source', 100, { annualReturnPct: 0 }),
       purchasedAnnuity('v3-qlac-cap', 'v3-qlac-cap-source', 300_000, {
         startAge: 85,
         purchase: { taxQualification: 'qualified', qlac: true },
       }),
+      purchasedAnnuity('v3-qlac-prior', 'v3-qlac-prior-source', 50_000, {
+        ownerPersonId: 'p2',
+        startAge: 85,
+        purchase: { taxQualification: 'qualified', qlac: true },
+      }),
       purchasedAnnuity('v3-qlac-shortfall', 'v3-qlac-shortfall-source', 300_000, {
+        ownerPersonId: 'p2',
         startAge: 85,
         purchase: { taxQualification: 'qualified', qlac: true },
       }),
@@ -3676,7 +3689,7 @@ function blockV() {
     ]
     out.push(member(
       'v3-qlacCapShortfallAndQualifiedRuntime',
-      'V: qualified contracts on the primary (the owner fallback before schema v7), effective QLAC cap and cap-before-shortfall warnings, three ordered runtime debits followed by three contract credits',
+      'V: qualified contracts on two owners (p1 the primary, the owner fallback before schema v7), the p1 QLAC reduced to the whole cap, a p2 QLAC reduced to the room its earlier QLAC left and then to its funding (room-before-shortfall warnings), four ordered runtime debits followed by four contract credits',
       plan,
       { horizonEndYear: START_YEAR },
     ))
