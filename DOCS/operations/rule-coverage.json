@@ -4,14 +4,14 @@
   "registry": {
     "total": 614,
     "byClassification": {
-      "approximated": 115,
+      "approximated": 114,
       "outOfScope": 78,
-      "settled": 413,
+      "settled": 414,
       "unsettled": 8
     },
     "approximatedByKind": {
       "convention": 25,
-      "fix": 59,
+      "fix": 58,
       "needs-fact": 31
     },
     "byVolatility": {
@@ -82,8 +82,8 @@
     "totalFiles": 487,
     "byStatus": {
       "partial": 95,
-      "registered": 138,
-      "rule-free": 254,
+      "registered": 139,
+      "rule-free": 253,
       "unswept": 0
     },
     "sweptPct": 100,
@@ -664,8 +664,8 @@
       "files": 133,
       "byStatus": {
         "partial": 42,
-        "registered": 24,
-        "rule-free": 67
+        "registered": 25,
+        "rule-free": 66
       }
     },
     {
@@ -851,13 +851,13 @@
   ],
   "quoteFidelity": {
     "generatedAt": "2026-09-23T22:50:50.754Z",
-    "entryCount": 1942,
+    "entryCount": 1943,
     "fetched": 0,
     "cached": 433,
     "counts": {
       "ELISION-EXACT": 155,
       "ELISION-PUNCTUATION": 1,
-      "EXACT": 1261,
+      "EXACT": 1262,
       "PDF-NOT-VERIFIABLE": 1,
       "PDF-WORD-LEVEL": 499,
       "PUNCTUATION": 4,

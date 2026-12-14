@@ -273,7 +273,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 426
+              "line": 427
             }
           ]
         }
@@ -284,31 +284,31 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 1062,
+          "line": 1228,
           "note": "the character of the premium",
           "tests": [
             {
               "title": "reports no income for a 200,000 dollar premium paid out of the IRA",
-              "line": 1083
+              "line": 1249
             },
             {
               "title": "reports the same income as the household that bought nothing",
-              "line": 1090
+              "line": 1256
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 1097,
+          "line": 1263,
           "note": "the funding arms",
           "tests": [
             {
               "title": "refuses to draw a non-qualified premium from a traditional account",
-              "line": 1127
+              "line": 1293
             },
             {
               "title": "admits the qualified arm from the same account",
-              "line": 1138
+              "line": 1304
             }
           ]
         }
@@ -412,7 +412,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 426
+              "line": 427
             }
           ]
         },
@@ -432,20 +432,20 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 214,
+          "line": 215,
           "note": "the line 6 denominator",
           "tests": [
             {
               "title": "recovers basis at the fraction the whole aggregate produces",
-              "line": 248
+              "line": 249
             },
             {
               "title": "makes a purchase the form cannot see invisible to the engine too",
-              "line": 271
+              "line": 272
             },
             {
               "title": "carries the contract at the value the aggregate lost, and no more",
-              "line": 295
+              "line": 296
             }
           ]
         }
@@ -669,7 +669,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 426
+              "line": 427
             }
           ]
         }
@@ -680,24 +680,24 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 337,
+          "line": 338,
           "note": "the payment’s share of basis",
           "tests": [
             {
               "title": "prices the annuity payment at the fraction the aggregate produced",
-              "line": 363
+              "line": 364
             },
             {
               "title": "adds the payment at its taxable share and not at its face",
-              "line": 378
+              "line": 379
             },
             {
               "title": "prices a payment the same whoever the contract is named for, and v7 names the funding owner",
-              "line": 403
+              "line": 404
             },
             {
               "title": "keeps a cross-owner contract whole across every paying year",
-              "line": 531
+              "line": 532
             }
           ]
         }
@@ -780,7 +780,7 @@
           "functions": [
             {
               "name": "annualAnnuityPurchaseFunding",
-              "line": 72
+              "line": 160
             }
           ]
         },
@@ -798,7 +798,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 426
+              "line": 427
             }
           ]
         }
@@ -810,16 +810,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 662,
+          "line": 663,
           "note": "the pre-projection seed",
           "tests": [
             {
               "title": "opens a pre-projection contract at a premium it may never have received",
-              "line": 679
+              "line": 680
             },
             {
               "title": "overstates the line 6 denominator and never understates it",
-              "line": 707
+              "line": 708
             }
           ]
         },
@@ -936,7 +936,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 426
+              "line": 427
             }
           ]
         },
@@ -1256,7 +1256,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 426
+              "line": 427
             }
           ]
         }

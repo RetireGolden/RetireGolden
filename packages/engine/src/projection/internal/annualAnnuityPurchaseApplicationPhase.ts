@@ -34,7 +34,10 @@ import { isAggregatedIra } from '../../strategies/accountEligibility.js'
 import type { RecordedAnnuityPurchase } from '../annualCashFlowYearSites.js'
 import type { SimulatorAnnualRetirementRuntimeOccurrence } from '../annualRetirementRuntimeJournal.js'
 import type { SimulatorRetirementRuntimeApplication } from '../types.js'
-import { annualAnnuityPurchaseFunding } from './annualAnnuityPurchaseFunding.js'
+import {
+  annualAnnuityPurchaseFunding,
+  qlacPremiumOwnerKey,
+} from './annualAnnuityPurchaseFunding.js'
 import type { SimulatorRetirementRuntimeApplicationWithoutOrdinal } from './annualContributionReconciliationPhase.js'
 import type { PhysicalBalanceState } from './annualLogicalBalanceLedger.js'
 
@@ -58,6 +61,12 @@ export interface AnnualAnnuityPurchaseApplicationPhaseInput {
   readonly year: number
   readonly qlacPremiumCap: number
   readonly limitGrowth: number
+  /**
+   * Live per-owner QLAC premium total (Treas. Reg. 1.401(a)(9)-6(q)(2)(ii)),
+   * carried across years by the caller. The planner reads it; this phase adds
+   * every QLAC premium it applies, so next year's pass starts from it.
+   */
+  readonly qlacPremiumsPaidByOwner: Map<string, number>
   /**
    * This year's realized gains so far. The start-of-year rebalance has already
    * folded into it, so the purchase fold continues from a non-zero base.
@@ -99,6 +108,7 @@ export function annualAnnuityPurchaseApplicationPhase(
     year,
     qlacPremiumCap,
     limitGrowth,
+    qlacPremiumsPaidByOwner,
     warnings,
     exogenousStrategyDebits,
     annuityContractValue,
@@ -139,6 +149,7 @@ export function annualAnnuityPurchaseApplicationPhase(
     year,
     qlacPremiumCap,
     limitGrowth,
+    qlacPremiumsPaidByOwner,
   })
   if (annuityPurchaseRows.length !== accounts.length) {
     throw new Error('Annuity-purchase funding row count does not match Plan accounts')
@@ -166,6 +177,10 @@ export function annualAnnuityPurchaseApplicationPhase(
       funding.costBasis = row.closingCostBasis!
     }
     funding.balance = row.closingBalance
+    if (account.purchase.qlac === true) {
+      const key = qlacPremiumOwnerKey(account, funding.account)
+      qlacPremiumsPaidByOwner.set(key, (qlacPremiumsPaidByOwner.get(key) ?? 0) + row.funded)
+    }
     yearSites?.recordAnnuityPurchase(row.record)
     // The premium leaves an LP bucket for a contract the LP does not carry.
     // Captured here rather than from the occurrence below, which is emitted

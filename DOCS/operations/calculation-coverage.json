@@ -1142,7 +1142,7 @@
   "attestationsDerived": {
     "catalogued": 84,
     "excludedWithReason": 0,
-    "notYetReviewed": 170
+    "notYetReviewed": 169
   },
   "shards": [
     {

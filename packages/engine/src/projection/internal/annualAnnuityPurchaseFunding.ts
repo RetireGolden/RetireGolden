@@ -46,6 +46,14 @@ export interface AnnualAnnuityPurchaseFundingInput {
   readonly year: number
   readonly qlacPremiumCap: number
   readonly limitGrowth: number
+  /**
+   * QLAC premium already paid by each owner before this year's purchase pass,
+   * keyed by {@link qlacPremiumOwnerKey}: every earlier projected year's funded
+   * QLAC premium plus the pre-start purchases the Plan records
+   * ({@link qlacPremiumsPaidBeforeProjection}). Read only; the pass keeps its
+   * own copy so a second same-year contract is measured against the first.
+   */
+  readonly qlacPremiumsPaidByOwner: ReadonlyMap<string, number>
 }
 
 export type AnnualAnnuityPurchaseFundingRow =
@@ -68,6 +76,86 @@ export type AnnualAnnuityPurchaseFundingRow =
       }> | null
     }>
 
+/**
+ * Whose QLAC premium limitation a purchase spends.
+ *
+ * Treas. Reg. 1.401(a)(9)-6(q)(2)(ii) reduces the limitation by the premiums
+ * paid for every other QLAC "purchased for the employee" under any section
+ * 401(a), 403(a), 403(b) or 408 arrangement, and 1.408-8(h) reads the employee
+ * as the IRA owner: one running total per individual, across all of that
+ * individual's plans and IRAs, never per account and never per household. The
+ * individual is the owner of the account that pays the premium, because that is
+ * whose plan or IRA buys the contract and whose required-distribution base the
+ * contract leaves. A caller-built funding account naming no owner falls back to
+ * the contract's annuitant, and a contract naming neither is its own total, which
+ * is the per-contract test this engine applied before it kept a running total.
+ */
+export function qlacPremiumOwnerKey(
+  contract: Readonly<{ id: string; ownerPersonId: string | null }>,
+  fundingAccount: Readonly<{ ownerPersonId: string | null }> | undefined,
+): string {
+  return fundingAccount?.ownerPersonId ??
+    contract.ownerPersonId ??
+    `\u0000contract:${contract.id}`
+}
+
+/** The indexed QLAC premium cap in force for a purchase year. */
+export type QlacPremiumCapForYear = (year: number) => number
+
+/**
+ * The QLAC premium the Plan records as paid before the projection start, as the
+ * same running total the purchase pass keeps.
+ *
+ * A Plan has no separate "QLAC premiums already paid" field: a contract bought
+ * before the start is an annuity account whose purchase year precedes it, and
+ * that is the record read here. Each is measured in purchase-year order, then
+ * Plan order within a year (the order the purchase pass itself uses), against
+ * its own year's indexed cap less everything its owner already paid, floored at
+ * zero. The eligible amount is what the contract could have received and what
+ * the owner's total is charged; a QLAC premium paid under some arrangement the
+ * Plan does not carry at all is invisible here.
+ */
+export function qlacPremiumsPaidBeforeProjection(
+  accounts: readonly Readonly<Account>[],
+  projectionStartYear: number,
+  capForYear: QlacPremiumCapForYear,
+): {
+  readonly byOwner: ReadonlyMap<string, number>
+  readonly eligibleByContract: ReadonlyMap<string, number>
+} {
+  const accountById = new Map<string, Readonly<Account>>()
+  for (const account of accounts) {
+    if (!accountById.has(account.id)) accountById.set(account.id, account)
+  }
+  const prior = accounts
+    .map((account, index) => ({ account, index }))
+    .filter(({ account }) =>
+      account.type === 'annuity' &&
+      account.purchase?.qlac === true &&
+      account.purchase.year < projectionStartYear &&
+      accountById.has(account.purchase.fundingAccountId))
+    .sort((left, right) => {
+      const leftYear = (left.account as Extract<Account, { type: 'annuity' }>).purchase!.year
+      const rightYear = (right.account as Extract<Account, { type: 'annuity' }>).purchase!.year
+      return leftYear - rightYear || left.index - right.index
+    })
+  const byOwner = new Map<string, number>()
+  const eligibleByContract = new Map<string, number>()
+  for (const { account } of prior) {
+    const contract = account as Extract<Account, { type: 'annuity' }>
+    const purchase = contract.purchase!
+    const key = qlacPremiumOwnerKey(contract, accountById.get(purchase.fundingAccountId))
+    const paid = byOwner.get(key) ?? 0
+    const eligible = Math.max(
+      0,
+      Math.min(purchase.premium, capForYear(purchase.year) - paid),
+    )
+    eligibleByContract.set(contract.id, eligible)
+    byOwner.set(key, paid + eligible)
+  }
+  return { byOwner, eligibleByContract }
+}
+
 /** One position-keyed row per Plan account, in Plan order. */
 export function annualAnnuityPurchaseFunding(
   input: AnnualAnnuityPurchaseFundingInput,
@@ -77,6 +165,9 @@ export function annualAnnuityPurchaseFunding(
     costBasis,
   }))
   const rows: AnnualAnnuityPurchaseFundingRow[] = []
+  // The running total this pass spends, so a second contract bought in the same
+  // year is measured against the first. Plan order is the within-year order.
+  const qlacPaid = new Map(input.qlacPremiumsPaidByOwner)
 
   for (const [accountIndex, account] of input.accounts.entries()) {
     if (
@@ -137,11 +228,24 @@ export function annualAnnuityPurchaseFunding(
         warnings.push(LATE_NON_QLAC_QUALIFIED_START_WARNING)
       }
     }
+    // Treas. Reg. 1.401(a)(9)-6(q)(2)(ii): the limitation as of this payment is
+    // the indexed cap LESS every QLAC premium the owner has already paid, on
+    // this contract or any other. The over-limit convention is the engine's
+    // settled single-contract one (reduce, warn, the excess stays where it was
+    // and is not QLAC-eligible); what the running total changes is only how
+    // much room there is.
     const qlacCap = input.qlacPremiumCap * input.limitGrowth
-    if (account.purchase.qlac && premium > qlacCap) {
-      premium = qlacCap
+    const qlacOwnerKey = account.purchase.qlac
+      ? qlacPremiumOwnerKey(account, funding.account)
+      : null
+    const qlacAlreadyPaid = qlacOwnerKey === null ? 0 : qlacPaid.get(qlacOwnerKey) ?? 0
+    const qlacRoom = Math.max(0, qlacCap - qlacAlreadyPaid)
+    if (qlacOwnerKey !== null && premium > qlacRoom) {
+      premium = qlacRoom
       warnings.push(
-        `A QLAC premium above the ${formatWholeUsd(qlacCap)} cap was reduced to the cap (the excess is not QLAC-eligible).`,
+        qlacAlreadyPaid > 0
+          ? `A QLAC premium above the ${formatWholeUsd(qlacRoom)} left of its owner's ${formatWholeUsd(qlacCap)} cap was reduced to that amount (premiums already paid for the owner's other QLACs count against the cap; the excess is not QLAC-eligible).`
+          : `A QLAC premium above the ${formatWholeUsd(qlacCap)} cap was reduced to the cap (the excess is not QLAC-eligible).`,
       )
     }
 
@@ -174,6 +278,7 @@ export function annualAnnuityPurchaseFunding(
         opening.costBasis - funded * basisRatio,
       )
     }
+    if (qlacOwnerKey !== null) qlacPaid.set(qlacOwnerKey, qlacAlreadyPaid + funded)
     const closingBalance = opening.balance - funded
     shadow[fundingIndex] = {
       balance: closingBalance,

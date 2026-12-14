@@ -81,24 +81,24 @@
       "label": "annual helper invocation, caller-owned commit hooks and live result selection",
       "file": "projection/simulate.ts",
       "lines": [
-        1698,
-        1728
+        1716,
+        1746
       ],
       "anchors": [
         {
-          "line": 1698,
+          "line": 1716,
           "text": "const incomeSetup = annualIncomeSetup({"
         },
         {
-          "line": 1713,
+          "line": 1731,
           "text": "commitDistributedYield: yearSites === null"
         },
         {
-          "line": 1716,
+          "line": 1734,
           "text": "commitWage: yearSites === null"
         },
         {
-          "line": 1727,
+          "line": 1745,
           "text": "let ordinaryIncome = incomeSetup.ordinaryIncome"
         }
       ]

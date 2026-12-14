@@ -7,6 +7,8 @@ import {
   LATE_NON_QLAC_QUALIFIED_START_WARNING,
   LATE_QLAC_START_WARNING,
   annualAnnuityPurchaseFunding,
+  qlacPremiumOwnerKey,
+  qlacPremiumsPaidBeforeProjection,
   type AnnuityPurchaseFundingBalanceView,
 } from './annualAnnuityPurchaseFunding.js'
 
@@ -83,6 +85,7 @@ function call(
     year: YEAR,
     qlacPremiumCap: 210_000,
     limitGrowth: 1,
+    qlacPremiumsPaidByOwner: new Map(),
     ...overrides,
   })
 }
@@ -279,9 +282,12 @@ describe('annualAnnuityPurchaseFunding — exact arithmetic and warnings', () =>
       if (row.kind !== 'purchase') throw new Error('expected purchase')
       return row.warnings
     })
+    // Both QLACs belong to one owner, so the second is measured against what
+    // the first left of that owner's cap (Treas. Reg. 1.401(a)(9)-6(q)(2)(ii)):
+    // the first spent all $200, leaving $0.
     expect(actual).toEqual([
       ['A QLAC premium above the $200 cap was reduced to the cap (the excess is not QLAC-eligible).'],
-      ['A QLAC premium above the $200 cap was reduced to the cap (the excess is not QLAC-eligible).'],
+      ['A QLAC premium above the $0 left of its owner\'s $200 cap was reduced to that amount (premiums already paid for the owner\'s other QLACs count against the cap; the excess is not QLAC-eligible).'],
       [LATE_NON_QLAC_QUALIFIED_START_WARNING],
       [],
     ])
@@ -330,5 +336,113 @@ describe('annualAnnuityPurchaseFunding — purity and freshness', () => {
     }
     expect(second[0].record).not.toBe(first[0].record)
     expect(second[0].debit).not.toBe(first[0].debit)
+  })
+})
+
+// Treas. Reg. 1.401(a)(9)-6(q)(2)(ii): the limitation as of a payment date is the
+// indexed cap less the premiums already paid for that contract and for every
+// other QLAC purchased for the same individual. Hand figures: cap 100 x growth 2
+// = 200 throughout.
+describe('annualAnnuityPurchaseFunding — the QLAC cap as one running total per owner', () => {
+  const qlac = (id: string, premium: number, fundingAccountId = 'fund', year = YEAR) =>
+    annuity(id, premium, fundingAccountId, {
+      startAge: 85,
+      purchase: { year, premium, fundingAccountId, taxQualification: 'qualified', qlac: true },
+    })
+  const roomWarning = (room: string, cap: string) =>
+    `A QLAC premium above the ${room} left of its owner's ${cap} cap was reduced to that amount (premiums already paid for the owner's other QLACs count against the cap; the excess is not QLAC-eligible).`
+
+  it('measures a purchase against what earlier years already spent, without mutating the input', () => {
+    const paid = new Map([[PRIMARY.id, 150]])
+    const row = call([qlac('later', 120)], [funding('traditional', 1_000)], {
+      qlacPremiumCap: 100,
+      limitGrowth: 2,
+      qlacPremiumsPaidByOwner: paid,
+    })[0]!
+    if (row.kind !== 'purchase') throw new Error('expected purchase')
+    // 200 - 150 = 50 of room; 70 stays in the funding account.
+    expect(row.funded).toBe(50)
+    expect(row.closingBalance).toBe(950)
+    expect(row.warnings).toEqual([roomWarning('$50', '$200')])
+    expect([...paid.entries()]).toEqual([[PRIMARY.id, 150]])
+  })
+
+  it('spends the room in Plan order within a year and floors it at zero', () => {
+    const rows = call(
+      [qlac('first', 120), qlac('second', 120), qlac('third', 30)],
+      [funding('traditional', 1_000)],
+      { qlacPremiumCap: 100, limitGrowth: 2 },
+    )
+    const funded = rows.map((row) => {
+      if (row.kind !== 'purchase') throw new Error('expected purchase')
+      return [row.funded, row.warnings]
+    })
+    // 120 of 200; then 80 left of 200; then 0 left.
+    expect(funded).toEqual([
+      [120, []],
+      [80, [roomWarning('$80', '$200')]],
+      [0, [roomWarning('$0', '$200')]],
+    ])
+  })
+
+  it('charges only what was funded, so a short first purchase leaves room for the next', () => {
+    const rows = call(
+      [qlac('short', 150, 'small'), qlac('next', 120, 'large')],
+      [funding('traditional', 40, 0, 'small'), funding('traditional', 1_000, 0, 'large')],
+      { qlacPremiumCap: 100, limitGrowth: 2 },
+    )
+    const [short, next] = rows
+    if (short?.kind !== 'purchase' || next?.kind !== 'purchase') throw new Error('expected purchases')
+    // 40 paid of 150; 200 - 40 = 160 of room covers the whole 120.
+    expect(short.funded).toBe(40)
+    expect(next.funded).toBe(120)
+    expect(next.warnings).toEqual([])
+  })
+
+  it('keeps one total per owner of the funding account, never one per household', () => {
+    const spouse = { ...PRIMARY, id: 'p2', name: 'Sam' }
+    const rows = call(
+      [qlac('mine', 150, 'mine-ira'), qlac('theirs', 150, 'their-ira')],
+      [
+        funding('traditional', 1_000, 0, 'mine-ira'),
+        funding('traditional', 1_000, 0, 'their-ira', { ownerPersonId: spouse.id }),
+      ],
+      {
+        qlacPremiumCap: 100,
+        limitGrowth: 2,
+        peopleById: new Map([[PRIMARY.id, PRIMARY], [spouse.id, spouse]]),
+      },
+    )
+    expect(rows.map((row) => row.kind === 'purchase' ? row.funded : null)).toEqual([150, 150])
+  })
+
+  it('keys a premium by the funding owner, then the annuitant, then the contract alone', () => {
+    expect(qlacPremiumOwnerKey({ id: 'c', ownerPersonId: 'annuitant' }, { ownerPersonId: 'payer' })).toBe('payer')
+    expect(qlacPremiumOwnerKey({ id: 'c', ownerPersonId: 'annuitant' }, { ownerPersonId: null })).toBe('annuitant')
+    expect(qlacPremiumOwnerKey({ id: 'c', ownerPersonId: null }, undefined)).not.toBe(
+      qlacPremiumOwnerKey({ id: 'd', ownerPersonId: null }, undefined),
+    )
+  })
+
+  it('seeds the pre-start total in purchase-year order, then Plan order, against each year\'s cap', () => {
+    const ira = funding('traditional', 0).account
+    const accounts: Account[] = [
+      ira,
+      qlac('2024-b', 90, 'fund', 2024),
+      qlac('2023', 100, 'fund', 2023),
+      qlac('2024-a', 90, 'fund', 2024),
+      qlac('in-projection', 90, 'fund', 2026),
+      qlac('dangling', 90, 'missing', 2023),
+      annuity('not-a-qlac', 90, 'fund', { purchase: { year: 2023, premium: 90, fundingAccountId: 'fund', taxQualification: 'qualified' } }),
+    ]
+    // Caps: 2023 -> 150, 2024 -> 200. 2023: 100 of 150. 2024-b (listed first in
+    // the Plan): min(90, 200 - 100) = 90. 2024-a: min(90, 200 - 190) = 10.
+    const seeded = qlacPremiumsPaidBeforeProjection(accounts, 2026, (year) => (year === 2023 ? 150 : 200))
+    expect([...seeded.eligibleByContract.entries()]).toEqual([
+      ['2023', 100],
+      ['2024-b', 90],
+      ['2024-a', 10],
+    ])
+    expect([...seeded.byOwner.entries()]).toEqual([[PRIMARY.id, 200]])
   })
 })

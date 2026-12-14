@@ -166,20 +166,20 @@
       "label": "B: the aggregated-IRA credit application, applied at the call site",
       "file": "projection/simulate.ts",
       "lines": [
-        1580,
-        1590
+        1598,
+        1608
       ],
       "anchors": [
         {
-          "line": 1580,
+          "line": 1598,
           "text": "if (row.runtime.creditsAggregatedIra) {"
         },
         {
-          "line": 1581,
+          "line": 1599,
           "text": "recordAnnualRetirementRuntimeApplication({"
         },
         {
-          "line": 1590,
+          "line": 1608,
           "text": "})"
         }
       ],

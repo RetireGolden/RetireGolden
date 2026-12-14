@@ -123,28 +123,28 @@
       "label": "annual invocation, scalar selection and ordered caller-owned commits",
       "file": "projection/simulate.ts",
       "lines": [
-        1801,
-        1890
+        1819,
+        1908
       ],
       "anchors": [
         {
-          "line": 1801,
+          "line": 1819,
           "text": "const pensionAndAnnuity = annualPensionAndAnnuityIncome({"
         },
         {
-          "line": 1824,
+          "line": 1842,
           "text": "incomes.annuity = pensionAndAnnuity.annuityIncome"
         },
         {
-          "line": 1860,
+          "line": 1878,
           "text": "for (const row of pensionAndAnnuity.rows) {"
         },
         {
-          "line": 1873,
+          "line": 1891,
           "text": "recordAnnualRetirementRuntimeOccurrence(distribution.occurrence)"
         },
         {
-          "line": 1890,
+          "line": 1908,
           "text": "if (row.record !== null) yearSites?.recordAnnuityPayment(row.record)"
         }
       ]

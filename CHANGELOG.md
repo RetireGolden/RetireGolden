@@ -4,6 +4,28 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
 
 ## Unreleased
 
+- **Fixed: the QLAC premium cap is one running total per owner** (2026-12-14). Treas. Reg.
+  1.401(a)(9)-6(q)(2)(ii) reduces the dollar limitation by the premiums already paid for that
+  contract and for every other QLAC of the same individual (1.408-8(h)(1) for IRAs), but the
+  annuity-purchase pass held each contract to the whole cap on its own, so two QLACs could move
+  twice the allowance out of the RMD base with no warning. The pass now keeps a per-owner total
+  (the funding account's owner), seeded with the QLACs the plan dates before the projection start
+  (each against its own year's indexed cap) and charged with every QLAC premium funded in an
+  earlier year or earlier in the same year's purchase order (purchase year, then plan account
+  order). Each premium is held to the cap less that total, floored at zero; the excess is handled
+  by the settled single-contract convention (reduced, warned, left in the funding account and the
+  RMD base). Age 76, a $1,000,000 IRA at 0%, two $150,000 QLACs in 2026: the 2027 RMD is
+  $747,805.91 / 22.9 = $32,655.28 (was $657,805.91 / 22.9 = $28,725.15); $150,000 in 2026 and
+  $150,000 in 2027 leaves the second $220,000 − $150,000 = $70,000 of room and a 2028 RMD of
+  $31,933.21 (was $28,296.84). One contract, contracts totalling under the cap, and spouses each
+  buying from their own IRA are unchanged. A pre-start QLAC's opening contract value is seeded at
+  its eligible premium under the same running total. Internally, `annualAnnuityPurchaseFunding` takes a new
+  required `qlacPremiumsPaidByOwner` input, and `annualAnnuityPurchaseApplicationPhase` a live
+  map of the same name. `treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract` is
+  settled (fix count 59 to 58). Disclosed limits: a QLAC bought under an arrangement the plan does
+  not carry cannot be counted, and the decision engine's QLAC-at-the-cap candidate is still sized
+  against the whole cap (the projection holds it to the room left and warns).
+
 - **Fixed: a named QCD counts toward the year's required distribution** (2026-12-07).
   Treas. Reg. 1.408-8(g)(1) counts a qualified charitable distribution toward the
   requirement, but the named-QCD arm paid the whole RMD in cash at phase rank 3 and debited
