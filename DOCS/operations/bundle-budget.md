@@ -40,7 +40,7 @@ the parse cost that dominates on a low-end device is paid on the decompressed by
 | Class | Limit | Measured when set | What it protects |
 |---|---|---|---|
 | planner Web Worker, and **exactly one of them** | 1200 KiB | 1120.8 KiB | The engine simulation core, shipped once |
-| engine simulation core (`useProjection`) | 900 KiB | 827.0 KiB | The deterministic ledger the analysis pages share |
+| engine simulation core (`useProjection`) | 1000 KiB | 901.0 KiB | The deterministic ledger the analysis pages share |
 | chart vendor (`CartesianChart`) | 400 KiB | 384.3 KiB | Recharts and its d3 slices |
 | plan route group (`PlanRoutes`), and **exactly one of them** | 300 KiB | 267 KiB | The lazy plan-route boundary staying route-sized |
 | app entry (the script `index.html` loads) | 500 KiB | 410.4 KiB | The chunk a cold visit blocks on first |
@@ -532,3 +532,28 @@ A local production build with vite 8.4.2 and rolldown 1.4.0 measured the simulat
 **899.5 / 900 KiB** and all JavaScript at **5290.2 / 5300 KiB**. Both pass, but the remaining
 headroom is small; future changes to these graphs may require reducing shipped bytes. No budget
 was changed for this dependency update.
+
+## PR #905: the simulation core moves 900 → 1000 KiB
+
+PR #905 holds the QLAC premium cap to one running total per owner (Treas. Reg.
+1.401(a)(9)-6(q)(2)(ii)) and scales a purchased contract's payments to the premium it actually paid.
+That code (the per-owner running total, the purchase-funding pass and the payout scale) runs on every
+projection, so it lives in the `useProjection` core and cannot be loaded lazily.
+
+**What was measured.** `main` at 09f53bb0 measured the core at **899.5 / 900 KiB** (the section above).
+The PR merged with that `main` measures **901.0 KiB** (922,634 bytes; all JS 5293.2 / 5300 KiB): it
+adds 1.5 KiB to a row that had 0.5 KiB left, leaving the core 1.0 KiB over.
+
+**What was tried first**, in the order "When the budget fails" lists:
+
+- *Split.* No module in the core is code only some readers run; all of them, `compare.ts`'s
+  `summarizeProjection` included, run on every projection.
+- *Move the funding pass into `annualProjectionKernels`.* Rejected: the group carries its dependency
+  graph with it (the Plan model and account eligibility), which put both kernel chunks over their
+  260 KiB row (296.3 and 279.4 KiB) and the landing critical path at 795.6 / 800, while moving bytes
+  rather than removing them.
+- *Duplicate.* The build's chunk module map shows no module in two app-graph chunks.
+
+**The raise.** Nathan approved raising the simulation core row to **1000 KiB** on 2026-12-18. No
+other row moved. The raise pays for this PR and gives the core room for ordinary engine work again;
+growth there still has to be justified against 1000.
