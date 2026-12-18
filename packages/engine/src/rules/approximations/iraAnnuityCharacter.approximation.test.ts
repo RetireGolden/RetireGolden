@@ -32,10 +32,11 @@
  *     permit only for a QLAC — closed on 2026-08-07 by refusing the shape
  *     rather than by pricing it, so that suite now pins a refusal.
  *
- * A fourth departure is registered here without being one of the three, because
- * it is about the QLAC cap rather than the character of the purchase: the cap is
- * one running total across every arrangement of an individual, and the engine
- * measures each contract against the whole of it (understates tax).
+ * A fourth rule is pinned here without being one of the three, because it is
+ * about the QLAC cap rather than the character of the purchase: the cap is one
+ * running total across every arrangement of an individual. The engine measured
+ * each contract against the whole of it until 2026-12-14 and now keeps the
+ * running total per owner.
  *
  * EVERY FIXTURE BELOW RUNS AT A 0 PERCENT RETURN, and that is not decoration.
  * It makes the contract's December 31 value exactly the premium less the
@@ -662,10 +663,13 @@ function seedContractValue(plan: Plan, startYear: number, year: number): number 
 describeRule('irc-408-d-2-C-annuity-contract-close-of-year-value', {
   readings: {
     // What the contract actually received. The funding IRA held 30,000 against
-    // a 90,000 quote, so 30,000 is what moved, and by the end of 2027 two
-    // annual payments of 6,000 have come back out of it.
+    // a 90,000 quote, so 30,000 is what moved. Since 2026-12-14 a contract
+    // funded short pays the share of its quote its premium bought
+    // (annualAnnuityPurchaseFunding.ts#annuityPayoutScale), 30,000 / 90,000 of
+    // 6,000 = 2,000 a year, so by the end of 2027 two of those have come back
+    // out of it: 30,000 - 2 x 2,000 = 26,000.
     contractHoldsWhatTheAccountCouldPay:
-      SEED_IRA_BALANCE - 2 * SEED_ANNUAL_PAYMENT,
+      SEED_IRA_BALANCE - 2 * SEED_ANNUAL_PAYMENT * (SEED_IRA_BALANCE / SEED_QUOTED_PREMIUM),
     // What the seed assumes: the whole quoted premium, less the one payment
     // made before the later projection started, less the payment made in its
     // first year.
@@ -681,7 +685,7 @@ describeRule('irc-408-d-2-C-annuity-contract-close-of-year-value', {
     // account could pay and the channel carries exactly that.
     const watched = seedContractValue(seedHousehold(SEED_IRA_BALANCE), 2026, 2027)
     expect(watched).toBeCloseTo(accepted, 6)
-    expect(watched).toBeCloseTo(18_000, 6)
+    expect(watched).toBeCloseTo(26_000, 6)
 
     // The same household reopened a year later, carrying the balance the first
     // projection ended 2026 with, so the two describe one household at one
@@ -699,9 +703,10 @@ describeRule('irc-408-d-2-C-annuity-contract-close-of-year-value', {
     expect(reopened).toBeCloseTo(produced, 6)
     expect(reopened).toBeCloseTo(78_000, 6)
     expect(reopened).not.toBeCloseTo(accepted, 6)
-    // The gap is exactly the part of the quote the account could not pay.
-    expect(reopened - watched)
-      .toBeCloseTo(SEED_QUOTED_PREMIUM - SEED_IRA_BALANCE, 6)
+    // The gap is the part of the quote the account could not pay, less the
+    // larger payments the seeded contract, paying its whole quote, has made:
+    // (90,000 - 30,000) - 2 x (6,000 - 2,000) = 52,000.
+    expect(reopened - watched).toBeCloseTo(52_000, 6)
   })
 
   it('overstates the line 6 denominator and never understates it', () => {
@@ -970,10 +975,37 @@ describeRule('treas-reg-1-401-a-9-5-b-4-qlac-excluded-from-the-rmd-account-balan
 // --------------------------------------------------------------------------
 // The QLAC premium cap, as a running total rather than a per-contract
 // allowance. The same 76-year-old and the same 1,000,000 dollar IRA, buying TWO
-// QLACs of 150,000 each in 2026. Neither premium reaches the 210,000 cap on its
-// own, which is the point: the per-contract test the engine applies is silent,
-// and the pair moves 300,000 out of the required-distribution base.
+// QLACs of 150,000 each. Neither premium reaches the cap on its own, which is the
+// point: only a running total can see the pair exceed it.
+//
+// HAND WORKSHEET. Uniform Lifetime Table divisors, Treas. Reg.
+// 1.401(a)(9)-9(c): 23.7 at age 76 (2026), 22.9 at 77 (2027), 22.0 at 78
+// (2028). Caps: 210,000 for 2026 (Notice 2025-67) and 220,000 for 2027 (Notice
+// 2026-66); the fixture runs at 0 percent inflation, so the projected-year
+// factor on a published year is 1. Every return is 0 percent and spending is
+// paid from cash, so the IRA moves only by the requirement and the premiums.
+//   2026 requirement: 1,000,000 / 23.7 = 42,194.09 (prior December 31, which no
+//     2026 premium can reach, so every reading below agrees on it).
+//   Same-year pair, 2026: the first premium has the whole 210,000 and uses
+//     150,000; (q)(2)(ii)(B) leaves the second 210,000 - 150,000 = 60,000, and
+//     the excess 90,000 stays in the IRA under the engine's settled
+//     single-contract convention (treas-reg-1-401-a-9-6-q-2-qlac-premium-dollar-limit).
+//     December 31, 2026: 1,000,000 - 42,194.09 - 210,000 = 747,805.91;
+//     2027 requirement 747,805.91 / 22.9 = 32,655.28.
+//     Rejected (a cap per contract): 1,000,000 - 42,194.09 - 300,000 =
+//     657,805.91; / 22.9 = 28,725.15. Gap 3,930.13.
+//   Cross-year, 150,000 in 2026 then 150,000 in 2027: December 31, 2026 is
+//     1,000,000 - 42,194.09 - 150,000 = 807,805.91; 2027 requirement
+//     807,805.91 / 22.9 = 35,275.37 on every reading. The 2027 premium has
+//     220,000 - 150,000 = 70,000 of room, so 80,000 stays in the IRA.
+//     December 31, 2027: 807,805.91 - 35,275.37 - 70,000 = 702,530.54;
+//     2028 requirement 702,530.54 / 22.0 = 31,933.21.
+//     Rejected (a cap per contract): 807,805.91 - 35,275.37 - 150,000 =
+//     622,530.54; / 22.0 = 28,296.84.
+//     Rejected (the 2026 cap carried into 2027): room 60,000;
+//     712,530.54 / 22.0 = 32,387.75.
 const QLAC_CAP_2026 = 210_000
+const QLAC_CAP_2027 = 220_000
 const TWIN_QLAC_PREMIUM = 150_000
 /** December 31, 2026 with only the statutory total outside the base. */
 const SECOND_YEAR_AT_THE_RUNNING_TOTAL =
@@ -982,21 +1014,48 @@ const SECOND_YEAR_AT_THE_RUNNING_TOTAL =
 const SECOND_YEAR_AT_A_CAP_PER_CONTRACT =
   (RMD_IRA_BALANCE - 2 * TWIN_QLAC_PREMIUM - FIRST_YEAR_DISTRIBUTION) / 22.9
 
-/** The shared household with a second QLAC of the same size and year. */
-function twoQlacs(): Plan {
-  const plan = household({
+/** A second contract of the same shape, named and dated as given. */
+function withSecondQlac(plan: Plan, premium: number, year: number, ownerPersonId = 'p1', fundingAccountId?: string): Plan {
+  const first = plan.accounts.find((a) => a.type === 'annuity')!
+  if (first.type !== 'annuity' || first.purchase === undefined) {
+    throw new Error('fixture built no annuity contract')
+  }
+  plan.accounts = [...plan.accounts, {
+    ...first,
+    id: 'annuity-fixture-contract-2',
+    name: 'Second QLAC',
+    ownerPersonId,
+    purchase: {
+      ...first.purchase,
+      year,
+      premium,
+      fundingAccountId: fundingAccountId ?? first.purchase.fundingAccountId,
+    },
+  }]
+  return plan
+}
+
+function oneQlac(premium: number): Plan {
+  return household({
     dob: '1950-01-01',
     iraBalance: RMD_IRA_BALANCE,
     basis: 0,
-    premium: TWIN_QLAC_PREMIUM,
+    premium,
     startAge: DEFERRED_START_AGE,
     qlac: true,
   })
-  const first = plan.accounts.find((a) => a.type === 'annuity')!
-  if (first.type !== 'annuity') throw new Error('fixture built no annuity contract')
-  plan.accounts = [...plan.accounts, { ...first, id: 'annuity-fixture-contract-2', name: 'Second QLAC' }]
-  return plan
 }
+
+/** The shared household with a second QLAC of the same size and year. */
+function twoQlacs(): Plan {
+  return withSecondQlac(oneQlac(TWIN_QLAC_PREMIUM), TWIN_QLAC_PREMIUM, 2026)
+}
+
+const capWarnings = (warnings: Iterable<string>) =>
+  [...warnings].filter((w) => w.includes('QLAC premium above'))
+/** The cap warning for a contract measured against what its owner has left. */
+const roomWarning = (room: string, cap: string, contract = 'Second QLAC', owner = 'Pat') =>
+  `A QLAC premium above the ${room} left of its owner's ${cap} cap was reduced to that amount for "${contract}" (owned by ${owner}): premiums already paid for the owner's other QLACs count against the cap, the excess is not QLAC-eligible, and the contract's payments are scaled to the premium paid.`
 
 describeRule('treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract', {
   readings: {
@@ -1005,45 +1064,323 @@ describeRule('treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contrac
     // arrangement, so the second purchase has 60,000 of allowance left and the
     // excess 90,000 stays in the base: 747,805.91 over 22.9.
     regulationSpendsOneRunningTotal: SECOND_YEAR_AT_THE_RUNNING_TOTAL,
-    // The engine: each purchase is measured against the whole cap on its own,
-    // neither one exceeds it, and 300,000 leaves the base.
-    engineGivesEachContractTheWholeCap: SECOND_YEAR_AT_A_CAP_PER_CONTRACT,
+    // Rejected, and what the engine produced before 2026-12-14: each purchase
+    // is measured against the whole cap on its own, neither one exceeds it,
+    // and 300,000 leaves the base.
+    eachContractGetsTheWholeCap: SECOND_YEAR_AT_A_CAP_PER_CONTRACT,
   },
   accepted: 'regulationSpendsOneRunningTotal',
-  produced: 'engineGivesEachContractTheWholeCap',
   note: 'two contracts against one cap',
-}, ({ accepted, produced }) => {
-  it('lets a second QLAC spend the whole cap again', () => {
+}, ({ accepted, readings }) => {
+  it('holds the second same-year QLAC to what the first left of the cap', () => {
     const projected = project(twoQlacs())
+    const first = projected.years.find((y) => y.year === 2026)!
     const second = projected.years.find((y) => y.year === 2027)!
 
-    expect(second.rmd).toBeCloseTo(produced, 6)
-    expect(second.rmd).toBeCloseTo(28_725.15, 2)
-    expect(second.rmd).not.toBeCloseTo(accepted, 6)
+    expect(first.rmd).toBeCloseTo(FIRST_YEAR_DISTRIBUTION, 6)
+    expect(first.rmd).toBeCloseTo(42_194.09, 2)
+    expect(second.rmd).toBeCloseTo(accepted, 6)
     expect(accepted).toBeCloseTo(32_655.28, 2)
-    // What the unspent-total reading is worth in the second year alone.
-    expect(accepted - produced).toBeCloseTo(3_930.13, 2)
+    expect(second.rmd).not.toBeCloseTo(readings.eachContractGetsTheWholeCap, 2)
+    expect(readings.eachContractGetsTheWholeCap).toBeCloseTo(28_725.15, 2)
+    expect(accepted - readings.eachContractGetsTheWholeCap).toBeCloseTo(3_930.13, 2)
   })
 
-  it('says nothing while the pair passes the cap', () => {
-    // The mechanism, not just the arithmetic. The engine's only guard is a
-    // per-contract comparison, so two premiums that are each under the cap
-    // raise no warning at all — the household is never told the total was
-    // exceeded. A single over-cap purchase does warn, which is what makes the
-    // silence here a statement about aggregation rather than about the cap.
-    const pair = project(twoQlacs())
-    const capWarnings = [...pair.warnings].filter((w) => w.includes('QLAC premium above'))
-    expect(capWarnings).toEqual([])
+  it('warns that the second premium was reduced to the room left', () => {
+    // The over-limit convention is the settled single-contract one, so the
+    // warning is too; what changes is that a pair under the cap one at a time
+    // is now caught.
+    expect(capWarnings(project(twoQlacs()).warnings)).toEqual([
+      roomWarning('$60,000', '$210,000'),
+    ])
+  })
+})
 
-    const single = project(household({
+const CROSS_YEAR_SECOND_REQUIREMENT =
+  (RMD_IRA_BALANCE - FIRST_YEAR_DISTRIBUTION - TWIN_QLAC_PREMIUM) / 22.9
+const CROSS_YEAR_DECEMBER_2027 = (room: number) =>
+  RMD_IRA_BALANCE - FIRST_YEAR_DISTRIBUTION - TWIN_QLAC_PREMIUM -
+    CROSS_YEAR_SECOND_REQUIREMENT - room
+
+describeRule('treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract', {
+  readings: {
+    // (q)(2)(ii)(A)-(B): the 2027 limitation is the 2027 cap less the 150,000
+    // already paid in 2026, so 70,000 leaves the base and 80,000 stays.
+    runningTotalAgainstTheYearsOwnCap:
+      CROSS_YEAR_DECEMBER_2027(QLAC_CAP_2027 - TWIN_QLAC_PREMIUM) / 22.0,
+    // Rejected: the old per-contract test, under which the whole 150,000 leaves.
+    eachContractGetsTheWholeCap: CROSS_YEAR_DECEMBER_2027(TWIN_QLAC_PREMIUM) / 22.0,
+    // Rejected: the running total measured against the 2026 cap, ignoring the
+    // (q)(4)(ii)(A) adjustment that put 2027 at 220,000.
+    runningTotalAgainstAStaleCap:
+      CROSS_YEAR_DECEMBER_2027(QLAC_CAP_2026 - TWIN_QLAC_PREMIUM) / 22.0,
+  },
+  accepted: 'runningTotalAgainstTheYearsOwnCap',
+  note: 'a premium paid in an earlier projected year',
+}, ({ accepted, readings }) => {
+  const crossYear = () => withSecondQlac(oneQlac(TWIN_QLAC_PREMIUM), TWIN_QLAC_PREMIUM, 2027)
+
+  it('carries the earlier year\'s premium into the next year\'s limitation', () => {
+    const projected = project(crossYear())
+    const year2027 = projected.years.find((y) => y.year === 2027)!
+    const year2028 = projected.years.find((y) => y.year === 2028)!
+
+    expect(year2027.rmd).toBeCloseTo(CROSS_YEAR_SECOND_REQUIREMENT, 6)
+    expect(year2027.rmd).toBeCloseTo(35_275.37, 2)
+    expect(year2028.rmd).toBeCloseTo(accepted, 6)
+    expect(accepted).toBeCloseTo(31_933.21, 2)
+    expect(year2028.rmd).not.toBeCloseTo(readings.eachContractGetsTheWholeCap, 2)
+    expect(readings.eachContractGetsTheWholeCap).toBeCloseTo(28_296.84, 2)
+    expect(year2028.rmd).not.toBeCloseTo(readings.runningTotalAgainstAStaleCap, 2)
+    expect(readings.runningTotalAgainstAStaleCap).toBeCloseTo(32_387.75, 2)
+    expect(capWarnings(projected.warnings)).toEqual([
+      roomWarning('$70,000', '$220,000'),
+    ])
+  })
+})
+
+// A QLAC the Plan dates before the projection start counts too: a Plan has no
+// separate "premiums already paid" field, and a contract bought before the start
+// is an annuity account whose purchase year precedes it. It counts at its
+// RECORDED premium: (q)(2)(ii)(B) counts the premiums paid for every other
+// contract intended to be a QLAC, the money has already moved, and the engine
+// carries no QLAC cap before 2026 to re-judge it against. 150,000 recorded in
+// 2024, then a 150,000 QLAC in 2026: the 2026 premium has 210,000 - 150,000 =
+// 60,000 of room, so 90,000 stays in the IRA. The entered IRA balance is
+// already net of the 2024 premium, so December 31, 2026 is 1,000,000 -
+// 42,194.09 - 60,000 = 897,805.91 and the 2027 requirement 897,805.91 / 22.9 =
+// 39,205.50. Rejected (the pre-start contract ignored, the per-contract
+// engine): 1,000,000 - 42,194.09 - 150,000 = 807,805.91; / 22.9 = 35,275.37.
+describeRule('treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract', {
+  readings: {
+    preStartPremiumCounts:
+      (RMD_IRA_BALANCE - FIRST_YEAR_DISTRIBUTION - (QLAC_CAP_2026 - TWIN_QLAC_PREMIUM)) / 22.9,
+    preStartPremiumIgnored: CROSS_YEAR_SECOND_REQUIREMENT,
+  },
+  accepted: 'preStartPremiumCounts',
+  note: 'a QLAC bought before the projection start',
+}, ({ accepted, readings }) => {
+  it('charges the pre-start premium against the first projected purchase', () => {
+    const projected = project(withSecondQlac(oneQlac(TWIN_QLAC_PREMIUM), TWIN_QLAC_PREMIUM, 2024))
+    const second = projected.years.find((y) => y.year === 2027)!
+    expect(second.rmd).toBeCloseTo(accepted, 6)
+    expect(accepted).toBeCloseTo(39_205.50, 2)
+    expect(second.rmd).not.toBeCloseTo(readings.preStartPremiumIgnored, 2)
+    expect(readings.preStartPremiumIgnored).toBeCloseTo(35_275.37, 2)
+    expect(capWarnings(projected.warnings)).toEqual([
+      roomWarning('$60,000', '$210,000', 'Qualified annuity'),
+    ])
+  })
+})
+
+// Recorded pre-start premiums count in full, not the part a cap would accept.
+// Two 150,000 QLACs recorded in 2024 and 2025 (300,000 together), then a
+// 150,000 QLAC in 2027 from the same IRA. The recorded total already exceeds
+// the 2027 cap of 220,000, so the 2027 premium has no room and stays in the
+// IRA. 2026 requirement 1,000,000 / 23.7 = 42,194.09; December 31, 2026 is
+// 957,805.91; 2027 requirement 957,805.91 / 22.9 = 41,825.59; December 31,
+// 2027 is 957,805.91 - 41,825.59 - 0 = 915,980.33 and the 2028 requirement
+// 915,980.33 / 22.0 = 41,635.47. Rejected (the pre-start history haircut to a
+// 210,000 cap, so 220,000 - 210,000 = 10,000 of room): 905,980.33 / 22.0 =
+// 41,180.92.
+const PRE_START_DECEMBER_2026 = RMD_IRA_BALANCE - FIRST_YEAR_DISTRIBUTION
+const PRE_START_DECEMBER_2027 = (room: number) =>
+  PRE_START_DECEMBER_2026 - PRE_START_DECEMBER_2026 / 22.9 - room
+describeRule('treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract', {
+  readings: {
+    recordedPremiumsCountInFull: PRE_START_DECEMBER_2027(0) / 22.0,
+    recordedPremiumsHaircutToTheCap:
+      PRE_START_DECEMBER_2027(QLAC_CAP_2027 - QLAC_CAP_2026) / 22.0,
+  },
+  accepted: 'recordedPremiumsCountInFull',
+  note: 'recorded pre-start premiums above the cap',
+}, ({ accepted, readings }) => {
+  it('leaves no room after recorded premiums already past the cap', () => {
+    const plan = oneQlac(TWIN_QLAC_PREMIUM)
+    const first = plan.accounts.find((a) => a.type === 'annuity')!
+    if (first.type !== 'annuity' || first.purchase === undefined) throw new Error('fixture built no annuity contract')
+    plan.accounts = [
+      ...plan.accounts.filter((a) => a !== first),
+      { ...first, id: 'qlac-2024', name: 'QLAC 2024', purchase: { ...first.purchase, year: 2024 } },
+      { ...first, id: 'qlac-2025', name: 'QLAC 2025', purchase: { ...first.purchase, year: 2025 } },
+      { ...first, id: 'qlac-2027', name: 'QLAC 2027', purchase: { ...first.purchase, year: 2027 } },
+    ]
+    const projected = project(plan)
+    const year2028 = projected.years.find((y) => y.year === 2028)!
+    expect(year2028.rmd).toBeCloseTo(accepted, 6)
+    expect(accepted).toBeCloseTo(41_635.47, 2)
+    expect(year2028.rmd).not.toBeCloseTo(readings.recordedPremiumsHaircutToTheCap, 2)
+    expect(readings.recordedPremiumsHaircutToTheCap).toBeCloseTo(41_180.92, 2)
+    expect(capWarnings(projected.warnings)).toEqual([
+      roomWarning('$0', '$220,000', 'QLAC 2027'),
+    ])
+  })
+})
+
+// The quote follows the premium. Two QLACs of 150,000 in 2026, each quoting
+// 1,000 a month from the owner's age 85 (2035, born 1950), no COLA. The second
+// has 60,000 of room, so it buys 60,000 / 150,000 = 0.4 of its quote under the
+// engine's linear pricing convention (annualAnnuityPurchaseFunding.ts
+// #annuityPayoutScale): 2035 annuity income 12,000 + 0.4 x 12,000 = 16,800.
+// Rejected (the full quote paid on a premium that was never paid): 24,000.
+describeRule('treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract', {
+  readings: {
+    paymentsFollowThePremiumPaid: 12 * 1_000 + 12 * 1_000 * ((QLAC_CAP_2026 - TWIN_QLAC_PREMIUM) / TWIN_QLAC_PREMIUM),
+    fullQuoteOnAReducedPremium: 2 * 12 * 1_000,
+  },
+  accepted: 'paymentsFollowThePremiumPaid',
+  note: 'the payments of a reduced contract',
+}, ({ accepted, readings }) => {
+  it('pays a reduced contract the share of its quote its premium bought', () => {
+    const plan = withSecondQlac(household({
       dob: '1950-01-01',
       iraBalance: RMD_IRA_BALANCE,
       basis: 0,
-      premium: 2 * TWIN_QLAC_PREMIUM,
+      premium: TWIN_QLAC_PREMIUM,
       startAge: DEFERRED_START_AGE,
+      monthlyAmount: 1_000,
       qlac: true,
-    }))
-    expect([...single.warnings].some((w) => w.includes('QLAC premium above'))).toBe(true)
+    }), TWIN_QLAC_PREMIUM, 2026)
+    const year2035 = project(plan).years.find((y) => y.year === 2035)!
+    expect(year2035.incomes.annuity).toBeCloseTo(accepted, 6)
+    expect(accepted).toBeCloseTo(16_800, 6)
+    expect(year2035.incomes.annuity).not.toBeCloseTo(readings.fullQuoteOnAReducedPremium, 2)
+  })
+})
+
+// A surviving spouse buys for themself, even from the dead spouse's account.
+// Alex (born 1962, planning age 68) dies after 2030; Sam (born 1964) buys two
+// 150,000 QLACs in 2032, one from Sam's own IRA and one from Alex's 401(k),
+// which keeps Alex's id (IRC 402(c)(9): the spouse is treated "as if the spouse
+// were the employee"; planCrossFieldChecks.ts). Both are purchased for Sam, so
+// both spend Sam's one cap: 220,000 (Notice 2026-66, 0 percent inflation) less
+// 150,000 leaves the second 70,000, 70,000 / 150,000 of its 1,000-a-month
+// quote. Paid from Sam's age 80, 2044: 12,000 + 12,000 x 7 / 15 = 17,600.
+// Rejected (keyed by the dead owner's id, so a separate allowance): 24,000.
+describeRule('treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract', {
+  readings: {
+    survivorSpendsOneCap: 12 * 1_000 + 12 * 1_000 * ((QLAC_CAP_2027 - TWIN_QLAC_PREMIUM) / TWIN_QLAC_PREMIUM),
+    deadOwnersAccountGetsItsOwnCap: 2 * 12 * 1_000,
+  },
+  accepted: 'survivorSpendsOneCap',
+  note: "a surviving spouse buying from the decedent's account",
+}, ({ accepted, readings }) => {
+  function survivor(): Plan {
+    const plan = createEmptyPlan({ newId: testIds, now: fixedNow })
+    plan.household.filingStatus = 'marriedFilingJointly'
+    plan.household.people = [
+      { id: 'alex', name: 'Alex', dob: '1962-04-15', sex: 'male', retirementAge: 66, longevity: { planningAge: 68, source: 'manual' } },
+      { id: 'sam', name: 'Sam', dob: '1964-09-02', sex: 'female', retirementAge: 64, longevity: { planningAge: 95, source: 'manual' } },
+    ]
+    plan.assumptions.inflationPct = 0
+    plan.assumptions.defaultReturnPct = 0
+    plan.expenses.baseAnnual = 30_000
+    plan.expenses.healthcare = { pre65MonthlyPremiumPerPerson: 0, applyAcaCredit: false, medicareExtrasMonthlyPerPerson: 0 }
+    const qlac = (id: string, name: string, fundingAccountId: string): Account => ({
+      type: 'annuity', id, name, ownerPersonId: 'sam', annualReturnPct: null, startAge: 80,
+      monthlyAmount: 1_000, colaPct: 0, taxablePct: 100,
+      purchase: { year: 2032, premium: TWIN_QLAC_PREMIUM, fundingAccountId, taxQualification: 'qualified', qlac: true },
+    })
+    plan.accounts = [
+      { type: 'cash', id: 'cash', name: 'Cash', ownerPersonId: null, annualReturnPct: 0, balance: 2_000_000, annualContribution: 0 },
+      { type: 'traditional', id: 'sam-ira', name: 'Sam IRA', ownerPersonId: 'sam', annualReturnPct: 0, kind: 'ira', balance: 400_000, annualContribution: 0, nondeductibleBasis: 0 },
+      { type: 'traditional', id: 'alex-401k', name: 'Alex 401(k)', ownerPersonId: 'alex', annualReturnPct: 0, kind: 'employer', balance: 400_000, annualContribution: 0 },
+      qlac('sam-own', 'Sam QLAC', 'sam-ira'),
+      qlac('sam-from-alex', 'QLAC from Alex 401(k)', 'alex-401k'),
+    ]
+    return plan
+  }
+
+  it("holds both of the survivor's purchases to the survivor's one cap", () => {
+    const projected = project(survivor())
+    const year2044 = projected.years.find((y) => y.year === 2044)!
+    expect(year2044.incomes.annuity).toBeCloseTo(accepted, 6)
+    expect(accepted).toBeCloseTo(17_600, 6)
+    expect(year2044.incomes.annuity).not.toBeCloseTo(readings.deadOwnersAccountGetsItsOwnCap, 2)
+    expect(capWarnings(projected.warnings)).toEqual([
+      roomWarning('$70,000', '$220,000', 'QLAC from Alex 401(k)', 'Sam'),
+    ])
+  })
+})
+
+// Guard: two contracts that TOGETHER stay under the cap are untouched. 100,000 +
+// 100,000 = 200,000 against 210,000; December 31, 2026 is 1,000,000 -
+// 42,194.09 - 200,000 = 757,805.91, and 757,805.91 / 22.9 = 33,091.96, the
+// same figure a single 200,000 QLAC produces in the suite above.
+describeRule('treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract', {
+  readings: {
+    pairUnderTheCapIsWhollyEligible:
+      (RMD_IRA_BALANCE - FIRST_YEAR_DISTRIBUTION - 200_000) / 22.9,
+    // Rejected: a running total that refused the second contract outright
+    // rather than measuring it against the room left.
+    secondContractRefused:
+      (RMD_IRA_BALANCE - FIRST_YEAR_DISTRIBUTION - 100_000) / 22.9,
+  },
+  accepted: 'pairUnderTheCapIsWhollyEligible',
+  note: 'two contracts under the cap together',
+}, ({ accepted, readings }) => {
+  it('leaves both premiums outside the base and warns about nothing', () => {
+    const projected = project(withSecondQlac(oneQlac(100_000), 100_000, 2026))
+    const second = projected.years.find((y) => y.year === 2027)!
+    expect(second.rmd).toBeCloseTo(accepted, 6)
+    expect(accepted).toBeCloseTo(33_091.96, 2)
+    expect(second.rmd).not.toBeCloseTo(readings.secondContractRefused, 2)
+    expect(capWarnings(projected.warnings)).toEqual([])
+  })
+})
+
+// Per owner, not per household. Two spouses, both born 1950-01-01, each with a
+// 1,000,000 dollar IRA, each paying a 150,000 QLAC out of their OWN IRA in 2026.
+// (q)(2)(ii)(B) counts other contracts "purchased for the employee", and
+// 1.408-8(h) reads the employee as the IRA owner, so each spouse has a whole
+// 210,000 cap and neither premium is reduced. Each December 31, 2026 balance is
+// 1,000,000 - 42,194.09 - 150,000 = 807,805.91, each 2027 requirement
+// 807,805.91 / 22.9 = 35,275.37, the household's 70,550.73.
+// Rejected (one cap per household): the second spouse's contract gets the
+// 60,000 the first left, so that IRA keeps 90,000 more: 897,805.91 / 22.9 =
+// 39,205.50, household 35,275.37 + 39,205.50 = 74,480.87.
+describeRule('treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract', {
+  readings: {
+    oneCapPerIndividual: 2 * CROSS_YEAR_SECOND_REQUIREMENT,
+    oneCapPerHousehold:
+      CROSS_YEAR_SECOND_REQUIREMENT +
+        (RMD_IRA_BALANCE - FIRST_YEAR_DISTRIBUTION - (QLAC_CAP_2026 - TWIN_QLAC_PREMIUM)) / 22.9,
+  },
+  accepted: 'oneCapPerIndividual',
+  note: 'a couple, one cap each',
+}, ({ accepted, readings }) => {
+  function couple(): Plan {
+    const plan = oneQlac(TWIN_QLAC_PREMIUM)
+    plan.household.people.push({
+      id: 'p2',
+      name: 'Sam',
+      dob: '1950-01-01',
+      sex: 'average',
+      retirementAge: null,
+      longevity: { planningAge: 95, source: 'manual' },
+    })
+    plan.accounts = [...plan.accounts, {
+      type: 'traditional',
+      id: 'annuity-fixture-ira-2',
+      name: 'Spouse IRA',
+      ownerPersonId: 'p2',
+      annualReturnPct: 0,
+      kind: 'ira',
+      balance: RMD_IRA_BALANCE,
+      annualContribution: 0,
+      nondeductibleBasis: 0,
+    }]
+    return withSecondQlac(plan, TWIN_QLAC_PREMIUM, 2026, 'p2', 'annuity-fixture-ira-2')
+  }
+
+  it('gives each spouse a whole cap of their own', () => {
+    const projected = project(couple())
+    const second = projected.years.find((y) => y.year === 2027)!
+    expect(second.rmd).toBeCloseTo(accepted, 6)
+    expect(accepted).toBeCloseTo(70_550.73, 2)
+    expect(second.rmd).not.toBeCloseTo(readings.oneCapPerHousehold, 2)
+    expect(readings.oneCapPerHousehold).toBeCloseTo(74_480.87, 2)
+    expect(capWarnings(projected.warnings)).toEqual([])
   })
 })
 

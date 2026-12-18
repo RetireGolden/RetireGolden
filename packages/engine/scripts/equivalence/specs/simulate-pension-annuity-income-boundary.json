@@ -8,20 +8,21 @@
       "label": "ordered account selection and annual opening-state folds",
       "file": "projection/internal/annualPensionAndAnnuityIncome.ts",
       "lines": [
-        189,
-        260
+        195,
+        274
       ],
+      "note": "RE-MEASURED on 2026-12-14: the entry now also spans the payout scale a purchased contract takes from its funded over requested premium (annualAnnuityPurchaseFunding.ts#annuityPayoutScale), read before the quote is grown, and the skip for a contract funded with nothing.",
       "anchors": [
         {
-          "line": 194,
+          "line": 200,
           "text": "const qualifiedAnnuityPayments: QualifiedAnnuityPaymentActivity[] = []"
         },
         {
-          "line": 225,
+          "line": 231,
           "text": "for (const account of input.accounts) {"
         },
         {
-          "line": 245,
+          "line": 251,
           "text": "const startCalendarYear = dobYear(owner) + account.startAge"
         }
       ]
@@ -31,20 +32,20 @@
       "label": "living/survivor pension selection and ordered state-tax folds",
       "file": "projection/internal/annualPensionAndAnnuityIncome.ts",
       "lines": [
-        261,
-        308
+        275,
+        322
       ],
       "anchors": [
         {
-          "line": 261,
+          "line": 275,
           "text": "if (account.type === 'pension') {"
         },
         {
-          "line": 277,
+          "line": 291,
           "text": "pensionIncome += amount"
         },
         {
-          "line": 295,
+          "line": 309,
           "text": "rows.push({"
         }
       ]
@@ -54,24 +55,24 @@
       "label": "payout form, tax character, exclusion carry and qualified contract-debit plans",
       "file": "projection/internal/annualPensionAndAnnuityIncome.ts",
       "lines": [
-        310,
-        458
+        324,
+        472
       ],
       "anchors": [
         {
-          "line": 313,
+          "line": 327,
           "text": "const paidFraction = annuityPayoutFraction(annuityPayoutForm(account), {"
         },
         {
-          "line": 331,
+          "line": 345,
           "text": "if (account.purchase?.taxQualification === 'qualified') {"
         },
         {
-          "line": 384,
+          "line": 398,
           "text": "} else if (account.purchase) {"
         },
         {
-          "line": 458,
+          "line": 472,
           "text": "rows.push({"
         }
       ]
@@ -81,20 +82,20 @@
       "label": "annuity cash-flow record and ordered commit-row publication",
       "file": "projection/internal/annualPensionAndAnnuityIncome.ts",
       "lines": [
-        458,
-        474
+        472,
+        488
       ],
       "anchors": [
         {
-          "line": 463,
+          "line": 477,
           "text": ": {"
         },
         {
-          "line": 468,
+          "line": 482,
           "text": "qualifiedIraFunded,"
         },
         {
-          "line": 474,
+          "line": 488,
           "text": "})"
         }
       ]
@@ -104,16 +105,16 @@
       "label": "explicit final folds, publications and ordered commit rows",
       "file": "projection/internal/annualPensionAndAnnuityIncome.ts",
       "lines": [
-        477,
-        489
+        491,
+        503
       ],
       "anchors": [
         {
-          "line": 477,
+          "line": 491,
           "text": "return {"
         },
         {
-          "line": 484,
+          "line": 498,
           "text": "rows,"
         }
       ]
@@ -123,28 +124,28 @@
       "label": "annual invocation, scalar selection and ordered caller-owned commits",
       "file": "projection/simulate.ts",
       "lines": [
-        1801,
-        1890
+        1821,
+        1911
       ],
       "anchors": [
         {
-          "line": 1801,
+          "line": 1821,
           "text": "const pensionAndAnnuity = annualPensionAndAnnuityIncome({"
         },
         {
-          "line": 1824,
+          "line": 1845,
           "text": "incomes.annuity = pensionAndAnnuity.annuityIncome"
         },
         {
-          "line": 1860,
+          "line": 1881,
           "text": "for (const row of pensionAndAnnuity.rows) {"
         },
         {
-          "line": 1873,
+          "line": 1894,
           "text": "recordAnnualRetirementRuntimeOccurrence(distribution.occurrence)"
         },
         {
-          "line": 1890,
+          "line": 1911,
           "text": "if (row.record !== null) yearSites?.recordAnnuityPayment(row.record)"
         }
       ]

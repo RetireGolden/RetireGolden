@@ -4,11 +4,11 @@
   "urlCount": 540,
   "fetched": 0,
   "cached": 433,
-  "entryCount": 1942,
+  "entryCount": 1943,
   "counts": {
     "ELISION-EXACT": 155,
     "ELISION-PUNCTUATION": 1,
-    "EXACT": 1261,
+    "EXACT": 1262,
     "PDF-NOT-VERIFIABLE": 1,
     "PDF-WORD-LEVEL": 499,
     "PUNCTUATION": 4,
@@ -2603,6 +2603,16 @@
       "host": "www.ecfr.gov",
       "url": "https://www.ecfr.gov/current/title-26/section-1.401(a)(9)-5",
       "quoteSha256": "e977aaffaec84b8a",
+      "verdict": "EXACT",
+      "detail": "literal substring of the source",
+      "diagnosis": null
+    },
+    {
+      "id": "treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract",
+      "citation": "Treas. Reg. 1.408-8(h)(1)",
+      "host": "www.ecfr.gov",
+      "url": "https://www.ecfr.gov/current/title-26/section-1.408-8",
+      "quoteSha256": "7b1f6a195fc909ce",
       "verdict": "EXACT",
       "detail": "literal substring of the source",
       "diagnosis": null
@@ -22383,6 +22393,16 @@
         {
           "id": "irc-415-d-cost-of-living-adjustment-anchor",
           "citation": "Notice 2026-66, section on the section 415 limitations"
+        }
+      ]
+    },
+    {
+      "on": "2026-12-14",
+      "note": "Added the Treas. Reg. 1.408-8(h)(1) authority to treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract WITHOUT a live verifier run: www.ecfr.gov was not reachable from the session that made the change. Its quote and URL are byte-identical to the already-verified 1.408-8(h)(1) entry on treas-reg-1-401-a-9-5-b-4-qlac-excluded-from-the-rmd-account-balance (same quoteSha256 7b1f6a195fc909ce), so that entry's EXACT observation is carried over rather than re-observed. A networked verify-quotes.mjs --filter run should confirm it. No other entries changed.",
+      "entries": [
+        {
+          "id": "treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract",
+          "citation": "Treas. Reg. 1.408-8(h)(1)"
         }
       ]
     }

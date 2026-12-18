@@ -1,27 +1,27 @@
 {
   "schema": "retiregolden.equivalence-reach-spec/1",
   "name": "simulate-annuity-purchase-funding-boundary",
-  "why": "Measured reach for the annual purchased-annuity funding boundary extracted from simulatePlan. Four dedicated block-V members run in all four equivalence modes and discriminate ordered taxable gain/loss folding, shared-source shadow debits and basis, fractional equity-comp basis arithmetic, partial and zero funding, QLAC cap-before-shortfall warnings, qualified runtime debit/credit ordering, optimizer debits, ledger publication, investment-in-contract carry, and cross-year selection. Entries exclude only validated-input-impossible guard bodies and late-start warning bodies that parsePlan refuses before a corpus member can run; focused helper and delegation tests pin those supported direct-call contracts.",
+  "why": "Measured reach for the annual purchased-annuity funding boundary extracted from simulatePlan. Four dedicated block-V members run in all four equivalence modes and discriminate ordered taxable gain/loss folding, shared-source shadow debits and basis, fractional equity-comp basis arithmetic, partial and zero funding, per-owner QLAC cap and room-before-shortfall warnings, qualified runtime debit/credit ordering, optimizer debits, ledger publication, investment-in-contract carry, and cross-year selection. Entries exclude only validated-input-impossible guard bodies and late-start warning bodies that parsePlan refuses before a corpus member can run; focused helper and delegation tests pin those supported direct-call contracts.",
   "entries": [
     {
       "id": "V.helper.ownerBirthYear",
       "label": "qualified non-QLAC owner birth-year selection through the shared civil-date parser",
       "file": "projection/internal/annualAnnuityPurchaseFunding.ts",
       "lines": [
-        130,
-        135
+        228,
+        233
       ],
       "anchors": [
         {
-          "line": 130,
+          "line": 228,
           "text": "} else if ("
         },
         {
-          "line": 132,
+          "line": 230,
           "text": "latestNonQlacQualifiedAnnuityStartAge("
         },
         {
-          "line": 135,
+          "line": 233,
           "text": ")"
         }
       ]
@@ -31,20 +31,20 @@
       "label": "QLAC owner birth-month selection through the shared civil-date parser",
       "file": "projection/internal/annualAnnuityPurchaseFunding.ts",
       "lines": [
-        123,
-        127
+        221,
+        225
       ],
       "anchors": [
         {
-          "line": 123,
+          "line": 221,
           "text": "if (account.purchase.qlac === true) {"
         },
         {
-          "line": 125,
+          "line": 223,
           "text": "account.startAge >"
         },
         {
-          "line": 127,
+          "line": 225,
           "text": ") {"
         }
       ]
@@ -54,21 +54,21 @@
       "label": "positional overlay setup, account selection and first funding-position lookup",
       "file": "projection/internal/annualAnnuityPurchaseFunding.ts",
       "lines": [
-        75,
-        93
+        170,
+        191
       ],
-      "note": "The missing-funding body on lines 93-95 is excluded: parsePlan requires every annuity purchase fundingAccountId to resolve to a supported funding account. The helper unit suite covers the structural missing-id input and first-position behavior directly; validated Plan input also rejects a duplicate id once an annuity purchase references it.",
+      "note": "The missing-funding body on lines 192-194 is excluded: parsePlan requires every annuity purchase fundingAccountId to resolve to a supported funding account. The helper unit suite covers the structural missing-id input and first-position behavior directly; validated Plan input also rejects a duplicate id once an annuity purchase references it.",
       "anchors": [
         {
-          "line": 75,
+          "line": 170,
           "text": "const shadow = input.balances.map(({ balance, costBasis }) => ({"
         },
         {
-          "line": 84,
+          "line": 182,
           "text": "!account.purchase ||"
         },
         {
-          "line": 93,
+          "line": 191,
           "text": ")"
         }
       ]
@@ -78,21 +78,21 @@
       "label": "qualified owner fallback and QLAC/non-QLAC ceiling selection",
       "file": "projection/internal/annualAnnuityPurchaseFunding.ts",
       "lines": [
-        103,
-        127
+        201,
+        225
       ],
-      "note": "The late-QLAC warning body on line 128 and late non-QLAC body on line 137 are excluded. parsePlan refuses both late-start shapes before corpus capture, while simulatePlan's public TypeScript signature still permits a caller-built in-memory Plan; focused unit tests directly pin both warnings and their order.",
+      "note": "The late-QLAC warning body on line 226 and late non-QLAC body on line 235 are excluded. parsePlan refuses both late-start shapes before corpus capture, while simulatePlan's public TypeScript signature still permits a caller-built in-memory Plan; focused unit tests directly pin both warnings and their order.",
       "anchors": [
         {
-          "line": 103,
+          "line": 201,
           "text": "// Last line rather than the only one. `parsePlan` refuses a qualified"
         },
         {
-          "line": 113,
+          "line": 211,
           "text": "// distribution exclusion 1.401(a)(9)-5(b)(4) reserves for a QLAC. Say so"
         },
         {
-          "line": 127,
+          "line": 225,
           "text": ") {"
         }
       ]
@@ -102,20 +102,20 @@
       "label": "qualified non-QLAC required-beginning-date ceiling calculation",
       "file": "projection/internal/annualAnnuityPurchaseFunding.ts",
       "lines": [
-        130,
-        136
+        228,
+        234
       ],
       "anchors": [
         {
-          "line": 130,
+          "line": 228,
           "text": "} else if ("
         },
         {
-          "line": 133,
+          "line": 231,
           "text": "socialSecurityDobParts(owner).y,"
         },
         {
-          "line": 136,
+          "line": 234,
           "text": ") {"
         }
       ]
@@ -125,20 +125,21 @@
       "label": "QLAC cap, spendability, premium funding and shortfall warning",
       "file": "projection/internal/annualAnnuityPurchaseFunding.ts",
       "lines": [
-        140,
-        154
+        244,
+        267
       ],
+      "note": "RE-MEASURED on 2026-12-14: the QLAC cap is measured against the owner running total (the room left after every QLAC premium the owner already paid) rather than against the whole cap per contract; the preceding comment lines are left outside the entry. Block member v3 measures both cap arms and the shortfall after them: p1's QLAC is reduced to the whole 210,000 cap and fully funded; p2's QLACs have their own room because p1's premiums do not count against p2, so p2's 50,000 QLAC leaves 160,000, and p2's 300,000 QLAC is reduced to that room (the room warning) and then to its 150,000 source (the shortfall warning). With the fourth, non-QLAC contract that is four runtime debits followed by four contract credits.",
       "anchors": [
         {
-          "line": 140,
+          "line": 244,
           "text": "const qlacCap = input.qlacPremiumCap * input.limitGrowth"
         },
         {
-          "line": 146,
+          "line": 259,
           "text": "}"
         },
         {
-          "line": 154,
+          "line": 267,
           "text": "}"
         }
       ]
@@ -148,20 +149,20 @@
       "label": "taxable/equity basis arithmetic and positional shadow update",
       "file": "projection/internal/annualAnnuityPurchaseFunding.ts",
       "lines": [
-        156,
-        181
+        269,
+        295
       ],
       "anchors": [
         {
-          "line": 156,
+          "line": 269,
           "text": "let capitalGainOrLoss = 0"
         },
         {
-          "line": 168,
+          "line": 281,
           "text": "} else if (funding.account.type === 'equityComp' && opening.balance > 0) {"
         },
         {
-          "line": 181,
+          "line": 295,
           "text": "}"
         }
       ]
@@ -171,20 +172,20 @@
       "label": "fresh ledger/debit payloads, positional purchase rows and return",
       "file": "projection/internal/annualAnnuityPurchaseFunding.ts",
       "lines": [
-        182,
-        204
+        296,
+        318
       ],
       "anchors": [
         {
-          "line": 182,
+          "line": 296,
           "text": "const record: RecordedAnnuityPurchase = {"
         },
         {
-          "line": 193,
+          "line": 307,
           "text": "funded,"
         },
         {
-          "line": 204,
+          "line": 318,
           "text": "return rows"
         }
       ]
@@ -194,97 +195,97 @@
       "label": "annuity-purchase helper invocation",
       "file": "projection/internal/annualAnnuityPurchaseApplicationPhase.ts",
       "lines": [
-        135,
-        142
+        154,
+        162
       ],
+      "note": "The cardinality-guard body, now on lines 163-165 of this same relocated file (lines 1927-1928 of simulate.ts before the move), is excluded because the helper emits exactly one row for every supplied Plan account; focused delegation tests inject a missing row and pin the throw. RELOCATED on 2026-09-04: the annuity-purchase application moved out of the simulatePlan year loop into `internal/annualAnnuityPurchaseApplicationPhase.ts`. The measured source text is unchanged operand for operand, so this entry follows it rather than being re-anchored in place.",
       "anchors": [
         {
-          "line": 135,
+          "line": 154,
           "text": "const annuityPurchaseRows = annualAnnuityPurchaseFunding({"
         },
         {
-          "line": 142,
+          "line": 162,
           "text": "})"
         }
-      ],
-      "note": "The cardinality-guard body, now on lines 143-145 of this same relocated file (lines 1927-1928 of simulate.ts before the move), is excluded because the helper emits exactly one row for every supplied Plan account; focused delegation tests inject a missing row and pin the throw. RELOCATED on 2026-09-04: the annuity-purchase application moved out of the simulatePlan year loop into `internal/annualAnnuityPurchaseApplicationPhase.ts`. The measured source text is unchanged operand for operand, so this entry follows it rather than being re-anchored in place."
+      ]
     },
     {
       "id": "V.callsite.selectPosition",
       "label": "positional row selection and position check",
       "file": "projection/internal/annualAnnuityPurchaseApplicationPhase.ts",
       "lines": [
-        146,
-        148
+        166,
+        168
       ],
+      "note": "The position-mismatch throw body on line 169 is excluded: the helper copies account positions. Focused delegation tests inject the defect and pin the throw. RELOCATED on 2026-09-04 with the annuity-purchase application, and this one entry is RE-MEASURED rather than shifted: its first anchor quoted `plan.accounts.length`, and the phase takes the Plan's accounts as its own `accounts` input rather than holding the whole Plan for one property. The loop, its bound and its body are otherwise unchanged operand for operand; only the expression naming the array moved.",
       "anchors": [
         {
-          "line": 146,
+          "line": 166,
           "text": "for (let accountIndex = 0; accountIndex < accounts.length; accountIndex++) {"
         },
         {
-          "line": 147,
+          "line": 167,
           "text": "const row = annuityPurchaseRows[accountIndex]!"
         },
         {
-          "line": 148,
+          "line": 168,
           "text": "if (row.accountIndex !== accountIndex) {"
         }
-      ],
-      "note": "The position-mismatch throw body on line 152 is excluded: the helper copies account positions. Focused delegation tests inject the defect and pin the throw. RELOCATED on 2026-09-04 with the annuity-purchase application, and this one entry is RE-MEASURED rather than shifted: its first anchor quoted `plan.accounts.length`, and the phase takes the Plan's accounts as its own `accounts` input rather than holding the whole Plan for one property. The loop, its bound and its body are otherwise unchanged operand for operand; only the expression naming the array moved."
+      ]
     },
     {
       "id": "V.callsite.selectFunding",
       "label": "none-row skip and funding-account validation",
       "file": "projection/internal/annualAnnuityPurchaseApplicationPhase.ts",
       "lines": [
-        151,
-        159
+        171,
+        179
       ],
+      "note": "The funding-mismatch throw body, now on lines 174-181 of this same relocated file (lines 1938-1944 of simulate.ts before the move), is excluded: the helper resolves the same funding id the caller validates. Focused delegation tests inject the defect. V8 may report the multiline guard's untaken operands as cold sub-line regions rather than cold whole lines. RELOCATED on 2026-09-04: the annuity-purchase application moved out of the simulatePlan year loop into `internal/annualAnnuityPurchaseApplicationPhase.ts`. The measured source text is unchanged operand for operand, so this entry follows it rather than being re-anchored in place.",
       "anchors": [
         {
-          "line": 151,
+          "line": 171,
           "text": "if (row.kind === 'none') continue"
         },
         {
-          "line": 153,
+          "line": 173,
           "text": "const funding = balances[row.fundingIndex]"
         },
         {
-          "line": 158,
+          "line": 178,
           "text": "funding.account.id !== account.purchase.fundingAccountId"
         },
         {
-          "line": 159,
+          "line": 179,
           "text": ") {"
         }
-      ],
-      "note": "The funding-mismatch throw body, now on lines 157-164 of this same relocated file (lines 1938-1944 of simulate.ts before the move), is excluded: the helper resolves the same funding id the caller validates. Focused delegation tests inject the defect. V8 may report the multiline guard's untaken operands as cold sub-line regions rather than cold whole lines. RELOCATED on 2026-09-04: the annuity-purchase application moved out of the simulatePlan year loop into `internal/annualAnnuityPurchaseApplicationPhase.ts`. The measured source text is unchanged operand for operand, so this entry follows it rather than being re-anchored in place."
+      ]
     },
     {
       "id": "V.callsite.effects",
       "label": "ordered warning/gain/basis/balance/ledger/optimizer effect application",
       "file": "projection/internal/annualAnnuityPurchaseApplicationPhase.ts",
       "lines": [
-        162,
-        174
+        182,
+        202
       ],
-      "note": "RELOCATED on 2026-09-04: the annuity-purchase application moved out of the simulatePlan year loop into `internal/annualAnnuityPurchaseApplicationPhase.ts`. The measured source text is unchanged operand for operand, so this entry follows it rather than being re-anchored in place.",
+      "note": "RELOCATED on 2026-09-04: the annuity-purchase application moved out of the simulatePlan year loop into `internal/annualAnnuityPurchaseApplicationPhase.ts`. The measured source text is unchanged operand for operand, so this entry follows it rather than being re-anchored in place. RE-MEASURED on 2026-12-14: the entry now also spans the charge of each applied QLAC premium to the caller-owned per-owner running total (Treas. Reg. 1.401(a)(9)-6(q)(2)(ii)), and the record of the fraction of its quote each applied contract pays (funded over requested premium), eight lines between the balance write and the ledger publication.",
       "anchors": [
         {
-          "line": 162,
+          "line": 182,
           "text": "for (const warning of row.warnings) warnings.add(warning)"
         },
         {
-          "line": 164,
+          "line": 184,
           "text": "if (row.capitalGainOrLossDelta !== null) {"
         },
         {
-          "line": 169,
+          "line": 197,
           "text": "yearSites?.recordAnnuityPurchase(row.record)"
         },
         {
-          "line": 174,
+          "line": 202,
           "text": "if (row.debit !== null) exogenousStrategyDebits.push(row.debit)"
         }
       ]
@@ -294,33 +295,33 @@
       "label": "qualified runtime occurrence, debit and deferred contract-credit planning",
       "file": "projection/internal/annualAnnuityPurchaseApplicationPhase.ts",
       "lines": [
-        175,
-        233
+        203,
+        261
       ],
       "note": "RELOCATED on 2026-09-04: the annuity-purchase application moved out of the simulatePlan year loop into `internal/annualAnnuityPurchaseApplicationPhase.ts`. The measured source text is unchanged operand for operand, so this entry follows it rather than being re-anchored in place.",
       "anchors": [
         {
-          "line": 175,
+          "line": 203,
           "text": "if (row.funded > 0 && funding.account.type === 'traditional') {"
         },
         {
-          "line": 182,
+          "line": 210,
           "text": "recordAnnualRetirementRuntimeOccurrence({"
         },
         {
-          "line": 192,
+          "line": 220,
           "text": "if (isAggregatedIra(funding.account)) {"
         },
         {
-          "line": 220,
+          "line": 248,
           "text": "if (annuityContractValue.has(account.id)) {"
         },
         {
-          "line": 224,
+          "line": 252,
           "text": "pendingAnnuityContractCredits.push({"
         },
         {
-          "line": 233,
+          "line": 261,
           "text": "}"
         }
       ]
@@ -330,17 +331,17 @@
       "label": "funded investment-in-contract carry",
       "file": "projection/internal/annualAnnuityPurchaseApplicationPhase.ts",
       "lines": [
-        235,
-        238
+        263,
+        266
       ],
       "note": "RELOCATED on 2026-09-04: the annuity-purchase application moved out of the simulatePlan year loop into `internal/annualAnnuityPurchaseApplicationPhase.ts`. The measured source text is unchanged operand for operand, so this entry follows it rather than being re-anchored in place.",
       "anchors": [
         {
-          "line": 235,
+          "line": 263,
           "text": "annuityInvestmentInContract.set("
         },
         {
-          "line": 238,
+          "line": 266,
           "text": ")"
         }
       ]
@@ -350,21 +351,21 @@
       "label": "contiguous ordered annuity-contract premium credits",
       "file": "projection/internal/annualAnnuityPurchaseApplicationPhase.ts",
       "lines": [
-        240,
-        258
+        268,
+        286
       ],
       "note": "RELOCATED on 2026-09-04: the annuity-purchase application moved out of the simulatePlan year loop into `internal/annualAnnuityPurchaseApplicationPhase.ts`. The measured source text is unchanged operand for operand, so this entry follows it rather than being re-anchored in place.",
       "anchors": [
         {
-          "line": 240,
+          "line": 268,
           "text": "for (const credit of pendingAnnuityContractCredits) {"
         },
         {
-          "line": 241,
+          "line": 269,
           "text": "recordAnnualRetirementRuntimeApplication({"
         },
         {
-          "line": 258,
+          "line": 286,
           "text": "})"
         }
       ]

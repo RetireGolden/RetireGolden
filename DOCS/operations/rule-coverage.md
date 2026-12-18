@@ -12,12 +12,12 @@ The registry is the machine-checked chain from a rule to its implementation and 
 | Metric | Count |
 | --- | ---: |
 | Total rules | 614 |
-| Classification: approximated | 115 |
+| Classification: approximated | 114 |
 | Classification: outOfScope | 78 |
-| Classification: settled | 413 |
+| Classification: settled | 414 |
 | Classification: unsettled | 8 |
 | Approximated kind: convention | 25 |
-| Approximated kind: fix | 59 |
+| Approximated kind: fix | 58 |
 | Approximated kind: needs-fact | 31 |
 | Volatility: annuallyIndexed | 98 |
 | Volatility: awaitingGuidance | 14 |
@@ -88,8 +88,8 @@ The registry is the machine-checked chain from a rule to its implementation and 
 | Swept | 100.0% |
 | Grandfathered unswept baseline | 0 |
 | partial | 95 |
-| registered | 138 |
-| rule-free | 254 |
+| registered | 139 |
+| rule-free | 253 |
 | unswept | 0 |
 
 ## Per-directory rollup
@@ -107,7 +107,7 @@ The registry is the machine-checked chain from a rule to its implementation and 
 | model | 13 | 6 | 0 | 7 | 0 |
 | montecarlo | 13 | 2 | 0 | 11 | 0 |
 | params | 20 | 2 | 15 | 3 | 0 |
-| projection | 133 | 42 | 24 | 67 | 0 |
+| projection | 133 | 42 | 25 | 66 | 0 |
 | rmd | 6 | 1 | 4 | 1 | 0 |
 | rules | 68 | 0 | 22 | 46 | 0 |
 | scenarios | 11 | 0 | 0 | 11 | 0 |
@@ -294,7 +294,7 @@ Version 5 is a breaking discriminator for strict version checks: manifest.rules 
 
 ## Quote fidelity
 
-Committed ledger generated at 2026-09-23T22:50:50.754Z (0 fetched live, 433 from cache) and amended afterwards, over 1942 authority entries.
+Committed ledger generated at 2026-09-23T22:50:50.754Z (0 fetched live, 433 from cache) and amended afterwards, over 1943 authority entries.
 Amendment recorded on 2026-09-26; latest ledger status (not status on that date): 2 entries currently verified (cfr-20-404-313-delayed-retirement-credit, 20 CFR 404.313(a), (b)(2); usc-42-402-e-survivor-of-worker-who-died-before-claiming, 42 U.S.C. 402(w)(2)(A)). Both were changed by RetireGolden #744 and checked against their sources with verify-quotes on 2026-09-26; a full re-run that day moved 25 unrelated PDF verdicts, which are left for a separate quote-maintenance pass rather than merged unexamined.
 Amendment recorded on 2026-09-26; latest ledger status (not status on that date): 16 entries currently verified (rev-proc-2026-26-aca-applicable-percentage-2027, Rev. Proc. 2026-26, section 3.01; rev-proc-2026-26-aca-applicable-percentage-2027, Rev. Proc. 2026-26, section 3.02; irc-36B-d-3-B-poverty-line-for-coverage-year, IRC 36B(d)(3)(B); irc-36B-d-3-B-poverty-line-for-coverage-year, 26 CFR 1.36B-1(h); irc-36B-d-3-B-poverty-line-for-coverage-year, 45 CFR 155.410(e)(5)(i); hhs-2026-poverty-guidelines-2027-coverage, HHS, Annual Update of the HHS Poverty Guidelines, 91 FR 1797 (Jan. 15, 2026), FR Doc. 2026-00755; hhs-2026-poverty-guidelines-2027-coverage, 91 FR 1798, 2026 poverty guidelines for the 48 contiguous states and the District of Columbia; hhs-2026-poverty-guidelines-2027-coverage, 91 FR 1798, 2026 poverty guidelines for Alaska; hhs-2026-poverty-guidelines-2027-coverage, 91 FR 1798, 2026 poverty guidelines for Hawaii; hhs-2025-poverty-guidelines-2026-coverage, HHS, Annual Update of the HHS Poverty Guidelines, 90 FR 5917 (Jan. 17, 2025), FR Doc. 2025-01377; hhs-2025-poverty-guidelines-2026-coverage, 90 FR 5917, 2025 poverty guidelines for the 48 contiguous states and the District of Columbia; hhs-2025-poverty-guidelines-2026-coverage, 90 FR 5917, 2025 poverty guidelines for Alaska; hhs-2025-poverty-guidelines-2026-coverage, 90 FR 5917, 2025 poverty guidelines for Hawaii; irc-36B-e-eligible-alien-2027-coverage-eligibility-not-modeled, IRC 36B, Amendment of Subsection (e), Pub. L. 119-21, sec. 71301(a), (b), (e); irc-36B-e-eligible-alien-2027-coverage-eligibility-not-modeled, IRC 36B, Effective Date of 2025 Amendment, Pub. L. 119-21, sec. 71301(e); irc-36B-c-1-A-applicable-taxpayer-range, IRC 36B(c)(1)(E)). Added by the D-ACA-2027-TABLE change (the 2027 premium tax credit figures): the new records for Rev. Proc. 2026-26, IRC 36B(d)(3)(B) with 26 CFR 1.36B-1(h) and 45 CFR 155.410(e)(5), the HHS 2026 and 2025 poverty guidelines and the 2027 eligible-alien rule, and the IRC 36B(c)(1)(E) authority added to the cliff record, each checked against its source with verify-quotes on 2026-09-26, filtered to these records; no other entry was re-run.
 Amendment recorded on 2026-09-26; latest ledger status (not status on that date): 3 entries currently verified (cfr-26-1-36B-3-g-1-applicable-percentage-rounding, 26 CFR 1.36B-3(g)(1); cfr-26-1-36B-3-g-1-applicable-percentage-rounding, 26 CFR 1.36B-3(g)(3), Example 1; cfr-26-1-36B-3-g-1-applicable-percentage-rounding, Instructions for Form 8962 (2025), Worksheet 2, line 4). Added by the D-ACA-2027-TABLE rounding change: the new record for the applicable percentage's rounding (26 CFR 1.36B-3(g)(1) and (g)(3) Example 1, and the Form 8962 instructions' Worksheet 2), checked against its sources with verify-quotes on 2026-09-26, filtered to this record; no other entry was re-run.
@@ -369,15 +369,16 @@ Amendment recorded on 2026-11-30; latest ledger status (not status on that date)
 Amendment recorded on 2026-12-01; latest ledger status (not status on that date): 11 entries currently verified (irs-rev-proc-2026-35-income-tax-parameters-2027, Rev. Proc. 2026-35 §3.01, Tables 1 and 3; irs-rev-proc-2026-35-income-tax-parameters-2027, Rev. Proc. 2026-35 §3.03; irs-rev-proc-2026-35-income-tax-parameters-2027, Rev. Proc. 2026-35 §3.11; irs-rev-proc-2026-35-income-tax-parameters-2027, Rev. Proc. 2026-35 §3.15(1), (3); irs-rev-proc-2026-35-income-tax-parameters-2027, Rev. Proc. 2026-35 §§3.44, 3.46(1); cms-2027-medicare-parameters, CMS 2027 Medicare fact sheet, full Part B coverage; cms-2027-medicare-parameters, CMS 2027 Medicare fact sheet, Part D IRMAA; cms-2027-medicare-parameters, CMS CY 2027 Rate Announcement, Table V-2; ssa-91-fr-67380-program-parameters-2027, SSA 91 FR 67380, summary and program determinations; irc-415-d-cost-of-living-adjustment-anchor, IRC 415(d)(1), (d)(2), (d)(3)(D), (d)(4)(B); ssa-91-fr-67380-quarter-of-coverage-2027, SSA 91 FR 67384, Quarter of Coverage Amount); 6 entries currently unconfirmed by verify-quotes (irc-1-j-2-progressive-ordinary-rate-schedule, IRC 1(j)(1): UNFETCHABLE; irc-1-j-2-progressive-ordinary-rate-schedule, IRC 1(j)(2)(C): UNFETCHABLE; irc-1-j-2-progressive-ordinary-rate-schedule, Amendment note to IRC 1, P.L. 119-21 sec. 70101(a)(1), (b): UNFETCHABLE; usc-42-1395r-a-3-part-b-standard-premium, 42 USC 1395r(a)(1), (a)(3): UNFETCHABLE; usc-42-403-f-8-earnings-test-exempt-amounts, 42 USC 403(f)(8)(B): UNFETCHABLE; usc-42-430-b-contribution-and-benefit-base, 42 USC 430(b): UNFETCHABLE). Scoped 2027 income-tax/SSA/CMS refresh on 2026-12-01, including the separate quarter-of-coverage verification: 10 new authority rows checked against primary publications (6 PDF-WORD-LEVEL, 2 EXACT, 2 ELISION-EXACT). Seven existing statute rows were re-fetched and returned HTTP 404, so their earlier 4 EXACT and 3 ELISION-EXACT verdicts became UNFETCHABLE (15 to 22). No rows were deleted; after the new rows the net verdict-count changes are EXACT -2 and ELISION-EXACT -1. Unrelated observations and the original full-run timestamp are preserved. See quote-fidelity.md for the scoped-run procedure and the new QC quotation verification.
 Amendment recorded on 2026-12-04; latest ledger status (not status on that date): 2 entries currently verified (irc-402A-e-3-A-plesa-participant-contribution-cap, IRS Notice 2025-67; irc-402A-e-3-A-plesa-participant-contribution-cap, IRS Notice 2026-66). Added two PLESA limitation notice quotations, verified with the filtered verifier and poppler 26.10.0. Updated both quotations to include the applicable-year headings using declared elisions and reverified them on 2026-12-04. No other entries were re-run for this amendment.
 Amendment recorded on 2026-12-11; latest ledger status (not status on that date): 7 entries currently verified (irc-415-d-cost-of-living-adjustment-anchor, IRC 415(d)(1), (d)(2), (d)(3)(D), (d)(4)(B); irc-415-d-cost-of-living-adjustment-anchor, Notice 2025-67, section on the section 415 limitations; irc-415-d-cost-of-living-adjustment-anchor, IRC 402(g)(4); irc-415-d-cost-of-living-adjustment-anchor, IRC 414(v)(2)(C); irc-415-d-cost-of-living-adjustment-anchor, IRC 414(v)(7)(E); irc-415-d-cost-of-living-adjustment-anchor, SECURE 2.0 Act §202(a)(2)(B), Pub. L. 117-328, div. T (statutory note under IRC 401(a)(9)); irc-415-d-cost-of-living-adjustment-anchor, Notice 2026-66, section on the section 415 limitations). Scoped 415(d) anchor refresh using verify-quotes.mjs --filter irc-415-d-cost-of-living-adjustment-anchor --refresh --json and poppler 26.10.0. Replaced both existing observations and added five authorities from live primary sources: four EXACT statutory borrowing provisions, one ELISION-EXACT 415(d) quote and two PDF-WORD-LEVEL IRS notices. The canonical 415 URL replaces the HTTP 404 citation; its quote was recopied for the current page rendering. The QLAC note is SECURE 2.0 §202(a)(2)(B). Unrelated observations and the original full-run timestamp are preserved.
+Amendment recorded on 2026-12-14; latest ledger status (not status on that date): 1 entry currently verified (treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract, Treas. Reg. 1.408-8(h)(1)). Added the Treas. Reg. 1.408-8(h)(1) authority to treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract WITHOUT a live verifier run: www.ecfr.gov was not reachable from the session that made the change. Its quote and URL are byte-identical to the already-verified 1.408-8(h)(1) entry on treas-reg-1-401-a-9-5-b-4-qlac-excluded-from-the-rmd-account-balance (same quoteSha256 7b1f6a195fc909ce), so that entry's EXACT observation is carried over rather than re-observed. A networked verify-quotes.mjs --filter run should confirm it. No other entries changed.
 
-21 serious, 6 advisory, 1915 verify clean. Serious verdicts are dispositioned through the rules:due re-verification queue,
+21 serious, 6 advisory, 1916 verify clean. Serious verdicts are dispositioned through the rules:due re-verification queue,
 not treated as a CI gate; how to read each verdict: DOCS/operations/quote-fidelity.md.
 
 | Verdict | Class | Count |
 | --- | --- | ---: |
 | ELISION-EXACT | ok | 155 |
 | ELISION-PUNCTUATION | advisory | 1 |
-| EXACT | ok | 1261 |
+| EXACT | ok | 1262 |
 | PDF-NOT-VERIFIABLE | advisory | 1 |
 | PDF-WORD-LEVEL | ok | 499 |
 | PUNCTUATION | advisory | 4 |

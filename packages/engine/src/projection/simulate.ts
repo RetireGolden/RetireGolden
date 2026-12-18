@@ -85,6 +85,7 @@ import {
 } from './internal/annualLogicalBalanceLedger.js'
 import { annualRebalanceToTarget } from './internal/annualRebalanceToTarget.js'
 import { annualAnnuityPurchaseApplicationPhase } from './internal/annualAnnuityPurchaseApplicationPhase.js'
+import { qlacPremiumsPaidBeforeProjection } from './internal/annualAnnuityPurchaseFunding.js'
 import { annualSocialSecurity } from './internal/annualSocialSecurity.js'
 import { annualForcedDistributionQcdAndRetirementActionsPhase } from
   './internal/annualForcedDistributionQcdAndRetirementActionsPhase.js'
@@ -651,6 +652,23 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
    * @see annuityContractDistributions
    */
   const annuityContractPoolOwner = new Map<string, string>()
+  /**
+   * The QLAC premium limitation as one running total per owner, Treas. Reg.
+   * 1.401(a)(9)-6(q)(2)(ii): every premium paid for any QLAC of the same
+   * individual reduces what the next one may use. Opened with the premiums the
+   * Plan records for QLACs dated before the start, at their recorded amounts,
+   * then carried through every year's purchase pass.
+   * @see internal/annualAnnuityPurchaseFunding.ts#qlacPremiumsPaidBeforeProjection
+   */
+  const qlacPremiumsPaidByOwner = new Map(
+    qlacPremiumsPaidBeforeProjection(plan.accounts, startYear),
+  )
+  /**
+   * Contract id to the fraction of its quoted payments it pays, written by the
+   * purchase pass when a premium was reduced (QLAC cap or funding shortfall).
+   * @see internal/annualAnnuityPurchaseFunding.ts#annuityPayoutScale
+   */
+  const annuityPayoutScaleByContract = new Map<string, number>()
   const annuityStagingCandidates = ownedIraFundedAnnuityContracts(plan)
     .filter(({ contract, ownerPersonId }) => {
       // The PAYMENT owner, not the pool owner: `startAge` is measured against
@@ -1529,6 +1547,8 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
       year,
       qlacPremiumCap: pack.annuities.qlacPremiumCap,
       limitGrowth,
+      qlacPremiumsPaidByOwner,
+      annuityPayoutScaleByContract,
       rebalanceRealizedGains,
       warnings,
       exogenousStrategyDebits,
@@ -1819,6 +1839,7 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
       annuityExclusionState,
       annuityContractValue,
       annuityContractPoolOwner,
+      annuityPayoutScaleByContract,
     })
 
     incomes.annuity = pensionAndAnnuity.annuityIncome

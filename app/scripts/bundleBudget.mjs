@@ -56,7 +56,13 @@ export const CHUNK_BUDGETS = [
     // records, and projection settlement paths landed in the simulation core.
     // Nathan approved 12/4, r3-1: 895.0 KiB measured; next hundred remains 900,
     // deliberately tight so growth is flagged quickly.
-    maxKiB: 900,
+    // Raised 900 -> 1000 for PR #905 (QLAC premium running total): main measured
+    // 899.5 KiB; #905 merged with main 09f53bb0 measures 901.0 KiB (922,634 B).
+    // The per-owner QLAC running total, purchase-funding and payout-scale code
+    // runs on every projection, so it cannot be loaded lazily; no duplicate or
+    // split was available (DOCS/operations/bundle-budget.md, "PR #905").
+    // Nathan approved the raise to 1000 KiB on 2026-12-18.
+    maxKiB: 1000,
   },
   // PR #886: the registry and article index now live in the app entry,
   // measured by ENTRY_KIB; no standalone registry chunk is emitted.

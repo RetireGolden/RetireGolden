@@ -1,6 +1,6 @@
 # Mutation receipt: guaranteed-income-owner
 
-Executed 2026-09-28 on branch `claude/people-order-and-scenarios` at base `da378d9b` (no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `7f6fdfc5` (branch `claude/scrub-local-paths`; no pull request is open yet), and re-executed 2026-09-30 against RetireGolden base `afdfdb53` (branch `claude/scrub-local-paths`; no pull request is open yet) in `packages/engine`.
+Executed 2026-09-28 on branch `claude/people-order-and-scenarios` at base `da378d9b` (no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `7f6fdfc5` (branch `claude/scrub-local-paths`; no pull request is open yet), and re-executed 2026-09-30 against RetireGolden base `afdfdb53` (branch `claude/scrub-local-paths`; no pull request is open yet), and re-executed 2026-12-14 against RetireGolden base `a5628033` (branch `claude/project-thread-o6j8od`, pull request #905) in `packages/engine`.
 
 ## Mutation applied to `packages/engine/src/projection/internal/annualPensionAndAnnuityIncome.ts`
 
@@ -9,7 +9,7 @@ diff --git a/packages/engine/src/projection/internal/annualPensionAndAnnuityInco
 index 76d159b9..823a2ca0 100644
 --- a/packages/engine/src/projection/internal/annualPensionAndAnnuityIncome.ts
 +++ b/packages/engine/src/projection/internal/annualPensionAndAnnuityIncome.ts
-@@ -241,3 +241,3 @@
+@@ -247,3 +247,3 @@
      // person's death; the other household member is the second annuitant.
 -    const ownerId = guaranteedIncomeOwnerId(account)
 +    const ownerId = input.people[0]!.id
@@ -28,19 +28,19 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/projection/
 
 The merge of claude/ss-review-fixes into the catalog-evidence branch moved the lines these receipts quote; the mutations are unchanged. The baseline is green (peopleNamed.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
-```
-RUN  v5.0.0 packages/engine
+Re-executed after the first review round of #905 (the QLAC premium running total: reduced premiums now scale their payments, and the cap follows the annuitant), because its fixes moved the lines this receipt quotes; the mutation is unchanged, and the hunk header and capture are refreshed against this head. The baseline is green (peopleNamed.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
- ❯ src/projection/peopleNamed.evidence.test.ts (10 tests | 2 failed) 166ms
+```
+RUN  v5.1.2 packages/engine
+
+ ❯ src/projection/peopleNamed.evidence.test.ts (10 tests | 2 failed) 439ms
    ❯ guaranteed-income-owner — Whose age and life a pension or annuity is paid on (3)
-     × starts and ends Sam’s pension and annuity on Sam’s age and life 12ms
-     × gives the same income with the people listed the other way round 18ms
+     × starts and ends Sam’s pension and annuity on Sam’s age and life 32ms
+     × gives the same income with the people listed the other way round 48ms
 
  Test Files  1 failed (1)
       Tests  2 failed | 8 passed (10)
 
-             persist transforms across runs with fsModuleCache: true
-             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
 
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯

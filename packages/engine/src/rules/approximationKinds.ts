@@ -305,6 +305,17 @@
  *   rather than the requirement and the gift. Until then every named gift was
  *   paid on top of a requirement already paid in full.
  *
+ * Fixed, settled and removed from this list (2026-12-14):
+ * - treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract, fix:
+ *   the QLAC premium cap is now one running total per individual across
+ *   every contract bought for that person, opened at the premiums the plan
+ *   records for QLACs dated before the projection and charged with every QLAC
+ *   premium funded in an earlier projected year or earlier in the same year's
+ *   purchase order. A premium above the room left is reduced to it with a
+ *   warning, the excess stays in the funding account, and the contract pays
+ *   the share of its quote its premium bought. Until then each contract was
+ *   held to the whole cap on its own.
+ *
  * This text is published. `scripts/rules-coverage.mjs` writes each entry onto
  * its rule in the ledger (`DOCS/operations/rule-coverage/`), and the public
  * methodology site renders it in its known-limits table, so every string must
@@ -433,7 +444,6 @@ export const APPROXIMATION_KINDS: Readonly<Record<ApproximatedTaxRuleId, Approxi
   'treas-reg-1-1012-1-c-lot-basis-and-holding-period': { kind: 'convention', reason: 'specific-lot selection decades ahead is unknowable where the plan stores aggregate basis' },
   'treas-reg-1-1275-7-f-1-deflation-adjustment-income': { kind: 'fix' },
   'treas-reg-1-401-a-9-5-d-1-ii-greater-of-employee-life-expectancy': { kind: 'convention', reason: "after a death past the required beginning date, an inherited IRA entered without beneficiary details, or with details that describe a case the planner does not schedule (a death before 2020, several heirs sharing one account, an heir of an heir, a workplace plan, or details that are missing or conflict), has each yearly amount divided by the heir's life expectancy alone, even when the owner's birth year was entered, because the rest of the schedule cannot be set from those details; once complete details for a case the planner schedules are entered, including the owner's birth year, the longer of the heir's and the owner's life expectancy is used" },
-  'treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract': { kind: 'fix' },
   'treas-reg-1-408-8-projection-sub-cent-distribution-discharge': { kind: 'convention', reason: 'a sub-cent amount cannot be transferred or represented in the exact-cent journal' },
   'treas-reg-1-72-5-b-2-joint-and-survivor-expected-return': { kind: 'fix' },
   'treas-reg-1-72-7-refund-feature-investment-adjustment': { kind: 'fix' },

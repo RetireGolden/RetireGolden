@@ -753,6 +753,7 @@ export const cashFlowAndSummaryRecords = {
       worksheet: 'DOCS/calculations/cash-flow-and-summary/income-annuity-annual.md',
     },
     limits: [
+      'Added 2026-12-14 with the QLAC premium running total. A PURCHASED CONTRACT WHOSE PREMIUM WAS REDUCED at the purchase pass, to the room left under the QLAC cap or to what its funding account could pay, pays its quote scaled by funded over requested premium (projection/internal/annualAnnuityPurchaseFunding.ts#annuityPayoutScale), and one funded with nothing pays nothing. That is a linear pricing convention, not an actuarial price; the worksheet household above buys nothing in the projection, so its figures do not move',
       'Asserted on a real simulatePlan run over 2028-2029. Plan assumptions beyond the worksheet\'s inputs: a two-person household filing jointly in KY with a zero state rate, zero inflation and zero account returns, the owner\'s planning age set to 65 so the run makes them dead from 2029, the joint annuitant\'s planning age set to 95, and an already-owned contract with no purchase event so no exclusion ratio is derived',
       'taxablePct is the contract\'s tax character, not its cash amount; the published income field is the same under any character',
       'Period-certain and life-only are the other two forms and are not this record\'s claim',

@@ -273,7 +273,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 426
+              "line": 427
             }
           ]
         }
@@ -284,31 +284,31 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 1062,
+          "line": 1399,
           "note": "the character of the premium",
           "tests": [
             {
               "title": "reports no income for a 200,000 dollar premium paid out of the IRA",
-              "line": 1083
+              "line": 1420
             },
             {
               "title": "reports the same income as the household that bought nothing",
-              "line": 1090
+              "line": 1427
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 1097,
+          "line": 1434,
           "note": "the funding arms",
           "tests": [
             {
               "title": "refuses to draw a non-qualified premium from a traditional account",
-              "line": 1127
+              "line": 1464
             },
             {
               "title": "admits the qualified arm from the same account",
-              "line": 1138
+              "line": 1475
             }
           ]
         }
@@ -403,7 +403,7 @@
           "functions": [
             {
               "name": "annualPensionAndAnnuityIncome",
-              "line": 186
+              "line": 192
             }
           ]
         },
@@ -412,7 +412,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 426
+              "line": 427
             }
           ]
         },
@@ -432,20 +432,20 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 214,
+          "line": 215,
           "note": "the line 6 denominator",
           "tests": [
             {
               "title": "recovers basis at the fraction the whole aggregate produces",
-              "line": 248
+              "line": 249
             },
             {
               "title": "makes a purchase the form cannot see invisible to the engine too",
-              "line": 271
+              "line": 272
             },
             {
               "title": "carries the contract at the value the aggregate lost, and no more",
-              "line": 295
+              "line": 296
             }
           ]
         }
@@ -660,7 +660,7 @@
           "functions": [
             {
               "name": "annualPensionAndAnnuityIncome",
-              "line": 186
+              "line": 192
             }
           ]
         },
@@ -669,7 +669,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 426
+              "line": 427
             }
           ]
         }
@@ -680,24 +680,24 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 337,
+          "line": 338,
           "note": "the payment’s share of basis",
           "tests": [
             {
               "title": "prices the annuity payment at the fraction the aggregate produced",
-              "line": 363
+              "line": 364
             },
             {
               "title": "adds the payment at its taxable share and not at its face",
-              "line": 378
+              "line": 379
             },
             {
               "title": "prices a payment the same whoever the contract is named for, and v7 names the funding owner",
-              "line": 403
+              "line": 404
             },
             {
               "title": "keeps a cross-owner contract whole across every paying year",
-              "line": 531
+              "line": 532
             }
           ]
         }
@@ -731,7 +731,7 @@
         "kind": "convention",
         "reason": "future insurer FMV or actuarial reserve cannot be inferred without inventing contract economics"
       },
-      "conventionRationale": "WHY NOT GROWTH, since the obvious alternative is one line of code. A Plan annuity account inherits `annualReturnPct` from the shared account shape, and it defaults to the household’s own portfolio assumption when null. Reading it would make the contract compound at whatever a user set for their brokerage, which is a larger assertion about an insurer’s general account than the silence it would replace, and it would do it invisibly. The convention errs in a direction a reader can reason about; a borrowed return rate errs in whatever direction the user’s unrelated assumption happens to point. WHY A ZERO FLOOR. A contract value cannot be negative and a denominator must not be reduced by one, so a contract that has paid out more than its premium contributes nothing further to line 6 while the whole of each payment still reports on line 7. That is deliberate and it is one of the two directions below. DIRECTION, MEASURED RATHER THAN ARGUED. Take the 76-year-old with a 1,000,000 dollar IRA carrying 200,000 of basis, a 42,194.09 required distribution and a 100,000 dollar Roth conversion, and give them a 50,000 dollar qualified premium paid out of that same IRA. At a 5 percent return the household reports 114,859.33 where the identical household that bought no contract reports 114,924.86: 65.53 LESS, because line 9 is 1,040,390.30 against 1,042,890.30, and the 2,500 between them is exactly 5 percent of the premium the convention did not credit. At a negative 5 percent return the same pair parts by 77.41 in the other direction, because the convention did not debit the loss either. The gap grows with the premium and with the return and depends on nothing else, but NOT linearly in either: at a 200,000 dollar premium and the same 5 percent it is 264.01, where four times 65.53 would be 262.12. The withheld growth is linear in the premium; the income it moves is not, because the same withheld growth is also missing from the denominator it is divided by. UNDERSTATES TAX IN A GAIN YEAR AND OVERSTATES IT IN A LOSS YEAR, and the two do not cancel across a lifetime unless returns do. The zero floor runs the same way as the gain case: a still-paying contract held at zero understates the denominator, raises the basis fraction, and returns basis to the residual IRA faster than the form allows. MAGNITUDE is the year’s lines 7 and 8 multiplied by the difference between the two fractions, so it scales with the premium as a share of the aggregate and vanishes for a household with no basis, where the fraction is 1 whatever the denominator. THE ACCEPTED READING IS ITSELF A STAND-IN, and this is the part to argue with. What the authority requires is a fair market value, and neither figure above is one; the accepted figure is read off the household that bought no contract, which is the reading section 408(d)(2)(A) supports as far as it goes: the aggregation treats the plans as one contract, so a movement between two of them is not an event section 72 measures, and a valuation that made the purchase visible to line 9 would defeat what the aggregation is for. What it assumes beyond that is that the contract earns what the account would have, which is true of no particular contract. A deferred annuity crediting interest may beat it; an annuitized life contract held by a short-lived annuitant is worth far less than its undistributed premium. The record does not claim the counterfactual figure is right. It claims the engine’s figure is not a valuation at all, and uses the one determinable December 31 figure the model can produce to say which way and by how much. A SECOND CONVENTION RIDES ON THE FIRST, and it has its own direction. A contract bought before the projection started opens from the Plan’s QUOTED premium, and the quoted premium is not always what the contract received: a purchase inside the projection funds min(premium, spendable), so a premium larger than its funding account leaves the contract short, and a purchase before the projection has no balance left to have been short of. Nothing in the Plan records the shortfall, so the seed cannot know it. The result is that ONE contract has two values decided by nothing but which year the projection starts in: a 90,000 dollar premium quoted against a 30,000 dollar IRA gives a contract holding 18,000 at the end of 2027 in the projection that watched the purchase happen, and 78,000 in the same household reopened a year later. DIRECTION, and unlike the growth question above it is one-sided: funding is a minimum, so the quote is an upper bound on what moved and the seed can only be too high. Too high a contract value is too large a line 6, a smaller basis fraction, less basis recovered, and MORE tax. It is bounded by the premium and by nothing else, and it is zero for every contract the projection funds itself, which is every contract a plan built in the app will contain. THE QLAC CAP IS APPLIED TO THE SEED and was not until 2026-08-07: Treas. Reg. 1.401(a)(9)-6(q)(2) is a rule about the contract rather than about which year a projection starts in, so a 400,000 dollar QLAC seeded at 400,000 pre-start where the same purchase inside the projection was reduced to the cap. That half is closed; the funded-versus-quoted half is not closeable from the Plan and is registered here instead. WHAT WOULD CLOSE THE WHOLE OF IT is a contract value the Plan actually carries (an account value for a deferred contract, or a mortality-and-interest reserve for an annuitized one), and either is a modelling decision with its own authority question rather than an arithmetic fix.",
+      "conventionRationale": "WHY NOT GROWTH, since the obvious alternative is one line of code. A Plan annuity account inherits `annualReturnPct` from the shared account shape, and it defaults to the household’s own portfolio assumption when null. Reading it would make the contract compound at whatever a user set for their brokerage, which is a larger assertion about an insurer’s general account than the silence it would replace, and it would do it invisibly. The convention errs in a direction a reader can reason about; a borrowed return rate errs in whatever direction the user’s unrelated assumption happens to point. WHY A ZERO FLOOR. A contract value cannot be negative and a denominator must not be reduced by one, so a contract that has paid out more than its premium contributes nothing further to line 6 while the whole of each payment still reports on line 7. That is deliberate and it is one of the two directions below. DIRECTION, MEASURED RATHER THAN ARGUED. Take the 76-year-old with a 1,000,000 dollar IRA carrying 200,000 of basis, a 42,194.09 required distribution and a 100,000 dollar Roth conversion, and give them a 50,000 dollar qualified premium paid out of that same IRA. At a 5 percent return the household reports 114,859.33 where the identical household that bought no contract reports 114,924.86: 65.53 LESS, because line 9 is 1,040,390.30 against 1,042,890.30, and the 2,500 between them is exactly 5 percent of the premium the convention did not credit. At a negative 5 percent return the same pair parts by 77.41 in the other direction, because the convention did not debit the loss either. The gap grows with the premium and with the return and depends on nothing else, but NOT linearly in either: at a 200,000 dollar premium and the same 5 percent it is 264.01, where four times 65.53 would be 262.12. The withheld growth is linear in the premium; the income it moves is not, because the same withheld growth is also missing from the denominator it is divided by. UNDERSTATES TAX IN A GAIN YEAR AND OVERSTATES IT IN A LOSS YEAR, and the two do not cancel across a lifetime unless returns do. The zero floor runs the same way as the gain case: a still-paying contract held at zero understates the denominator, raises the basis fraction, and returns basis to the residual IRA faster than the form allows. MAGNITUDE is the year’s lines 7 and 8 multiplied by the difference between the two fractions, so it scales with the premium as a share of the aggregate and vanishes for a household with no basis, where the fraction is 1 whatever the denominator. THE ACCEPTED READING IS ITSELF A STAND-IN, and this is the part to argue with. What the authority requires is a fair market value, and neither figure above is one; the accepted figure is read off the household that bought no contract, which is the reading section 408(d)(2)(A) supports as far as it goes: the aggregation treats the plans as one contract, so a movement between two of them is not an event section 72 measures, and a valuation that made the purchase visible to line 9 would defeat what the aggregation is for. What it assumes beyond that is that the contract earns what the account would have, which is true of no particular contract. A deferred annuity crediting interest may beat it; an annuitized life contract held by a short-lived annuitant is worth far less than its undistributed premium. The record does not claim the counterfactual figure is right. It claims the engine’s figure is not a valuation at all, and uses the one determinable December 31 figure the model can produce to say which way and by how much. A SECOND CONVENTION RIDES ON THE FIRST, and it has its own direction. A contract bought before the projection started opens from the Plan’s QUOTED premium, and the quoted premium is not always what the contract received: a purchase inside the projection funds min(premium, spendable), so a premium larger than its funding account leaves the contract short, and a purchase before the projection has no balance left to have been short of. Nothing in the Plan records the shortfall, so the seed cannot know it. Since 2026-12-14 the two also differ in what they pay: a contract funded short inside the projection pays the share of its quote its premium bought (annualAnnuityPurchaseFunding.ts#annuityPayoutScale), while a seeded contract pays its whole quote. The result is that ONE contract has two values decided by nothing but which year the projection starts in: a 90,000 dollar premium quoted against a 30,000 dollar IRA gives a contract holding 26,000 at the end of 2027 in the projection that watched the purchase happen (18,000 before 2026-12-14, when the short contract still paid its whole quote), and 78,000 in the same household reopened a year later. DIRECTION, and unlike the growth question above it is one-sided: funding is a minimum, so the quote is an upper bound on what moved and the seed can only be too high. Too high a contract value is too large a line 6, a smaller basis fraction, less basis recovered, and MORE tax. It is bounded by the premium and by nothing else, and it is zero for every contract the projection funds itself, which is every contract a plan built in the app will contain. THE QLAC CAP IS APPLIED TO THE SEED and was not until 2026-08-07: Treas. Reg. 1.401(a)(9)-6(q)(2) is a rule about the contract rather than about which year a projection starts in, so a 400,000 dollar QLAC seeded at 400,000 pre-start where the same purchase inside the projection was reduced to the cap. That half is closed; the funded-versus-quoted half is not closeable from the Plan and is registered here instead. WHAT WOULD CLOSE THE WHOLE OF IT is a contract value the Plan actually carries (an account value for a deferred contract, or a mortality-and-interest reserve for an annuitized one), and either is a modelling decision with its own authority question rather than an arithmetic fix.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "staticStatute",
@@ -780,7 +780,7 @@
           "functions": [
             {
               "name": "annualAnnuityPurchaseFunding",
-              "line": 72
+              "line": 167
             }
           ]
         },
@@ -789,7 +789,7 @@
           "functions": [
             {
               "name": "annualPensionAndAnnuityIncome",
-              "line": 186
+              "line": 192
             }
           ]
         },
@@ -798,7 +798,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 426
+              "line": 427
             }
           ]
         }
@@ -810,16 +810,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/iraAnnuityCharacter.approximation.test.ts",
-          "line": 662,
+          "line": 663,
           "note": "the pre-projection seed",
           "tests": [
             {
               "title": "opens a pre-projection contract at a premium it may never have received",
-              "line": 679
+              "line": 683
             },
             {
               "title": "overstates the line 6 denominator and never understates it",
-              "line": 707
+              "line": 712
             }
           ]
         },
@@ -936,7 +936,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 426
+              "line": 427
             }
           ]
         },
@@ -1256,7 +1256,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 426
+              "line": 427
             }
           ]
         }

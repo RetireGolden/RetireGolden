@@ -29,8 +29,36 @@ and after-tax estate.
   keeping the offer), and never onto a person who is dead at the purchase.
 - **QLAC support.** `purchase.qlac` marks a deferred-start qualified longevity annuity. Its premium is
   **excluded from the RMD base** until payouts begin, capped at the SECURE 2.0 statutory limit (**$210,000
-  for 2026**, sourced in `year2026.ts`); a warning fires if the entered premium exceeds the cap, and `qlac`
-  requires `taxQualification: 'qualified'`.
+  for 2026**, **$220,000 for 2027**, sourced in `year2026.ts` / `year2027.ts`), and `qlac` requires
+  `taxQualification: 'qualified'`. The cap is **one running total per individual**, not per contract,
+  account or household (Treas. Reg. 1.401(a)(9)-6(q)(2)(ii): the limitation is the cap *reduced by* every
+  premium already paid for that contract or any other QLAC of the same employee; 1.408-8(h)(1) carries it
+  to IRAs). The projection keeps that total per individual, the contract's annuitant (Plan validation makes
+  that the funding account's owner for every qualified purchase except a surviving spouse buying from the
+  dead spouse's account, whose purchase spends the survivor's own cap), opened at the premiums the plan
+  records for QLACs dated before the projection start, at their recorded amounts, and charged with every
+  QLAC premium funded in an earlier year or earlier in the same year's purchase order (purchase year, then
+  plan account order). Each premium is held to `min(premium, that year's indexed cap − the running total)`,
+  floored at zero; a premium above that room is reduced to it with a warning naming the contract and its
+  owner, and the excess stays in the funding account, in the RMD base
+  (`internal/annualAnnuityPurchaseFunding.ts`,
+  `treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract`). Worked example: two $150,000
+  QLACs bought in 2026 from one $1,000,000 IRA (age 76, 0% return): the second has $60,000 of room, so
+  $90,000 stays in the base and the 2027 RMD is $747,805.91 / 22.9 = **$32,655.28** (a cap per contract
+  gave $28,725.15). A spouse's QLAC bought from the spouse's own IRA spends the spouse's own cap.
+- **Payments follow the premium paid.** A contract whose premium was reduced at the purchase pass (the QLAC
+  cap's room, or a funding shortfall) pays its quoted `monthlyAmount` scaled by funded / requested premium,
+  and a contract funded with nothing pays nothing (`annuityPayoutScale`). The engine holds no annuity
+  pricing, so this is a linear pricing convention, not an actuarial price. In the example above, quotes of
+  $1,000 a month each pay $12,000 + $4,800 a year from age 85. A contract bought before the projection
+  start pays its whole quote.
+- **QLAC cap limits, disclosed.** A pre-start QLAC counts toward the running total at its recorded premium
+  and is not re-judged against the cap of its year: the engine carries no QLAC cap before 2026, and a plan
+  records no correction or refund of an over-limit premium. Its own opening contract value (Form 8606 line
+  6) is seeded at the quoted premium held to the cap the parameters carry for its purchase year, which for
+  any year before 2026 is the 2026 figure. A QLAC premium paid under an arrangement the plan does not carry
+  cannot be counted, and the decision engine's QLAC-at-the-cap candidate is still sized against the whole
+  cap (the projection holds it to the room left, warns and scales its payments).
 - **Qualified start-age ceilings.** Legal refusals live in
   `model/planCrossFieldChecks.ts#checkAccountCrossFieldRules`, not in `annuitySchema`. That schema stores
   only the model's product range (`ANNUITY_MIN_START_AGE`–`ANNUITY_MAX_START_AGE`). Statute first: a
