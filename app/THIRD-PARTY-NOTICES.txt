@@ -6,7 +6,7 @@ production dependency tree (direct + transitive, excluding TypeScript-only
 @types/* packages that never reach the runtime bundle).
 
 Source:      pnpm list --prod --depth Infinity (workspace root)
-Attributed:  38 packages, sha256 aa8e0277cac01541f69c773cd307be21f2e462bb9042c92f3a924af14f84f3da
+Attributed:  38 packages, sha256 c17f06aea0e1036fdd7a4863a70b19a67d3c419483d53a97de85d1d6a95ba2a1
 
 ================================================================================
 
@@ -727,7 +727,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-react-router (8.5.3)
+react-router (8.5.4)
 License: MIT
 Author: Remix Software <hello@remix.run>
 Homepage: https://github.com/remix-run/react-router
