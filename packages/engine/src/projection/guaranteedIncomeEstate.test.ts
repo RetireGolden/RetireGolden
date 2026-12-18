@@ -15,6 +15,7 @@ import { createEmptyPlan, parsePlan, type Account, type Plan } from '../model/pl
 import { summarizeProjection } from './compare.js'
 import { createFlatTaxCalculator } from '../testing/flatTax.js'
 import { simulatePlan } from './simulate.js'
+import { ANNUITY_PURCHASE_SHORTFALL_WARNING } from './internal/annualAnnuityPurchaseFunding.js'
 
 let counter = 0
 const testIds = () => `gie-${++counter}`
@@ -138,6 +139,56 @@ describe('annuity purchase — non-qualified exclusion ratio (Pub 939)', () => {
     // Once the whole $121,000 investment is recovered, payouts are fully taxable.
     const late = result.years.find((y) => y.year === 2055)!
     expect(late.magi).toBeCloseTo(10_000, 0)
+  })
+
+  it('a premium cut by a funding shortfall buys that share of the quote, and the ratio uses what was bought', () => {
+    // DOCS/domain/domain-rules-reference/17-guaranteed-income-annuity-purchases.md
+    // ("Payments follow the premium paid") and the income-annuity-annual
+    // calculation record: a premium the funding account cannot cover in full
+    // is reduced to the balance, and the contract pays its quote scaled by
+    // funded / requested premium (a linear pricing convention; the engine has
+    // no annuity pricing). Hand worksheet:
+    //   funded = min(121,000 premium, 72,600 cash) = 72,600
+    //   scale = 72,600 / 121,000 = 0.6, payment = 0.6 x 10,000 = 6,000 a year
+    // Pub 939 exclusion ratio on the contract actually bought: investment
+    // 72,600, expected return 6,000 x 24.2 (Table V, age 60) = 145,200, ratio
+    // 0.5, so 3,000 a year is excluded and 3,000 is taxable. The investment is
+    // recovered after 72,600 / 3,000 = 24.2 years: 24 full years 2026-2049
+    // (72,000), then 600 excluded in 2050 (taxable 5,400), fully taxable from
+    // 2051. Rejected readings: the full quote on the reduced premium (10,000 a
+    // year), and an expected return priced on the unscaled quote (10,000 x
+    // 24.2 = 242,000, ratio 0.3, taxable 4,200 a year).
+    const plan = basePlan()
+    plan.accounts = [
+      cash(72_600),
+      {
+        type: 'annuity',
+        id: 'ann1',
+        name: 'SPIA',
+        ownerPersonId: 'p1',
+        annualReturnPct: null,
+        startAge: 60,
+        monthlyAmount: 10_000 / 12,
+        colaPct: 0,
+        taxablePct: 100, // ignored for a purchased non-qualified annuity
+        purchase: { year: 2026, premium: 121_000, fundingAccountId: 'cash1', taxQualification: 'nonQualified' },
+      },
+    ]
+    const result = run(plan)
+    const at = (year: number) => result.years.find((y) => y.year === year)!
+
+    expect(result.warnings).toContain(ANNUITY_PURCHASE_SHORTFALL_WARNING)
+    // The whole balance went to the premium; the payment is all that is left.
+    expect(at(2026).balances['cash1']).toBeCloseTo(6_000, 6)
+    for (const year of [2026, 2027, 2049, 2050, 2051]) {
+      expect(at(year).incomes.annuity).toBeCloseTo(6_000, 6)
+    }
+    expect(at(2026).incomes.annuity).not.toBeCloseTo(10_000, 0)
+    expect(at(2026).magi).toBeCloseTo(3_000, 6)
+    expect(at(2026).magi).not.toBeCloseTo(4_200, 0)
+    expect(at(2049).magi).toBeCloseTo(3_000, 6)
+    expect(at(2050).magi).toBeCloseTo(5_400, 6)
+    expect(at(2051).magi).toBeCloseTo(6_000, 6)
   })
 
   it('a qualified purchase makes every payout fully ordinary income', () => {

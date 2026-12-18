@@ -204,23 +204,23 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/guaranteedIncomeEstate.test.ts",
-          "line": 348,
+          "line": 399,
           "note": null,
           "tests": [
             {
               "title": "taxes each payment net of the ratio fixed at the annuity starting date",
-              "line": 356
+              "line": 407
             }
           ]
         },
         {
           "path": "packages/engine/src/projection/guaranteedIncomeEstate.test.ts",
-          "line": 372,
+          "line": 423,
           "note": null,
           "tests": [
             {
               "title": "taxes the whole payment once the investment in the contract is recovered",
-              "line": 376
+              "line": 427
             }
           ]
         }

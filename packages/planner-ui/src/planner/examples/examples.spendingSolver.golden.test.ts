@@ -108,7 +108,16 @@ const EXPECTED: Record<string, SolverGolden> = {
   'hsa-stealth-retirement': { maxBaseAnnual: 54_688, displayed: 54_600, probes: 9, acaYears: span(2028, 2050), reasons: [PARAMS] },
   'salary-growth-escalation': { maxBaseAnnual: 68_204, displayed: 68_200, probes: 9, acaYears: span(2028, 2060), reasons: [PARAMS] },
   'guardrails-flex-goals': { maxBaseAnnual: null, displayed: null, probes: 2, acaYears: span(2026, 2028), reasons: [GUARDRAIL, PARAMS] },
-  'annuity-purchases-estate': { maxBaseAnnual: 115173, displayed: 115100, probes: 10, acaYears: null, reasons: [] },
+  // Re-pinned 2026-12-18 (PR #905, QLAC premium running total): 115,173
+  // (115,100 shown) -> 114,259 (114,200 shown). At the solver's levels the
+  // 2026 draw leaves the household cash account short of the SPIA's 220,000
+  // premium in 2027, so the premium is cut to the balance, as before. What
+  // moved is that the contract now pays its quote scaled by funded / requested
+  // premium (DOCS/domain 17, "Payments follow the premium paid";
+  // annualAnnuityPurchaseFunding.ts#annuityPayoutScale), about 16,320 a year at
+  // the new answer instead of the full 17,400 quote. The QLAC is funded in
+  // full and plays no part: with the scaling removed the answer is 115,173.
+  'annuity-purchases-estate': { maxBaseAnnual: 114259, displayed: 114200, probes: 10, acaYears: null, reasons: [] },
   'glidepath-allocation': { maxBaseAnnual: 76048, displayed: 76000, probes: 9, acaYears: null, reasons: [] },
   'hsa-property-depth': { maxBaseAnnual: 29485, displayed: 29400, probes: 9, acaYears: [2026, 2028, 2029], reasons: [BELOW_FPL, PARAMS] },
   'fixed-target-spending': { maxBaseAnnual: 31266, displayed: 31200, probes: 9, acaYears: span(2026, 2028), reasons: [BELOW_FPL, PARAMS] },
