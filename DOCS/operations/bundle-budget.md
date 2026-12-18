@@ -525,3 +525,10 @@ Three guards keep the moves:
   reaches is in the closure and still fails.
 - **H.** `historicalReturns.packed.test.ts` holds the decoded table deep-equal, key for key and row for
   row, to the 96 objects the module held before the change.
+
+## Dependabot updates #907–#909
+
+A local production build with vite 8.4.2 and rolldown 1.4.0 measured the simulation core at
+**899.5 / 900 KiB** and all JavaScript at **5290.2 / 5300 KiB**. Both pass, but the remaining
+headroom is small; future changes to these graphs may require reducing shipped bytes. No budget
+was changed for this dependency update.
