@@ -54,7 +54,7 @@
           "functions": [
             {
               "name": "bracketTax",
-              "line": 444
+              "line": 472
             }
           ]
         }
@@ -65,12 +65,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2138,
+          "line": 2174,
           "note": null,
           "tests": [
             {
               "title": "taxes each bracket slice at its own rate",
-              "line": 2167
+              "line": 2203
             }
           ]
         }
@@ -154,20 +154,20 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2484,
+          "line": 2520,
           "note": null,
           "tests": [
             {
               "title": "prices nominal wages on the rate tables prescribed for that year",
-              "line": 2493
+              "line": 2529
             },
             {
               "title": "leaves a published year exactly as published",
-              "line": 2508
+              "line": 2544
             },
             {
               "title": "starts the 15% layer at the breakpoint prescribed for that year",
-              "line": 2516
+              "line": 2552
             }
           ]
         }
@@ -260,7 +260,7 @@
           "functions": [
             {
               "name": "seniorDeductionAmount",
-              "line": 484
+              "line": 512
             }
           ]
         }
@@ -291,16 +291,16 @@
         },
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 1501,
+          "line": 1537,
           "note": "the exact ledger amount",
           "tests": [
             {
               "title": "reduces each qualified individual amount, not the combined total",
-              "line": 1506
+              "line": 1542
             },
             {
               "title": "exhausts two shares at the same modified AGI as one share",
-              "line": 1516
+              "line": 1552
             }
           ]
         }
@@ -358,7 +358,7 @@
           "functions": [
             {
               "name": "seniorDeductionAmount",
-              "line": 484
+              "line": 512
             }
           ]
         }
@@ -369,12 +369,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2556,
+          "line": 2592,
           "note": null,
           "tests": [
             {
               "title": "holds the amount and the phase-out threshold flat in a projected year",
-              "line": 2560
+              "line": 2596
             }
           ]
         }
@@ -435,7 +435,7 @@
           "functions": [
             {
               "name": "itemizedTotal",
-              "line": 196
+              "line": 203
             }
           ]
         }
@@ -446,24 +446,24 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 1385,
+          "line": 1421,
           "note": "qualifying PMI omitted from itemized total for a household already itemizing",
           "tests": [
             {
               "title": "omits qualifying PMI from the itemized total",
-              "line": 1403
+              "line": 1439
             },
             {
               "title": "ignores PMI however it is supplied under plausible field names",
-              "line": 1416
+              "line": 1452
             },
             {
               "title": "reaches the statutory deduction only when the premium is smuggled in as mortgage interest",
-              "line": 1430
+              "line": 1466
             },
             {
               "title": "overstates tax, by the deduction it cannot see at the marginal rate",
-              "line": 1440
+              "line": 1476
             }
           ]
         }
@@ -539,7 +539,7 @@
           "functions": [
             {
               "name": "itemizedTotal",
-              "line": 196
+              "line": 203
             }
           ]
         }
@@ -589,11 +589,11 @@
       "classification": "settled",
       "errorDirection": null,
       "approximation": null,
-      "conventionRationale": "saltLimitationAfterMagiPhasedown reduces the saltCapForYear schedule by 3/10 of the excess of computeFederalTax's magi (AGI plus the broad section 911/931/933 addback, which is the (B)(iv) definition) over $505,000 times 1.01 for each year after 2026, floors it at $10,000, and carries the 101 percent steps unrounded, as saltCapForYear does, because the quoted text states no rounding rule. Three limits remain. The half threshold for a separate return is unreachable, because the projection files only single, joint or surviving-spouse returns. The 2025 threshold of (B)(ii)(I) is not registered and 2025 gets no phasedown; no projection reaches that year. And the SALT figure is the plan's own estimate, so the reduction trims what the user entered rather than a computed state tax.",
+      "conventionRationale": "saltLimitationAfterMagiPhasedown reduces the saltCapForYear schedule by 3/10 of the excess of computeFederalTax's magi (AGI plus the broad section 911/931/933 addback, which is the (B)(iv) definition) over $500,000 for 2025, $505,000 for 2026, and $505,000 times 1.01 for each year after 2026, floors it at $10,000, and carries the 101 percent steps unrounded, as saltCapForYear does, because the quoted text states no rounding rule. The $500,000, $505,000, 30 percent and $10,000 figures are written in the function rather than carried in a parameter pack, like the 10,000 and 40,000 figures of saltCapForYear: the statute fixes each year's threshold or its 101 percent step, so no annual publication exists for a pack to carry. The (B)(ii)(I) quote for 2025 was added on 2026-12-21 without a live check of its source and is recorded so in the quote-fidelity ledger. Two limits remain. The half threshold for a separate return is unreachable, because the projection files only single, joint or surviving-spouse returns. And the SALT figure is the plan's own estimate, so the reduction trims what the user entered rather than a computed state tax.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "sunsetting",
-      "effectiveFrom": 2026,
+      "effectiveFrom": 2025,
       "effectiveThrough": 2029,
       "verifiedOn": "2026-08-26",
       "dueOn": "2027-01-23",
@@ -606,27 +606,39 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             },
             {
               "name": "itemizedTotal",
-              "line": 196
+              "line": 203
             },
             {
               "name": "saltCapForYear",
-              "line": 149
+              "line": 150
             },
             {
               "name": "saltLimitationAfterMagiPhasedown",
-              "line": 175
+              "line": 182
             }
           ]
         }
       ],
       "fixtureFiles": [
+        "packages/engine/src/projection/simulate.charitableAndSaltLedger.test.ts",
         "packages/engine/src/tax/federalTax.test.ts"
       ],
       "fixtures": [
+        {
+          "path": "packages/engine/src/projection/simulate.charitableAndSaltLedger.test.ts",
+          "line": 71,
+          "note": "through simulatePlan: the annual ledger reduces the SALT limitation",
+          "tests": [
+            {
+              "title": "prices the year with the phased-down SALT limitation",
+              "line": 76
+            }
+          ]
+        },
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
           "line": 1256,
@@ -660,15 +672,30 @@
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
           "line": 1343,
+          "note": "2025 threshold is $500,000",
+          "tests": [
+            {
+              "title": "applies the phasedown in 2025 against $500,000",
+              "line": 1352
+            },
+            {
+              "title": "leaves 2024 at the $10,000 cap, before the phasedown existed",
+              "line": 1366
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/tax/federalTax.test.ts",
+          "line": 1379,
           "note": "2027 threshold is 101 percent of 2026",
           "tests": [
             {
               "title": "steps the threshold to $510,050 for 2027",
-              "line": 1351
+              "line": 1387
             },
             {
               "title": "applies no phasedown from 2030, when the schedule is already $10,000",
-              "line": 1365
+              "line": 1401
             }
           ]
         }
@@ -694,6 +721,11 @@
         {
           "kind": "statute",
           "citation": "IRC 164(b)(7)(B)(ii)",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section164&num=0&edition=prelim"
+        },
+        {
+          "kind": "statute",
+          "citation": "IRC 164(b)(7)(B)(ii)(I)",
           "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section164&num=0&edition=prelim"
         },
         {
@@ -746,7 +778,7 @@
           "functions": [
             {
               "name": "saltCapForYear",
-              "line": 149
+              "line": 150
             }
           ]
         }
@@ -823,11 +855,11 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             },
             {
               "name": "tentativeMinimumTax",
-              "line": 540
+              "line": 568
             }
           ]
         }
@@ -886,7 +918,7 @@
           "functions": [
             {
               "name": "tentativeMinimumTax",
-              "line": 540
+              "line": 568
             }
           ]
         }
@@ -897,12 +929,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2398,
+          "line": 2434,
           "note": null,
           "tests": [
             {
               "title": "caps the tentative minimum tax on capital gain at the preferential rates",
-              "line": 2402
+              "line": 2438
             }
           ]
         }
@@ -955,7 +987,7 @@
           "functions": [
             {
               "name": "amtExemptionAmount",
-              "line": 525
+              "line": 553
             }
           ]
         }
@@ -1029,7 +1061,7 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -1040,12 +1072,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2364,
+          "line": 2400,
           "note": null,
           "tests": [
             {
               "title": "adds back capped state and local taxes but leaves charitable gifts alone",
-              "line": 2372
+              "line": 2408
             }
           ]
         }
@@ -1088,7 +1120,7 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -1099,16 +1131,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 1792,
+          "line": 1828,
           "note": null,
           "tests": [
             {
               "title": "adds the senior deduction back on a return that itemizes",
-              "line": 1796
+              "line": 1832
             },
             {
               "title": "adds it back on a return that takes the standard deduction too",
-              "line": 1812
+              "line": 1848
             }
           ]
         }
@@ -1159,7 +1191,7 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -1170,12 +1202,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2452,
+          "line": 2488,
           "note": null,
           "tests": [
             {
               "title": "adds no tax-exempt interest to AMTI, even when it is all PAB interest",
-              "line": 2457
+              "line": 2493
             }
           ]
         }
@@ -1218,7 +1250,7 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -1229,12 +1261,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2288,
+          "line": 2324,
           "note": null,
           "tests": [
             {
               "title": "itemizes when larger and adds the senior deduction on top",
-              "line": 2296
+              "line": 2332
             }
           ]
         }
@@ -1292,7 +1324,7 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -1511,7 +1543,7 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -1522,12 +1554,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 1466,
+          "line": 1502,
           "note": null,
           "tests": [
             {
               "title": "takes the addition once for each person who has attained 65",
-              "line": 1470
+              "line": 1506
             }
           ]
         }
@@ -1570,7 +1602,7 @@
           "functions": [
             {
               "name": "itemizedTotal",
-              "line": 196
+              "line": 203
             }
           ]
         }
@@ -1581,12 +1613,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2320,
+          "line": 2356,
           "note": null,
           "tests": [
             {
               "title": "offers no channel by which a miscellaneous itemized deduction is allowed",
-              "line": 2330
+              "line": 2366
             }
           ]
         }

@@ -130,7 +130,7 @@
           "functions": [
             {
               "name": "capitalGainsTaxStacked",
-              "line": 507
+              "line": 535
             }
           ]
         }
@@ -283,11 +283,11 @@
           "functions": [
             {
               "name": "capitalGainsTaxStacked",
-              "line": 507
+              "line": 535
             },
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -298,12 +298,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2202,
+          "line": 2238,
           "note": null,
           "tests": [
             {
               "title": "runs qualified dividends through the preferential stack",
-              "line": 2206
+              "line": 2242
             }
           ]
         }
@@ -361,7 +361,7 @@
           "functions": [
             {
               "name": "capitalGainsTaxStacked",
-              "line": 507
+              "line": 535
             }
           ]
         }
@@ -588,7 +588,7 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -669,7 +669,7 @@
           "functions": [
             {
               "name": "applyCapitalLossCarryforward",
-              "line": 589
+              "line": 617
             }
           ]
         }
@@ -939,7 +939,7 @@
           "functions": [
             {
               "name": "applyCapitalLossCarryforward",
-              "line": 589
+              "line": 617
             }
           ]
         }
@@ -995,7 +995,7 @@
           "functions": [
             {
               "name": "applyCapitalLossCarryforward",
-              "line": 589
+              "line": 617
             }
           ]
         }
@@ -1074,7 +1074,7 @@
           "functions": [
             {
               "name": "applyCapitalLossCarryforward",
-              "line": 589
+              "line": 617
             }
           ]
         }
@@ -1138,7 +1138,7 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -1268,7 +1268,7 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -1332,7 +1332,7 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -1343,12 +1343,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2424,
+          "line": 2460,
           "note": null,
           "tests": [
             {
               "title": "leaves plan distributions out of net investment income but not out of modified AGI",
-              "line": 2428
+              "line": 2464
             }
           ]
         }
@@ -1394,7 +1394,7 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -1468,7 +1468,7 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             }
           ]
         }
@@ -1906,12 +1906,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2670,
+          "line": 2706,
           "note": "2027 positive indexation is a phantom OID character",
           "tests": [
             {
               "title": "records positive inflation accretion as OID in the cash-flow ledger",
-              "line": 2678
+              "line": 2714
             }
           ]
         }
@@ -2007,12 +2007,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2738,
+          "line": 2774,
           "note": "paired positive-inflation then deflation path; 2027 non-maturity",
           "tests": [
             {
               "title": "pins the engine output while distinguishing the deflation reading",
-              "line": 2747
+              "line": 2783
             }
           ]
         }

@@ -2,9 +2,9 @@
   "kind": "retiregolden.rules-coverage.manifest",
   "version": 5,
   "registry": {
-    "total": 614,
+    "total": 615,
     "byClassification": {
-      "approximated": 112,
+      "approximated": 113,
       "outOfScope": 78,
       "settled": 416,
       "unsettled": 8
@@ -12,16 +12,16 @@
     "approximatedByKind": {
       "convention": 25,
       "fix": 56,
-      "needs-fact": 31
+      "needs-fact": 32
     },
     "byVolatility": {
       "annuallyIndexed": 98,
       "awaitingGuidance": 14,
-      "staticStatute": 492,
+      "staticStatute": 493,
       "sunsetting": 10
     },
     "byJurisdiction": {
-      "federal": 367,
+      "federal": 368,
       "states": {
         "AK": 1,
         "AL": 9,
@@ -751,7 +751,7 @@
     {
       "module": "charitableDeductions",
       "path": "rule-coverage/charitableDeductions.json",
-      "ruleCount": 14
+      "ruleCount": 15
     },
     {
       "module": "charitableDistributions",
@@ -851,17 +851,17 @@
   ],
   "quoteFidelity": {
     "generatedAt": "2026-09-23T22:50:50.754Z",
-    "entryCount": 1947,
+    "entryCount": 1950,
     "fetched": 0,
     "cached": 433,
     "counts": {
       "ELISION-EXACT": 156,
       "ELISION-PUNCTUATION": 1,
-      "EXACT": 1265,
+      "EXACT": 1266,
       "PDF-NOT-VERIFIABLE": 1,
-      "PDF-WORD-LEVEL": 499,
+      "PDF-WORD-LEVEL": 500,
       "PUNCTUATION": 4,
-      "UNFETCHABLE": 21
+      "UNFETCHABLE": 22
     },
     "amendmentVerdictBasis": "latestLedgerObservation",
     "amendments": [
@@ -4223,6 +4223,27 @@
             "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
             "citation": "IRC 56(b)(1)(D)",
             "verdict": "ELISION-EXACT"
+          }
+        ]
+      },
+      {
+        "on": "2026-12-21",
+        "note": "First review round of the 170(p) and SALT phasedown change (#914), again WITHOUT a live verifier run: uscode.house.gov, www.law.cornell.edu and www.govinfo.gov were not reachable from the session. Added the IRC 164(b)(7)(B)(ii)(I) quote (the $500,000 threshold for 2025) to irc-164-b-7-B-magi-phasedown; it was not observed against any source and is recorded as UNFETCHABLE rather than EXACT, so a networked verify-quotes.mjs --filter irc-164-b-7-B-magi-phasedown run must confirm it. Added the Form 6251 (2025) lines 1a and 1b quote to irc-170-p-projection-nonitemizer-deduction-not-allowed, byte-identical to the already-verified entry on irc-56-b-1-D-section-151-deduction-disallowed-for-amt, and registered irc-170-p-projection-charitable-figure-character-assumed with an IRC 170(p) quote byte-identical to the already-verified entry on irc-170-p-nonitemizer-deduction-dollar-cap; both observations are carried over rather than re-observed. No other entries changed.",
+        "entries": [
+          {
+            "id": "irc-164-b-7-B-magi-phasedown",
+            "citation": "IRC 164(b)(7)(B)(ii)(I)",
+            "verdict": "UNFETCHABLE"
+          },
+          {
+            "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+            "citation": "Form 6251 (2025), lines 1a and 1b",
+            "verdict": "PDF-WORD-LEVEL"
+          },
+          {
+            "id": "irc-170-p-projection-charitable-figure-character-assumed",
+            "citation": "IRC 170(p)",
+            "verdict": "EXACT"
           }
         ]
       }

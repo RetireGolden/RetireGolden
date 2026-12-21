@@ -11,19 +11,19 @@ The registry is the machine-checked chain from a rule to its implementation and 
 
 | Metric | Count |
 | --- | ---: |
-| Total rules | 614 |
-| Classification: approximated | 112 |
+| Total rules | 615 |
+| Classification: approximated | 113 |
 | Classification: outOfScope | 78 |
 | Classification: settled | 416 |
 | Classification: unsettled | 8 |
 | Approximated kind: convention | 25 |
 | Approximated kind: fix | 56 |
-| Approximated kind: needs-fact | 31 |
+| Approximated kind: needs-fact | 32 |
 | Volatility: annuallyIndexed | 98 |
 | Volatility: awaitingGuidance | 14 |
-| Volatility: staticStatute | 492 |
+| Volatility: staticStatute | 493 |
 | Volatility: sunsetting | 10 |
-| Federal jurisdiction | 367 |
+| Federal jurisdiction | 368 |
 | State jurisdiction total | 247 |
 
 | State jurisdiction | Count |
@@ -229,7 +229,7 @@ Per-rule payloads are sharded one file per record module under `DOCS/operations/
 | Shard | Rules |
 | --- | ---: |
 | rule-coverage/annuities.json | 7 |
-| rule-coverage/charitableDeductions.json | 14 |
+| rule-coverage/charitableDeductions.json | 15 |
 | rule-coverage/charitableDistributions.json | 23 |
 | rule-coverage/contributionAndDeferralLimits.json | 40 |
 | rule-coverage/earlyDistributionsAndSepp.json | 28 |
@@ -252,7 +252,7 @@ Per-rule payloads are sharded one file per record module under `DOCS/operations/
 
 ## Re-verification due dates
 
-The 25 earliest due dates are shown below (614 rules total). Comparing dueOn to today is deliberately excluded so this page stays deterministic; run `pnpm rules:due` to see what is due (add `-- --horizon N` for upcoming), or call taxRulesDueForVerification() from @retiregolden/engine/rules programmatically.
+The 25 earliest due dates are shown below (615 rules total). Comparing dueOn to today is deliberately excluded so this page stays deterministic; run `pnpm rules:due` to see what is due (add `-- --horizon N` for upcoming), or call taxRulesDueForVerification() from @retiregolden/engine/rules programmatically.
 
 | Rule | Volatility | Verified on | Due on |
 | --- | --- | --- | --- |
@@ -294,7 +294,7 @@ Version 5 is a breaking discriminator for strict version checks: manifest.rules 
 
 ## Quote fidelity
 
-Committed ledger generated at 2026-09-23T22:50:50.754Z (0 fetched live, 433 from cache) and amended afterwards, over 1947 authority entries.
+Committed ledger generated at 2026-09-23T22:50:50.754Z (0 fetched live, 433 from cache) and amended afterwards, over 1950 authority entries.
 Amendment recorded on 2026-09-26; latest ledger status (not status on that date): 2 entries currently verified (cfr-20-404-313-delayed-retirement-credit, 20 CFR 404.313(a), (b)(2); usc-42-402-e-survivor-of-worker-who-died-before-claiming, 42 U.S.C. 402(w)(2)(A)). Both were changed by RetireGolden #744 and checked against their sources with verify-quotes on 2026-09-26; a full re-run that day moved 25 unrelated PDF verdicts, which are left for a separate quote-maintenance pass rather than merged unexamined.
 Amendment recorded on 2026-09-26; latest ledger status (not status on that date): 16 entries currently verified (rev-proc-2026-26-aca-applicable-percentage-2027, Rev. Proc. 2026-26, section 3.01; rev-proc-2026-26-aca-applicable-percentage-2027, Rev. Proc. 2026-26, section 3.02; irc-36B-d-3-B-poverty-line-for-coverage-year, IRC 36B(d)(3)(B); irc-36B-d-3-B-poverty-line-for-coverage-year, 26 CFR 1.36B-1(h); irc-36B-d-3-B-poverty-line-for-coverage-year, 45 CFR 155.410(e)(5)(i); hhs-2026-poverty-guidelines-2027-coverage, HHS, Annual Update of the HHS Poverty Guidelines, 91 FR 1797 (Jan. 15, 2026), FR Doc. 2026-00755; hhs-2026-poverty-guidelines-2027-coverage, 91 FR 1798, 2026 poverty guidelines for the 48 contiguous states and the District of Columbia; hhs-2026-poverty-guidelines-2027-coverage, 91 FR 1798, 2026 poverty guidelines for Alaska; hhs-2026-poverty-guidelines-2027-coverage, 91 FR 1798, 2026 poverty guidelines for Hawaii; hhs-2025-poverty-guidelines-2026-coverage, HHS, Annual Update of the HHS Poverty Guidelines, 90 FR 5917 (Jan. 17, 2025), FR Doc. 2025-01377; hhs-2025-poverty-guidelines-2026-coverage, 90 FR 5917, 2025 poverty guidelines for the 48 contiguous states and the District of Columbia; hhs-2025-poverty-guidelines-2026-coverage, 90 FR 5917, 2025 poverty guidelines for Alaska; hhs-2025-poverty-guidelines-2026-coverage, 90 FR 5917, 2025 poverty guidelines for Hawaii; irc-36B-e-eligible-alien-2027-coverage-eligibility-not-modeled, IRC 36B, Amendment of Subsection (e), Pub. L. 119-21, sec. 71301(a), (b), (e); irc-36B-e-eligible-alien-2027-coverage-eligibility-not-modeled, IRC 36B, Effective Date of 2025 Amendment, Pub. L. 119-21, sec. 71301(e); irc-36B-c-1-A-applicable-taxpayer-range, IRC 36B(c)(1)(E)). Added by the D-ACA-2027-TABLE change (the 2027 premium tax credit figures): the new records for Rev. Proc. 2026-26, IRC 36B(d)(3)(B) with 26 CFR 1.36B-1(h) and 45 CFR 155.410(e)(5), the HHS 2026 and 2025 poverty guidelines and the 2027 eligible-alien rule, and the IRC 36B(c)(1)(E) authority added to the cliff record, each checked against its source with verify-quotes on 2026-09-26, filtered to these records; no other entry was re-run.
 Amendment recorded on 2026-09-26; latest ledger status (not status on that date): 3 entries currently verified (cfr-26-1-36B-3-g-1-applicable-percentage-rounding, 26 CFR 1.36B-3(g)(1); cfr-26-1-36B-3-g-1-applicable-percentage-rounding, 26 CFR 1.36B-3(g)(3), Example 1; cfr-26-1-36B-3-g-1-applicable-percentage-rounding, Instructions for Form 8962 (2025), Worksheet 2, line 4). Added by the D-ACA-2027-TABLE rounding change: the new record for the applicable percentage's rounding (26 CFR 1.36B-3(g)(1) and (g)(3) Example 1, and the Form 8962 instructions' Worksheet 2), checked against its sources with verify-quotes on 2026-09-26, filtered to this record; no other entry was re-run.
@@ -371,18 +371,19 @@ Amendment recorded on 2026-12-04; latest ledger status (not status on that date)
 Amendment recorded on 2026-12-11; latest ledger status (not status on that date): 7 entries currently verified (irc-415-d-cost-of-living-adjustment-anchor, IRC 415(d)(1), (d)(2), (d)(3)(D), (d)(4)(B); irc-415-d-cost-of-living-adjustment-anchor, Notice 2025-67, section on the section 415 limitations; irc-415-d-cost-of-living-adjustment-anchor, IRC 402(g)(4); irc-415-d-cost-of-living-adjustment-anchor, IRC 414(v)(2)(C); irc-415-d-cost-of-living-adjustment-anchor, IRC 414(v)(7)(E); irc-415-d-cost-of-living-adjustment-anchor, SECURE 2.0 Act §202(a)(2)(B), Pub. L. 117-328, div. T (statutory note under IRC 401(a)(9)); irc-415-d-cost-of-living-adjustment-anchor, Notice 2026-66, section on the section 415 limitations). Scoped 415(d) anchor refresh using verify-quotes.mjs --filter irc-415-d-cost-of-living-adjustment-anchor --refresh --json and poppler 26.10.0. Replaced both existing observations and added five authorities from live primary sources: four EXACT statutory borrowing provisions, one ELISION-EXACT 415(d) quote and two PDF-WORD-LEVEL IRS notices. The canonical 415 URL replaces the HTTP 404 citation; its quote was recopied for the current page rendering. The QLAC note is SECURE 2.0 §202(a)(2)(B). Unrelated observations and the original full-run timestamp are preserved.
 Amendment recorded on 2026-12-14; latest ledger status (not status on that date): 1 entry currently verified (treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract, Treas. Reg. 1.408-8(h)(1)). Added the Treas. Reg. 1.408-8(h)(1) authority to treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract WITHOUT a live verifier run: www.ecfr.gov was not reachable from the session that made the change. Its quote and URL are byte-identical to the already-verified 1.408-8(h)(1) entry on treas-reg-1-401-a-9-5-b-4-qlac-excluded-from-the-rmd-account-balance (same quoteSha256 7b1f6a195fc909ce), so that entry's EXACT observation is carried over rather than re-observed. A networked verify-quotes.mjs --filter run should confirm it. No other entries changed.
 Amendment recorded on 2026-12-21; latest ledger status (not status on that date): 5 entries currently verified (irc-170-p-projection-nonitemizer-deduction-not-allowed, IRC 170(p); irc-170-p-projection-nonitemizer-deduction-not-allowed, IRC 170(b)(1)(G)(i); irc-170-p-projection-nonitemizer-deduction-not-allowed, IRC 170(b)(1)(G)(iii)(I); irc-170-p-projection-nonitemizer-deduction-not-allowed, IRC 170(b)(1)(H); irc-170-p-projection-nonitemizer-deduction-not-allowed, IRC 56(b)(1)(D)). Settled irc-170-p-projection-nonitemizer-deduction-not-allowed and changed its authorities WITHOUT a live verifier run: uscode.house.gov was not reachable from the session that made the change. Its IRC 170(p) quote was lengthened to the text byte-identical to the already-verified IRC 170(p) entry on irc-170-p-nonitemizer-deduction-dollar-cap (quoteSha256 4e52bc1d59525c1e), and four authorities were added whose quotes and URLs are byte-identical to already-verified entries: IRC 170(b)(1)(G)(i) and (G)(iii)(I) from irc-170-b-1-G-cash-percentage-ceiling, IRC 170(b)(1)(H) from irc-170-b-1-I-half-percent-floor, and IRC 56(b)(1)(D) from irc-56-b-1-D-section-151-deduction-disallowed-for-amt. Each of those entries' observations (EXACT, or ELISION-EXACT for 56(b)(1)(D)) is carried over rather than re-observed. A networked verify-quotes.mjs --filter run should confirm them. No other entries changed; irc-164-b-7-B-magi-phasedown was settled with its authorities unchanged.
+Amendment recorded on 2026-12-21; latest ledger status (not status on that date): 2 entries currently verified (irc-170-p-projection-nonitemizer-deduction-not-allowed, Form 6251 (2025), lines 1a and 1b; irc-170-p-projection-charitable-figure-character-assumed, IRC 170(p)); 1 entry currently unconfirmed by verify-quotes (irc-164-b-7-B-magi-phasedown, IRC 164(b)(7)(B)(ii)(I): UNFETCHABLE). First review round of the 170(p) and SALT phasedown change (#914), again WITHOUT a live verifier run: uscode.house.gov, www.law.cornell.edu and www.govinfo.gov were not reachable from the session. Added the IRC 164(b)(7)(B)(ii)(I) quote (the $500,000 threshold for 2025) to irc-164-b-7-B-magi-phasedown; it was not observed against any source and is recorded as UNFETCHABLE rather than EXACT, so a networked verify-quotes.mjs --filter irc-164-b-7-B-magi-phasedown run must confirm it. Added the Form 6251 (2025) lines 1a and 1b quote to irc-170-p-projection-nonitemizer-deduction-not-allowed, byte-identical to the already-verified entry on irc-56-b-1-D-section-151-deduction-disallowed-for-amt, and registered irc-170-p-projection-charitable-figure-character-assumed with an IRC 170(p) quote byte-identical to the already-verified entry on irc-170-p-nonitemizer-deduction-dollar-cap; both observations are carried over rather than re-observed. No other entries changed.
 
-21 serious, 6 advisory, 1920 verify clean. Serious verdicts are dispositioned through the rules:due re-verification queue,
+22 serious, 6 advisory, 1922 verify clean. Serious verdicts are dispositioned through the rules:due re-verification queue,
 not treated as a CI gate; how to read each verdict: DOCS/operations/quote-fidelity.md.
 
 | Verdict | Class | Count |
 | --- | --- | ---: |
 | ELISION-EXACT | ok | 156 |
 | ELISION-PUNCTUATION | advisory | 1 |
-| EXACT | ok | 1265 |
+| EXACT | ok | 1266 |
 | PDF-NOT-VERIFIABLE | advisory | 1 |
-| PDF-WORD-LEVEL | ok | 499 |
+| PDF-WORD-LEVEL | ok | 500 |
 | PUNCTUATION | advisory | 4 |
-| UNFETCHABLE | serious | 21 |
+| UNFETCHABLE | serious | 22 |
 
 Regenerate: pnpm verify:quotes -- --json > DOCS/operations/quote-fidelity-ledger.json (network required), then pnpm rules:coverage.

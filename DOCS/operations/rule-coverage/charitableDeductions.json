@@ -158,7 +158,7 @@
           "functions": [
             {
               "name": "itemizedTotal",
-              "line": 196
+              "line": 203
             }
           ]
         }
@@ -318,7 +318,7 @@
           "functions": [
             {
               "name": "charitableAfterFloor",
-              "line": 239
+              "line": 246
             }
           ]
         }
@@ -581,12 +581,83 @@
       ]
     },
     {
+      "id": "irc-170-p-projection-charitable-figure-character-assumed",
+      "title": "The projection assumes the charitable figure is cash given this year to a public charity",
+      "classification": "approximated",
+      "errorDirection": "understatesTax",
+      "approximation": {
+        "kind": "needs-fact",
+        "missingInput": "whether each charitable gift is cash, given to a public charity, and paid in the year it is entered for"
+      },
+      "conventionRationale": "Registered in the first review round of the change that settled irc-170-p-projection-nonitemizer-deduction-not-allowed, so the assumption stays visible after that record left the approximation list. The error runs one way: every input the plan can express is either a qualifying gift, which the engine gets right, or a non-qualifying one it treats as qualifying, never the reverse. The same one-figure reading on the itemized path, where a property gift would face the 30 percent ceiling instead, is part of irc-170-b-1-G-projection-cash-ceiling-not-applied.",
+      "contraryReading": null,
+      "jurisdiction": "federal",
+      "volatility": "staticStatute",
+      "effectiveFrom": 2026,
+      "effectiveThrough": null,
+      "verifiedOn": "2026-12-21",
+      "dueOn": "2027-12-21",
+      "implementedBy": [
+        "packages/engine/src/model/plan.ts",
+        "packages/engine/src/tax/federalTax.ts"
+      ],
+      "implementations": [
+        {
+          "path": "packages/engine/src/model/plan.ts",
+          "functions": [
+            {
+              "name": "itemizedDeductionsSchema",
+              "line": 2611
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/tax/federalTax.ts",
+          "functions": [
+            {
+              "name": "section170pAllowance",
+              "line": 296
+            }
+          ]
+        }
+      ],
+      "fixtureFiles": [
+        "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
+          "line": 623,
+          "note": "a $3,000 gift of property entered as the charitable figure",
+          "tests": [
+            {
+              "title": "allows the property gift as if it were cash",
+              "line": 629
+            },
+            {
+              "title": "understates tax by the allowance at the marginal rate",
+              "line": 638
+            }
+          ]
+        }
+      ],
+      "refusalFixtureFiles": [],
+      "refusalFixtures": [],
+      "authorities": [
+        {
+          "kind": "statute",
+          "citation": "IRC 170(p)",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim"
+        }
+      ]
+    },
+    {
       "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
       "title": "The projection allows the nonitemizer charitable deduction on top of the standard deduction",
       "classification": "settled",
       "errorDirection": null,
       "approximation": null,
-      "conventionRationale": "The plan collects one undifferentiated charitable figure (strategies.itemizedDeductions.charitable), and section170pAllowance reads it as the itemized path already does (irc-170-b-1-G-projection-cash-ceiling-not-applied): cash given during the year to a public charity. That reading is the remaining limit. A gift of property, a gift to an organization that is not a 170(b)(1)(A) organization, or a carryforward from an earlier year would get no 170(p) deduction, and the engine cannot tell them apart from a cash gift; it allows them up to the cap. For 2026 the cap and the 3/5 rate come from annualCharitableDeductionParameters; later years use the same statutory figures written in the function, which no inflation adjustment touches, because only 2026 has that carrier. Years before 2026 get nothing: no projection reaches 2021, the only earlier year with an allowance ($300, or $600 joint). The deduction is kept out of FederalTaxDetail.deduction, which a state that adds back the federal standard or itemized deduction reads, and is added to the deduction the zero-rate gain headroom holds fixed. The optimizer's linear program prices the standard deduction without it, as it prices no itemized deduction either, and the full year-by-year projection re-prices its schedule. The exact-cent ledger in packages/engine/src/actions/annualQcdStandardSection170pLedger.ts, registered at irc-170-p-nonitemizer-deduction-dollar-cap, remains the standalone staged form of the same rule.",
+      "conventionRationale": "The plan collects one undifferentiated charitable figure (strategies.itemizedDeductions.charitable), and section170pAllowance reads it as the itemized path already does (irc-170-b-1-G-projection-cash-ceiling-not-applied): cash given during the year to a public charity. That assumption is registered on its own as irc-170-p-projection-charitable-figure-character-assumed, an approximation that needs a fact the plan does not collect, so this record states the rule the engine applies to a qualifying gift. For 2026 the cap and the 3/5 rate come from annualCharitableDeductionParameters; later years use the same $1,000, $2,000 and 3/5 figures written in the function, because only 2026 has that carrier and the statute gives these figures no inflation adjustment, so no later pack publishes them. Years before 2026 get nothing: no projection reaches 2021, the only earlier year with an allowance ($300, or $600 joint), and 2022 through 2025 had none. The deduction is kept out of FederalTaxDetail.deduction, which a state that adds back the federal standard or itemized deduction reads. The zero-rate gain headroom recomputes it at each candidate gain, since its 60 percent ceiling grows with AGI. The optimizer's linear program prices the standard deduction without it, as it prices no itemized deduction either, and the full year-by-year projection re-prices its schedule. The exact-cent ledger in packages/engine/src/actions/annualQcdStandardSection170pLedger.ts, registered at irc-170-p-nonitemizer-deduction-dollar-cap, remains the standalone staged form of the same rule.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "staticStatute",
@@ -603,19 +674,31 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 616
+              "line": 644
             },
             {
               "name": "section170pAllowance",
-              "line": 279
+              "line": 296
             }
           ]
         }
       ],
       "fixtureFiles": [
+        "packages/engine/src/projection/simulate.charitableAndSaltLedger.test.ts",
         "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts"
       ],
       "fixtures": [
+        {
+          "path": "packages/engine/src/projection/simulate.charitableAndSaltLedger.test.ts",
+          "line": 46,
+          "note": "through simulatePlan: the annual ledger takes the allowance",
+          "tests": [
+            {
+              "title": "prices the year with the capped allowance beside the standard deduction",
+              "line": 51
+            }
+          ]
+        },
         {
           "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
           "line": 573,
@@ -641,53 +724,79 @@
         },
         {
           "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
-          "line": 619,
+          "line": 657,
+          "note": "AMTI keeps the allowance when taxable income is floored at zero",
+          "tests": [
+            {
+              "title": "starts AMTI from the signed line 1b figure",
+              "line": 667
+            },
+            {
+              "title": "gives the gift its AMT effect",
+              "line": 675
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
+          "line": 687,
+          "note": "zero-rate gain headroom recomputes the allowance with the gain",
+          "tests": [
+            {
+              "title": "finds $66,550 of room",
+              "line": 692
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
+          "line": 705,
           "note": "the 0.5 percent floor does not reduce the nonitemizer allowance",
           "tests": [
             {
               "title": "allows an $800 gift in full",
-              "line": 624
+              "line": 710
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
-          "line": 638,
+          "line": 724,
           "note": "a joint return is capped at $2,000",
           "tests": [
             {
               "title": "allows $2,000 on a joint return",
-              "line": 643
+              "line": 729
             },
             {
               "title": "holds a surviving spouse, who files no joint return, to $1,000",
-              "line": 654
+              "line": 740
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
-          "line": 669,
+          "line": 755,
           "note": "the itemize election compares against standard plus 170(p)",
           "tests": [
             {
               "title": "stays on the standard branch when standard plus the allowance is larger",
-              "line": 674
+              "line": 760
             },
             {
               "title": "itemizes, with no allowance, once the itemized total is larger",
-              "line": 684
+              "line": 770
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
-          "line": 702,
+          "line": 788,
           "note": "the 60 percent cash ceiling still binds a very low income",
           "tests": [
             {
               "title": "limits the allowance to 60 percent of AGI",
-              "line": 707
+              "line": 793
             }
           ]
         }
@@ -724,6 +833,11 @@
           "kind": "statute",
           "citation": "IRC 56(b)(1)(D)",
           "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section56&num=0&edition=prelim"
+        },
+        {
+          "kind": "formInstruction",
+          "citation": "Form 6251 (2025), lines 1a and 1b",
+          "url": "https://www.irs.gov/pub/irs-pdf/f6251.pdf"
         }
       ]
     },
@@ -978,7 +1092,7 @@
           "functions": [
             {
               "name": "section68Reduction",
-              "line": 320
+              "line": 337
             }
           ]
         }
