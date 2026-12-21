@@ -476,11 +476,12 @@ export const charitableDeductionRecords = {
   //
   // The engine holds exact staged implementations of the OBBBA charitable and
   // section 68 rules under packages/engine/src/actions. The live federal-tax path
-  // now applies the 0.5 percent floor and section 68 reduction, but still omits
-  // the 60 percent cash ceiling, charitable carryforward, and nonitemizer
-  // allowance. Settled records in this cluster (such as the 170(p) dollar cap)
-  // are pinned by those staged ledgers, not by computeFederalTax; the two
-  // approximated projection records below pin what computeFederalTax still omits.
+  // now applies the 0.5 percent floor, the section 68 reduction and (since
+  // 2026-12-21) the 170(p) nonitemizer allowance, but still omits the 60
+  // percent cash ceiling and charitable carryforward for an itemizer. Settled records in this cluster (such as the 170(p) dollar cap)
+  // are pinned by those staged ledgers, not by computeFederalTax. Of the two
+  // projection records below, the cash-ceiling one pins what computeFederalTax
+  // still omits; the 170(p) one was settled on 2026-12-21.
 
   'irc-170-p-nonitemizer-deduction-dollar-cap': {
     title: 'Dollar cap on the charitable deduction of a taxpayer who does not itemize',
@@ -528,7 +529,7 @@ export const charitableDeductionRecords = {
   'irc-170-b-1-G-projection-cash-ceiling-not-applied': {
     title: 'The 60 percent ceiling on cash gifts is not applied to the projected charitable deduction',
     statement:
-      'For taxable years beginning after December 31, 2017 and before January 1, 2026, clause (G)(i) capped cash gifts to public charities at 60 percent of the contribution base. For taxable years beginning after December 31, 2025, the amended (G)(i) caps them at 60 percent of the contribution base reduced by contributions already taken into account under 170(b)(1)(A). In either period (G)(ii) carries the excess forward as a contribution of the same class in each of the 5 succeeding years. Not modelled: the live tax path applies the 170(b)(1)(I) floor from 2026 onward but no percentage ceiling in any year, and holds no carryforward state of any kind, so a household giving above the ceiling receives in one year a deduction the statute spreads across as many as six, and receives nothing in the five that follow. The ceiling is deliberately not wired ahead of the carryforward: applying it alone would disallow dollars 170(b)(1)(G)(ii) merely defers and never return them, which is a worse answer than the present one rather than a partial fix. It also treats the whole supplied figure as cash to a public charity, which the plan schema cannot contradict -- an appreciated-property gift faces a 30 percent limit under 170(b)(1)(C) and would need a category the input does not carry. How (G) coordinates with the 50 percent (A) limit in the pre-2026 period is not fully on record here.',
+      'For taxable years beginning after December 31, 2017 and before January 1, 2026, clause (G)(i) capped cash gifts to public charities at 60 percent of the contribution base. For taxable years beginning after December 31, 2025, the amended (G)(i) caps them at 60 percent of the contribution base reduced by contributions already taken into account under 170(b)(1)(A). In either period (G)(ii) carries the excess forward as a contribution of the same class in each of the 5 succeeding years. Not modelled: the live tax path applies the 170(b)(1)(I) floor from 2026 onward but no percentage ceiling to an itemizer in any year (the 170(p) nonitemizer allowance, which is capped at $1,000 or $2,000, does apply the (G)(i) ceiling), and holds no carryforward state of any kind, so a household giving above the ceiling receives in one year a deduction the statute spreads across as many as six, and receives nothing in the five that follow. The ceiling is deliberately not wired ahead of the carryforward: applying it alone would disallow dollars 170(b)(1)(G)(ii) merely defers and never return them, which is a worse answer than the present one rather than a partial fix. It also treats the whole supplied figure as cash to a public charity, which the plan schema cannot contradict -- an appreciated-property gift faces a 30 percent limit under 170(b)(1)(C) and would need a category the input does not carry. How (G) coordinates with the 50 percent (A) limit in the pre-2026 period is not fully on record here.',
     classification: 'approximated',
     contraryReading: null,
     errorDirection: 'bothDirections',
@@ -571,14 +572,14 @@ export const charitableDeductionRecords = {
   },
 
   'irc-170-p-projection-nonitemizer-deduction-not-allowed': {
-    title: 'The nonitemizer charitable deduction is not allowed in the projection',
+    title: 'The projection allows the nonitemizer charitable deduction on top of the standard deduction',
     statement:
-      'For an individual who does not elect to itemize, 63(b) defines taxable income as adjusted gross income minus a list of deductions that includes both the standard deduction and the deduction provided in section 170(p), so the nonitemizer charitable allowance of up to $1,000, or $2,000 on a joint return, is additive to the standard deduction rather than a competitor to it. Not modelled: the live tax path uses the supplied charitable figure only inside its itemized total and then takes the greater of that total and the standard deduction, so a household that does not itemize deducts nothing whatever for its gifts and pays tax on up to $2,000 more income than the statute reaches, every year it gives.',
-    classification: 'approximated',
+      'For an individual who does not elect to itemize, 63(b) defines taxable income as adjusted gross income minus a list of deductions that includes both the standard deduction and the deduction provided in section 170(p), so the nonitemizer charitable allowance is additive to the standard deduction rather than a competitor to it. 170(p) allows the deduction that cash gifts made during the year to a 170(b)(1)(A) organization would produce, up to $1,000, or $2,000 on a joint return, computed without the 0.5 percent floor of (b)(1)(I) and without any carryforward, but still under the 60 percent ceiling of (b)(1)(G)(i): 60 percent of the contribution base, which is adjusted gross income, with no (A) contributions to subtract because (G)(iii)(I) keeps (G) contributions out of (A). Because a nonitemizer subtracts both, the household itemizes only when its itemized total exceeds the standard deduction plus this allowance. computeFederalTax applies it from 2026 on and reports it as section170pDeduction; 56(b)(1)(D) does not name it, so it stays deducted in alternative minimum taxable income. Settled 2026-12-21; until then the projection discarded the charitable figure whenever the standard deduction won.',
+    classification: 'settled',
     contraryReading: null,
-    errorDirection: 'overstatesTax',
+    errorDirection: null,
     conventionRationale:
-      'The smallest of the two live projection gaps per year and the one that reaches the most households, because after the OBBBA standard deduction most retirees do not itemize at all, and for them the engine’s charitable input is inert. It is also the only one whose sign favours the fisc, and no interaction runs the other way: the allowance is a floor-free, carryover-free addition to a base the engine already grants, so omitting it can only enlarge taxable income. What it is NOT is a typed refusal: the projection accepts the charitable figure, silently discards it, and returns a number, which is why this is approximated rather than outOfScope. The correct ledger, including the shared joint cap and the (G)(i) capacity interaction, is in packages/engine/src/actions/annualQcdStandardSection170pLedger.ts and is registered at irc-170-p-nonitemizer-deduction-dollar-cap.',
+      'The plan collects one undifferentiated charitable figure (strategies.itemizedDeductions.charitable), and section170pAllowance reads it as the itemized path already does (irc-170-b-1-G-projection-cash-ceiling-not-applied): cash given during the year to a public charity. That reading is the remaining limit. A gift of property, a gift to an organization that is not a 170(b)(1)(A) organization, or a carryforward from an earlier year would get no 170(p) deduction, and the engine cannot tell them apart from a cash gift; it allows them up to the cap. For 2026 the cap and the 3/5 rate come from annualCharitableDeductionParameters; later years use the same statutory figures written in the function, which no inflation adjustment touches, because only 2026 has that carrier. Years before 2026 get nothing: no projection reaches 2021, the only earlier year with an allowance ($300, or $600 joint). The deduction is kept out of FederalTaxDetail.deduction, which a state that adds back the federal standard or itemized deduction reads, and is added to the deduction the zero-rate gain headroom holds fixed. The optimizer\'s linear program prices the standard deduction without it, as it prices no itemized deduction either, and the full year-by-year projection re-prices its schedule. The exact-cent ledger in packages/engine/src/actions/annualQcdStandardSection170pLedger.ts, registered at irc-170-p-nonitemizer-deduction-dollar-cap, remains the standalone staged form of the same rule.',
     jurisdiction: 'federal',
     authority: [{
       kind: 'statute',
@@ -591,7 +592,31 @@ export const charitableDeductionRecords = {
       citation: 'IRC 170(p)',
       url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim',
       quotedText:
-        'In the case of any taxable year, if the individual does not elect to itemize deductions for such taxable year, the deduction under this section shall be equal to the deduction, not in excess of 1,000 ($2,000 in the case of a joint return), which would be determined under this section if the only charitable contributions taken into account in determining such deduction were contributions made in cash during such taxable year',
+        'In the case of any taxable year, if the individual does not elect to itemize deductions for such taxable year, the deduction under this section shall be equal to the deduction, not in excess of 1,000 ($2,000 in the case of a joint return), which would be determined under this section if the only charitable contributions taken into account in determining such deduction were contributions made in cash during such taxable year (determined without regard to subsections (b)(1)(G)(ii), (b)(1)(I), and (d)(1)) to an organization described in section 170(b)(1)(A)',
+    }, {
+      kind: 'statute',
+      citation: 'IRC 170(b)(1)(G)(i)',
+      url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim',
+      quotedText:
+        'For taxable years beginning after December 31, 2017, any contribution of cash to an organization described in subparagraph (A) shall be allowed as a deduction under subsection (a) to the extent that the aggregate of such contributions does not exceed the excess of- (I) 60 percent of the taxpayer\'s contribution base for the taxable year, over (II) the aggregate amount of contributions taken into account under subparagraph (A) for such taxable year.',
+    }, {
+      kind: 'statute',
+      citation: 'IRC 170(b)(1)(G)(iii)(I)',
+      url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim',
+      quotedText:
+        'Contributions taken into account under this subparagraph shall not be taken into account under subparagraph (A).',
+    }, {
+      kind: 'statute',
+      citation: 'IRC 170(b)(1)(H)',
+      url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim',
+      quotedText:
+        'For purposes of this section, the term "contribution base" means adjusted gross income (computed without regard to any net operating loss carryback to the taxable year under section 172).',
+    }, {
+      kind: 'statute',
+      citation: 'IRC 56(b)(1)(D)',
+      url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section56&num=0&edition=prelim',
+      quotedText:
+        'Standard deduction and deduction for personal exemptions not allowed … The standard deduction under section 63(c), the deduction for personal exemptions under section 151, and the deduction under section 642(b) shall not be allowed.',
     }],
     volatility: 'staticStatute',
     effectiveFrom: 2026,
@@ -600,6 +625,7 @@ export const charitableDeductionRecords = {
     implementedBy: ['packages/engine/src/tax/federalTax.ts'],
     implementedByFunctions: [
       'packages/engine/src/tax/federalTax.ts#computeFederalTax',
+      'packages/engine/src/tax/federalTax.ts#section170pAllowance',
     ],
   },
 

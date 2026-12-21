@@ -1,7 +1,6 @@
 /**
- * Pins for the OBBBA charitable and section 68 cluster — one `settled` record
- * and four `approximated` ones, kept together in one file because what they
- * have to say is the same thing said five times.
+ * Pins for the OBBBA charitable and section 68 cluster, kept together in one
+ * file because they all turn on the same live deduction path.
  *
  * The engine holds an exact implementation of these rules under
  * `packages/engine/src/actions`: a section 170 ledger for itemizers, a section
@@ -10,11 +9,13 @@
  * parameters but does not call those staged ledgers. Its itemized deduction
  * comes from `itemizedTotal` in `tax/federalTax.ts`.
  *
- * The live path now applies the 0.5 percent floor and section 68 reduction but
- * still omits the 60 percent ceiling, carryforward, and the nonitemizer
- * allowance. So the first fixture below drives the shelved ledger to show the
- * rule IS implemented, and the other four drive `computeFederalTax` to show
- * that the number a user sees does not come from there.
+ * The live path now applies the 0.5 percent floor, the section 68 reduction
+ * and (since 2026-12-21) the 170(p) nonitemizer allowance, but still omits the
+ * 60 percent ceiling and carryforward for an itemizer. So the first fixture
+ * below drives the shelved ledger to show the rule IS implemented, the
+ * approximated fixtures drive `computeFederalTax` to show that the number a
+ * user sees does not come from there, and the settled fixtures pin what the
+ * live path now computes.
  *
  * Every scenario sets `peopleAged65Plus: 0` so the OBBBA senior deduction is
  * out of the arithmetic and the only thing moving between two readings is the
@@ -513,8 +514,12 @@ describe('charitable and section 68 rules', () => {
     const reduction = (2 * Math.min(salt, agi - bracketStart)) / 37
 
     it('reduces the itemized total on the live path', () => {
+      // The $37,000 is entered as mortgage interest here, not SALT: at $800,000
+      // of MAGI the 164(b)(7)(B) phasedown holds SALT to $10,000
+      // (irc-164-b-7-B-magi-phasedown), and the standard deduction would win.
+      // Section 68 names no component, so the reduction is the same.
       const detail = computeFederalTax(taxpayer(agi, {
-        stateAndLocalTaxes: salt, mortgageInterest: 0, charitable: 0,
+        stateAndLocalTaxes: 0, mortgageInterest: salt, charitable: 0,
       }))
 
       expect(reduction).toBe(2_000)
@@ -553,80 +558,158 @@ describe('charitable and section 68 rules', () => {
 
   // IRC 63(b) subtracts BOTH the standard deduction and the section 170(p)
   // deduction from AGI for a non-electing individual, so the nonitemizer
-  // charitable allowance rides on top of the standard deduction. The engine
-  // uses the charitable figure only inside `itemizedTotal` and then discards
-  // that total whenever the standard deduction wins.
+  // charitable allowance rides on top of the standard deduction. Settled
+  // 2026-12-21: computeFederalTax reports it as `section170pDeduction`, beside
+  // (not inside) `deduction`, and takes it out of taxable income.
   //
-  // $100,000 of AGI with $5,000 of SALT and a $3,000 cash gift gives an
-  // itemized total of $8,000, well under the $16,100 standard deduction, so the
-  // household does not itemize. The statute gives it $16,100 + $1,000 = $17,100.
+  // Hand worksheet (single, 2026, nobody 65, no other income):
+  //   AGI $100,000; SALT $5,000; cash gift $3,000.
+  //   Itemized: $5,000 + ($3,000 - 0.5% x $100,000 = $2,500) = $7,500.
+  //   Nonitemizer: $16,100 standard + 170(p) min($3,000, $1,000 cap,
+  //   60% x $100,000) = $1,000, total $17,100 > $7,500, so no election.
+  //   Taxable income = $100,000 - $16,100 - $1,000 = $82,900.
+  //   Rejected reading (allowance discarded on the standard branch): $83,900.
+  //   Tax difference: $1,000 sits in the 22% band ($50,400-$105,700), $220.
   describeRule('irc-170-p-projection-nonitemizer-deduction-not-allowed', {
-    readings: { statute: 17_100, engineAllowsNothingOffTheStandardDeduction: 16_100 },
+    readings: { statute: 82_900, rejectedAllowanceDiscarded: 83_900 },
     accepted: 'statute',
-    produced: 'engineAllowsNothingOffTheStandardDeduction',
     note: 'a $3,000 cash gift by a household that takes the standard deduction',
-  }, ({ accepted, produced }) => {
+  }, ({ accepted, readings }) => {
     const agi = 100_000
-    const gift = 3_000
-    const salt = 5_000
-    const nonitemizerCap = 1_000
-    const items = { stateAndLocalTaxes: salt, mortgageInterest: 0, charitable: gift }
+    const items = { stateAndLocalTaxes: 5_000, mortgageInterest: 0, charitable: 3_000 }
 
-    it('deducts nothing at all for a gift made in a standard-deduction year', () => {
+    it('subtracts the capped allowance beside the standard deduction', () => {
       const detail = computeFederalTax(taxpayer(agi, items))
 
       expect(detail.itemized).toBe(false)
-      expect(detail.deduction).toBe(produced)
-      expect(detail.deduction).not.toBe(accepted)
-      expect(accepted - produced).toBe(nonitemizerCap)
+      expect(detail.deduction).toBe(16_100)
+      expect(detail.section170pDeduction).toBe(1_000)
+      expect(detail.taxableIncome).toBe(accepted)
+      expect(detail.taxableIncome).not.toBe(readings.rejectedAllowanceDiscarded)
     })
 
-    it('returns the same deduction whether the household gave or not', () => {
-      // The sharpest form of the claim: on the standard-deduction branch the
-      // charitable input is inert, so a $3,000 gift and no gift at all produce
-      // an identical return.
+    it('lowers tax by the allowance at the household\'s marginal rate', () => {
       const gave = computeFederalTax(taxpayer(agi, items))
       const gaveNothing = computeFederalTax(taxpayer(agi, { ...items, charitable: 0 }))
 
-      expect(gave.deduction).toBe(gaveNothing.deduction)
-      expect(gave.totalTax).toBe(gaveNothing.totalTax)
+      expect(gaveNothing.taxableIncome).toBe(readings.rejectedAllowanceDiscarded)
+      expect(gaveNothing.section170pDeduction).toBe(0)
+      expect(gaveNothing.totalTax - gave.totalTax).toBeCloseTo(220, 6)
     })
 
-    it('ignores the gift however it is labelled as a nonitemizer amount', () => {
-      // A fix would most likely arrive as a new field rather than a change to
-      // the meaning of `charitable`, so the plausible names are fed here too.
-      const supplied = computeFederalTax(taxpayer(agi, withExtraFacts(items, {
-        nonitemizerCharitable: gift,
-        cashCharitable: gift,
-        charitableCashToPublicCharity: gift,
-        section170pCharitable: gift,
-      })))
-
-      expect(supplied.deduction).toBe(produced)
+    it('keeps the allowance in alternative minimum taxable income', () => {
+      // 56(b)(1)(D) disallows the 63(c) standard deduction, the 151 deduction
+      // and the 642(b) deduction; 170(p) is none of them. AMTI = taxable income
+      // $82,900 + the $16,100 standard deduction = $99,000, not $100,000.
+      const detail = computeFederalTax(taxpayer(agi, items))
+      expect(detail.alternativeMinimumTaxableIncome).toBe(99_000)
     })
 
-    it('overstates tax, by the allowance it never grants', () => {
-      // The engine cannot be made to return a $17,100 deduction, so the
-      // comparison runs on taxable income instead: a household with $1,000 less
-      // AGI reaches the taxable income the statute would have given this one,
-      // and its tax is the tax this household should have paid.
-      const engine = computeFederalTax(taxpayer(agi, items))
-      const statutoryEquivalent = computeFederalTax(taxpayer(agi - nonitemizerCap, items))
+    it('gives nothing before 2026, when the subsection allowed nothing', () => {
+      const detail = computeFederalTax(taxpayer(agi, items, 'single', 2025))
+      expect(detail.section170pDeduction).toBe(0)
+    })
+  })
 
-      expect(engine.taxableIncome).toBe(agi - produced)
-      expect(statutoryEquivalent.taxableIncome).toBe(agi - accepted)
-      // errorDirection: 'overstatesTax'.
-      expect(engine.totalTax).toBeGreaterThan(statutoryEquivalent.totalTax)
+  // No 0.5 percent floor. 170(p) is computed "without regard to" (b)(1)(I),
+  // so a gift under the cap is allowed in full. Hand worksheet (single, 2026):
+  //   AGI $100,000; cash gift $800.
+  //   Statute: 170(p) = $800; taxable = $100,000 - $16,100 - $800 = $83,100.
+  //   Rejected floor reading: $800 - $500 = $300; taxable $83,600.
+  describeRule('irc-170-p-projection-nonitemizer-deduction-not-allowed', {
+    readings: { statuteNoFloor: 83_100, rejectedHalfPercentFloorApplied: 83_600 },
+    accepted: 'statuteNoFloor',
+    note: 'the 0.5 percent floor does not reduce the nonitemizer allowance',
+  }, ({ accepted, readings }) => {
+    it('allows an $800 gift in full', () => {
+      const detail = computeFederalTax(taxpayer(100_000, {
+        stateAndLocalTaxes: 0, mortgageInterest: 0, charitable: 800,
+      }))
+      expect(detail.section170pDeduction).toBe(800)
+      expect(detail.taxableIncome).toBe(accepted)
+      expect(detail.taxableIncome).not.toBe(readings.rejectedHalfPercentFloorApplied)
+    })
+  })
+
+  // The joint cap. Hand worksheet (married filing jointly, 2026, nobody 65):
+  //   AGI $100,000; cash gift $3,000; no other itemized deduction.
+  //   Statute: cap $2,000 on a joint return; taxable = $100,000 - $32,200 -
+  //   $2,000 = $65,800. Rejected one-cap-per-return reading ($1,000): $66,800.
+  describeRule('irc-170-p-projection-nonitemizer-deduction-not-allowed', {
+    readings: { statuteJointCap: 65_800, rejectedSingleCapOnJointReturn: 66_800 },
+    accepted: 'statuteJointCap',
+    note: 'a joint return is capped at $2,000',
+  }, ({ accepted, readings }) => {
+    it('allows $2,000 on a joint return', () => {
+      const detail = computeFederalTax(taxpayer(100_000, {
+        stateAndLocalTaxes: 0, mortgageInterest: 0, charitable: 3_000,
+      }, 'marriedFilingJointly'))
+      expect(detail.itemized).toBe(false)
+      expect(detail.deduction).toBe(32_200)
+      expect(detail.section170pDeduction).toBe(2_000)
+      expect(detail.taxableIncome).toBe(accepted)
+      expect(detail.taxableIncome).not.toBe(readings.rejectedSingleCapOnJointReturn)
     })
 
-    it('withholds twice as much from a joint return, where the cap is $2,000', () => {
-      const joint = computeFederalTax(taxpayer(agi, items, 'marriedFilingJointly'))
-      const jointEquivalent = computeFederalTax(taxpayer(agi - 2_000, items, 'marriedFilingJointly'))
+    it('holds a surviving spouse, who files no joint return, to $1,000', () => {
+      const detail = computeFederalTax(taxpayer(100_000, {
+        stateAndLocalTaxes: 0, mortgageInterest: 0, charitable: 3_000,
+      }, 'qualifyingSurvivingSpouse'))
+      expect(detail.section170pDeduction).toBe(1_000)
+    })
+  })
 
-      expect(joint.itemized).toBe(false)
-      expect(joint.deduction).toBe(32_200)
-      expect(joint.taxableIncome - jointEquivalent.taxableIncome).toBe(2_000)
-      expect(joint.totalTax).toBeGreaterThan(jointEquivalent.totalTax)
+  // The election weighs the itemized total against standard + 170(p).
+  // Hand worksheet (single, 2026): AGI $100,000; SALT $16,000; cash gift
+  // $1,000. Itemized: $16,000 + ($1,000 - $500 floor) = $16,500.
+  // Nonitemizer: $16,100 + $1,000 = $17,100 > $16,500, so the household does
+  // not itemize: taxable $100,000 - $17,100 = $82,900. Rejected reading
+  // (compare against the standard deduction alone, so $16,500 > $16,100 wins
+  // and itemizes): taxable $83,500.
+  describeRule('irc-170-p-projection-nonitemizer-deduction-not-allowed', {
+    readings: { statuteElectionCountsTheAllowance: 82_900, rejectedStandardAloneComparison: 83_500 },
+    accepted: 'statuteElectionCountsTheAllowance',
+    note: 'the itemize election compares against standard plus 170(p)',
+  }, ({ accepted, readings }) => {
+    it('stays on the standard branch when standard plus the allowance is larger', () => {
+      const detail = computeFederalTax(taxpayer(100_000, {
+        stateAndLocalTaxes: 16_000, mortgageInterest: 0, charitable: 1_000,
+      }))
+      expect(detail.itemized).toBe(false)
+      expect(detail.section170pDeduction).toBe(1_000)
+      expect(detail.taxableIncome).toBe(accepted)
+      expect(detail.taxableIncome).not.toBe(readings.rejectedStandardAloneComparison)
+    })
+
+    it('itemizes, with no allowance, once the itemized total is larger', () => {
+      // SALT $18,000: itemized $18,500 > $17,100; deduction $18,500 and no
+      // 170(p), since an itemizer cannot also take it.
+      const detail = computeFederalTax(taxpayer(100_000, {
+        stateAndLocalTaxes: 18_000, mortgageInterest: 0, charitable: 1_000,
+      }))
+      expect(detail.itemized).toBe(true)
+      expect(detail.deduction).toBe(18_500)
+      expect(detail.section170pDeduction).toBe(0)
+      expect(detail.taxableIncome).toBe(81_500)
+    })
+  })
+
+  // The (G)(i) ceiling still applies: 170(p) excepts (G)(ii), (I) and (d)(1),
+  // not (G)(i). Hand worksheet (single, 2026): AGI $1,000, cash gift $3,000.
+  // 60% x $1,000 = $600, below the $1,000 cap. Rejected reading (cap only):
+  // $1,000. Taxable income is $0 either way, so the allowance is read off
+  // `section170pDeduction`.
+  describeRule('irc-170-p-projection-nonitemizer-deduction-not-allowed', {
+    readings: { statuteSixtyPercentCeiling: 600, rejectedCapOnly: 1_000 },
+    accepted: 'statuteSixtyPercentCeiling',
+    note: 'the 60 percent cash ceiling still binds a very low income',
+  }, ({ accepted, readings }) => {
+    it('limits the allowance to 60 percent of AGI', () => {
+      const detail = computeFederalTax(taxpayer(1_000, {
+        stateAndLocalTaxes: 0, mortgageInterest: 0, charitable: 3_000,
+      }))
+      expect(detail.section170pDeduction).toBe(accepted)
+      expect(detail.section170pDeduction).not.toBe(readings.rejectedCapOnly)
     })
   })
 })

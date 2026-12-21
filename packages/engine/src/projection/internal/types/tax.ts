@@ -123,8 +123,9 @@ export interface TaxYearInput {
   agesAlive?: number[]
   /**
    * Itemized-deduction components in nominal dollars (roadmap V8). When present,
-   * federal tax uses the greater of the standard deduction and the itemized
-   * total. SALT is the user's estimated deductible state/local/property tax
+   * federal tax itemizes when the itemized total exceeds the standard deduction
+   * plus the §170(p) nonitemizer charitable deduction, which a household that
+   * does not itemize takes from `charitable` beside the standard deduction. SALT is the user's estimated deductible state/local/property tax
    * (kept as an input to avoid a circular dependency on the computed state tax).
    */
   itemizedDeductions?: {

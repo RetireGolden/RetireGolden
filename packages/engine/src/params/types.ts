@@ -66,7 +66,8 @@ export interface ParameterPack {
     /**
      * SALT (state + local + property tax) itemized-deduction cap. OBBBA raised it
      * to $40k for 2025 (+1%/yr through 2029, reverting to $10k in 2030). The
-     * high-income (>$500k MAGI) phase-out toward a $10k floor is not modeled.
+     * high-income phasedown toward a $10k floor ($505,000 MAGI threshold for
+     * 2026) is applied in tax/federalTax.ts#saltLimitationAfterMagiPhasedown.
      */
     saltCap: number
     /**

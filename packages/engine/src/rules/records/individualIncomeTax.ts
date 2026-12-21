@@ -233,7 +233,7 @@ export const individualIncomeTaxRecords = {
     contraryReading: null,
     errorDirection: null,
     conventionRationale:
-      'The cap is halved for a married individual filing separately, which the projection cannot express because it collapses every filing status to single or married-filing-jointly. The high-income phase-out that OBBBA also added is not modelled either (that gap is registered separately as irc-164-b-7-B-magi-phasedown), so the cap here binds later than it would for a taxpayer above that threshold.',
+      'The cap is halved for a married individual filing separately, which the projection cannot express because it collapses every filing status to single or married-filing-jointly. The high-income phase-out that OBBBA also added is registered separately as irc-164-b-7-B-magi-phasedown and applied on top of this schedule.',
     jurisdiction: 'federal',
     authority: [{
       kind: 'statute',
@@ -265,12 +265,12 @@ export const individualIncomeTaxRecords = {
   'irc-164-b-7-B-magi-phasedown': {
     title: 'High MAGI phases the SALT limitation down to no less than $10,000',
     statement:
-      'For taxable years beginning before January 1, 2030, the applicable limitation amount is reduced by 30 percent of MAGI above the threshold amount, but not below $10,000. For the 2026 modeled year the scheduled limitation is $40,400 and the threshold amount is $505,000; that $505,000 figure is not doubled on a joint return — single and MFJ share it — and a married individual filing separately uses half the threshold amount. The engine instead uses the scheduled $40,400 cap without this MAGI phasedown, so a high-MAGI taxpayer can deduct too much SALT and the engine understates tax.',
-    classification: 'approximated',
+      'For taxable years beginning before January 1, 2030, the applicable limitation amount is reduced by 30 percent of MAGI above the threshold amount, but not below $10,000. For 2026 the scheduled limitation is $40,400 and the threshold amount is $505,000; each later year the threshold is 101 percent of the preceding year\'s figure ($510,050 for 2027). The threshold is not doubled on a joint return, so single and joint returns share it, and a married individual filing separately uses half of it. MAGI is AGI increased by income excluded under section 911, 931 or 933. The engine applies this reduction to the SALT it allows on the itemized path and to the SALT it adds back for AMT, so a high-MAGI itemizer keeps no more SALT than the reduced limitation. Settled 2026-12-21; until then the full scheduled limitation applied at every income.',
+    classification: 'settled',
     contraryReading: null,
-    errorDirection: 'understatesTax',
+    errorDirection: null,
     conventionRationale:
-      'Known defect, registered without changing the calculation. A research bot\'s 2026-08-26 change alert surfaced the OBBBA MAGI phasedown, and review verified that `saltCapForYear` takes only the year’s tax parameters and the year while `itemizedTotal` applies that result without the phasedown. The calculator does compute MAGI for other rules, but neither function carries it into the SALT limitation. The test pins the current full-cap result until a separately authorized implementation fix changes it.',
+      'saltLimitationAfterMagiPhasedown reduces the saltCapForYear schedule by 3/10 of the excess of computeFederalTax\'s magi (AGI plus the broad section 911/931/933 addback, which is the (B)(iv) definition) over $505,000 times 1.01 for each year after 2026, floors it at $10,000, and carries the 101 percent steps unrounded, as saltCapForYear does, because the quoted text states no rounding rule. Three limits remain. The half threshold for a separate return is unreachable, because the projection files only single, joint or surviving-spouse returns. The 2025 threshold of (B)(ii)(I) is not registered and 2025 gets no phasedown; no projection reaches that year. And the SALT figure is the plan\'s own estimate, so the reduction trims what the user entered rather than a computed state tax.',
     jurisdiction: 'federal',
     authority: [{
       kind: 'statute',
@@ -321,8 +321,10 @@ export const individualIncomeTaxRecords = {
     verifiedOn: '2026-08-26',
     implementedBy: ['packages/engine/src/tax/federalTax.ts'],
     implementedByFunctions: [
+      'packages/engine/src/tax/federalTax.ts#computeFederalTax',
       'packages/engine/src/tax/federalTax.ts#itemizedTotal',
       'packages/engine/src/tax/federalTax.ts#saltCapForYear',
+      'packages/engine/src/tax/federalTax.ts#saltLimitationAfterMagiPhasedown',
     ],
   },
 
@@ -674,7 +676,7 @@ export const individualIncomeTaxRecords = {
     contraryReading: null,
     errorDirection: null,
     conventionRationale:
-      'Nothing in section 63 requires the election to be the one that minimises tax; the engine assumes the taxpayer elects to itemize exactly when the itemized total exceeds the standard deduction, and compares against the standard deduction alone because the senior deduction is common to both branches. That assumption can be wrong in two directions the engine does not explore. Itemizing state and local taxes creates an AMT add-back that the standard deduction branch also creates but at a different amount, so the larger deduction is not always the lower total tax. And because the senior deduction is not an itemized deduction, it also escapes the section 68 overall limitation, which only bites on the itemized side.',
+      'Nothing in section 63 requires the election to be the one that minimises tax; the engine assumes the taxpayer elects to itemize exactly when the itemized total exceeds what a nonitemizer subtracts in its place, the standard deduction plus the section 170(p) charitable deduction of 63(b)(4) (irc-170-p-projection-nonitemizer-deduction-not-allowed), and leaves the senior deduction out of the comparison because it is common to both branches. That assumption can be wrong in two directions the engine does not explore. Itemizing state and local taxes creates an AMT add-back that the standard deduction branch also creates but at a different amount, so the larger deduction is not always the lower total tax. And because the senior deduction is not an itemized deduction, it also escapes the section 68 overall limitation, which only bites on the itemized side.',
     jurisdiction: 'federal',
     authority: [{
       kind: 'statute',

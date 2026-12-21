@@ -12,6 +12,17 @@ const carrier = vi.hoisted(() => ({
     qualifyingSurvivingSpouse: 90_000_000,
   },
   section68LimitationRate: { numerator: 1n, denominator: 10n },
+  // Deliberately not the statute's $1,000 / $2,000 and 3/5, so a 2026 figure
+  // that matches these came from the carrier and a later-year figure that
+  // matches the statute did not.
+  nonitemizerDeductionCapByFilingStatusCents: {
+    single: 150_000,
+    headOfHousehold: 150_000,
+    marriedFilingJointly: 300_000,
+    marriedFilingSeparately: 150_000,
+    qualifyingSurvivingSpouse: 150_000,
+  },
+  cashContributionPercentageLimitRate: { numerator: 1n, denominator: 2n },
 }))
 
 vi.mock('./annualCharitableDeductionParameters.js', () => ({
@@ -52,11 +63,13 @@ describe('federal tax charitable parameter carrier', () => {
   })
 
   it('uses the carrier section 68 threshold and rate on the live 2026 path', () => {
+    // Mortgage interest rather than SALT: at $800,000 of MAGI the 164(b)(7)(B)
+    // phasedown would hold SALT to $10,000 and the standard deduction would win.
     const detail = computeFederalTax(input({
       ordinaryIncome: 800_000,
       itemizedDeductions: {
-        stateAndLocalTaxes: 40_000,
-        mortgageInterest: 0,
+        stateAndLocalTaxes: 0,
+        mortgageInterest: 40_000,
         charitable: 0,
       },
     }))
@@ -80,5 +93,34 @@ describe('federal tax charitable parameter carrier', () => {
 
     expect(detail.usesStandInPack).toBe(true)
     expect(detail.deduction).toBe(29_500)
+  })
+
+  it('uses the carrier 170(p) cap and cash ceiling on the live 2026 path', () => {
+    // Standard-deduction household: $3,000 of charitable against a $16,100
+    // standard deduction. Carrier cap $1,500 (not the statute's $1,000).
+    const capped = computeFederalTax(input({
+      ordinaryIncome: 100_000,
+      itemizedDeductions: { stateAndLocalTaxes: 0, mortgageInterest: 0, charitable: 3_000 },
+    }))
+    expect(capped.itemized).toBe(false)
+    expect(capped.section170pDeduction).toBe(1_500)
+    // Carrier ceiling 1/2 of a $2,000 contribution base = $1,000 (the
+    // statute's 3/5 would give $1,200).
+    const ceilinged = computeFederalTax(input({
+      ordinaryIncome: 2_000,
+      itemizedDeductions: { stateAndLocalTaxes: 0, mortgageInterest: 0, charitable: 3_000 },
+    }))
+    expect(ceilinged.section170pDeduction).toBe(1_000)
+  })
+
+  it('uses the statutory 170(p) figures, not the carrier, in a later projection year', () => {
+    const detail = computeFederalTax(input({
+      year: 2028,
+      ordinaryIncome: 100_000,
+      inflationScale: 1,
+      itemizedDeductions: { stateAndLocalTaxes: 0, mortgageInterest: 0, charitable: 3_000 },
+    }))
+    expect(detail.itemized).toBe(false)
+    expect(detail.section170pDeduction).toBe(1_000)
   })
 })

@@ -4,6 +4,34 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
 
 ## Unreleased
 
+- **Fixed: a household that does not itemize deducts its charitable gifts, and high MAGI phases
+  the SALT cap down** (2026-12-21). Both in `tax/federalTax.ts`.
+  **§170(p) nonitemizer deduction.** IRC 63(b)(4) subtracts the §170(p) deduction beside the
+  standard deduction, but the engine used the plan's charitable figure only inside the itemized
+  total and discarded it whenever the standard deduction won, so most retirees who give got no
+  deduction for it. From 2026 a household that does not itemize now deducts the figure, read as
+  cash to a public charity as on the itemized path, up to $1,000 ($2,000 on a joint return; a
+  surviving spouse files no joint return) and 60 percent of AGI under §170(b)(1)(G)(i), with no
+  0.5 percent floor and no carryforward. The itemize election now weighs the itemized total
+  against the standard deduction plus this allowance, and the allowance stays deducted for the AMT
+  screen (§56(b)(1)(D) does not name it). A married couple, both 66, with $90,000 of income who give
+  $3,000 a year: 2026 taxable income $40,500 and federal tax $4,364 (was $42,500 and $4,604).
+  `FederalTaxDetail` gains `section170pDeduction`, reported beside `deduction`, which keeps meaning
+  the standard or itemized deduction plus the senior deduction (what Colorado's (p.7) add-back
+  reads); `taxableIncome` subtracts both.
+  **§164(b)(7)(B) SALT phasedown.** For 2026 through 2029 the SALT limitation is now reduced by 30
+  percent of MAGI (AGI plus §911/931/933 exclusions) above $505,000 ($510,050 for 2027, 101
+  percent a year after that; one threshold for single and joint returns), not below $10,000, on
+  the itemized path and in the AMT add-back (new export `saltLimitationAfterMagiPhasedown`). A
+  single filer with $600,000 of AGI, $50,000 of SALT and $20,000 of mortgage interest: 2026
+  itemized deduction $31,900 and federal tax $167,604.25 (was $60,400 and $157,629.25).
+  `irc-170-p-projection-nonitemizer-deduction-not-allowed` (retitled) and
+  `irc-164-b-7-B-magi-phasedown` are settled (fix count 58 to 56). Disclosed limits: the one
+  charitable figure cannot distinguish property gifts, gifts to non-public charities or carried
+  forward amounts, which 170(p) excludes; the optimizer's linear program still prices the standard
+  deduction alone; the separate-return half threshold and the 2025 threshold are not reached; the
+  SALT figure is the plan's own estimate.
+
 - **Fixed: the QLAC premium cap is one running total per individual** (2026-12-14). Treas. Reg.
   1.401(a)(9)-6(q)(2)(ii) reduces the dollar limitation by the premiums already paid for that
   contract and for every other QLAC of the same individual (1.408-8(h)(1) for IRAs), but the
