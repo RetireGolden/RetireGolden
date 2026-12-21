@@ -1,6 +1,6 @@
 # Mutation receipt: year-result-ltcg-zero-headroom
 
-Executed 2026-09-18 on branch `claude/b1-p4-cards-slice-thirteen` at base `1452ae11`, and re-executed 2026-09-22 against RetireGolden base `fca01300` (branch `claude/b1-p4-cards-eleven-fourteen`, pull request #730), and re-executed 2026-09-27 against RetireGolden base `7d1a6225` (branch `claude/receipt-drift`; no pull request is open yet), and re-executed 2026-12-21 against RetireGolden base `94c7bb1d` (branch `claude/project-thread-o6j8od`, pull request #914) in `packages/engine`.
+Executed 2026-09-18 on branch `claude/b1-p4-cards-slice-thirteen` at base `1452ae11`, and re-executed 2026-09-22 against RetireGolden base `fca01300` (branch `claude/b1-p4-cards-eleven-fourteen`, pull request #730), and re-executed 2026-09-27 against RetireGolden base `7d1a6225` (branch `claude/receipt-drift`; no pull request is open yet), and re-executed 2026-12-21 against RetireGolden base `94c7bb1d` (branch `claude/project-thread-o6j8od`, pull request #914), and re-executed 2026-12-21 against RetireGolden base `093df5fc` (branch `claude/project-thread-o6j8od`, pull request #914) in `packages/engine`.
 
 ## Mutation applied to `packages/engine/src/tax/federalTax.ts`
 
@@ -9,9 +9,9 @@ diff --git a/packages/engine/src/tax/federalTax.ts b/packages/engine/src/tax/fed
 index cb912c8d..2efda9be 100644
 --- a/packages/engine/src/tax/federalTax.ts
 +++ b/packages/engine/src/tax/federalTax.ts
-@@ -388,7 +388,7 @@ export function zeroRateLtcgHeadroom(
-   taxExemptInterest = 0,
+@@ -412,7 +412,7 @@ export function zeroRateLtcgHeadroom(
    foreignExclusionAddback = 0,
+   section170pAllowanceAt: (agi: number) => number = () => 0,
  ): number {
 -  const threshold = pack.capitalGains.rate15StartsAbove[filingStatus]
 +  const threshold = pack.capitalGains.rate20StartsAbove[filingStatus]
@@ -34,14 +34,16 @@ Re-executed for D-RECEIPT-DRIFT because its hunk header named a line its product
 
 Re-executed after the §170(p) nonitemizer deduction and §164(b)(7)(B) SALT phasedown fix (irc-170-p-projection-nonitemizer-deduction-not-allowed, irc-164-b-7-B-magi-phasedown) moved the `federalTax.ts` lines this receipt anchors on; the mutation is unchanged, and the hunk header and capture are refreshed against this head. The baseline is green (simulate.ltcgZeroHeadroom.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
+Re-executed after review round 1 on pull request #914 (alternative minimum taxable income built from pre-floor taxable income, the 2025 limb of the SALT phasedown, and the §170(p) allowance recomputed inside the zero-rate headroom search) moved the `federalTax.ts` lines this receipt anchors on and changed the context lines above its hunk (the new `section170pAllowanceAt` parameter now sits directly before `): number {`, so the hunk quotes it in place of `taxExemptInterest = 0,`); the mutation is unchanged, and the hunk header and capture are refreshed against this head. The baseline is green (simulate.ltcgZeroHeadroom.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
+
 ```
 RUN  v5.1.2 packages/engine
 
- ❯ src/projection/simulate.ltcgZeroHeadroom.evidence.test.ts (4 tests | 4 failed) 77ms
+ ❯ src/projection/simulate.ltcgZeroHeadroom.evidence.test.ts (4 tests | 4 failed) 56ms
    ❯ year-result-ltcg-zero-headroom — 0% long-term-gains headroom: the unused layer under the 15% threshold (4)
-     × publishes 12450 of 0% headroom for a 37000 taxable income 65ms
-     × publishes exactly 0 once taxable income reaches the 15% threshold 4ms
-     × publishes 55550 of 0% headroom for 10000 of ordinary income, below the deduction 4ms
+     × publishes 12450 of 0% headroom for a 37000 taxable income 46ms
+     × publishes exactly 0 once taxable income reaches the 15% threshold 3ms
+     × publishes 55550 of 0% headroom for 10000 of ordinary income, below the deduction 3ms
      × publishes 65550 of 0% headroom for 0 of ordinary income, below the deduction 3ms
 
  Test Files  1 failed (1)

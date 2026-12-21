@@ -1,11 +1,11 @@
 # Mutation receipt: capital-loss-carryforward-netting
 
-Executed 2026-09-18 on branch `claude/b1-p4-cards-slice-eight` at base `989fc81b`, and re-executed 2026-09-22 against RetireGolden base `a046c8f0` (branch `claude/b1-p4-cards-eight`, pull request #728), and re-executed 2026-09-27 against RetireGolden base `7d1a6225` (branch `claude/receipt-drift`; no pull request is open yet), and re-executed 2026-12-21 against RetireGolden base `94c7bb1d` (branch `claude/project-thread-o6j8od`, pull request #914) in `packages/engine`.
+Executed 2026-09-18 on branch `claude/b1-p4-cards-slice-eight` at base `989fc81b`, and re-executed 2026-09-22 against RetireGolden base `a046c8f0` (branch `claude/b1-p4-cards-eight`, pull request #728), and re-executed 2026-09-27 against RetireGolden base `7d1a6225` (branch `claude/receipt-drift`; no pull request is open yet), and re-executed 2026-12-21 against RetireGolden base `94c7bb1d` (branch `claude/project-thread-o6j8od`, pull request #914), and re-executed 2026-12-21 against RetireGolden base `093df5fc` (branch `claude/project-thread-o6j8od`, pull request #914) in `packages/engine`.
 
 ## Mutation applied to `packages/engine/src/tax/federalTax.ts`
 
 ```diff
-@@ -604,7 +604,7 @@ export function applyCapitalLossCarryforward(
+@@ -632,7 +632,7 @@ export function applyCapitalLossCarryforward(
    )
    const remaining = availableLoss - usedAgainstOrdinary
    return {
@@ -30,12 +30,14 @@ Re-executed for D-RECEIPT-DRIFT because its hunk header named a line its product
 
 Re-executed after the §170(p) nonitemizer deduction and §164(b)(7)(B) SALT phasedown fix (irc-170-p-projection-nonitemizer-deduction-not-allowed, irc-164-b-7-B-magi-phasedown) moved the `federalTax.ts` lines this receipt anchors on; the mutation is unchanged, and the hunk header and capture are refreshed against this head. The baseline is green (federalTax.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
+Re-executed after review round 1 on pull request #914 (alternative minimum taxable income built from pre-floor taxable income, the 2025 limb of the SALT phasedown, and the §170(p) allowance recomputed inside the zero-rate headroom search) moved the `federalTax.ts` lines this receipt anchors on; the mutation is unchanged, and the hunk header and capture are refreshed against this head. The baseline is green (federalTax.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
+
 ```
 RUN  v5.1.2 packages/engine
 
- ❯ src/tax/federalTax.evidence.test.ts (15 tests | 2 failed) 24ms
+ ❯ src/tax/federalTax.evidence.test.ts (15 tests | 2 failed) 15ms
    ❯ capital-loss-carryforward-netting — Capital-loss carryforward netting (2)
-     × spends 5,000 of the pool against gains, reports a 3,000 loss on the capital line, and carries 12,000 forward 11ms
+     × spends 5,000 of the pool against gains, reports a 3,000 loss on the capital line, and carries 12,000 forward 7ms
      × leaves ordinary income untouched, so the offset is not an ordinary-income deduction 1ms
 
  Test Files  1 failed (1)
