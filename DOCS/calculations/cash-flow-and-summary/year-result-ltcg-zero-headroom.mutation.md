@@ -1,6 +1,6 @@
 # Mutation receipt: year-result-ltcg-zero-headroom
 
-Executed 2026-09-18 on branch `claude/b1-p4-cards-slice-thirteen` at base `1452ae11`, and re-executed 2026-09-22 against RetireGolden base `fca01300` (branch `claude/b1-p4-cards-eleven-fourteen`, pull request #730), and re-executed 2026-09-27 against RetireGolden base `7d1a6225` (branch `claude/receipt-drift`; no pull request is open yet) in `packages/engine`.
+Executed 2026-09-18 on branch `claude/b1-p4-cards-slice-thirteen` at base `1452ae11`, and re-executed 2026-09-22 against RetireGolden base `fca01300` (branch `claude/b1-p4-cards-eleven-fourteen`, pull request #730), and re-executed 2026-09-27 against RetireGolden base `7d1a6225` (branch `claude/receipt-drift`; no pull request is open yet), and re-executed 2026-12-21 against RetireGolden base `94c7bb1d` (branch `claude/project-thread-o6j8od`; no pull request is open yet) in `packages/engine`.
 
 ## Mutation applied to `packages/engine/src/tax/federalTax.ts`
 
@@ -9,7 +9,7 @@ diff --git a/packages/engine/src/tax/federalTax.ts b/packages/engine/src/tax/fed
 index cb912c8d..2efda9be 100644
 --- a/packages/engine/src/tax/federalTax.ts
 +++ b/packages/engine/src/tax/federalTax.ts
-@@ -299,7 +299,7 @@ export function zeroRateLtcgHeadroom(
+@@ -388,7 +388,7 @@ export function zeroRateLtcgHeadroom(
    taxExemptInterest = 0,
    foreignExclusionAddback = 0,
  ): number {
@@ -32,23 +32,20 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/projection/
 
 Re-executed for D-RECEIPT-DRIFT because its hunk header named a line its production code has since moved from and the test lines it quoted no longer matched the current test file; the mutation is unchanged, and the capture, blob hashes and revert note are refreshed against this head. The baseline is green (simulate.ltcgZeroHeadroom.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
-```
-RUN  v5.0.0 packages/engine
+Re-executed after the §170(p) nonitemizer deduction and §164(b)(7)(B) SALT phasedown fix (irc-170-p-projection-nonitemizer-deduction-not-allowed, irc-164-b-7-B-magi-phasedown) moved the `federalTax.ts` lines this receipt anchors on; the mutation is unchanged, and the hunk header and capture are refreshed against this head. The baseline is green (simulate.ltcgZeroHeadroom.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
- ❯ src/projection/simulate.ltcgZeroHeadroom.evidence.test.ts (4 tests | 4 failed) 33ms
+```
+RUN  v5.1.2 packages/engine
+
+ ❯ src/projection/simulate.ltcgZeroHeadroom.evidence.test.ts (4 tests | 4 failed) 77ms
    ❯ year-result-ltcg-zero-headroom — 0% long-term-gains headroom: the unused layer under the 15% threshold (4)
-     × publishes 12450 of 0% headroom for a 37000 taxable income 28ms
-     × publishes exactly 0 once taxable income reaches the 15% threshold 2ms
-     × publishes 55550 of 0% headroom for 10000 of ordinary income, below the deduction 1ms
-     × publishes 65550 of 0% headroom for 0 of ordinary income, below the deduction 1ms
+     × publishes 12450 of 0% headroom for a 37000 taxable income 65ms
+     × publishes exactly 0 once taxable income reaches the 15% threshold 4ms
+     × publishes 55550 of 0% headroom for 10000 of ordinary income, below the deduction 4ms
+     × publishes 65550 of 0% headroom for 0 of ordinary income, below the deduction 3ms
 
  Test Files  1 failed (1)
       Tests  4 failed (4)
-
-             persist transforms across runs with fsModuleCache: true
-             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
-
-
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  src/projection/simulate.ltcgZeroHeadroom.evidence.test.ts > year-result-ltcg-zero-headroom — 0% long-term-gains headroom: the unused layer under the 15% threshold > publishes 12450 of 0% headroom for a 37000 taxable income
