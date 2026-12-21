@@ -4,14 +4,14 @@
   "registry": {
     "total": 614,
     "byClassification": {
-      "approximated": 114,
+      "approximated": 112,
       "outOfScope": 78,
-      "settled": 414,
+      "settled": 416,
       "unsettled": 8
     },
     "approximatedByKind": {
       "convention": 25,
-      "fix": 58,
+      "fix": 56,
       "needs-fact": 31
     },
     "byVolatility": {
@@ -503,8 +503,8 @@
     },
     {
       "path": "tax/federalTax.ts",
-      "sweptOn": "2026-09-06",
-      "note": "implements §86 SS inclusion, NIIT, AMT screen, senior-deduction phase-out, LTCG stacking with records naming it, but §170(b)(1)(I)(i)-(vi) category waterfall is applied only in the ledger file its record names; foreignExclusionAddback is the broad addback for §86, §151 senior MAGI, and zero-rate LTCG headroom; optional niitSection911A1NetAddback supplies the §1411(d) NIIT threshold leg with omitted-narrow reuse of the broad amount as a disclosed compatibility approximation (irc-1411-d-modified-agi-foreign-exclusion-addback); calculator accepts characterized inputs only and has no annual support policy"
+      "sweptOn": "2026-12-21",
+      "note": "implements §86 SS inclusion, NIIT, AMT screen, senior-deduction phase-out, LTCG stacking with records naming it, the §164(b)(7)(B) high-MAGI SALT phasedown (saltLimitationAfterMagiPhasedown, irc-164-b-7-B-magi-phasedown) and the §170(p) nonitemizer charitable deduction with the itemize election weighed against standard plus that allowance (section170pAllowance, irc-170-p-projection-nonitemizer-deduction-not-allowed), but §170(b)(1)(I)(i)-(vi) category waterfall is applied only in the ledger file its record names; foreignExclusionAddback is the broad addback for §86, §151 senior MAGI, and zero-rate LTCG headroom; optional niitSection911A1NetAddback supplies the §1411(d) NIIT threshold leg with omitted-narrow reuse of the broad amount as a disclosed compatibility approximation (irc-1411-d-modified-agi-foreign-exclusion-addback); calculator accepts characterized inputs only and has no annual support policy"
     },
     {
       "path": "tax/medicare.ts",
@@ -851,13 +851,13 @@
   ],
   "quoteFidelity": {
     "generatedAt": "2026-09-23T22:50:50.754Z",
-    "entryCount": 1943,
+    "entryCount": 1947,
     "fetched": 0,
     "cached": 433,
     "counts": {
-      "ELISION-EXACT": 155,
+      "ELISION-EXACT": 156,
       "ELISION-PUNCTUATION": 1,
-      "EXACT": 1262,
+      "EXACT": 1265,
       "PDF-NOT-VERIFIABLE": 1,
       "PDF-WORD-LEVEL": 499,
       "PUNCTUATION": 4,
@@ -4192,6 +4192,37 @@
             "id": "treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract",
             "citation": "Treas. Reg. 1.408-8(h)(1)",
             "verdict": "EXACT"
+          }
+        ]
+      },
+      {
+        "on": "2026-12-21",
+        "note": "Settled irc-170-p-projection-nonitemizer-deduction-not-allowed and changed its authorities WITHOUT a live verifier run: uscode.house.gov was not reachable from the session that made the change. Its IRC 170(p) quote was lengthened to the text byte-identical to the already-verified IRC 170(p) entry on irc-170-p-nonitemizer-deduction-dollar-cap (quoteSha256 4e52bc1d59525c1e), and four authorities were added whose quotes and URLs are byte-identical to already-verified entries: IRC 170(b)(1)(G)(i) and (G)(iii)(I) from irc-170-b-1-G-cash-percentage-ceiling, IRC 170(b)(1)(H) from irc-170-b-1-I-half-percent-floor, and IRC 56(b)(1)(D) from irc-56-b-1-D-section-151-deduction-disallowed-for-amt. Each of those entries' observations (EXACT, or ELISION-EXACT for 56(b)(1)(D)) is carried over rather than re-observed. A networked verify-quotes.mjs --filter run should confirm them. No other entries changed; irc-164-b-7-B-magi-phasedown was settled with its authorities unchanged.",
+        "entries": [
+          {
+            "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+            "citation": "IRC 170(p)",
+            "verdict": "EXACT"
+          },
+          {
+            "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+            "citation": "IRC 170(b)(1)(G)(i)",
+            "verdict": "EXACT"
+          },
+          {
+            "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+            "citation": "IRC 170(b)(1)(G)(iii)(I)",
+            "verdict": "EXACT"
+          },
+          {
+            "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+            "citation": "IRC 170(b)(1)(H)",
+            "verdict": "EXACT"
+          },
+          {
+            "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+            "citation": "IRC 56(b)(1)(D)",
+            "verdict": "ELISION-EXACT"
           }
         ]
       }
