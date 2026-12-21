@@ -1333,6 +1333,42 @@ describe('SALT high-MAGI phasedown (2026-2029)', () => {
     })
   })
 
+  // 2025. (B)(ii)(I) sets the threshold at $500,000 and (A)(i) the
+  // limitation at $40,000. Hand worksheet (single, 2025, AGI $600,000, SALT
+  // $100,000, mortgage interest $30,000): excess $100,000, reduction $30,000,
+  // limitation $10,000, itemized $40,000. Rejected (2026's $505,000 used for
+  // 2025): excess $95,000, reduction $28,500, $11,500, itemized $41,500.
+  // Rejected (no phasedown before 2026): $40,000 + $30,000 = $70,000. Section
+  // 68 has no effect before 2026.
+  describeRule('irc-164-b-7-B-magi-phasedown', {
+    readings: {
+      statute2025Threshold: 40_000,
+      rejected2026ThresholdIn2025: 41_500,
+      rejectedNoPhasedownIn2025: 70_000,
+    },
+    accepted: 'statute2025Threshold',
+    note: '2025 threshold is $500,000',
+  }, ({ accepted, readings }) => {
+    it('applies the phasedown in 2025 against $500,000', () => {
+      const pack = packForYear(2025).pack
+      expect(saltLimitationAfterMagiPhasedown(pack, 2025, 600_000)).toBe(10_000)
+      const result = computeFederalTax(input({
+        year: 2025,
+        ordinaryIncome: 600_000,
+        itemizedDeductions: { stateAndLocalTaxes: 100_000, mortgageInterest: 30_000, charitable: 0 },
+      }))
+      expect(result.itemized).toBe(true)
+      expect(result.deduction).toBe(accepted)
+      expect(result.deduction).not.toBe(readings.rejected2026ThresholdIn2025)
+      expect(result.deduction).not.toBe(readings.rejectedNoPhasedownIn2025)
+    })
+
+    it('leaves 2024 at the $10,000 cap, before the phasedown existed', () => {
+      const pack = packForYear(2024).pack
+      expect(saltLimitationAfterMagiPhasedown(pack, 2024, 2_000_000)).toBe(10_000)
+    })
+  })
+
   // Later years. (B)(ii)(III) steps the threshold to 101 percent of the
   // preceding year's: 2027 = $505,000 x 1.01 = $510,050, and (A)(iii) steps
   // the limitation to $40,400 x 1.01 = $40,804. Single, 2027,

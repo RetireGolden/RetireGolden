@@ -31,7 +31,8 @@
  *      preferential-rate-aware tentative minimum tax.
  *
  * Figures are read from the year's parameter pack, with the exact 2026 §170
- * floor and §68 threshold/rate facts supplied by their authoritative carrier.
+ * floor, §170(p) nonitemizer cap, §170(b)(1)(G)(i) cash-percentage rate and §68
+ * threshold/rate facts supplied by their authoritative carrier.
  * For a year no pack has been published, the caller supplies `inflationScale`
  * and the annually indexed figures -- rate brackets, standard deduction and
  * age-65 addition, capital-gain breakpoints, AMT exemption/phase-out/28%
@@ -158,9 +159,10 @@ export function saltCapForYear(pack: ParameterPack, year: number): number {
 /**
  * IRC 164(b)(7)(B): for taxable years beginning before 2030, the applicable
  * limitation amount is reduced by 30 percent of modified AGI over the threshold
- * amount, but not below $10,000. The threshold is $505,000 for 2026 and 101
- * percent of the preceding year's figure for each year after
- * ((ii)(II)-(III)); it is one figure for single and joint returns alike (only
+ * amount, but not below $10,000. The threshold is $500,000 for 2025
+ * ((ii)(I)), $505,000 for 2026 ((ii)(II)) and 101 percent of the preceding
+ * year's figure for each year after ((ii)(III)); it is one figure for single
+ * and joint returns alike (only
  * a separate return halves it, which the projection cannot file). Modified
  * AGI is AGI increased by income excluded under 911, 931 or 933 ((B)(iv)),
  * which is the `magi` computeFederalTax already carries.
@@ -168,9 +170,14 @@ export function saltCapForYear(pack: ParameterPack, year: number): number {
  * Like `saltCapForYear`, the 101 percent steps are carried unrounded: the
  * quoted text states no rounding rule.
  *
- * Not applied to 2025, whose threshold ((ii)(I)) is not registered: no
- * projection reaches that year. From 2030 the scheduled limitation is already
+ * Before 2025 the limitation is $10,000 or uncapped (saltCapForYear) and
+ * the reduction did not exist. From 2030 the scheduled limitation is already
  * $10,000, the reduction's own floor, and (B)(i) no longer applies.
+ *
+ * The (ii)(I) and (II) figures are statutory literals rather than pack data,
+ * as are the 10,000 and 40,000 figures in `saltCapForYear`: the statute
+ * writes each year's threshold, and only (III)'s 101 percent step continues
+ * it, so there is no published annual figure for a pack to carry.
  */
 export function saltLimitationAfterMagiPhasedown(
   pack: ParameterPack,
@@ -178,8 +185,8 @@ export function saltLimitationAfterMagiPhasedown(
   magi: number,
 ): number {
   const scheduled = saltCapForYear(pack, year)
-  if (year < 2026 || year >= 2030) return scheduled
-  const threshold = 505_000 * Math.pow(1.01, year - 2026)
+  if (year < 2025 || year >= 2030) return scheduled
+  const threshold = year === 2025 ? 500_000 : 505_000 * Math.pow(1.01, year - 2026)
   // 30 percent as 3/10, multiplied before dividing.
   const reduction = (3 * Math.max(0, magi - threshold)) / 10
   return Math.max(10_000, scheduled - reduction)
@@ -259,8 +266,15 @@ function charitableAfterFloor(
  * itemize. It is the §170 deduction computed as if the only contributions were
  * cash gifts made during the year to a §170(b)(1)(A) organization, capped at
  * $1,000 ($2,000 on a joint return), and computed without regard to
- * §170(b)(1)(G)(ii), (b)(1)(I) and (d)(1): no carryforward feeds it, the 0.5
- * percent floor never reduces it, and nothing it leaves behind carries. The
+ * §170(b)(1)(G)(ii), (b)(1)(I) and (d)(1): a carryover from an earlier year
+ * never feeds it, and the 0.5 percent floor never reduces it. Three different
+ * things are left over and must not be conflated. Gifts the dollar cap
+ * disallows are lost: the cap is not a carryover rule (170(d)(1)(C)(ii)).
+ * Gifts above the 60 percent ceiling may generate a five-year carryover even
+ * in a standard-deduction year, a reading registered as unsettled
+ * (irc-170-p-standard-deduction-carryover). And this projection carries no
+ * charitable carryforward state at all, so it neither creates nor uses one
+ * (irc-170-b-1-G-projection-cash-ceiling-not-applied). The
  * (G)(i) ceiling is not on that list, so it still applies: 60 percent of the
  * contribution base (AGI, §170(b)(1)(H)), less contributions taken into
  * account under (A), of which there are none, because (G)(iii)(I) keeps (G)
@@ -272,7 +286,10 @@ function charitableAfterFloor(
  * authoritative carrier. Later years do not ask that carrier to stand in,
  * exactly as the floor and section 68 above do not; they use the same
  * statutory figures written here, which carry no inflation adjustment, so
- * they are not scaled with a stand-in pack. Before 2026 the subsection gave
+ * they are not scaled with a stand-in pack and no later pack publishes them.
+ * The gift's character (cash, to a 170(b)(1)(A) organization, this year) is
+ * an assumption registered as
+ * irc-170-p-projection-charitable-figure-character-assumed. Before 2026 the subsection gave
  * nothing for 2022-2025 and only $300 ($600) for 2021, which no projection
  * reaches, so earlier years get none.
  */
@@ -369,6 +386,12 @@ function section68Reduction(
  * the largest additional gain that keeps taxable income at the threshold,
  * modeling that SS phase-in (the dominant interaction). The deduction is held
  * fixed — the second-order senior-deduction MAGI phase-out is not modeled.
+ * The one exception is the §170(p) nonitemizer charitable deduction, which a
+ * caller passes as `section170pAllowanceAt` (the allowance at a given AGI):
+ * its 60 percent-of-AGI ceiling can grow with the gain, so it is recomputed
+ * at every candidate rather than held at the starting AGI's figure (single,
+ * 2026, no income, a $1,000 cash gift: $66,550 of room, not $65,550). The
+ * itemize election itself is still held at the starting year's answer.
  *
  * Nor is it `threshold − taxableIncome` when income is below the deduction:
  * taxable income is floored at 0, and the first gain dollars only use up the
@@ -387,6 +410,7 @@ export function zeroRateLtcgHeadroom(
   deduction: number,
   taxExemptInterest = 0,
   foreignExclusionAddback = 0,
+  section170pAllowanceAt: (agi: number) => number = () => 0,
 ): number {
   const threshold = pack.capitalGains.rate15StartsAbove[filingStatus]
   const taxableIncomeAt = (extraGains: number): number => {
@@ -399,7 +423,8 @@ export function zeroRateLtcgHeadroom(
       taxExemptInterest,
       foreignExclusionAddback,
     )
-    return Math.max(0, agiExcludingSs + taxableSs - deduction)
+    const agi = agiExcludingSs + taxableSs
+    return Math.max(0, agi - deduction - section170pAllowanceAt(agi))
   }
   if (taxableIncomeAt(0) >= threshold) return 0
   // Nondecreasing in extraGains (taxable Social Security never falls as AGI
@@ -425,13 +450,16 @@ export function zeroRateLtcgHeadroom(
   // the threshold exactly equals the deduction, the root is the threshold
   // itself, which the old search returned as about $0.01 under it and this
   // one returns exactly (single, 2026, no benefits: $16,100 of income gives
-  // $49,450 rather than about $49,449.99).
+  // $49,450 rather than about $49,449.99). A §170(p) allowance that grows with
+  // AGI keeps the function nondecreasing (it rises at most 0.6 per dollar of
+  // AGI) and widens the second bracket by at most its largest value, so the
+  // upper end adds that value.
   let lo = 0
   let hi = threshold
   if (taxableIncomeAt(hi) <= threshold) {
     const incomeBeforeGain = ordinaryExcludingSs + currentGains + currentQualifiedDividends
     lo = threshold
-    hi = threshold + deduction - incomeBeforeGain
+    hi = threshold + deduction + section170pAllowanceAt(Number.POSITIVE_INFINITY) - incomeBeforeGain
   }
   for (let i = 0; i < 60 && hi - lo > 0.01; i++) {
     const mid = (lo + hi) / 2
@@ -708,7 +736,11 @@ export function computeFederalTax(input: TaxYearInput): FederalTaxDetail {
   const deduction = (useItemized ? itemized : standardBase) + senior
   const section170pDeduction = useItemized ? 0 : nonitemizerCharitable
 
-  const taxableIncome = Math.max(0, agi - deduction - section170pDeduction)
+  // Signed before the zero floor: Form 6251 line 1b starts AMTI from AGI less
+  // the deductions taken, negative if need be, so a floored regular taxable
+  // income cannot swallow a deduction the AMT still allows (the §170(p) one).
+  const taxableIncomeBeforeFloor = agi - deduction - section170pDeduction
+  const taxableIncome = Math.max(0, taxableIncomeBeforeFloor)
   const preferentialIncome = Math.min(gains + qualifiedDividends, taxableIncome)
   const ordinaryTaxable = taxableIncome - preferentialIncome
 
@@ -734,7 +766,7 @@ export function computeFederalTax(input: TaxYearInput): FederalTaxDetail {
   // deduction is none of the three, so it stays deducted in AMTI.
   const disallowedDeductionAddback = (useItemized ? 0 : standardBase) + senior
   const amtPreferenceItems = Math.max(0, input.amtPreferenceItems ?? 0) + saltPreference + disallowedDeductionAddback
-  const alternativeMinimumTaxableIncome = Math.max(0, taxableIncome + amtPreferenceItems)
+  const alternativeMinimumTaxableIncome = Math.max(0, taxableIncomeBeforeFloor + amtPreferenceItems)
   const amtExemption = amtExemptionAmount(pack, taxStatus, alternativeMinimumTaxableIncome)
   const amtTaxableExcess = Math.max(0, alternativeMinimumTaxableIncome - amtExemption)
   const tmt = tentativeMinimumTax(pack, taxStatus, amtTaxableExcess, gains + qualifiedDividends)
@@ -778,9 +810,18 @@ export function computeFederalTax(input: TaxYearInput): FederalTaxDetail {
       gains,
       qualifiedDividends,
       ss,
-      deduction + section170pDeduction,
+      deduction,
       input.taxExemptInterest,
       input.foreignExclusionAddback,
+      useItemized
+        ? () => 0
+        : (contributionBase) => section170pAllowance(
+          Math.max(0, input.itemizedDeductions?.charitable ?? 0),
+          contributionBase,
+          filingStatus,
+          year,
+          charitableParameters,
+        ),
     ),
   }
 }

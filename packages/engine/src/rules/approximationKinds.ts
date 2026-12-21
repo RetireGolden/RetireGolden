@@ -305,6 +305,17 @@
  *   rather than the requirement and the gift. Until then every named gift was
  *   paid on top of a requirement already paid in full.
  *
+ * Fixed, settled and removed from this list (2026-12-14):
+ * - treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract, fix:
+ *   the QLAC premium cap is now one running total per individual across
+ *   every contract bought for that person, opened at the premiums the plan
+ *   records for QLACs dated before the projection and charged with every QLAC
+ *   premium funded in an earlier projected year or earlier in the same year's
+ *   purchase order. A premium above the room left is reduced to it with a
+ *   warning, the excess stays in the funding account, and the contract pays
+ *   the share of its quote its premium bought. Until then each contract was
+ *   held to the whole cap on its own.
+ *
  * Fixed, settled and removed from this list (2026-12-21), both in
  * tax/federalTax.ts:
  * - irc-170-p-projection-nonitemizer-deduction-not-allowed, fix: a household
@@ -316,21 +327,15 @@
  *   then the charitable figure was discarded whenever the standard deduction
  *   won.
  * - irc-164-b-7-B-magi-phasedown, fix: the SALT limitation is reduced by 30
- *   percent of modified AGI over $505,000 (101 percent of the preceding
- *   year's figure after 2026), not below $10,000, for 2026 through 2029, on
- *   the itemized path and the AMT add-back alike. Until then the full
- *   scheduled limitation applied at every income.
- *
- * Fixed, settled and removed from this list (2026-12-14):
- * - treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract, fix:
- *   the QLAC premium cap is now one running total per individual across
- *   every contract bought for that person, opened at the premiums the plan
- *   records for QLACs dated before the projection and charged with every QLAC
- *   premium funded in an earlier projected year or earlier in the same year's
- *   purchase order. A premium above the room left is reduced to it with a
- *   warning, the excess stays in the funding account, and the contract pays
- *   the share of its quote its premium bought. Until then each contract was
- *   held to the whole cap on its own.
+ *   percent of modified AGI over $500,000 for 2025, $505,000 for 2026 and
+ *   101 percent of the preceding year's figure after that, not below
+ *   $10,000, for 2025 through 2029, on the itemized path and the AMT
+ *   add-back alike. Until then the full scheduled limitation applied at
+ *   every income.
+ * Registered in the same change, needs-fact:
+ * irc-170-p-projection-charitable-figure-character-assumed. The 170(p)
+ * allowance counts only cash given this year to a public charity, and the
+ * plan's one charitable figure does not say which part of it is.
  *
  * This text is published. `scripts/rules-coverage.mjs` writes each entry onto
  * its rule in the ledger (`DOCS/operations/rule-coverage/`), and the public
@@ -392,6 +397,7 @@ export const APPROXIMATION_KINDS: Readonly<Record<ApproximatedTaxRuleId, Approxi
   'irc-163-h-3-F-acquisition-indebtedness-limit': { kind: 'needs-fact', missingInput: 'acquisition-debt balance, origination date, and qualified-residence use per mortgage' },
   'irc-165-c-personal-use-sale-loss-nondeductible': { kind: 'needs-fact', missingInput: 'profit-motive versus personal-use status of the sold property' },
   'irc-170-b-1-G-projection-cash-ceiling-not-applied': { kind: 'needs-fact', missingInput: 'opening charitable carryforward by contribution class and expiration year' },
+  'irc-170-p-projection-charitable-figure-character-assumed': { kind: 'needs-fact', missingInput: 'whether each charitable gift is cash, given to a public charity, and paid in the year it is entered for' },
   'irc-213-a-medical-expense-deduction': { kind: 'needs-fact', missingInput: 'annual unreimbursed qualifying medical expenses by tax category' },
   'irc-219-g-traditional-ira-deduction-phaseout': { kind: 'needs-fact', missingInput: 'whether each person was an active participant in a workplace retirement plan, including a pension, during the year' },
   'irc-223-b-2-7-projection-coverage-proration-and-medicare': { kind: 'needs-fact', missingInput: 'monthly HSA eligibility, HDHP tier, and Medicare-entitlement month per owner' },

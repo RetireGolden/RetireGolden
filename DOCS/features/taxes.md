@@ -46,7 +46,7 @@ steps and the C-CPI-U basis are not reproduced — the same two approximations `
 contribution limits. Figures with **no** indexing provision are deliberately left flat and creep by design:
 the §86 provisional-income tiers, the §1411 NIIT thresholds, the §121 exclusion, the §1211(b) $3,000 offset
 and the §151(d)(5)(C) senior deduction; the SALT cap follows its own §164(b)(7) schedule, reduced for high MAGI
-by the 2026–2029 phasedown, whose $505,000 threshold steps at 101% a year (`irc-164-b-7-B-magi-phasedown`). The optimizer LP reads the same projected pack, so it
+by the 2025–2029 phasedown, whose 2026 threshold of $505,000 steps at 101% a year (`irc-164-b-7-B-magi-phasedown`). The optimizer LP reads the same projected pack, so it
 prices conversions on the thresholds the exact ledger will apply.
 State brackets are a separate question and are still held nominal (see `params/state/index.ts`).
 
@@ -64,9 +64,13 @@ State brackets are a separate question and are still held nominal (see `params/s
   simple user-entered total (SALT cap, mortgage interest, charitable) where it beats the standard
   deduction plus the §170(p) nonitemizer charitable deduction. From 2026 a household that does not itemize
   still deducts its charitable figure, up to $1,000 ($2,000 joint) and 60% of AGI, with no 0.5% floor
-  (`irc-170-p-projection-nonitemizer-deduction-not-allowed`); the figure is read as cash to a public charity,
-  and `FederalTaxDetail.section170pDeduction` reports it beside `deduction`. The high-MAGI SALT phasedown
-  (2026–2029) reduces the SALT cap by 30% of MAGI above $505,000, not below $10,000
+  (`irc-170-p-projection-nonitemizer-deduction-not-allowed`); the figure is read as cash given this year to a
+  public charity (`irc-170-p-projection-charitable-figure-character-assumed`, needs-fact), gifts above the cap
+  are lost (the cap is not a carryover rule), gifts above the 60% ceiling may still carry over five years
+  (unsettled, `irc-170-p-standard-deduction-carryover`), and the projection carries no charitable carryforward
+  state at all. `FederalTaxDetail.section170pDeduction` reports the allowance beside `deduction`. The high-MAGI SALT phasedown
+  (2025–2029) reduces the SALT cap by 30% of MAGI above $500,000 for 2025 and $505,000 for 2026 (101% a year
+  after), not below $10,000
   (`irc-164-b-7-B-magi-phasedown`).
   Qualified mortgage-insurance premiums are omitted from that total even though the statute treats
   them as qualified residence interest (`irc-163-h-3-E-i-pmi-qualified-residence-interest-restart`,
@@ -143,7 +147,8 @@ State brackets are a separate question and are still held nominal (see `params/s
   fails the exclusion closed, and the published `qcd` total stays the gross gift. A named `qcd`
   action is the separate, per-donor arm, with its own eligibility, limit, and offset treatment
   ([Named QCD actions](#named-qcd-actions)); a named request stands the aggregate arm down for its year.
-- **Planning-grade AMT screen:** AMTI starts from taxable income plus modeled AMT add-backs (the §63(c)
+- **Planning-grade AMT screen:** AMTI starts from taxable income before its zero floor (AGI minus the
+  deductions, kept negative when the deductions exceed AGI, as Form 6251 line 1b reads) plus modeled AMT add-backs (the §63(c)
   standard deduction for non-itemizers, itemized SALT (after the high-MAGI phasedown) when itemizing, the §151
   senior deduction on either branch per §56(b)(1)(D); the §170(p) nonitemizer charitable deduction is not added
   back, and any advanced calculator-only

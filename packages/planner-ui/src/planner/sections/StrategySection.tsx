@@ -373,9 +373,10 @@ export function StrategySection() {
       <div className="card">
         <h2>Itemized deductions</h2>
         <p className="card-hint">
-          Federal tax uses the larger of these and the standard deduction. Most retirees take the standard deduction,
-          and from 2026 cash gifts to charity still lower their tax by up to $1,000 a year ($2,000 joint), so turn this
-          on to enter charitable gifts even if you don't itemize. Enter{' '}
+          Federal tax uses the larger of these and the standard deduction plus, from 2026, a deduction for cash gifts to
+          charity of up to $1,000 a year ($2,000 joint) that you get without itemizing. Most retirees take the standard
+          deduction; that charitable deduction still lowers their taxable income, so turn this on to enter charitable
+          gifts even if you don't itemize. Enter{' '}
           {startYearDollarsWord(plan)} dollars.
         </p>
         <div className="form-grid">

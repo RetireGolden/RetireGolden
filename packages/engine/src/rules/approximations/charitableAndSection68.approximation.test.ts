@@ -611,6 +611,92 @@ describe('charitable and section 68 rules', () => {
     })
   })
 
+  // The character of the gift is assumed, not collected. 170(p) counts only
+  // cash given during the year to a 170(b)(1)(A) organization, so a $3,000
+  // gift of appreciated stock earns nothing. Hand worksheet (single, 2026,
+  // nobody 65): AGI $100,000, no other deduction, the $3,000 entered as the
+  // plan's charitable figure but given as property.
+  //   Statute: 170(p) = $0; taxable = $100,000 - $16,100 = $83,900.
+  //   Engine: the figure is read as cash, 170(p) = $1,000; taxable $82,900.
+  // The plan has no field that could say it was property, so the names a
+  // future field might take are offered too and change nothing.
+  describeRule('irc-170-p-projection-charitable-figure-character-assumed', {
+    readings: { statutePropertyGiftEarnsNothing: 83_900, engineReadsTheFigureAsCash: 82_900 },
+    accepted: 'statutePropertyGiftEarnsNothing',
+    produced: 'engineReadsTheFigureAsCash',
+    note: 'a $3,000 gift of property entered as the charitable figure',
+  }, ({ accepted, produced }) => {
+    it('allows the property gift as if it were cash', () => {
+      const detail = computeFederalTax(taxpayer(100_000, withExtraFacts({
+        stateAndLocalTaxes: 0, mortgageInterest: 0, charitable: 3_000,
+      }, { charitableProperty: 3_000, nonCashCharitable: 3_000, charitableCash: 0 })))
+      expect(detail.section170pDeduction).toBe(1_000)
+      expect(detail.taxableIncome).toBe(produced)
+      expect(detail.taxableIncome).not.toBe(accepted)
+    })
+
+    it('understates tax by the allowance at the marginal rate', () => {
+      // errorDirection: 'understatesTax'. $1,000 in the 22% band: $220.
+      const engine = computeFederalTax(taxpayer(100_000, { stateAndLocalTaxes: 0, mortgageInterest: 0, charitable: 3_000 }))
+      const statute = computeFederalTax(taxpayer(100_000, { stateAndLocalTaxes: 0, mortgageInterest: 0, charitable: 0 }))
+      expect(statute.taxableIncome).toBe(accepted)
+      expect(statute.totalTax - engine.totalTax).toBeCloseTo(220, 6)
+    })
+  })
+
+  // AMTI keeps the allowance even when regular taxable income floors at zero.
+  // Form 6251 line 1b starts from AGI less the deductions taken, "if less than
+  // zero, enter as a negative amount"; 56(b)(1)(D) then adds back only the
+  // standard deduction. Hand worksheet (single, 2026, nobody 65): AGI $10,000,
+  // cash gift $1,000, $300,000 of other AMT preference items.
+  //   170(p) = min($1,000, $1,000 cap, 60% x $10,000 = $6,000) = $1,000.
+  //   Line 1b: $10,000 - $16,100 - $1,000 = -$7,100; + $16,100 standard
+  //   deduction + $300,000 = $309,000.
+  //   Rejected (allowance lost): $310,000. Rejected (floored taxable income
+  //   $0 before the add-back): $0 + $16,100 + $300,000 = $316,100.
+  describeRule('irc-170-p-projection-nonitemizer-deduction-not-allowed', {
+    readings: { statuteSignedLine1b: 309_000, rejectedAllowanceLost: 310_000, rejectedFlooredTaxableIncome: 316_100 },
+    accepted: 'statuteSignedLine1b',
+    note: 'AMTI keeps the allowance when taxable income is floored at zero',
+  }, ({ accepted, readings }) => {
+    const amtInput = (charitable: number): TaxYearInput => ({
+      ...taxpayer(10_000, { stateAndLocalTaxes: 0, mortgageInterest: 0, charitable }),
+      amtPreferenceItems: 300_000,
+    })
+
+    it('starts AMTI from the signed line 1b figure', () => {
+      const detail = computeFederalTax(amtInput(1_000))
+      expect(detail.taxableIncome).toBe(0)
+      expect(detail.section170pDeduction).toBe(1_000)
+      expect(detail.alternativeMinimumTaxableIncome).toBe(accepted)
+      expect(detail.alternativeMinimumTaxableIncome).not.toBe(readings.rejectedFlooredTaxableIncome)
+    })
+
+    it('gives the gift its AMT effect', () => {
+      const without = computeFederalTax(amtInput(0))
+      expect(without.alternativeMinimumTaxableIncome).toBe(readings.rejectedAllowanceLost)
+    })
+  })
+
+  // The zero-rate gain headroom recomputes the allowance at each candidate
+  // gain, because its 60 percent ceiling grows with AGI. Hand worksheet
+  // (single, 2026, no income, cash gift $1,000): at $0 of AGI the allowance is
+  // $0, but once a gain g makes 60% x g >= $1,000 it is the full $1,000, so
+  // taxable income g - $16,100 - $1,000 reaches the $49,450 zero-rate top at
+  // g = $66,550. Rejected (allowance held at the starting AGI's $0): $65,550.
+  describeRule('irc-170-p-projection-nonitemizer-deduction-not-allowed', {
+    readings: { statuteRecomputedAllowance: 66_550, rejectedAllowanceHeldAtStart: 65_550 },
+    accepted: 'statuteRecomputedAllowance',
+    note: 'zero-rate gain headroom recomputes the allowance with the gain',
+  }, ({ accepted, readings }) => {
+    it('finds $66,550 of room', () => {
+      const detail = computeFederalTax(taxpayer(0, { stateAndLocalTaxes: 0, mortgageInterest: 0, charitable: 1_000 }))
+      expect(detail.section170pDeduction).toBe(0)
+      expect(Math.abs(detail.zeroRateLtcgHeadroom - accepted)).toBeLessThanOrEqual(0.01)
+      expect(Math.abs(detail.zeroRateLtcgHeadroom - readings.rejectedAllowanceHeldAtStart)).toBeGreaterThan(900)
+    })
+  })
+
   // No 0.5 percent floor. 170(p) is computed "without regard to" (b)(1)(I),
   // so a gift under the cap is allowed in full. Hand worksheet (single, 2026):
   //   AGI $100,000; cash gift $800.

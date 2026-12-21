@@ -265,12 +265,12 @@ export const individualIncomeTaxRecords = {
   'irc-164-b-7-B-magi-phasedown': {
     title: 'High MAGI phases the SALT limitation down to no less than $10,000',
     statement:
-      'For taxable years beginning before January 1, 2030, the applicable limitation amount is reduced by 30 percent of MAGI above the threshold amount, but not below $10,000. For 2026 the scheduled limitation is $40,400 and the threshold amount is $505,000; each later year the threshold is 101 percent of the preceding year\'s figure ($510,050 for 2027). The threshold is not doubled on a joint return, so single and joint returns share it, and a married individual filing separately uses half of it. MAGI is AGI increased by income excluded under section 911, 931 or 933. The engine applies this reduction to the SALT it allows on the itemized path and to the SALT it adds back for AMT, so a high-MAGI itemizer keeps no more SALT than the reduced limitation. Settled 2026-12-21; until then the full scheduled limitation applied at every income.',
+      'For taxable years beginning before January 1, 2030, the applicable limitation amount is reduced by 30 percent of MAGI above the threshold amount, but not below $10,000. The threshold amount is $500,000 for 2025 (when the scheduled limitation is $40,000) and $505,000 for 2026 (limitation $40,400); each later year the threshold is 101 percent of the preceding year\'s figure ($510,050 for 2027). The threshold is not doubled on a joint return, so single and joint returns share it, and a married individual filing separately uses half of it. MAGI is AGI increased by income excluded under section 911, 931 or 933. The engine applies this reduction to the SALT it allows on the itemized path and to the SALT it adds back for AMT, so a high-MAGI itemizer keeps no more SALT than the reduced limitation. The 2025 limb was added in the first review round of the change that settled this record. Settled 2026-12-21; until then the full scheduled limitation applied at every income.',
     classification: 'settled',
     contraryReading: null,
     errorDirection: null,
     conventionRationale:
-      'saltLimitationAfterMagiPhasedown reduces the saltCapForYear schedule by 3/10 of the excess of computeFederalTax\'s magi (AGI plus the broad section 911/931/933 addback, which is the (B)(iv) definition) over $505,000 times 1.01 for each year after 2026, floors it at $10,000, and carries the 101 percent steps unrounded, as saltCapForYear does, because the quoted text states no rounding rule. Three limits remain. The half threshold for a separate return is unreachable, because the projection files only single, joint or surviving-spouse returns. The 2025 threshold of (B)(ii)(I) is not registered and 2025 gets no phasedown; no projection reaches that year. And the SALT figure is the plan\'s own estimate, so the reduction trims what the user entered rather than a computed state tax.',
+      'saltLimitationAfterMagiPhasedown reduces the saltCapForYear schedule by 3/10 of the excess of computeFederalTax\'s magi (AGI plus the broad section 911/931/933 addback, which is the (B)(iv) definition) over $500,000 for 2025, $505,000 for 2026, and $505,000 times 1.01 for each year after 2026, floors it at $10,000, and carries the 101 percent steps unrounded, as saltCapForYear does, because the quoted text states no rounding rule. The $500,000, $505,000, 30 percent and $10,000 figures are written in the function rather than carried in a parameter pack, like the 10,000 and 40,000 figures of saltCapForYear: the statute fixes each year\'s threshold or its 101 percent step, so no annual publication exists for a pack to carry. The (B)(ii)(I) quote for 2025 was added on 2026-12-21 without a live check of its source and is recorded so in the quote-fidelity ledger. Two limits remain. The half threshold for a separate return is unreachable, because the projection files only single, joint or surviving-spouse returns. And the SALT figure is the plan\'s own estimate, so the reduction trims what the user entered rather than a computed state tax.',
     jurisdiction: 'federal',
     authority: [{
       kind: 'statute',
@@ -298,6 +298,12 @@ export const individualIncomeTaxRecords = {
         'For purposes of this subparagraph, the term "threshold amount" means-',
     }, {
       kind: 'statute',
+      citation: 'IRC 164(b)(7)(B)(ii)(I)',
+      url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section164&num=0&edition=prelim',
+      quotedText:
+        '(I) in the case of any taxable year beginning in calendar year 2025, $500,000,',
+    }, {
+      kind: 'statute',
       citation: 'IRC 164(b)(7)(B)(ii)(II)-(III)',
       url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section164&num=0&edition=prelim',
       quotedText:
@@ -316,7 +322,7 @@ export const individualIncomeTaxRecords = {
         'For purposes of this paragraph, the term "modified adjusted gross income" means adjusted gross income increased by any amount excluded from gross income under section 911, 931, or 933.',
     }],
     volatility: 'sunsetting',
-    effectiveFrom: 2026,
+    effectiveFrom: 2025,
     effectiveThrough: 2029,
     verifiedOn: '2026-08-26',
     implementedBy: ['packages/engine/src/tax/federalTax.ts'],

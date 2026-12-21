@@ -1897,7 +1897,7 @@ export const ARTICLE_INDEX: LearningArticleMeta[] = [
     category: 'taxes',
     tags: ['standard deduction', 'senior deduction', 'itemized deductions', 'salt', 'taxable income'],
     status: 'ready',
-    lastReviewed: '2026-06-20',
+    lastReviewed: '2026-12-21',
     sourceUrls: ['https://www.irs.gov/filing/federal-income-tax-rates-and-brackets'],
     relatedArticles: [
       'agi-magi-and-taxable-income',

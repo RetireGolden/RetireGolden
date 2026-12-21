@@ -574,12 +574,12 @@ export const charitableDeductionRecords = {
   'irc-170-p-projection-nonitemizer-deduction-not-allowed': {
     title: 'The projection allows the nonitemizer charitable deduction on top of the standard deduction',
     statement:
-      'For an individual who does not elect to itemize, 63(b) defines taxable income as adjusted gross income minus a list of deductions that includes both the standard deduction and the deduction provided in section 170(p), so the nonitemizer charitable allowance is additive to the standard deduction rather than a competitor to it. 170(p) allows the deduction that cash gifts made during the year to a 170(b)(1)(A) organization would produce, up to $1,000, or $2,000 on a joint return, computed without the 0.5 percent floor of (b)(1)(I) and without any carryforward, but still under the 60 percent ceiling of (b)(1)(G)(i): 60 percent of the contribution base, which is adjusted gross income, with no (A) contributions to subtract because (G)(iii)(I) keeps (G) contributions out of (A). Because a nonitemizer subtracts both, the household itemizes only when its itemized total exceeds the standard deduction plus this allowance. computeFederalTax applies it from 2026 on and reports it as section170pDeduction; 56(b)(1)(D) does not name it, so it stays deducted in alternative minimum taxable income. Settled 2026-12-21; until then the projection discarded the charitable figure whenever the standard deduction won.',
+      'For an individual who does not elect to itemize, 63(b) defines taxable income as adjusted gross income minus a list of deductions that includes both the standard deduction and the deduction provided in section 170(p), so the nonitemizer charitable allowance is additive to the standard deduction rather than a competitor to it. 170(p) allows the deduction that cash gifts made during the year to a 170(b)(1)(A) organization would produce, up to $1,000, or $2,000 on a joint return, computed without the 0.5 percent floor of (b)(1)(I) and without any carryover from an earlier year feeding it, but still under the 60 percent ceiling of (b)(1)(G)(i): 60 percent of the contribution base, which is adjusted gross income, with no (A) contributions to subtract because (G)(iii)(I) keeps (G) contributions out of (A). Because a nonitemizer subtracts both, the household itemizes only when its itemized total exceeds the standard deduction plus this allowance. computeFederalTax applies it from 2026 on and reports it as section170pDeduction; 56(b)(1)(D) does not name it, so it stays deducted in alternative minimum taxable income, which starts, as Form 6251 line 1b does, from AGI less the deductions taken even when that is negative. What is left over is three different things: gifts the dollar cap disallows are lost, because the cap is not a carryover rule; gifts above the 60 percent ceiling may still generate a five-year carryover in a standard-deduction year, which irc-170-p-standard-deduction-carryover registers as unsettled; and the projection carries no charitable carryforward state, so it neither creates nor uses one. Settled 2026-12-21; until then the projection discarded the charitable figure whenever the standard deduction won.',
     classification: 'settled',
     contraryReading: null,
     errorDirection: null,
     conventionRationale:
-      'The plan collects one undifferentiated charitable figure (strategies.itemizedDeductions.charitable), and section170pAllowance reads it as the itemized path already does (irc-170-b-1-G-projection-cash-ceiling-not-applied): cash given during the year to a public charity. That reading is the remaining limit. A gift of property, a gift to an organization that is not a 170(b)(1)(A) organization, or a carryforward from an earlier year would get no 170(p) deduction, and the engine cannot tell them apart from a cash gift; it allows them up to the cap. For 2026 the cap and the 3/5 rate come from annualCharitableDeductionParameters; later years use the same statutory figures written in the function, which no inflation adjustment touches, because only 2026 has that carrier. Years before 2026 get nothing: no projection reaches 2021, the only earlier year with an allowance ($300, or $600 joint). The deduction is kept out of FederalTaxDetail.deduction, which a state that adds back the federal standard or itemized deduction reads, and is added to the deduction the zero-rate gain headroom holds fixed. The optimizer\'s linear program prices the standard deduction without it, as it prices no itemized deduction either, and the full year-by-year projection re-prices its schedule. The exact-cent ledger in packages/engine/src/actions/annualQcdStandardSection170pLedger.ts, registered at irc-170-p-nonitemizer-deduction-dollar-cap, remains the standalone staged form of the same rule.',
+      'The plan collects one undifferentiated charitable figure (strategies.itemizedDeductions.charitable), and section170pAllowance reads it as the itemized path already does (irc-170-b-1-G-projection-cash-ceiling-not-applied): cash given during the year to a public charity. That assumption is registered on its own as irc-170-p-projection-charitable-figure-character-assumed, an approximation that needs a fact the plan does not collect, so this record states the rule the engine applies to a qualifying gift. For 2026 the cap and the 3/5 rate come from annualCharitableDeductionParameters; later years use the same $1,000, $2,000 and 3/5 figures written in the function, because only 2026 has that carrier and the statute gives these figures no inflation adjustment, so no later pack publishes them. Years before 2026 get nothing: no projection reaches 2021, the only earlier year with an allowance ($300, or $600 joint), and 2022 through 2025 had none. The deduction is kept out of FederalTaxDetail.deduction, which a state that adds back the federal standard or itemized deduction reads. The zero-rate gain headroom recomputes it at each candidate gain, since its 60 percent ceiling grows with AGI. The optimizer\'s linear program prices the standard deduction without it, as it prices no itemized deduction either, and the full year-by-year projection re-prices its schedule. The exact-cent ledger in packages/engine/src/actions/annualQcdStandardSection170pLedger.ts, registered at irc-170-p-nonitemizer-deduction-dollar-cap, remains the standalone staged form of the same rule.',
     jurisdiction: 'federal',
     authority: [{
       kind: 'statute',
@@ -617,6 +617,12 @@ export const charitableDeductionRecords = {
       url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section56&num=0&edition=prelim',
       quotedText:
         'Standard deduction and deduction for personal exemptions not allowed … The standard deduction under section 63(c), the deduction for personal exemptions under section 151, and the deduction under section 642(b) shall not be allowed.',
+    }, {
+      kind: 'formInstruction',
+      citation: 'Form 6251 (2025), lines 1a and 1b',
+      url: 'https://www.irs.gov/pub/irs-pdf/f6251.pdf',
+      quotedText:
+        'Subtract Schedule 1-A (Form 1040), line 37, from Form 1040, 1040-SR, or 1040-NR, line 14 … Subtract line 1a from Form 1040, 1040-SR, or 1040-NR, line 11b (if less than zero, enter as a negative amount)',
     }],
     volatility: 'staticStatute',
     effectiveFrom: 2026,
@@ -625,6 +631,34 @@ export const charitableDeductionRecords = {
     implementedBy: ['packages/engine/src/tax/federalTax.ts'],
     implementedByFunctions: [
       'packages/engine/src/tax/federalTax.ts#computeFederalTax',
+      'packages/engine/src/tax/federalTax.ts#section170pAllowance',
+    ],
+  },
+
+  'irc-170-p-projection-charitable-figure-character-assumed': {
+    title: 'The projection assumes the charitable figure is cash given this year to a public charity',
+    statement:
+      'Section 170(p) allows a household that does not itemize only the deduction its cash contributions made during the year to a 170(b)(1)(A) organization would produce. A gift of property, a gift to an organization that is not a 170(b)(1)(A) organization, and a contribution carried over from an earlier year count for nothing. The plan collects one undifferentiated charitable amount (strategies.itemizedDeductions.charitable), with no field for the kind of gift, the recipient or the year it was paid, so section170pAllowance treats the whole amount as cash given this year to a public charity and allows it up to the cap. Where any of it is not, the engine allows a deduction the statute does not and understates tax by up to the cap times the household\'s marginal rate.',
+    classification: 'approximated',
+    contraryReading: null,
+    errorDirection: 'understatesTax',
+    conventionRationale:
+      'Registered in the first review round of the change that settled irc-170-p-projection-nonitemizer-deduction-not-allowed, so the assumption stays visible after that record left the approximation list. The error runs one way: every input the plan can express is either a qualifying gift, which the engine gets right, or a non-qualifying one it treats as qualifying, never the reverse. The same one-figure reading on the itemized path, where a property gift would face the 30 percent ceiling instead, is part of irc-170-b-1-G-projection-cash-ceiling-not-applied.',
+    jurisdiction: 'federal',
+    authority: [{
+      kind: 'statute',
+      citation: 'IRC 170(p)',
+      url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim',
+      quotedText:
+        'In the case of any taxable year, if the individual does not elect to itemize deductions for such taxable year, the deduction under this section shall be equal to the deduction, not in excess of 1,000 ($2,000 in the case of a joint return), which would be determined under this section if the only charitable contributions taken into account in determining such deduction were contributions made in cash during such taxable year (determined without regard to subsections (b)(1)(G)(ii), (b)(1)(I), and (d)(1)) to an organization described in section 170(b)(1)(A)',
+    }],
+    volatility: 'staticStatute',
+    effectiveFrom: 2026,
+    effectiveThrough: null,
+    verifiedOn: '2026-12-21',
+    implementedBy: ['packages/engine/src/tax/federalTax.ts', 'packages/engine/src/model/plan.ts'],
+    implementedByFunctions: [
+      'packages/engine/src/model/plan.ts#itemizedDeductionsSchema',
       'packages/engine/src/tax/federalTax.ts#section170pAllowance',
     ],
   },
