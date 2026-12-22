@@ -15,7 +15,8 @@ export const blocks: ArticleBlock[] = [
     items: [
       'The standard deduction is the default deduction amount based on filing status and age.',
       'Itemizing can win when deductible expenses are larger than the standard deduction.',
-      'RetireGolden compares standard and itemized deductions, then applies the modeled senior deduction when current-law rules allow it.',
+      'From 2026, a household that takes the standard deduction can also deduct cash gifts to charity, up to $1,000 a year ($2,000 on a joint return).',
+      'RetireGolden compares the itemized total with the standard deduction plus that charitable allowance, then applies the modeled senior deduction when current-law rules allow it.',
     ],
   },
   { type: 'heading', text: 'The basic idea' },
@@ -39,6 +40,7 @@ export const blocks: ArticleBlock[] = [
       ['Itemized deductions', 'Specific deductible expenses entered in the plan', 'Can win in high property-tax, mortgage-interest, or giving years'],
       ['SALT cap', 'A limit on deductible state and local tax in the itemized total', 'RetireGolden caps the SALT component using the year\'s parameter set'],
       ['Senior deduction', 'A current-law extra deduction for eligible older taxpayers', 'Modeled with phaseout and expiration rules from the parameter set'],
+      ['Charitable deduction without itemizing', 'From 2026, cash gifts to a public charity deducted on top of the standard deduction, up to $1,000 ($2,000 joint) and 60% of AGI', 'Lowers taxable income, not tax dollar for dollar; gifts above the cap give no deduction unless you itemize'],
     ],
   },
   { type: 'heading', text: 'A worked example' },
@@ -56,7 +58,7 @@ export const blocks: ArticleBlock[] = [
   { type: 'heading', text: 'Why it matters in RetireGolden' },
   {
     type: 'prose',
-    md: 'RetireGolden uses the federal parameter set for the standard deduction, age-65 additions, SALT cap, and senior deduction. The tax engine compares standard and itemized deductions, adds the modeled senior deduction when applicable, and then applies ordinary-income and capital-gain tax rules to taxable income.',
+    md: 'RetireGolden uses the federal parameter set for the standard deduction, age-65 additions, SALT cap, and senior deduction. The tax engine compares the itemized total with the standard deduction plus the charitable allowance for non-itemizers, adds the modeled senior deduction when applicable, and then applies ordinary-income and capital-gain tax rules to taxable income. It reads the charitable figure you enter as cash given that year to a public charity, so a gift of property or to another kind of organization may deduct less than the projection shows.',
   },
   { type: 'heading', text: 'Common mistakes' },
   {

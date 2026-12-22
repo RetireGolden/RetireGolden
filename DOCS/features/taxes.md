@@ -45,8 +45,8 @@ age-65 addition (63(c)(7)(B)(ii), 63(c)(4)), the 15%/20% capital-gain breakpoint
 steps and the C-CPI-U basis are not reproduced — the same two approximations `limitScale` makes for the
 contribution limits. Figures with **no** indexing provision are deliberately left flat and creep by design:
 the §86 provisional-income tiers, the §1411 NIIT thresholds, the §121 exclusion, the §1211(b) $3,000 offset
-and the §151(d)(5)(C) senior deduction; the SALT cap follows its own §164(b)(7) schedule, but the high-MAGI
-phasedown is not modeled (`irc-164-b-7-B-magi-phasedown`). The optimizer LP reads the same projected pack, so it
+and the §151(d)(5)(C) senior deduction; the SALT cap follows its own §164(b)(7) schedule, reduced for high MAGI
+by the 2025–2029 phasedown, whose 2026 threshold of $505,000 steps at 101% a year (`irc-164-b-7-B-magi-phasedown`). The optimizer LP reads the same projected pack, so it
 prices conversions on the thresholds the exact ledger will apply.
 State brackets are a separate question and are still held nominal (see `params/state/index.ts`).
 
@@ -61,7 +61,17 @@ State brackets are a separate question and are still held nominal (see `params/s
   surfaced as a gain-harvesting opportunity.
 - **Deductions:** standard deduction + age-65 additions + the **$6,000/person senior deduction
   (2025–2028)** — a major Roth-conversion interaction for 65+ planners; itemized as a
-  simple user-entered total (SALT cap, mortgage interest, charitable) where it beats the standard.
+  simple user-entered total (SALT cap, mortgage interest, charitable) where it beats the standard
+  deduction plus the §170(p) nonitemizer charitable deduction. From 2026 a household that does not itemize
+  still deducts its charitable figure, up to $1,000 ($2,000 joint) and 60% of AGI, with no 0.5% floor
+  (`irc-170-p-projection-nonitemizer-deduction-not-allowed`); the figure is read as cash given this year to a
+  public charity (`irc-170-p-projection-charitable-figure-character-assumed`, needs-fact), gifts above the cap
+  are lost (the cap is not a carryover rule), gifts above the 60% ceiling may still carry over five years
+  (unsettled, `irc-170-p-standard-deduction-carryover`), and the projection carries no charitable carryforward
+  state at all. `FederalTaxDetail.section170pDeduction` reports the allowance beside `deduction`. The high-MAGI SALT phasedown
+  (2025–2029) reduces the SALT cap by 30% of MAGI above $500,000 for 2025 and $505,000 for 2026 (101% a year
+  after), not below $10,000
+  (`irc-164-b-7-B-magi-phasedown`).
   Qualified mortgage-insurance premiums are omitted from that total even though the statute treats
   them as qualified residence interest (`irc-163-h-3-E-i-pmi-qualified-residence-interest-restart`,
   approximated / `overstatesTax`). Unreimbursed medical expenses are omitted from that total
@@ -91,8 +101,7 @@ State brackets are a separate question and are still held nominal (see `params/s
   and no NIIT-aware sizing amount correction is claimed. The annual projection does not yet pass the
   internally resolved narrow value to tax pricing, so annual planner results continue to use the
   compatibility path and are not recommendation-ready on this basis
-  (`irc-1411-d-modified-agi-foreign-exclusion-addback`). The SALT phasedown itself is not yet wired —
-  the cap binds without MAGI reduction today.
+  (`irc-1411-d-modified-agi-foreign-exclusion-addback`). The SALT phasedown reads the broad MAGI.
 - **NIIT** 3.8% of the lesser of net investment income or the nonnegative MAGI excess over $200k single / $250k MFJ (unindexed). **Early-withdrawal penalty** 10% pre-59½, with the
   Rule-of-55 / 72(t) **SEPP** exceptions ([strategies/sepp.ts](../../packages/engine/src/strategies/sepp.ts)).
   Both SEPP methods consume the IRS **Single Life Table** from the parameter pack as an engine convention among
@@ -138,9 +147,11 @@ State brackets are a separate question and are still held nominal (see `params/s
   fails the exclusion closed, and the published `qcd` total stays the gross gift. A named `qcd`
   action is the separate, per-donor arm, with its own eligibility, limit, and offset treatment
   ([Named QCD actions](#named-qcd-actions)); a named request stands the aggregate arm down for its year.
-- **Planning-grade AMT screen:** AMTI starts from taxable income plus modeled AMT add-backs (the §63(c)
-  standard deduction for non-itemizers, itemized SALT when itemizing, the §151 senior deduction on either
-  branch per §56(b)(1)(D), and any advanced calculator-only
+- **Planning-grade AMT screen:** AMTI starts from taxable income before its zero floor (AGI minus the
+  deductions, kept negative when the deductions exceed AGI, as Form 6251 line 1b reads) plus modeled AMT add-backs (the §63(c)
+  standard deduction for non-itemizers, itemized SALT (after the high-MAGI phasedown) when itemizing, the §151
+  senior deduction on either branch per §56(b)(1)(D); the §170(p) nonitemizer charitable deduction is not added
+  back, and any advanced calculator-only
   preference items supplied by tests or future integrations). The engine applies the year’s published or projected AMT exemption,
   exemption phase-out, and tentative minimum tax, preserving LTCG/qualified-dividend preferential rates, then
   adds the excess over regular tax when AMT binds. This is a conversion-risk screen, not a Form 6251
@@ -428,8 +439,9 @@ Two boundaries are worth reading before citing this arm:
   wholly excluded QCD leaves no §170 amount either (`irc-408-d-8-E-excluded-qcd-no-section-170-double-benefit`).
   The §170 and §68 ledger modules that would compute one exist under `engine/actions/` and are reachable from
   nothing in `projection/` or `tax/federalTax.ts`; the live behavior is what the registry records pin
-  (`irc-170-b-1-G-projection-cash-ceiling-not-applied` and
-  `irc-170-p-projection-nonitemizer-deduction-not-allowed`, both `approximated`), not the shelved implementation.
+  (`irc-170-b-1-G-projection-cash-ceiling-not-applied`, `approximated`, and
+  `irc-170-p-projection-nonitemizer-deduction-not-allowed`, `settled` since 2026-12-21 because
+  `computeFederalTax` now computes the nonitemizer allowance itself), not the shelved implementation.
 
 Below the executor, the `annualQcd*` evidence, finalization, and §170 deduction stack is still standalone: eight
 of the twelve modules are reachable only from each other and the package barrel, and each reports

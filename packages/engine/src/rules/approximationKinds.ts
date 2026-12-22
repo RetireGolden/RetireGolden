@@ -316,6 +316,27 @@
  *   the share of its quote its premium bought. Until then each contract was
  *   held to the whole cap on its own.
  *
+ * Fixed, settled and removed from this list (2026-12-21), both in
+ * tax/federalTax.ts:
+ * - irc-170-p-projection-nonitemizer-deduction-not-allowed, fix: a household
+ *   that does not itemize now subtracts the 170(p) charitable deduction beside
+ *   the standard deduction (the plan's charitable figure, read as cash to a
+ *   public charity as the itemized path reads it, up to $1,000 or $2,000 on a
+ *   joint return and 60 percent of AGI, with no 0.5 percent floor), and the
+ *   itemize election weighs the itemized total against both together. Until
+ *   then the charitable figure was discarded whenever the standard deduction
+ *   won.
+ * - irc-164-b-7-B-magi-phasedown, fix: the SALT limitation is reduced by 30
+ *   percent of modified AGI over $500,000 for 2025, $505,000 for 2026 and
+ *   101 percent of the preceding year's figure after that, not below
+ *   $10,000, for 2025 through 2029, on the itemized path and the AMT
+ *   add-back alike. Until then the full scheduled limitation applied at
+ *   every income.
+ * Registered in the same change, needs-fact:
+ * irc-170-p-projection-charitable-figure-character-assumed. The 170(p)
+ * allowance counts only cash given this year to a public charity, and the
+ * plan's one charitable figure does not say which part of it is.
+ *
  * This text is published. `scripts/rules-coverage.mjs` writes each entry onto
  * its rule in the ledger (`DOCS/operations/rule-coverage/`), and the public
  * methodology site renders it in its known-limits table, so every string must
@@ -374,10 +395,9 @@ export const APPROXIMATION_KINDS: Readonly<Record<ApproximatedTaxRuleId, Approxi
   'irc-1411-d-modified-agi-foreign-exclusion-addback': { kind: 'convention', reason: 'when the plan leaves out the foreign exclusion amount specific to the net investment income tax, the broader foreign exclusion amount stands in for it; an amount the plan gives is used as given' },
   'irc-163-h-3-E-i-pmi-qualified-residence-interest-restart': { kind: 'needs-fact', missingInput: 'annual qualified mortgage-insurance premiums' },
   'irc-163-h-3-F-acquisition-indebtedness-limit': { kind: 'needs-fact', missingInput: 'acquisition-debt balance, origination date, and qualified-residence use per mortgage' },
-  'irc-164-b-7-B-magi-phasedown': { kind: 'fix' },
   'irc-165-c-personal-use-sale-loss-nondeductible': { kind: 'needs-fact', missingInput: 'profit-motive versus personal-use status of the sold property' },
   'irc-170-b-1-G-projection-cash-ceiling-not-applied': { kind: 'needs-fact', missingInput: 'opening charitable carryforward by contribution class and expiration year' },
-  'irc-170-p-projection-nonitemizer-deduction-not-allowed': { kind: 'fix' },
+  'irc-170-p-projection-charitable-figure-character-assumed': { kind: 'needs-fact', missingInput: 'whether each charitable gift is cash, given to a public charity, and paid in the year it is entered for' },
   'irc-213-a-medical-expense-deduction': { kind: 'needs-fact', missingInput: 'annual unreimbursed qualifying medical expenses by tax category' },
   'irc-219-g-traditional-ira-deduction-phaseout': { kind: 'needs-fact', missingInput: 'whether each person was an active participant in a workplace retirement plan, including a pension, during the year' },
   'irc-223-b-2-7-projection-coverage-proration-and-medicare': { kind: 'needs-fact', missingInput: 'monthly HSA eligibility, HDHP tier, and Medicare-entitlement month per owner' },

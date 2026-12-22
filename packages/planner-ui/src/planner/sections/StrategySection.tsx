@@ -373,14 +373,16 @@ export function StrategySection() {
       <div className="card">
         <h2>Itemized deductions</h2>
         <p className="card-hint">
-          Federal tax uses the larger of these and the standard deduction. Most retirees take the standard deduction.
-          Turn this on only if your deductible taxes, mortgage interest, and charitable gifts together exceed it. Enter{' '}
+          Federal tax uses the larger of these and the standard deduction plus, from 2026, a deduction for cash gifts to
+          charity of up to $1,000 a year ($2,000 joint) that you get without itemizing. Most retirees take the standard
+          deduction; that charitable deduction still lowers their taxable income, so turn this on to enter charitable
+          gifts even if you don't itemize. Enter{' '}
           {startYearDollarsWord(plan)} dollars.
         </p>
         <div className="form-grid">
           <CheckboxField
             label="Itemize deductions"
-            help="When on, the projection compares your itemized total (SALT capped at the current-law limit) against the standard deduction each year and uses whichever is larger. The OBBBA senior deduction still applies on top either way."
+            help="When on, the projection compares your itemized total (SALT capped at the current-law limit, which phases down at very high income) against the standard deduction plus the charitable deduction allowed without itemizing, and uses whichever is larger. The OBBBA senior deduction still applies on top either way."
             learn={LEARN.itemizedDeductions}
             value={plan.strategies.itemizedDeductions !== undefined}
             onCommit={(v) =>
@@ -405,6 +407,7 @@ export function StrategySection() {
             />
             <MoneyField
               label="Charitable gifts"
+              hint="Treated as cash to a public charity. Without itemizing, up to $1,000 ($2,000 joint) is deductible from 2026."
               path="strategies.itemizedDeductions.charitable"
               value={plan.strategies.itemizedDeductions.charitable}
               onCommit={(v) => update((d) => { if (d.strategies.itemizedDeductions) d.strategies.itemizedDeductions.charitable = v ?? 0 })}

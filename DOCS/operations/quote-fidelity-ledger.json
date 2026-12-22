@@ -1,18 +1,18 @@
 {
   "generatedAt": "2026-09-23T22:50:50.754Z",
-  "recordCount": 614,
+  "recordCount": 615,
   "urlCount": 540,
   "fetched": 0,
   "cached": 433,
-  "entryCount": 1943,
+  "entryCount": 1950,
   "counts": {
-    "ELISION-EXACT": 155,
+    "ELISION-EXACT": 156,
     "ELISION-PUNCTUATION": 1,
-    "EXACT": 1262,
+    "EXACT": 1266,
     "PDF-NOT-VERIFIABLE": 1,
-    "PDF-WORD-LEVEL": 499,
+    "PDF-WORD-LEVEL": 500,
     "PUNCTUATION": 4,
-    "UNFETCHABLE": 21
+    "UNFETCHABLE": 22
   },
   "hostConventions": {
     "uscode.house.gov": {
@@ -462,7 +462,67 @@
       "citation": "IRC 170(p)",
       "host": "uscode.house.gov",
       "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim",
-      "quoteSha256": "a7744dedf591c1c5",
+      "quoteSha256": "4e52bc1d59525c1e",
+      "verdict": "EXACT",
+      "detail": "literal substring of the source",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+      "citation": "IRC 170(b)(1)(G)(i)",
+      "host": "uscode.house.gov",
+      "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim",
+      "quoteSha256": "225725aa4c7a30a8",
+      "verdict": "EXACT",
+      "detail": "literal substring of the source",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+      "citation": "IRC 170(b)(1)(G)(iii)(I)",
+      "host": "uscode.house.gov",
+      "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim",
+      "quoteSha256": "d28f4728a9f92b50",
+      "verdict": "EXACT",
+      "detail": "literal substring of the source",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+      "citation": "IRC 170(b)(1)(H)",
+      "host": "uscode.house.gov",
+      "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim",
+      "quoteSha256": "2efc5aa5b226af2d",
+      "verdict": "EXACT",
+      "detail": "literal substring of the source",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+      "citation": "IRC 56(b)(1)(D)",
+      "host": "uscode.house.gov",
+      "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section56&num=0&edition=prelim",
+      "quoteSha256": "2f8c36b5457c34c2",
+      "verdict": "ELISION-EXACT",
+      "detail": "2 elision segments, every one a literal substring",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+      "citation": "Form 6251 (2025), lines 1a and 1b",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-pdf/f6251.pdf",
+      "quoteSha256": "3088fe4b4fe63739",
+      "verdict": "PDF-WORD-LEVEL",
+      "detail": "2 elision segments, all present in the extracted text",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-170-p-projection-charitable-figure-character-assumed",
+      "citation": "IRC 170(p)",
+      "host": "uscode.house.gov",
+      "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim",
+      "quoteSha256": "4e52bc1d59525c1e",
       "verdict": "EXACT",
       "detail": "literal substring of the source",
       "diagnosis": null
@@ -10194,6 +10254,16 @@
       "quoteSha256": "358cf8a4059644f9",
       "verdict": "EXACT",
       "detail": "literal substring of the source",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-164-b-7-B-magi-phasedown",
+      "citation": "IRC 164(b)(7)(B)(ii)(I)",
+      "host": "uscode.house.gov",
+      "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section164&num=0&edition=prelim",
+      "quoteSha256": "b50de903bab186f9",
+      "verdict": "UNFETCHABLE",
+      "detail": "not fetched: uscode.house.gov was not reachable from the session that added this quote (2026-12-21)",
       "diagnosis": null
     },
     {
@@ -22403,6 +22473,50 @@
         {
           "id": "treas-reg-1-401-a-9-6-q-2-ii-qlac-premium-cap-across-every-contract",
           "citation": "Treas. Reg. 1.408-8(h)(1)"
+        }
+      ]
+    },
+    {
+      "on": "2026-12-21",
+      "note": "Settled irc-170-p-projection-nonitemizer-deduction-not-allowed and changed its authorities WITHOUT a live verifier run: uscode.house.gov was not reachable from the session that made the change. Its IRC 170(p) quote was lengthened to the text byte-identical to the already-verified IRC 170(p) entry on irc-170-p-nonitemizer-deduction-dollar-cap (quoteSha256 4e52bc1d59525c1e), and four authorities were added whose quotes and URLs are byte-identical to already-verified entries: IRC 170(b)(1)(G)(i) and (G)(iii)(I) from irc-170-b-1-G-cash-percentage-ceiling, IRC 170(b)(1)(H) from irc-170-b-1-I-half-percent-floor, and IRC 56(b)(1)(D) from irc-56-b-1-D-section-151-deduction-disallowed-for-amt. Each of those entries' observations (EXACT, or ELISION-EXACT for 56(b)(1)(D)) is carried over rather than re-observed. A networked verify-quotes.mjs --filter run should confirm them. No other entries changed; irc-164-b-7-B-magi-phasedown was settled with its authorities unchanged.",
+      "entries": [
+        {
+          "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+          "citation": "IRC 170(p)"
+        },
+        {
+          "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+          "citation": "IRC 170(b)(1)(G)(i)"
+        },
+        {
+          "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+          "citation": "IRC 170(b)(1)(G)(iii)(I)"
+        },
+        {
+          "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+          "citation": "IRC 170(b)(1)(H)"
+        },
+        {
+          "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+          "citation": "IRC 56(b)(1)(D)"
+        }
+      ]
+    },
+    {
+      "on": "2026-12-21",
+      "note": "First review round of the 170(p) and SALT phasedown change (#914), again WITHOUT a live verifier run: uscode.house.gov, www.law.cornell.edu and www.govinfo.gov were not reachable from the session. Added the IRC 164(b)(7)(B)(ii)(I) quote (the $500,000 threshold for 2025) to irc-164-b-7-B-magi-phasedown; it was not observed against any source and is recorded as UNFETCHABLE rather than EXACT, so a networked verify-quotes.mjs --filter irc-164-b-7-B-magi-phasedown run must confirm it. Added the Form 6251 (2025) lines 1a and 1b quote to irc-170-p-projection-nonitemizer-deduction-not-allowed, byte-identical to the already-verified entry on irc-56-b-1-D-section-151-deduction-disallowed-for-amt, and registered irc-170-p-projection-charitable-figure-character-assumed with an IRC 170(p) quote byte-identical to the already-verified entry on irc-170-p-nonitemizer-deduction-dollar-cap; both observations are carried over rather than re-observed. No other entries changed.",
+      "entries": [
+        {
+          "id": "irc-164-b-7-B-magi-phasedown",
+          "citation": "IRC 164(b)(7)(B)(ii)(I)"
+        },
+        {
+          "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+          "citation": "Form 6251 (2025), lines 1a and 1b"
+        },
+        {
+          "id": "irc-170-p-projection-charitable-figure-character-assumed",
+          "citation": "IRC 170(p)"
         }
       ]
     }

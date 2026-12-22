@@ -73,6 +73,24 @@ Seven rates: 10/12/22/24/32/35/37%. 2026 thresholds (taxable income):
 | 37% | $640,600 | $768,700 |
 
 - **Standard deduction 2026:** $16,100 single / $32,200 MFJ; additional age-65+ amounts $2,050 (single) / $1,650 (each spouse, MFJ). Itemized deductions are a user-entered SALT / mortgage-interest / charitable total where that beats the standard; qualified mortgage-insurance premiums are omitted from that total even though the statute treats them as qualified residence interest (`irc-163-h-3-E-i-pmi-qualified-residence-interest-restart`, approximated / `overstatesTax`).
+- **Charitable deduction for nonitemizers (IRC §170(p), from 2026):** a household that takes the standard
+  deduction subtracts, beside it (§63(b)(4)), its cash gifts to a §170(b)(1)(A) public charity up to $1,000
+  ($2,000 on a joint return; a surviving spouse files no joint return), with no 0.5% floor and no carryover
+  from an earlier year feeding it, but within the §170(b)(1)(G)(i) ceiling of 60% of AGI. Three leftovers
+  differ: gifts the dollar cap disallows are lost (the cap is not a carryover rule); gifts above the 60%
+  ceiling may carry over five years even in a standard-deduction year, registered as unsettled
+  (`irc-170-p-standard-deduction-carryover`); and the projection carries no charitable carryforward state at
+  all. The household itemizes only when its itemized total exceeds the standard deduction plus this allowance.
+  The allowance is not a §56(b)(1)(D) item, so it stays deducted for the AMT screen, whose AMTI starts (as
+  Form 6251 line 1b does) from AGI less the deductions taken even when that is negative. The zero-rate gain
+  headroom recomputes the allowance as the gain raises AGI. `computeFederalTax` reports it as `section170pDeduction`, outside `deduction`
+  (`irc-170-p-projection-nonitemizer-deduction-not-allowed`, settled 2026-12-21). The plan's one charitable
+  figure is read as cash to a public charity, as on the itemized path; property gifts and gifts to other
+  organizations cannot be told apart and are allowed up to the cap
+  (`irc-170-p-projection-charitable-figure-character-assumed`, approximated / needs-fact / `understatesTax`).
+  Worked example (single, 2026, nobody 65):
+  AGI $100,000, SALT $5,000, $3,000 cash gift: itemized $5,000 + ($3,000 − $500 floor) = $7,500 <
+  $16,100 + $1,000, so taxable income is $100,000 − $17,100 = $82,900 and tax is $220 lower than with no gift.
 - **Charitable deductions (itemizers):** Statutory ordering — percentage ceiling first, then the OBBBA 0.5% floor (`irc-170-b-1-I-floor-ordering`, `irc-170-b-1-I-half-percent-floor`) — is enforced in the staged section 170 ledger. Live projection applies the floor but omits the 60% combined cash ceiling and carryforward (`irc-170-b-1-G-projection-cash-ceiling-not-applied`).
 - **Senior deduction (OBBBA, tax years 2025–2028):** $6,000 per person 65+, available whether itemizing or not. IRC §151(d)(5)(C)(iii)(I) reduces the **per-person** $6,000 by 6% of MAGI above $75,000 single / $150,000 MFJ, so each qualifying person's share phases out separately: a couple with two people 65+ reaches zero at $250,000 of MAGI, the same point one person does, not $350,000. MAGI here is AGI plus amounts excluded under §§911/931/933. Because the deduction is allowed under §151, §56(b)(1)(D) disallows it for AMT whether or not the return itemizes (`irc-151-d-5-C-iii-I-senior-deduction-per-individual-phase-out`, `irc-56-b-1-D-section-151-deduction-disallowed-for-amt`). A major Roth-conversion interaction for 65+ planners.
 - **Filing status after a spouse dies:** married couples can use MFJ treatment for the year of death when the survivor does not remarry. Qualifying-surviving-spouse treatment can preserve MFJ brackets/deduction for the next two years when a dependent qualifies; RetireGolden models this as an opt-in dependent flag because dependents are otherwise out of scope.
@@ -87,8 +105,14 @@ Seven rates: 10/12/22/24/32/35/37%. 2026 thresholds (taxable income):
   thresholds, the §121 exclusion, the §1211(b) $3,000 ordinary offset, and the senior deduction with its MAGI
   threshold (`irc-151-d-5-C-senior-deduction-not-indexed`). The SALT cap follows its own schedule instead
   (`irc-164-b-7-salt-cap-schedule`): $40,000 for 2025, the pack figure compounding at 1%/yr through 2029, then
-  reverting to $10,000 from 2030. The high-MAGI SALT phasedown is not modeled
-  (`irc-164-b-7-B-magi-phasedown`).
+  reverting to $10,000 from 2030. For 2025 through 2029 that limitation is reduced by 30% of MAGI (AGI plus
+  income excluded under §§911, 931, 933) above $500,000 (2025), $505,000 (2026; 101% of the preceding year's
+  figure after that, $510,050 for 2027), one threshold for single and joint returns alike, but not below $10,000
+  (IRC §164(b)(7)(B)(i)–(iv), `irc-164-b-7-B-magi-phasedown`, settled 2026-12-21). The reduced figure caps the
+  itemized SALT and is the SALT the AMT screen adds back. Worked example (single, 2026): AGI $605,000 plus
+  $100,000 of excluded foreign income is $705,000 of MAGI; 30% × $200,000 = $60,000 takes the $40,400 limitation
+  to its $10,000 floor. Not reached: the half threshold for a separate return. The 2025 threshold's quote is
+  recorded in the quote-fidelity ledger as not yet checked against its source.
 - Sources: [Tax Foundation 2026 brackets](https://taxfoundation.org/data/all/federal/2026-tax-brackets/), [IRS 2026 inflation adjustments](https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill), [IRS Rev. Proc. 2025-32](https://www.irs.gov/pub/irs-drop/rp-25-32.pdf), [IRS final return / qualifying surviving spouse](https://www.irs.gov/newsroom/filing-a-final-federal-tax-return-for-someone-who-has-died), [Bipartisan Policy Center 2026 explainer](https://bipartisanpolicy.org/explainer/2026-federal-income-tax-brackets-and-interactive-calculator/).
 
 ### Published 2027 component

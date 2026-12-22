@@ -139,7 +139,7 @@
           "functions": [
             {
               "name": "sgaMonthlyNonBlind",
-              "line": 261
+              "line": 262
             }
           ]
         }
@@ -1068,7 +1068,7 @@
           "functions": [
             {
               "name": "taxableSocialSecurity",
-              "line": 371
+              "line": 488
             }
           ]
         }
@@ -1079,12 +1079,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 166,
+          "line": 167,
           "note": null,
           "tests": [
             {
               "title": "carries the capped tier-one amount into the 85 percent band",
-              "line": 170
+              "line": 171
             }
           ]
         }
@@ -1137,7 +1137,7 @@
           "functions": [
             {
               "name": "taxableSocialSecurity",
-              "line": 371
+              "line": 488
             }
           ]
         }
@@ -1148,16 +1148,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/tax/federalTax.test.ts",
-          "line": 2202,
+          "line": 2279,
           "note": null,
           "tests": [
             {
               "title": "counts tax-exempt interest in provisional income",
-              "line": 2210
+              "line": 2287
             },
             {
               "title": "includes a foreign exclusion in provisional income without taxing the exclusion itself",
-              "line": 2221
+              "line": 2298
             }
           ]
         }
@@ -1210,7 +1210,7 @@
           "functions": [
             {
               "name": "taxableSocialSecurity",
-              "line": 371
+              "line": 488
             }
           ]
         }

@@ -158,7 +158,7 @@
           "functions": [
             {
               "name": "itemizedTotal",
-              "line": 149
+              "line": 203
             }
           ]
         }
@@ -169,24 +169,24 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
-          "line": 398,
+          "line": 399,
           "note": "an $80,000 gift against a $100,000 contribution base",
           "tests": [
             {
               "title": "deducts a gift above the ceiling in full in the year it is made",
-              "line": 416
+              "line": 417
             },
             {
               "title": "understates tax in the gift year",
-              "line": 428
+              "line": 429
             },
             {
               "title": "overstates tax in the following year, which is why the direction is bothDirections",
-              "line": 442
+              "line": 443
             },
             {
               "title": "has nowhere to put a carryforward, however it is supplied",
-              "line": 468
+              "line": 469
             }
           ]
         }
@@ -318,7 +318,7 @@
           "functions": [
             {
               "name": "charitableAfterFloor",
-              "line": 192
+              "line": 246
             }
           ]
         }
@@ -329,20 +329,20 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
-          "line": 330,
+          "line": 331,
           "note": null,
           "tests": [
             {
               "title": "allows only the excess over the floor",
-              "line": 342
+              "line": 343
             },
             {
               "title": "allows nothing for a gift that does not clear the floor",
-              "line": 359
+              "line": 360
             },
             {
               "title": "does not reach a year the floor does not govern",
-              "line": 372
+              "line": 373
             }
           ]
         }
@@ -538,24 +538,24 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
-          "line": 271,
+          "line": 272,
           "note": "a gift far above the cap, with percentage-ceiling capacity to spare",
           "tests": [
             {
               "title": "claims the statutory cap and not the CARES-era figure",
-              "line": 279
+              "line": 280
             },
             {
               "title": "adds the capped amount to the standard deduction rather than replacing it",
-              "line": 293
+              "line": 294
             },
             {
               "title": "doubles the cap on a joint return and only there",
-              "line": 301
+              "line": 302
             },
             {
               "title": "loses the excess over the cap outright, because 170(p) is not a carryover rule",
-              "line": 308
+              "line": 309
             }
           ]
         }
@@ -581,14 +581,83 @@
       ]
     },
     {
-      "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
-      "title": "The nonitemizer charitable deduction is not allowed in the projection",
+      "id": "irc-170-p-projection-charitable-figure-character-assumed",
+      "title": "The projection assumes the charitable figure is cash given this year to a public charity",
       "classification": "approximated",
-      "errorDirection": "overstatesTax",
+      "errorDirection": "understatesTax",
       "approximation": {
-        "kind": "fix"
+        "kind": "needs-fact",
+        "missingInput": "whether each charitable gift is cash, given to a public charity, and paid in the year it is entered for"
       },
-      "conventionRationale": "The smallest of the two live projection gaps per year and the one that reaches the most households, because after the OBBBA standard deduction most retirees do not itemize at all, and for them the engine’s charitable input is inert. It is also the only one whose sign favours the fisc, and no interaction runs the other way: the allowance is a floor-free, carryover-free addition to a base the engine already grants, so omitting it can only enlarge taxable income. What it is NOT is a typed refusal: the projection accepts the charitable figure, silently discards it, and returns a number, which is why this is approximated rather than outOfScope. The correct ledger, including the shared joint cap and the (G)(i) capacity interaction, is in packages/engine/src/actions/annualQcdStandardSection170pLedger.ts and is registered at irc-170-p-nonitemizer-deduction-dollar-cap.",
+      "conventionRationale": "Registered in the first review round of the change that settled irc-170-p-projection-nonitemizer-deduction-not-allowed, so the assumption stays visible after that record left the approximation list. The error runs one way: every input the plan can express is either a qualifying gift, which the engine gets right, or a non-qualifying one it treats as qualifying, never the reverse. The same one-figure reading on the itemized path, where a property gift would face the 30 percent ceiling instead, is part of irc-170-b-1-G-projection-cash-ceiling-not-applied.",
+      "contraryReading": null,
+      "jurisdiction": "federal",
+      "volatility": "staticStatute",
+      "effectiveFrom": 2026,
+      "effectiveThrough": null,
+      "verifiedOn": "2026-12-21",
+      "dueOn": "2027-12-21",
+      "implementedBy": [
+        "packages/engine/src/model/plan.ts",
+        "packages/engine/src/tax/federalTax.ts"
+      ],
+      "implementations": [
+        {
+          "path": "packages/engine/src/model/plan.ts",
+          "functions": [
+            {
+              "name": "itemizedDeductionsSchema",
+              "line": 2611
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/tax/federalTax.ts",
+          "functions": [
+            {
+              "name": "section170pAllowance",
+              "line": 296
+            }
+          ]
+        }
+      ],
+      "fixtureFiles": [
+        "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
+          "line": 623,
+          "note": "a $3,000 gift of property entered as the charitable figure",
+          "tests": [
+            {
+              "title": "allows the property gift as if it were cash",
+              "line": 629
+            },
+            {
+              "title": "understates tax by the allowance at the marginal rate",
+              "line": 638
+            }
+          ]
+        }
+      ],
+      "refusalFixtureFiles": [],
+      "refusalFixtures": [],
+      "authorities": [
+        {
+          "kind": "statute",
+          "citation": "IRC 170(p)",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim"
+        }
+      ]
+    },
+    {
+      "id": "irc-170-p-projection-nonitemizer-deduction-not-allowed",
+      "title": "The projection allows the nonitemizer charitable deduction on top of the standard deduction",
+      "classification": "settled",
+      "errorDirection": null,
+      "approximation": null,
+      "conventionRationale": "The plan collects one undifferentiated charitable figure (strategies.itemizedDeductions.charitable), and section170pAllowance reads it as the itemized path already does (irc-170-b-1-G-projection-cash-ceiling-not-applied): cash given during the year to a public charity. That assumption is registered on its own as irc-170-p-projection-charitable-figure-character-assumed, an approximation that needs a fact the plan does not collect, so this record states the rule the engine applies to a qualifying gift. For 2026 the cap and the 3/5 rate come from annualCharitableDeductionParameters; later years use the same $1,000, $2,000 and 3/5 figures written in the function, because only 2026 has that carrier and the statute gives these figures no inflation adjustment, so no later year's published parameters carry them. Years before 2026 get nothing: no projection reaches 2021, the only earlier year with an allowance ($300, or $600 joint), and 2022 through 2025 had none. The deduction is kept out of FederalTaxDetail.deduction, which a state that adds back the federal standard or itemized deduction reads. The zero-rate gain headroom recomputes it at each candidate gain, since its 60 percent ceiling grows with AGI. The optimizer's linear program prices the standard deduction without it, as it prices no itemized deduction either, and the full year-by-year projection re-prices its schedule. The exact-cent ledger in packages/engine/src/actions/annualQcdStandardSection170pLedger.ts, registered at irc-170-p-nonitemizer-deduction-dollar-cap, remains the standalone staged form of the same rule.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "staticStatute",
@@ -605,39 +674,129 @@
           "functions": [
             {
               "name": "computeFederalTax",
-              "line": 527
+              "line": 644
+            },
+            {
+              "name": "section170pAllowance",
+              "line": 296
             }
           ]
         }
       ],
       "fixtureFiles": [
+        "packages/engine/src/projection/simulate.charitableAndSaltLedger.test.ts",
         "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts"
       ],
       "fixtures": [
         {
+          "path": "packages/engine/src/projection/simulate.charitableAndSaltLedger.test.ts",
+          "line": 46,
+          "note": "through simulatePlan: the annual ledger takes the allowance",
+          "tests": [
+            {
+              "title": "prices the year with the capped allowance beside the standard deduction",
+              "line": 51
+            }
+          ]
+        },
+        {
           "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
-          "line": 563,
+          "line": 573,
           "note": "a $3,000 cash gift by a household that takes the standard deduction",
           "tests": [
             {
-              "title": "deducts nothing at all for a gift made in a standard-deduction year",
-              "line": 575
+              "title": "subtracts the capped allowance beside the standard deduction",
+              "line": 581
             },
             {
-              "title": "returns the same deduction whether the household gave or not",
-              "line": 584
+              "title": "lowers tax by the allowance at the household's marginal rate",
+              "line": 591
             },
             {
-              "title": "ignores the gift however it is labelled as a nonitemizer amount",
-              "line": 595
+              "title": "keeps the allowance in alternative minimum taxable income",
+              "line": 600
             },
             {
-              "title": "overstates tax, by the allowance it never grants",
+              "title": "gives nothing before 2026, when the subsection allowed nothing",
               "line": 608
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
+          "line": 657,
+          "note": "AMTI keeps the allowance when taxable income is floored at zero",
+          "tests": [
+            {
+              "title": "starts AMTI from the signed line 1b figure",
+              "line": 667
             },
             {
-              "title": "withholds twice as much from a joint return, where the cap is $2,000",
-              "line": 622
+              "title": "gives the gift its AMT effect",
+              "line": 675
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
+          "line": 687,
+          "note": "zero-rate gain headroom recomputes the allowance with the gain",
+          "tests": [
+            {
+              "title": "finds $66,550 of room",
+              "line": 692
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
+          "line": 705,
+          "note": "the 0.5 percent floor does not reduce the nonitemizer allowance",
+          "tests": [
+            {
+              "title": "allows an $800 gift in full",
+              "line": 710
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
+          "line": 724,
+          "note": "a joint return is capped at $2,000",
+          "tests": [
+            {
+              "title": "allows $2,000 on a joint return",
+              "line": 729
+            },
+            {
+              "title": "holds a surviving spouse, who files no joint return, to $1,000",
+              "line": 740
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
+          "line": 755,
+          "note": "the itemize election compares against standard plus 170(p)",
+          "tests": [
+            {
+              "title": "stays on the standard branch when standard plus the allowance is larger",
+              "line": 760
+            },
+            {
+              "title": "itemizes, with no allowance, once the itemized total is larger",
+              "line": 770
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
+          "line": 788,
+          "note": "the 60 percent cash ceiling still binds a very low income",
+          "tests": [
+            {
+              "title": "limits the allowance to 60 percent of AGI",
+              "line": 793
             }
           ]
         }
@@ -654,6 +813,31 @@
           "kind": "statute",
           "citation": "IRC 170(p)",
           "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim"
+        },
+        {
+          "kind": "statute",
+          "citation": "IRC 170(b)(1)(G)(i)",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim"
+        },
+        {
+          "kind": "statute",
+          "citation": "IRC 170(b)(1)(G)(iii)(I)",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim"
+        },
+        {
+          "kind": "statute",
+          "citation": "IRC 170(b)(1)(H)",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170&num=0&edition=prelim"
+        },
+        {
+          "kind": "statute",
+          "citation": "IRC 56(b)(1)(D)",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section56&num=0&edition=prelim"
+        },
+        {
+          "kind": "formInstruction",
+          "citation": "Form 6251 (2025), lines 1a and 1b",
+          "url": "https://www.irs.gov/pub/irs-pdf/f6251.pdf"
         }
       ]
     },
@@ -908,7 +1092,7 @@
           "functions": [
             {
               "name": "section68Reduction",
-              "line": 231
+              "line": 337
             }
           ]
         }
@@ -931,20 +1115,20 @@
         },
         {
           "path": "packages/engine/src/rules/approximations/charitableAndSection68.approximation.test.ts",
-          "line": 502,
+          "line": 503,
           "note": "the live projection path applies it",
           "tests": [
             {
               "title": "reduces the itemized total on the live path",
-              "line": 515
+              "line": 516
             },
             {
               "title": "leaves a household below the bracket threshold untouched",
-              "line": 528
+              "line": 533
             },
             {
               "title": "does not reach a year the limitation does not govern",
-              "line": 541
+              "line": 546
             }
           ]
         }

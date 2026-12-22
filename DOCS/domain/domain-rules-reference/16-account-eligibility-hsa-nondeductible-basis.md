@@ -330,8 +330,9 @@ additive with a no-op default, so plans saved before it stay byte-identical.
   from runtime occurrences through `internal/ownedNonRothIraAnnualAttemptSettlement.ts`.
   The section 170 and section 68 ledger family is gated the same way and deliberately: nothing in `projection/`
   or `tax/federalTax.ts` reaches it, so the registry records pin the live behavior rather than the shelved
-  implementation (`irc-170-b-1-G-projection-cash-ceiling-not-applied` and
-  `irc-170-p-projection-nonitemizer-deduction-not-allowed`, both `approximated`), and the named-QCD executor
+  implementation (`irc-170-b-1-G-projection-cash-ceiling-not-applied`, `approximated`, and
+  `irc-170-p-projection-nonitemizer-deduction-not-allowed`, `settled` since 2026-12-21 because
+  `computeFederalTax` computes the nonitemizer allowance itself), and the named-QCD executor
   refuses outright any gift that would leave a positive section 170 amount to deduct.
 - **Fixed-asset disposition.** Setting `costBasis` on a property switches its planned sale from the legacy
   tax-free `expectedNetProceeds` estimate to exact treatment: gain = sale price − selling costs

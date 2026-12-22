@@ -25,6 +25,7 @@ import {
   computeFederalTax,
   createFederalTaxCalculator,
   saltCapForYear,
+  saltLimitationAfterMagiPhasedown,
   taxableSocialSecurity,
 } from './federalTax.js'
 
@@ -1239,92 +1240,168 @@ describe('SALT cap schedule', () => {
   })
 })
 
-describe('SALT high-MAGI phasedown approximation (2026)', () => {
-  // Observed produced pin (fixture run 2026-08-26; reconfirmed with AGI-above-
-  // threshold inputs): year2026's $40,400 pack value × 1.01^(2026 - 2026) =
-  // $40,400, and the itemized path adds $30,000 of mortgage interest, producing
-  // $70,400 exactly as derived. The engine ignores both MAGI and AGI phasedown.
-  const producedEngineItemizedTotal = 70_400
-
-  // Single filer, 2026: AGI $605,000 + $100,000 of section 911/931/933 excluded
-  // income = $705,000 MAGI. MAGI excess over $505,000 is $200,000 → $60,000
-  // reduction → $10,000 statutory floor. With $30,000 mortgage interest:
-  //   statute (MAGI):              $10,000 SALT + $30,000 interest = $40,000
-  //   wrong AGI-based phasedown:   AGI excess $100,000 → $30,000 reduction →
-  //                                $10,400 SALT + $30,000 interest = $40,400
-  //   engine:                      $40,400 SALT + $30,000 interest = $70,400
+describe('SALT high-MAGI phasedown (2026-2029)', () => {
+  // Hand worksheet, IRC 164(b)(7)(A)(ii) and (B)(i)-(iv). Single filer, 2026:
+  // the scheduled limitation is $40,400 and the threshold amount $505,000.
+  // AGI $605,000 + $100,000 of section 911/931/933 excluded income = $705,000
+  // MAGI ((B)(iv)). MAGI excess $200,000 x 30% = $60,000 reduction ((B)(i)),
+  // $40,400 - $60,000 is below the floor, so the limitation is $10,000
+  // ((B)(iii)). With $100,000 of SALT paid and $30,000 of mortgage interest:
+  //   statute (MAGI, floor):       $10,000 SALT + $30,000 interest = $40,000
+  //   rejected AGI-based phasedown: AGI excess $100,000 -> $30,000 reduction
+  //                                -> $10,400 SALT + $30,000       = $40,400
+  //   rejected no phasedown:        $40,400 SALT + $30,000         = $70,400
   // AGI is below the $640,600 section 68 threshold, so no other itemized
-  // limitation obscures the gap; both readings still itemize.
+  // limitation obscures the figure; every reading itemizes.
   describeRule('irc-164-b-7-B-magi-phasedown', {
     readings: {
       statuteAppliesTheTenThousandDollarFloor: 40_000,
       agiBasedPhasedownInsteadOfMagi: 40_400,
-      statutoryThirtyPercentReduction: 55_400,
-      engineKeepsTheFullScheduledSaltCap: producedEngineItemizedTotal,
+      scheduledCapWithoutPhasedown: 70_400,
     },
     accepted: 'statuteAppliesTheTenThousandDollarFloor',
-    produced: 'engineKeepsTheFullScheduledSaltCap',
-    note: '2026 MAGI $705,000 reaches the $10,000 SALT floor; mid-phase locks 30%',
-  }, ({ accepted, produced, readings }) => {
-    const statutorySaltCap = 10_000
+    note: '2026 MAGI $705,000 reaches the $10,000 SALT floor',
+  }, ({ accepted, readings }) => {
     const mortgageInterest = 30_000
 
-    function highMagiItemizer(stateAndLocalTaxes: number) {
-      return input({
+    it('measures the phasedown on MAGI and stops it at $10,000', () => {
+      const result = computeFederalTax(input({
         ordinaryIncome: 605_000,
         foreignExclusionAddback: 100_000,
-        itemizedDeductions: { stateAndLocalTaxes, mortgageInterest, charitable: 0 },
-      })
-    }
-
-    // Mid-phase: MAGI $555,000 → excess $50,000 → 30% × $50,000 = $15,000
-    // reduction → cap $25,400 + $30,000 interest = $55,400.
-    function midPhaseItemizer(stateAndLocalTaxes: number) {
-      return input({
-        ordinaryIncome: 555_000,
-        foreignExclusionAddback: 0,
-        itemizedDeductions: { stateAndLocalTaxes, mortgageInterest, charitable: 0 },
-      })
-    }
-
-    it('keeps the full scheduled cap rather than applying the high-MAGI floor', () => {
-      const result = computeFederalTax(highMagiItemizer(100_000))
+        itemizedDeductions: { stateAndLocalTaxes: 100_000, mortgageInterest, charitable: 0 },
+      }))
       const pack = packForYear(2026).pack
 
       expect(result.agi).toBe(605_000)
       expect(result.magi).toBe(705_000)
       expect(result.section68Limitation).toBe(0)
       expect(result.itemized).toBe(true)
-      expect(saltCapForYear(pack, result.year)).toBe(40_400)
-      expect(result.deduction).toBe(produced)
-      expect(result.deduction).not.toBe(accepted)
-      // An AGI-based phasedown (excess $100,000 → reduction $30,000 → cap
-      // $10,400 → itemized $40,400) is a different wrong figure from the
-      // MAGI-based statutory floor; the engine matches neither.
+      expect(saltCapForYear(pack, 2026)).toBe(40_400)
+      expect(saltLimitationAfterMagiPhasedown(pack, 2026, result.magi)).toBe(10_000)
+      expect(result.deduction).toBe(accepted)
       expect(result.deduction).not.toBe(readings.agiBasedPhasedownInsteadOfMagi)
+      expect(result.deduction).not.toBe(readings.scheduledCapWithoutPhasedown)
     })
 
-    it('keeps the full scheduled cap mid-phase rather than the 30% reduction', () => {
-      const result = computeFederalTax(midPhaseItemizer(100_000))
+    it('adds back the phased-down SALT, not the scheduled cap, for AMT', () => {
+      // 56(b)(1)(A)(ii) disallows the taxes deducted; Form 6251 line 2a takes
+      // Schedule A line 7, which is the limited amount: $10,000.
+      const result = computeFederalTax(input({
+        ordinaryIncome: 605_000,
+        foreignExclusionAddback: 100_000,
+        itemizedDeductions: { stateAndLocalTaxes: 100_000, mortgageInterest, charitable: 0 },
+      }))
+      expect(result.amtPreferenceItems).toBe(10_000)
+    })
+  })
 
-      expect(result.agi).toBe(555_000)
+  // Mid-phase, joint return. Hand worksheet: MFJ, 2026, AGI $555,000, no
+  // excluded income. (B)(ii)(II) gives one $505,000 threshold with no joint
+  // doubling, so the excess is $50,000 and the reduction 30% x $50,000 =
+  // $15,000: limitation $25,400, itemized $25,400 + $30,000 = $55,400.
+  // A reading that doubled the threshold for a joint return ($1,010,000)
+  // would leave the full $40,400 and an itemized total of $70,400.
+  describeRule('irc-164-b-7-B-magi-phasedown', {
+    readings: {
+      oneThresholdForJointAndSingle: 55_400,
+      rejectedJointThresholdDoubled: 70_400,
+    },
+    accepted: 'oneThresholdForJointAndSingle',
+    note: 'mid-phase joint return: 30 percent of the excess over $505,000',
+  }, ({ accepted, readings }) => {
+    it('reduces the limitation by 30 percent of the excess on a joint return', () => {
+      const result = computeFederalTax(input({
+        filingStatus: 'marriedFilingJointly',
+        ordinaryIncome: 555_000,
+        itemizedDeductions: { stateAndLocalTaxes: 100_000, mortgageInterest: 30_000, charitable: 0 },
+      }))
+
       expect(result.magi).toBe(555_000)
       expect(result.section68Limitation).toBe(0)
       expect(result.itemized).toBe(true)
-      expect(result.deduction).toBe(produced)
-      expect(result.deduction).not.toBe(readings.statutoryThirtyPercentReduction)
+      expect(result.deduction).toBe(accepted)
+      expect(result.deduction).not.toBe(readings.rejectedJointThresholdDoubled)
     })
 
-    it('understates tax compared with the itemized return using the statutory floor', () => {
-      const engine = computeFederalTax(highMagiItemizer(100_000))
-      const statutory = computeFederalTax(highMagiItemizer(statutorySaltCap))
+    it('leaves a household at or below the threshold with the scheduled cap', () => {
+      const result = computeFederalTax(input({
+        filingStatus: 'marriedFilingJointly',
+        ordinaryIncome: 505_000,
+        itemizedDeductions: { stateAndLocalTaxes: 100_000, mortgageInterest: 30_000, charitable: 0 },
+      }))
+      expect(result.deduction).toBe(70_400)
+    })
+  })
 
-      expect(statutory.deduction).toBe(accepted)
-      expect(statutory.deduction).toBe(statutorySaltCap + mortgageInterest)
-      expect(engine.alternativeMinimumTax).toBe(0)
-      expect(statutory.alternativeMinimumTax).toBe(0)
-      // errorDirection: 'understatesTax'.
-      expect(engine.totalTax).toBeLessThan(statutory.totalTax)
+  // 2025. (B)(ii)(I) sets the threshold at $500,000 and (A)(i) the
+  // limitation at $40,000. Hand worksheet (single, 2025, AGI $600,000, SALT
+  // $100,000, mortgage interest $30,000): excess $100,000, reduction $30,000,
+  // limitation $10,000, itemized $40,000. Rejected (2026's $505,000 used for
+  // 2025): excess $95,000, reduction $28,500, $11,500, itemized $41,500.
+  // Rejected (no phasedown before 2026): $40,000 + $30,000 = $70,000. Section
+  // 68 has no effect before 2026.
+  describeRule('irc-164-b-7-B-magi-phasedown', {
+    readings: {
+      statute2025Threshold: 40_000,
+      rejected2026ThresholdIn2025: 41_500,
+      rejectedNoPhasedownIn2025: 70_000,
+    },
+    accepted: 'statute2025Threshold',
+    note: '2025 threshold is $500,000',
+  }, ({ accepted, readings }) => {
+    it('applies the phasedown in 2025 against $500,000', () => {
+      const pack = packForYear(2025).pack
+      expect(saltLimitationAfterMagiPhasedown(pack, 2025, 600_000)).toBe(10_000)
+      const result = computeFederalTax(input({
+        year: 2025,
+        ordinaryIncome: 600_000,
+        itemizedDeductions: { stateAndLocalTaxes: 100_000, mortgageInterest: 30_000, charitable: 0 },
+      }))
+      expect(result.itemized).toBe(true)
+      expect(result.deduction).toBe(accepted)
+      expect(result.deduction).not.toBe(readings.rejected2026ThresholdIn2025)
+      expect(result.deduction).not.toBe(readings.rejectedNoPhasedownIn2025)
+    })
+
+    it('leaves 2024 at the $10,000 cap, before the phasedown existed', () => {
+      const pack = packForYear(2024).pack
+      expect(saltLimitationAfterMagiPhasedown(pack, 2024, 2_000_000)).toBe(10_000)
+    })
+  })
+
+  // Later years. (B)(ii)(III) steps the threshold to 101 percent of the
+  // preceding year's: 2027 = $505,000 x 1.01 = $510,050, and (A)(iii) steps
+  // the limitation to $40,400 x 1.01 = $40,804. Single, 2027,
+  // AGI $610,050: excess $100,000, reduction $30,000, limitation $10,804.
+  // A reading that held the threshold at $505,000 would find an excess of
+  // $105,050, a reduction of $31,515 and $9,289, floored to $10,000.
+  // From 2030 the scheduled limitation is $10,000 and (B)(i) has lapsed.
+  describeRule('irc-164-b-7-B-magi-phasedown', {
+    readings: {
+      thresholdStepsWithTheSchedule: 10_804,
+      rejectedThresholdHeldAt2026Figure: 10_000,
+    },
+    accepted: 'thresholdStepsWithTheSchedule',
+    note: '2027 threshold is 101 percent of 2026',
+  }, ({ accepted, readings }) => {
+    it('steps the threshold to $510,050 for 2027', () => {
+      const pack = packForYear(2027).pack
+      const limitation = saltLimitationAfterMagiPhasedown(pack, 2027, 610_050)
+      expect(limitation).toBeCloseTo(accepted, 6)
+      expect(Math.abs(limitation - readings.rejectedThresholdHeldAt2026Figure)).toBeGreaterThan(1)
+
+      const result = computeFederalTax(input({
+        year: 2027,
+        ordinaryIncome: 610_050,
+        itemizedDeductions: { stateAndLocalTaxes: 100_000, mortgageInterest: 30_000, charitable: 0 },
+      }))
+      expect(result.deduction).toBeCloseTo(accepted + 30_000, 6)
+    })
+
+    it('applies no phasedown from 2030, when the schedule is already $10,000', () => {
+      const pack = packForYear(2026).pack
+      expect(saltLimitationAfterMagiPhasedown(pack, 2030, 2_000_000)).toBe(10_000)
+      expect(saltLimitationAfterMagiPhasedown(pack, 2030, 0)).toBe(10_000)
     })
   })
 })
