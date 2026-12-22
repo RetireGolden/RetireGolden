@@ -132,7 +132,7 @@ test.describe('Planner form chrome', () => {
 
     // A checkbox sits at one offset under its label whatever shares its row.
     const offsets = await Promise.all(
-      ['Reinvest yield', 'Model asset classes', 'Schedule contributions'].map((label) =>
+      ['Reinvest yield', 'Model asset classes', 'Schedule contributions over time'].map((label) =>
         field(row, label).evaluate((el) => {
           const labelRow = el.querySelector('.field-label-row')!.getBoundingClientRect()
           const box = el.querySelector("input[type='checkbox']")!.getBoundingClientRect()
@@ -175,7 +175,7 @@ test.describe('Planner form chrome', () => {
       const button = (await row.getByRole('button', { name: 'Calculate' }).boundingBox())!
       expect(Math.abs(button.height - expected.controlHeight)).toBeLessThanOrEqual(1)
       const offsets = await Promise.all(
-        ['Reinvest yield', 'Model asset classes', 'Schedule contributions'].map((label) =>
+        ['Reinvest yield', 'Model asset classes', 'Schedule contributions over time'].map((label) =>
           field(row, label).evaluate((el) => {
             const labelRow = el.querySelector('.field-label-row')!.getBoundingClientRect()
             return el.querySelector("input[type='checkbox']")!.getBoundingClientRect().top - labelRow.bottom

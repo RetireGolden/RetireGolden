@@ -62,13 +62,13 @@ test.describe('Accounts form layout', () => {
     await openExampleAccounts(page, 'Aggressive saver to early retirement')
 
     const taxable = accountRow(page, 'Taxable Brokerage')
-    await expectFieldBefore(taxable, 'Expected return', 'Schedule contributions')
+    await expectFieldBefore(taxable, 'Expected return', 'Schedule contributions over time')
     await expectPanelSpansAccount(taxable, taxable.getByTestId('contribution-schedule-panel'))
 
     await openExampleAccounts(page, 'Coast FIRE')
 
     const traditionalIra = accountRow(page, 'Traditional IRA')
-    await expectFieldBefore(traditionalIra, 'Expected return', 'Schedule contributions')
+    await expectFieldBefore(traditionalIra, 'Expected return', 'Schedule contributions over time')
     await expectPanelSpansAccount(traditionalIra, traditionalIra.getByTestId('contribution-schedule-panel'))
   })
 })

@@ -762,7 +762,8 @@ export function CheckboxField({
   /**
    * Span two form-grid columns, like `SelectField wide`: for a label that has
    * to stay on one line and outruns a single column (Qualifying surviving
-   * spouse, #911). The box still sits under the label's first word.
+   * spouse, #911; Schedule contributions over time, #912). The box still sits
+   * under the label's first word.
    */
   wide?: boolean
 }) {

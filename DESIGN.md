@@ -344,7 +344,7 @@ transitions, restrained hover states that shift a border or tint a background by
   wrap its options, so it takes two columns beside its peers instead of clipping the selected
   label to an ellipsis; it collapses to the full row on phones like the compound field.
   `CheckboxField wide` does the same for a checkbox whose label must stay on one line
-  (Qualifying surviving spouse).
+  (Qualifying surviving spouse, Schedule contributions over time).
 - **Checkbox fields** in a form row center the box in a full `--control-height` cell, so it sits
   at one offset under its label whether or not the row holds a text input.
 - **Affixes** (`.input-affix`): prefix and suffix units share one minimum width (2rem), centered.

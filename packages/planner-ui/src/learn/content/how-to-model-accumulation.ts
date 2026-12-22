@@ -36,6 +36,6 @@ export const blocks: ArticleBlock[] = [
   { type: 'heading', text: 'Where this shows up in RetireGolden' },
   {
     type: 'prose',
-    md: 'Each section has context-specific fields: **Real raise rate** in Income, **Employer match** and **Schedule contributions** in Accounts, the **Coast check: stop contributing** template in Scenarios, and the **Path to Financial Independence (FIRE)** chart card in Results.',
+    md: 'Each section has context-specific fields: **Real raise rate** in Income, **Employer match** and **Schedule contributions over time** in Accounts, the **Coast check: stop contributing** template in Scenarios, and the **Path to Financial Independence (FIRE)** chart card in Results.',
   },
 ]

@@ -150,12 +150,12 @@ describe('Accounts brokerage card (#912)', () => {
     expect(affix).toMatch(/justify-content:\s*center/)
   })
 
-  it('the card asks for the wide layouts and the one-line label', () => {
+  it('the card asks for the wide layouts, keeping the full contribution-schedule label on one line', () => {
     const shared = sheet('./sections/AccountEditorSharedFields.tsx')
     expect(shared).toContain('<div className="field-with-action field-with-action--wide">\n          <PercentField\n            label="Expected return"')
     expect(shared).toMatch(/<SelectField\s*\n(?:\s*\/\/[^\n]*\n)*\s*wide\s*\n\s*label="Estate beneficiary"/)
-    expect(shared).toContain('label="Schedule contributions"')
-    expect(shared).not.toContain('label="Schedule contributions over time"')
+    // The label text is unchanged; the field takes two columns instead.
+    expect(shared).toMatch(/<CheckboxField\s*\n(?:\s*\/\/[^\n]*\n)*\s*wide\s*\n\s*label="Schedule contributions over time"/)
   })
 })
 

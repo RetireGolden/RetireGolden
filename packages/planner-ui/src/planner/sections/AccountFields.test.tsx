@@ -875,7 +875,7 @@ describe('AccountFields inherited Roth contributions', () => {
     const labelTexts = Array.from(mounted.container().querySelectorAll('label'))
       .map((label) => label.textContent ?? '')
     expect(labelTexts.some((text) => text.includes('Annual contribution'))).toBe(false)
-    expect(labelTexts.some((text) => text.includes('Schedule contributions'))).toBe(false)
+    expect(labelTexts.some((text) => text.includes('Schedule contributions over time'))).toBe(false)
   })
 })
 
@@ -915,7 +915,7 @@ describe('AccountFields inherited traditional treat-as-own contributions', () =>
     const labelTexts = Array.from(mounted.container().querySelectorAll('label'))
       .map((label) => label.textContent ?? '')
     expect(labelTexts.some((text) => text.includes('Annual contribution'))).toBe(false)
-    expect(labelTexts.some((text) => text.includes('Schedule contributions'))).toBe(false)
+    expect(labelTexts.some((text) => text.includes('Schedule contributions over time'))).toBe(false)
   })
 })
 
@@ -1210,7 +1210,7 @@ describe('AccountFields extracted editor commit wiring', () => {
     act(() => {
       controlByLabel<HTMLInputElement>(
         mounted.container(),
-        'Schedule contributions',
+        'Schedule contributions over time',
       ).click()
     })
     let account = mounted.plan.accounts[0]
@@ -1562,7 +1562,7 @@ describe('AccountFields liquid-account editor boundaries', () => {
     expect(controlByLabel(fields, 'Cost basis')).toBeTruthy()
     expect(controlByLabel(fields, 'Interest yield')).toBeTruthy()
     expect(controlByLabel(fields, 'Expected return')).toBeTruthy()
-    expect(controlByLabel(fields, 'Schedule contributions')).toBeTruthy()
+    expect(controlByLabel(fields, 'Schedule contributions over time')).toBeTruthy()
     expect(() => controlByLabel(fields, 'Availability')).toThrow('no label "Availability"')
     expectLabelBefore(fields, 'Cost basis', 'Expected return')
     expectLabelBefore(fields, 'Interest yield', 'Model asset classes')
@@ -1587,7 +1587,7 @@ describe('AccountFields liquid-account editor boundaries', () => {
     expect(controlByLabel(fields, 'Availability')).toBeTruthy()
     expect(controlByLabel(fields, 'Vest date')).toBeTruthy()
     expect(controlByLabel(fields, 'Expected return')).toBeTruthy()
-    expect(controlByLabel(fields, 'Schedule contributions')).toBeTruthy()
+    expect(controlByLabel(fields, 'Schedule contributions over time')).toBeTruthy()
     expect(() => controlByLabel(fields, 'Interest yield')).toThrow('no label "Interest yield"')
     expectLabelBefore(fields, 'Availability', 'Expected return')
     expectLabelBefore(fields, 'Vest date', 'Expected return')
