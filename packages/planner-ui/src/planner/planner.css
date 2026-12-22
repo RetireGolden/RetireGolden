@@ -1100,11 +1100,21 @@
   margin-inline: 0;
 }
 
-/* A row directly under a form grid gets the grid's row gap, so it never butts
-   against the control above it (#913: the first phase card sat on the
-   Phases follow select). `:where` keeps this at one class, so an explicit
-   spacing utility on the row still wins. */
-:where(.form-grid) + .item-row {
+/* Keeping the row's inset costs its grid two insets of width. On a phone with
+   enlarged text (375px at a 22px default) that left ~217px for a 253px
+   (11.5rem) minimum track, and the fields painted through the row's right
+   border. The track may shrink to the row instead; at any width where
+   11.5rem fits, this resolves exactly like the shared track. */
+.item-row--in-column > .form-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 100%), 1fr));
+}
+
+/* An in-column row directly under a form grid gets the grid's row gap, so it
+   never butts against the control above it (#913: the first phase card sat
+   on the Phases follow select). Scoped to these rows so no other screen's
+   spacing moves; `:where` keeps it at one class, so an explicit spacing
+   utility on the row still wins. */
+:where(.form-grid) + .item-row--in-column {
   margin-top: 0.8rem;
 }
 
@@ -2321,6 +2331,29 @@ html:has(.kpi-bar) {
   min-height: var(--control-height);
 }
 
+/* Touch keeps that height. The coarse-pointer .btn-small padding would grow
+   the action ~8px past the control, taller than its input and enough to
+   centre a row's checkboxes lower than a checkbox-only row's. The ≥44px
+   target comes from an invisible hit strip instead, as the ⓘ button does. */
+@media (pointer: coarse) {
+  .field-with-action > button,
+  .field-with-action-actions > button {
+    position: relative;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .field-with-action > button::after,
+  .field-with-action-actions > button::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2.75rem;
+    transform: translateY(-50%);
+  }
+}
 /* A wide compound field with a single action adopts the form grid's own two
    columns: the control keeps exactly one track, the same width as every
    sibling field, and the action takes the next track. Inside one track the
@@ -2352,7 +2385,6 @@ html:has(.kpi-bar) {
   justify-content: flex-end;
   gap: 0.35rem;
 }
-
 
 /* --- modal ----------------------------------------------------------------- */
 

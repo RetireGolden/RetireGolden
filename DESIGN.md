@@ -329,14 +329,16 @@ transitions, restrained hover states that shift a border or tint a background by
   as does a `.nested-form-section` well, which is a deliberately bounded group. The one exception
   is `.item-row--in-column` (Spending's phase and goal rows): a list introduced by its own
   subheading, copy, and controls keeps its box, so the row borders share the section column's
-  left and right edges, and its fields sit one inset in. A row directly under a form grid starts
+  left and right edges, and its fields sit one inset in; its grid's minimum track may shrink to the
+  row so enlarged text on a phone never overflows it. Such a row directly under a form grid starts
   one grid gap (0.8rem) below it.
 - **Compound field with actions** (`.field-with-action`): input plus its buttons in one cell.
   Add `.field-with-action--wide` to span two grid columns beside sibling fields; use
   `.field-span-full` only when the row really belongs to it. A wide field with a single action
   subgrids those two columns, so the input keeps exactly one track (its siblings' width) and the
   action takes the next; a group of actions keeps the input/actions split. Actions are the
-  standard small secondary button at `--control-height`.
+  standard small secondary button at `--control-height`, on touch too (an invisible 44px strip
+  carries the target instead of extra padding).
 - **Wide field** (`.field--wide`, `SelectField wide`): a plain field that needs the same two
   columns, for a select whose option labels outrun one column (Goal Flexibility). A select cannot
   wrap its options, so it takes two columns beside its peers instead of clipping the selected

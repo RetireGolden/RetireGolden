@@ -163,4 +163,49 @@ test.describe('Planner form chrome', () => {
     })
     expect(fit.text).toBeLessThanOrEqual(fit.room)
   })
+
+  test.describe('on touch', () => {
+    test.use({ hasTouch: true })
+
+    test('Accounts: Calculate keeps the control height, so checkbox offsets match across rows (#912)', async ({ page }) => {
+      await openSection(page, 'Aggressive saver to early retirement', 'Accounts')
+      expect(await page.evaluate('matchMedia("(pointer: coarse)").matches')).toBe(true)
+      const row = page.getByTestId('account-row').filter({ hasText: 'Taxable Brokerage' })
+      const expected = await geometry(field(row, 'Expected return'))
+      const button = (await row.getByRole('button', { name: 'Calculate' }).boundingBox())!
+      expect(Math.abs(button.height - expected.controlHeight)).toBeLessThanOrEqual(1)
+      const offsets = await Promise.all(
+        ['Reinvest yield', 'Model asset classes', 'Schedule contributions'].map((label) =>
+          field(row, label).evaluate((el) => {
+            const labelRow = el.querySelector('.field-label-row')!.getBoundingClientRect()
+            return el.querySelector("input[type='checkbox']")!.getBoundingClientRect().top - labelRow.bottom
+          }),
+        ),
+      )
+      for (const o of offsets) expect(Math.abs(o - offsets[0]!)).toBeLessThanOrEqual(0.5)
+    })
+  })
+
+  test.describe('on a phone with enlarged text', () => {
+    test.use({ viewport: { width: 375, height: 812 } })
+
+    test('Spending: in-column phase rows hold their fields inside their borders', async ({ page }) => {
+      await openSection(page, 'Example couple', 'Spending')
+      // A 22px default font, as a browser text-size setting would give.
+      await page.addStyleTag({ content: 'html { font-size: 137.5% !important; }' })
+      const card = page.locator('.card').filter({ has: page.getByRole('heading', { name: 'Retirement phases' }) })
+      const phases = card.locator(':scope > .item-row').filter({ hasText: 'Multiplier' })
+      expect(await phases.count()).toBeGreaterThan(0)
+      const overflow = await phases.first().evaluate((el) => {
+        const rowBox = el.getBoundingClientRect()
+        let worst = 0
+        const controls = el.querySelectorAll('.field input, .field select, .input-affix')
+        for (let i = 0; i < controls.length; i++) {
+          worst = Math.max(worst, controls[i]!.getBoundingClientRect().right - rowBox.right)
+        }
+        return worst
+      })
+      expect(overflow).toBeLessThanOrEqual(0)
+    })
+  })
 })

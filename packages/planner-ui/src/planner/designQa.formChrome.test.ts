@@ -130,6 +130,20 @@ describe('Accounts brokerage card (#912)', () => {
     )
   })
 
+  it('on touch, an action keeps the control height and gets its 44px target from a hit strip (review r1-2)', () => {
+    const at = css.indexOf('@media (pointer: coarse) {\n  .field-with-action > button,')
+    expect(at).toBeGreaterThan(0)
+    const touch = block('@media (pointer: coarse) {\n  .field-with-action > button,')
+    const button = rule('.field-with-action > button,\n  .field-with-action-actions > button', touch)
+    expect(button).toMatch(/padding-top:\s*0/)
+    expect(button).toMatch(/padding-bottom:\s*0/)
+    expect(button).toMatch(/position:\s*relative/)
+    const strip = rule('.field-with-action > button::after,\n  .field-with-action-actions > button::after', touch)
+    expect(strip).toMatch(/height:\s*2\.75rem/)
+    // The coarse .btn-small padding it overrides is still there for every other small button.
+    expect(css).toMatch(/\.btn-small \{\s*padding-top:\s*0\.68rem/)
+  })
+
   it('a $ prefix and a % suffix share one affix width', () => {
     const affix = rule('.input-affix > span')
     expect(affix).toMatch(/min-width:\s*2rem/)
@@ -164,9 +178,19 @@ describe('Spending phases (#913)', () => {
     expect(rule('.card > .item-row')).toMatch(/margin-inline:\s*calc\(-1rem - 1px\)/)
   })
 
-  it('a row directly under a form grid starts one grid gap below it, at a specificity a spacing utility still beats', () => {
-    expect(rule(':where(.form-grid) + .item-row')).toMatch(/margin-top:\s*0\.8rem/)
+  it('an in-column row directly under a form grid starts one grid gap below it, and no other row moves', () => {
+    expect(rule(':where(.form-grid) + .item-row--in-column')).toMatch(/margin-top:\s*0\.8rem/)
     expect(rule('.form-grid')).toMatch(/gap:\s*0\.8rem 1\.1rem/)
+    // Not app-wide: Strategy's manual conversion rows, for one, sit under a grid too (review r1-5).
+    expect(css).not.toMatch(/:where\(\.form-grid\) \+ \.item-row\s*\{/)
+    expect(css).not.toMatch(/\.form-grid \+ \.item-row\s*\{/)
+  })
+
+  it("an in-column row's grid may shrink its minimum track to the row (enlarged text on a phone, review r1-1)", () => {
+    const grid = rule('.item-row--in-column > .form-grid')
+    expect(grid).toMatch(/grid-template-columns:\s*repeat\(auto-fill, minmax\(min\(11\.5rem, 100%\), 1fr\)\)/)
+    // Same track whenever 11.5rem fits: the shared rule is unchanged.
+    expect(rule('.form-grid')).toMatch(/grid-template-columns:\s*repeat\(auto-fill, minmax\(11\.5rem, 1fr\)\)/)
   })
 
   it('phase and goal rows on the Spending card use the in-column row', () => {

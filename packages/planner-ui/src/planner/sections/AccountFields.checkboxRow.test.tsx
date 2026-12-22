@@ -4,7 +4,7 @@
  * planner.css targets `.form-grid > .field--checkbox > input[type='checkbox']`
  * inside a subgridded two-child field. jsdom computes no layout, so this
  * pins the markup half — the rule's selector matches the real "Schedule
- * contributions over time" box, and the field has exactly the two children
+ * contributions" box, and the field has exactly the two children
  * the subgrid rule keys on — while designQa.clusterB.test.ts pins the sheet.
  */
 import { afterEach, describe, expect, it } from 'vitest'
