@@ -3740,7 +3740,7 @@ html:has(.kpi-bar) {
    up the difference), so the control track is one height whether or not the
    row holds a text input: a row of only checkboxes used to collapse to the
    box and set it ~8px higher under its label than a checkbox beside an input
-   (#912, Reinvest yield against Schedule contributions). */
+   (#912, Reinvest yield against Schedule contributions over time). */
 @supports (grid-template-rows: subgrid) {
   .form-grid > .field--checkbox > input[type='checkbox'] {
     align-self: center;
