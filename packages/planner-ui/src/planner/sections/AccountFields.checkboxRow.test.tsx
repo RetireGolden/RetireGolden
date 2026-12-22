@@ -69,7 +69,7 @@ describe('contribution-row checkbox markup (#516)', () => {
       annualContribution: 0,
     })
     const label = Array.from(el.querySelectorAll('label.field-label')).find(
-      (l) => l.textContent?.trim() === 'Schedule contributions over time',
+      (l) => l.textContent?.trim() === 'Schedule contributions',
     )!
     expect(label).toBeDefined()
     const box = el.ownerDocument.getElementById(label.getAttribute('for')!) as HTMLInputElement

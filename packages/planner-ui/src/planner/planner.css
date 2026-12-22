@@ -800,10 +800,12 @@
 
    Each direct child spans both tracks. A field made of exactly a label and a
    control subgrids into them: the label sits at the bottom of the label
-   track (so a wrapped label grows the track for the whole row) and the
-   control is pulled up by 0.45rem so the visible label-to-control distance
-   is the field's usual 0.35rem while the 0.8rem gap still separates logical
-   rows. Anything else — a one-child or many-child hand-built field, a
+   track (so a wrapped label grows the track for the whole row). A subgrid
+   lays its own items out with its own gap, so the label-to-control distance
+   is the field's 0.35rem while the 0.8rem gap still separates logical rows.
+   Nothing is pulled up into the label track: a former -0.45rem pull assumed
+   the 0.8rem gap, overlapped the label row by ~1.6px (3.2px in a compound
+   field), and put the ⓘ on the control's top border (#911, #912, #913). Anything else — a one-child or many-child hand-built field, a
    wrapper, a nested section — spans the two tracks as an ordinary block and
    keeps its own layout. Callouts and hints take a full row of their own so
    their height never inflates a neighbour's tracks. The whole scheme sits
@@ -839,15 +841,6 @@
     align-self: end;
   }
 
-  .form-grid > .field:has(> :nth-child(2)):not(:has(> :nth-child(3))) > :nth-child(2),
-  .form-grid > .field-with-action > .field > .input-affix,
-  .form-grid > .field-with-action > .field > input,
-  .form-grid > .field-with-action > .field > select,
-  .form-grid > .field-with-action > .field-with-action-actions,
-  .form-grid > .field-with-action > button {
-    margin-top: -0.45rem;
-  }
-
   /* A field showing a message has a THIRD child — the engine's error, the
      not-kept note, or a plausibility warning — so the two-child selectors above
      skip it and it used to lay out as an ordinary block spanning both tracks.
@@ -867,10 +860,6 @@
 
   .form-grid > .field:not([role='group']):not(.field-span-full):has(> :nth-child(3)):not(:has(> :nth-child(4))) > :first-child {
     align-self: end;
-  }
-
-  .form-grid > .field:not([role='group']):not(.field-span-full):has(> :nth-child(3)):not(:has(> :nth-child(4))) > :nth-child(2) {
-    margin-top: -0.45rem;
   }
 }
 
@@ -1038,6 +1027,11 @@
 }
 
 .input-affix > span {
+  /* One affix width, so a `$` prefix and a `%` suffix read as the same
+     chrome (#912); wider units grow past it. */
+  min-width: 2rem;
+  justify-content: center;
+  box-sizing: border-box;
   padding: 0 0.55rem;
   color: var(--muted);
   font-size: 0.9rem;
@@ -1095,6 +1089,23 @@
    that is a card's own child is flattened. */
 .card > .item-row {
   margin-inline: calc(-1rem - 1px);
+}
+
+/* A list of rows introduced by its own subheading, description, and a
+   control above it (Spending's retirement phases, #913) stays inside the
+   section column: its border shares the left and right edges of the heading,
+   the copy, and the control instead of outdenting past them. The rows keep
+   their own inset, so their fields sit one inset in from that column. */
+.card > .item-row.item-row--in-column {
+  margin-inline: 0;
+}
+
+/* A row directly under a form grid gets the grid's row gap, so it never butts
+   against the control above it (#913: the first phase card sat on the
+   Phases follow select). `:where` keeps this at one class, so an explicit
+   spacing utility on the row still wins. */
+:where(.form-grid) + .item-row {
+  margin-top: 0.8rem;
 }
 
 .item-row-head {
@@ -2155,6 +2166,13 @@ html:has(.kpi-bar) {
    at the cell's far edge (#470, #471). */
 .field-label-row {
   display: block;
+  /* The row's own strut, not the body's: at the body's 1rem / 1.5 a wrapped
+     label ran with ~24px leading and its ⓘ hung below the text (#911, #912).
+     At the label's size and a tighter leading the line box is barely taller
+     than the 1rem icon, so the icon centres on the text and a wrap reads as
+     one caption. */
+  font-size: 0.85rem;
+  line-height: 1.3;
 }
 
 .field-label-row > .field-label {
@@ -2162,8 +2180,11 @@ html:has(.kpi-bar) {
   margin-right: 0.3rem;
 }
 
+/* Centred on the label's text line. The former -0.15em drop sat the icon's
+   centre ~3px under the text and its bottom edge on the control's top border
+   (#911, #912, #913). */
 .field-label-row > .help-tip {
-  vertical-align: -0.15em;
+  vertical-align: middle;
 }
 
 .help-tip {
@@ -2260,7 +2281,9 @@ html:has(.kpi-bar) {
   display: grid;
   grid-template-columns: 1fr auto;
   column-gap: 0.5rem;
-  row-gap: 0.25rem;
+  /* The field's own label-to-control gap (.field, 0.35rem), so a compound
+     field's label sits where its neighbours' do. */
+  row-gap: 0.35rem;
   align-items: end;
 }
 
@@ -2287,11 +2310,39 @@ html:has(.kpi-bar) {
 .field-with-action > button {
   grid-column: 2;
   grid-row: 2;
-  margin-bottom: 1px;
 }
 
-.field-with-action > button {
+/* An action beside a control is the standard small secondary button at the
+   control's height, so its edges line up with the input's (#912: it sat 29px
+   tall beside a 37px input, top and bottom both off the input's). */
+.field-with-action > button,
+.field-with-action-actions > button {
   white-space: nowrap;
+  min-height: var(--control-height);
+}
+
+/* A wide compound field with a single action adopts the form grid's own two
+   columns: the control keeps exactly one track, the same width as every
+   sibling field, and the action takes the next track. Inside one track the
+   action squeezed the input narrower than its column (#912, Expected return
+   + Calculate). A group of actions (Household's Calculate + Percentile) keeps
+   the 1fr/auto split, which gives the group the room it needs at the
+   narrowest track. Phones collapse the field to the full row, where the
+   1fr/auto split applies too. */
+@supports (grid-template-columns: subgrid) {
+  @media (min-width: 641px) {
+    .form-grid > .field-with-action--wide:has(> button) {
+      grid-template-columns: subgrid;
+      /* A subgrid lays its items out with its own gap: the compound field's
+         0.5rem split the grid's 1.1rem gutter and widened the input ~5px past
+         its siblings. Take the grid's gutter so the edges land on its lines. */
+      column-gap: inherit;
+    }
+
+    .form-grid > .field-with-action--wide > button {
+      justify-self: start;
+    }
+  }
 }
 
 .field-with-action-actions {
@@ -2302,9 +2353,6 @@ html:has(.kpi-bar) {
   gap: 0.35rem;
 }
 
-.field-with-action-actions > button {
-  white-space: nowrap;
-}
 
 /* --- modal ----------------------------------------------------------------- */
 
@@ -3654,11 +3702,17 @@ html:has(.kpi-bar) {
 
 /* Checkbox fields inside a subgridded form row (#516): the box is a third the
    height of a text input, and pinned to the top of the control track it sat
-   ~9px above the neighbouring input text. Centre it in the track instead; the
-   shared -0.45rem pull-up stays, so the visual centre lands on the inputs'. */
+   ~9px above the neighbouring input text. Centre it in the track instead.
+
+   The box also occupies a full control-height cell (its block margins make
+   up the difference), so the control track is one height whether or not the
+   row holds a text input: a row of only checkboxes used to collapse to the
+   box and set it ~8px higher under its label than a checkbox beside an input
+   (#912, Reinvest yield against Schedule contributions). */
 @supports (grid-template-rows: subgrid) {
   .form-grid > .field--checkbox > input[type='checkbox'] {
     align-self: center;
+    margin-block: calc((var(--control-height) - var(--control-check-size)) / 2);
   }
 }
 

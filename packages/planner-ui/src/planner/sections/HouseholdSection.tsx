@@ -60,6 +60,9 @@ export function HouseholdSection() {
               // label carries the tax meaning at a glance; short enough to stay
               // on one line beside the Filing status and State labels, with
               // the ⓘ explaining the dependent condition behind it (#467).
+              // Wide, so it stays on that one line at the narrowest column
+              // too (#911); the row still fits beside Filing status and State.
+              wide
               label="Qualifying surviving spouse"
               help="Opt in when the surviving spouse would qualify for qualifying surviving spouse filing status. RetireGolden does not model dependents, so this uses joint brackets and deductions for the two years after the spouse's death."
               value={plan.household.hasQualifyingDependent}

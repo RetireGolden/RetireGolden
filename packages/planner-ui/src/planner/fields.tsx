@@ -755,10 +755,20 @@ export function CheckboxField({
   source,
   value,
   onCommit,
-}: BaseProps & { value: boolean; onCommit: (v: boolean) => void }) {
+  wide,
+}: BaseProps & {
+  value: boolean
+  onCommit: (v: boolean) => void
+  /**
+   * Span two form-grid columns, like `SelectField wide`: for a label that has
+   * to stay on one line and outruns a single column (Qualifying surviving
+   * spouse, #911). The box still sits under the label's first word.
+   */
+  wide?: boolean
+}) {
   const id = useId()
   return (
-    <div className="field field--checkbox">
+    <div className={wide ? 'field field--checkbox field--wide' : 'field field--checkbox'}>
       <span className="field-label-row">
         <label className="field-label" htmlFor={id}>
           {label}
