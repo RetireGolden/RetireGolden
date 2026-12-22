@@ -18,16 +18,66 @@ async function openSection(page: Page, example: string, section: string) {
   await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
 }
 
-function exactly(text: string): RegExp {
-  return new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
-}
-
 function field(scope: Locator, label: string) {
+  // XPath string-value includes nested caption text. Encode apostrophes as
+  // separate literals so every label character remains data in the selector.
+  const parts = label.split("'").map((part) => `'${part}'`)
+  const literal = parts.length === 1 ? parts[0] : `concat(${parts.join(`, "'", `)})`
+  const caption = scope
+    .page()
+    .locator('label.field-label, span.field-label')
+    .locator(`xpath=self::*[string(.) = ${literal}]`)
   return scope
     .locator('.field')
-    .filter({ has: scope.page().locator('label.field-label, span.field-label', { hasText: exactly(label) }) })
+    .filter({ has: caption })
     .first()
 }
+
+test.describe('Form-chrome field lookup', () => {
+  for (const tag of ['label', 'span']) {
+    test(`matches ${tag} labels exactly within the requested scope`, async ({ page }) => {
+      await page.setContent(`
+        <div class="field" id="outside"><${tag} class="field-label">Age</${tag}></div>
+        <section>
+          <div class="field"><${tag} class="field-label">Age at retirement</${tag}></div>
+          <div class="field"><${tag} class="field-label">Retirement Age</${tag}></div>
+          <div class="field"><${tag} class="field-label">age</${tag}></div>
+          <div class="field"><p>Age</p></div>
+          <div class="field" id="exact"><${tag} class="field-label">Age</${tag}><p>Help text</p></div>
+          <div class="field" id="second"><${tag} class="field-label">Age</${tag}></div>
+          <div class="field" id="nested"><${tag} class="field-label">State <em>(starting residence)</em></${tag}></div>
+          <div class="field"><${tag} class="field-label"><em>Wrapped</em> extra</${tag}></div>
+          <div class="field" id="wrapped"><${tag} class="field-label"><em>Wrapped</em></${tag}></div>
+        </section>
+      `)
+      const scope = page.locator('section')
+      await expect(field(scope, 'Age')).toHaveAttribute('id', 'exact')
+      await expect(field(scope, 'State (starting residence)')).toHaveAttribute('id', 'nested')
+      await expect(field(scope, 'Wrapped')).toHaveAttribute('id', 'wrapped')
+      await expect(field(scope, 'Retirement')).toHaveCount(0)
+      await expect(field(scope, 'AGE')).toHaveCount(0)
+    })
+
+    test(`matches regex metacharacters literally in ${tag} labels`, async ({ page }) => {
+      await page.setContent(`
+        <section>
+          <div class="field"><${tag} class="field-label">Rate x (annual) $ %</${tag}></div>
+          <div class="field"><${tag} class="field-label">Rate . (annual) $ % extra</${tag}></div>
+          <div class="field" id="literal"><${tag} class="field-label">Rate . (annual) $ %</${tag}></div>
+          <div class="field" id="operators"><${tag} class="field-label">Value [USD] + bonus? ^start$ {1} | a\\b *</${tag}></div>
+          <div class="field" id="quotes"><${tag} class="field-label">Owner's "share"</${tag}></div>
+          <div class="field" id="selector-text"><${tag} class="field-label">' or "1"="1</${tag}></div>
+        </section>
+      `)
+      const scope = page.locator('section')
+      await expect(field(scope, 'Rate . (annual) $ %')).toHaveAttribute('id', 'literal')
+      await expect(field(scope, 'Value [USD] + bonus? ^start$ {1} | a\\b *')).toHaveAttribute('id', 'operators')
+      await expect(field(scope, `Owner's "share"`)).toHaveAttribute('id', 'quotes')
+      await expect(field(scope, `' or "1"="1`)).toHaveAttribute('id', 'selector-text')
+      await expect(field(scope, 'Rate . (annual)')).toHaveCount(0)
+    })
+  }
+})
 
 type Geometry = {
   tipCentre: number
