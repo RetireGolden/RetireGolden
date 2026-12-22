@@ -270,9 +270,12 @@ describe('Shared native-control treatment (#447, #451, #458, #466, #467, #469)',
     expect(inside(two)).toMatch(/display:\s*grid/)
     expect(inside(`${two},\n  .form-grid > .field-with-action`)).toMatch(/grid-template-rows:\s*subgrid/)
     expect(supports).not.toMatch(/\.form-grid > \.field:not\(:has\(> :nth-child\(3\)\)\)\s*\{/)
-    // Label to the bottom of its track (covers a bare .field-label too); control pulled up 0.45rem.
+    // Label to the bottom of its track (covers a bare .field-label too). The
+    // control is not pulled up into it: a subgrid lays out with its own 0.35rem
+    // gap, so a -0.45rem pull overlapped the label row and put the ⓘ on the
+    // control's border (#911).
     expect(inside(`${two} > :first-child,\n  .form-grid > .field-with-action > .field > .field-label-row`)).toMatch(/align-self:\s*end/)
-    expect(supports).toMatch(/:nth-child\(2\),[\s\S]*?\{\s*margin-top:\s*-0\.45rem/)
+    expect(supports).not.toMatch(/margin-top:\s*-0\.45rem/)
     expect(supports).not.toMatch(/\.form-grid > \.field > \.field-label-row\s*\{/)
     // Callouts and hints get their own full row.
     expect(inside('.form-grid > .callout,\n  .form-grid > .card-hint,\n  .form-grid > .field-hint,\n  .form-grid > p')).toMatch(/grid-column:\s*1 \/ -1/)

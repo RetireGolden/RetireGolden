@@ -267,7 +267,9 @@ transitions, restrained hover states that shift a border or tint a background by
 - **Focus:** the 2px gold outline signature. The plan-name input is borderless until
   hover/focus reveals its field chrome — inline editing without a form feel.
 - **Help ladder:** label → one-line hint → a single `HelpTip` (ⓘ) → "Learn more" link. Never
-  stack more than one tip on a field.
+  stack more than one tip on a field. The ⓘ follows the label's last word, centred on that text
+  line (`vertical-align: middle` in a label row set at the label's size with 1.3 leading), and the
+  control sits the field's 0.35rem below the row. Nothing pulls a control up into its label track.
 - **Three levels of feedback under a field, and only one shows at a time.** `.field-error` is what
   the engine refused: danger token, the control `aria-invalid`, the save chip jumps to it.
   `.field-note` is what the field did not keep: muted token, `role="status"`, the plan's own value
@@ -324,14 +326,28 @@ transitions, restrained hover states that shift a border or tint a background by
   fix the track instead — the row's remainder then falls outside the grid box and full-row panels
   stop short; and keep it on the **child** combinator — an item row can nest inside another, and a
   descendant selector would cancel an inset the inner row never added. A nested row keeps its box,
-  as does a `.nested-form-section` well, which is a deliberately bounded group.
+  as does a `.nested-form-section` well, which is a deliberately bounded group. The one exception
+  is `.item-row--in-column` (Spending's phase and goal rows): a list introduced by its own
+  subheading, copy, and controls keeps its box, so the row borders share the section column's
+  left and right edges, and its fields sit one inset in; its grid's minimum track may shrink to the
+  row so enlarged text on a phone never overflows it. Such a row directly under a form grid starts
+  one grid gap (0.8rem) below it.
 - **Compound field with actions** (`.field-with-action`): input plus its buttons in one cell.
   Add `.field-with-action--wide` to span two grid columns beside sibling fields; use
-  `.field-span-full` only when the row really belongs to it.
+  `.field-span-full` only when the row really belongs to it. A wide field with a single action
+  subgrids those two columns, so the input keeps exactly one track (its siblings' width) and the
+  action takes the next; a group of actions keeps the input/actions split. Actions are the
+  standard small secondary button at `--control-height`, on touch too (an invisible 44px strip
+  carries the target instead of extra padding).
 - **Wide field** (`.field--wide`, `SelectField wide`): a plain field that needs the same two
   columns, for a select whose option labels outrun one column (Goal Flexibility). A select cannot
   wrap its options, so it takes two columns beside its peers instead of clipping the selected
   label to an ellipsis; it collapses to the full row on phones like the compound field.
+  `CheckboxField wide` does the same for a checkbox whose label must stay on one line
+  (Qualifying surviving spouse, Schedule contributions over time).
+- **Checkbox fields** in a form row center the box in a full `--control-height` cell, so it sits
+  at one offset under its label whether or not the row holds a text input.
+- **Affixes** (`.input-affix`): prefix and suffix units share one minimum width (2rem), centered.
 - **Read-only values** (`ReadonlyField`): a caption and a value with no visible border or fill
   (a transparent border keeps an input's box rhythm), sitting on the row's baseline. Not a
   `<label>` (nothing to label) and not an `<output>` (a live region).

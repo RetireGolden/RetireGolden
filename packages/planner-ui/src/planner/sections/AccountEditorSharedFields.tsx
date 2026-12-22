@@ -135,7 +135,9 @@ function InvestmentFields({
   return (
     <>
       {showsStandaloneExpectedReturn ? (
-        <div className="field-with-action">
+        // Wide: the input keeps one grid track, the same width as its sibling
+        // fields, and Calculate takes the next one (#912).
+        <div className="field-with-action field-with-action--wide">
           <PercentField
             label="Expected return"
             help="Average annual nominal growth for this account. Leave blank to use the plan-wide default from Assumptions, or click Calculate to estimate it from how the account is invested."
@@ -219,6 +221,9 @@ function ContributionFields({
   return (
     <>
       <CheckboxField
+        // Wide: the label and its ⓘ run ~236px and wrapped in one column even at
+        // the widest track (225px); two columns keep it on one line (#912).
+        wide
         label="Schedule contributions over time"
         help="Toggle this to model different contribution amounts during different periods (e.g. Coast-FIRE, or saving more later in your career). This will override the flat annual contribution."
         learn={LEARN.accumulation}
@@ -340,6 +345,9 @@ function EstateBeneficiaryFields({
   return (
     <>
       <SelectField
+        // Wide: "Default (by account type)" outruns one column and the select
+        // cannot wrap it, so it clipped to an ellipsis at desktop widths (#912).
+        wide
         label="Estate beneficiary"
         help="Who inherits this account's balance in the after-tax estate comparison. Spouse: no terminal income-tax haircut (assumes continued deferral; does not model rollover/treat-as-own elections or later distribution tax). Non-spouse: pre-tax classes are taxed at the heir rate for that class. Charity: passes untaxed; the remainder follows non-spouse rules. Default follows each account type."
         // An HSA also carries the older Beneficiary shorthand above; the engine

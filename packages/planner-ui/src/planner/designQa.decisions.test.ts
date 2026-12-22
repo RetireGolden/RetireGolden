@@ -144,7 +144,9 @@ describe('D1, D2, D3, D7, D4 (#495): the soft warning is a note, never a fault',
     expect(rule(messaged, supports)).toMatch(/display:\s*grid/)
     expect(rule(messaged, supports)).toMatch(/grid-template-rows:\s*subgrid/)
     expect(rule(`${messaged} > :first-child`, supports)).toMatch(/align-self:\s*end/)
-    expect(rule(`${messaged} > :nth-child(2)`, supports)).toMatch(/margin-top:\s*-0\.45rem/)
+    // No pull into the label track: the subgrid's own 0.35rem gap is the
+    // label-to-control distance, the same as its two-child neighbours (#911).
+    expect(supports).not.toMatch(/margin-top:\s*-0\.45rem/)
     // The hand-built full-row schedule block stacks rows, not a label and a
     // control, so it must stay out of the subgrid (#489's focusable block).
     expect(messaged).toContain(":not([role='group'])")
