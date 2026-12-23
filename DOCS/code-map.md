@@ -129,7 +129,7 @@ sit in a sibling file named for what they render: `designQa.clusterC.markup.test
 `designQa.clusterE.dom.test.tsx` (DOM). Cluster K's real-browser half is the app e2e
 `app/e2e/phone-overflow.spec.ts` (375px overflow and the rail hover); `formChrome`'s (the label-row ⓘ, compound
 field, checkbox, affix, and in-column phase-row rules for #911–#913) is `app/e2e/form-chrome.spec.ts`, which
-measures the Household, Spending, and Accounts forms.
+measures the Household, Spending, and Accounts forms and pins exact literal field-label lookup with isolated DOM tests.
 `designQa.decisions.*` is the odd one out: it pins the product decisions answered on #495 (the field
 warning thresholds in `planner/warnings.ts`, the one fixed form-grid column rhythm, the fill-to-target
 bracket select) rather than one QA walk's stylesheet block. The list is by hand; `ls planner/designQa.*` is the truth.
