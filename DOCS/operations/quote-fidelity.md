@@ -302,3 +302,11 @@ U+2019, and the quote copies it. The five existing observations for the record
 re-verified as `PDF-WORD-LEVEL` with unchanged quote hashes. Unrelated ledger
 observations and the original full-run timestamp are preserved. The coverage
 artifacts were then regenerated with `pnpm rules:coverage`.
+
+Same day, review round one: the FHA INFO 2026-29 item itself, as HUD publishes
+it on its FHA INFO archive page (https://www.hud.gov/hud-partners/single-family-fha-info;
+HUD issues FHA INFO notices as items there, not as standalone documents), was
+added as the record's primary 2027 authority beside the lender page. Both HUD
+pages are maintained in place and may later drop the 2027 text; the annual
+re-verification pass should re-check both. Its three declared segments verify
+as `ELISION-EXACT`; the record's other observations were unchanged.

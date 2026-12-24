@@ -175,6 +175,10 @@
  * the contract above); the per-case files carry a marker in its place. Pure
  * snapshot restructuring: no report figure or wording changed, and the full
  * appendix is still rendered by the product.
+ * 2026-12-23 (HUD 2027 HECM maximum claim amount, FHA INFO 2026-29): the
+ * "Parameter data basis" (PARAMETER_DATA_BASIS) adds "the HUD HECM maximum
+ * claim amount" in every per-case golden. Wording only; no golden's plan
+ * opens a HUD-validated HECM, so no figure changed.
  */
 import { describe, expect, it } from 'vitest'
 

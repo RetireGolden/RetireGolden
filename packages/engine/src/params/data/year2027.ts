@@ -135,7 +135,9 @@ export const cmsMedicare2027: ParameterComponentYear = Object.freeze({
 
 /**
  * FHA INFO 2026-29 (December 2, 2026), the calendar-year 2027 loan limits, as
- * quoted on HUD's FHA Single Family lender page
+ * published on HUD's FHA INFO page
+ * (https://www.hud.gov/hud-partners/single-family-fha-info) and quoted on its
+ * FHA Single Family lender page
  * (https://www.hud.gov/hud-partners/single-family-lender): "The maximum claim
  * amount (MCA) for all FHA-insured Title II HECMs will be $1,283,100 (150
  * percent of Federal Home Loan Mortgage Corporation's (Freddie Mac) national

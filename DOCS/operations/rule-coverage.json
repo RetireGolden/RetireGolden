@@ -851,11 +851,11 @@
   ],
   "quoteFidelity": {
     "generatedAt": "2026-09-23T22:50:50.754Z",
-    "entryCount": 1951,
+    "entryCount": 1952,
     "fetched": 0,
     "cached": 433,
     "counts": {
-      "ELISION-EXACT": 157,
+      "ELISION-EXACT": 158,
       "ELISION-PUNCTUATION": 1,
       "EXACT": 1266,
       "PDF-NOT-VERIFIABLE": 1,
@@ -4254,6 +4254,17 @@
           {
             "id": "hud-hecm-mca-mip-limits",
             "citation": "HUD FHA Single Family lender page, Maximum Mortgage Limits, quoting FHA INFO 2026-29 (2027 Nationwide HECM Limits)",
+            "verdict": "ELISION-EXACT"
+          }
+        ]
+      },
+      {
+        "on": "2026-12-23",
+        "note": "Review round one of the HUD 2027 HECM landing (#917): added the FHA INFO 2026-29 item itself, as published on HUD's FHA INFO archive page (HUD publishes FHA INFO notices as items on that page, not as standalone documents), to hud-hecm-mca-mip-limits as the primary authority beside the lender page that quotes it. Observed live with verify-quotes.mjs --filter hud-hecm-mca-mip-limits --refresh --json and poppler 26.10.0: its three declared segments verify as ELISION-EXACT. The record's other six observations re-verified in the same run with unchanged quote hashes and verdicts. No other entries changed.",
+        "entries": [
+          {
+            "id": "hud-hecm-mca-mip-limits",
+            "citation": "HUD FHA INFO 2026-29 (December 2, 2026), Federal Housing Administration Announces 2027 Nationwide Mortgage Loan Limits, as published on HUD's FHA INFO archive page",
             "verdict": "ELISION-EXACT"
           }
         ]

@@ -448,6 +448,12 @@ export const transferAndUnmodeledRegimeRecords = {
         'For the period of January 1, 2026, through December 31, 2026, the HECM MCA will be $1,249,125 (150 percent of Federal Home Loan Mortgage Corporation’s (Freddie Mac) national conforming limit of $832,750).',
     }, {
       kind: 'agencyGuidance',
+      citation: 'HUD FHA INFO 2026-29 (December 2, 2026), Federal Housing Administration Announces 2027 Nationwide Mortgage Loan Limits, as published on HUD\'s FHA INFO archive page',
+      url: 'https://www.hud.gov/hud-partners/single-family-fha-info',
+      quotedText:
+        'FHA INFO 2026-29 - Federal Housing Administration Announces 2027 Nationwide Mortgage Loan Limits ... These loans limits apply to case numbers assigned on or after January 1, 2027, through December 31, 2027. ... The maximum claim amount (MCA) for all FHA-insured Title II HECMs will be $1,283,100 (150 percent of Federal Home Loan Mortgage Corporation’s (Freddie Mac) national conforming limit of $855,400). The MCA of $1,283,100 is also applicable to the special exception areas: Alaska, Hawaii, Guam, and the Virgin Islands.',
+    }, {
+      kind: 'agencyGuidance',
       citation: 'HUD FHA Single Family lender page, Maximum Mortgage Limits, quoting FHA INFO 2026-29 (2027 Nationwide HECM Limits)',
       url: 'https://www.hud.gov/hud-partners/single-family-lender',
       quotedText:

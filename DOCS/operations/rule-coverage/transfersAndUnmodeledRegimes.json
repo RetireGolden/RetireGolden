@@ -41,7 +41,7 @@
           "functions": [
             {
               "name": "hudHecm2027",
-              "line": 148
+              "line": 150
             }
           ]
         },
@@ -157,6 +157,11 @@
           "kind": "agencyGuidance",
           "citation": "HUD Mortgagee Letter 2025-22, HECM Maximum Claim Amount Limits",
           "url": "https://www.hud.gov/sites/dfiles/hudclips/documents/2025-22hsgml.pdf"
+        },
+        {
+          "kind": "agencyGuidance",
+          "citation": "HUD FHA INFO 2026-29 (December 2, 2026), Federal Housing Administration Announces 2027 Nationwide Mortgage Loan Limits, as published on HUD's FHA INFO archive page",
+          "url": "https://www.hud.gov/hud-partners/single-family-fha-info"
         },
         {
           "kind": "agencyGuidance",

@@ -233,9 +233,12 @@ describe('the optimizer LP scales IRMAA by the CMS component’s factor', () => 
   })
 })
 
-// These mechanism fixtures model the table before the three official 2027
-// landings. Keeping that explicit synthetic baseline preserves the original
-// discriminator: one publisher lands while the others still project. Current
+// These mechanism fixtures model the table before the official 2027 income-tax,
+// SSA and CMS landings. Keeping that explicit synthetic baseline preserves the
+// original discriminator: one publisher lands while the others still project.
+// HUD's official 2027 HECM record (FHA INFO 2026-29) is deliberately kept: HUD's
+// limit is never projected, so it does not affect that discriminator, and it is
+// why the law-pack rationale strings above name "the HECM limit". Current
 // official figures are covered separately by data/year2027.federal.test.ts.
 const historicalComponents = Object.fromEntries(Object.entries(PARAMETER_COMPONENTS).map(([key, component]) => [
   key, ['irsIncomeTax', 'ssaProgram', 'cmsMedicare'].includes(key)

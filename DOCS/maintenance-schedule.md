@@ -17,11 +17,12 @@ loaded alongside the previously loaded retirement-plan and HSA limits.
 The 2027 SSA quarter-of-coverage amount ($1,970, 91 FR 67384) is also loaded
 and registered; earnings-history credit estimates use that year’s amount.
 The CMS record also carries the CY 2027 Rate Announcement's $2,400 Part D
-out-of-pocket threshold. 2028 remains projected from each publisher's 2027
-record. HUD's 2027 HECM maximum claim amount ($1,283,100, FHA INFO
-2026-29, December 2, 2026) is loaded for 2027 case assignments; MIP rates are
-unchanged (ML 2017-12). A 2028 HUD-validated opening is refused until HUD
-publishes the 2028 limit. Statute component amounts are unchanged.
+out-of-pocket threshold. 2028 remains projected from each yearly-indexed
+publisher's 2027 record. HUD's 2027 HECM maximum claim amount ($1,283,100,
+FHA INFO 2026-29, December 2, 2026) is loaded for 2027 case assignments; MIP
+rates are unchanged (ML 2017-12). HUD's limit is never projected: 2028 carries
+the 2027 figure only as an ungrown stand-in, and a 2028 HUD-validated opening
+is refused until HUD publishes the 2028 limit. Statute component amounts are unchanged.
 
 The annual-parameter recheck also covers the existing ordinary-rate, stacked
 gain, 415(d), split-interest QCD, standard Part B, wage-base, earnings-test,

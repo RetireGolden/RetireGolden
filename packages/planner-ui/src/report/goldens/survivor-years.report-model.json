@@ -912,7 +912,7 @@
     "federalParameterPackYear": 2026,
     "hostVersion": null,
     "parameterDataAsOf": "December 2026",
-    "parameterDataBasis": "2026 federal and state rules, with published 2027 IRS income-tax, retirement-plan and HSA limits, SSA program figures, and CMS Medicare figures",
+    "parameterDataBasis": "2026 federal and state rules, with published 2027 IRS income-tax, retirement-plan and HSA limits, SSA program figures, CMS Medicare figures, and the HUD HECM maximum claim amount",
     "projectedParameters": "From 2028, tax brackets, retirement-plan limits (with the QCD limit), HSA limits, Social Security figures, and Medicare premiums are projected from their 2027 figures. Until RetireGolden loads each agency's own figures, they grow at this plan's 2.5% inflation assumption, and Medicare premiums at its 5.5% healthcare inflation (its inflation plus its healthcare premium); the agencies' figures will differ. State income tax uses each state's enacted schedules where RetireGolden has loaded them, and otherwise the state's 2026 figures held without growth, except the standard deduction: one that follows the federal deduction moves with it, and the District of Columbia's from 2027 and Washington's from 2029, which their own statutes index to inflation, grow at this plan's 2.5% inflation assumption.",
     "stateParameterPackYear": 2026
   },
