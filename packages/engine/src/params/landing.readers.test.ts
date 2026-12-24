@@ -118,16 +118,16 @@ describe('the law-pack detector says a year’s figures have landed', () => {
 
   it('a plan saved in 2026 and run from 2027: the loaded 2027 publishers, and the IRS once it lands', () => {
     // Today 2027's retirement-plan limits (Notice 2026-66), HSA limits (Rev.
-    // Proc. 2026-24) and premium tax credit figures (Rev. Proc. 2026-26) are
-    // loaded; nothing else is.
+    // Proc. 2026-24), HECM limit (FHA INFO 2026-29) and premium tax credit
+    // figures (Rev. Proc. 2026-26) are loaded; nothing else is.
     const today = lawPackDrift.screen(context(2027))
     expect(today?.title).toBe('2027 rules need a plan review')
     expect(today?.rationale).toContain(
-      'retirement-plan limits (with the QCD limit), HSA limits, and premium tax credit figures now reflect 2027 figures',
+      'retirement-plan limits (with the QCD limit), HSA limits, the HECM limit, and premium tax credit figures now reflect 2027 figures',
     )
     const landed = withParameterComponents(irs2027(), () => lawPackDrift.screen(context(2027)))
     expect(landed?.rationale).toContain(
-      'tax brackets, retirement-plan limits (with the QCD limit), HSA limits, and premium tax credit figures now reflect 2027 figures',
+      'tax brackets, retirement-plan limits (with the QCD limit), HSA limits, the HECM limit, and premium tax credit figures now reflect 2027 figures',
     )
     expect(landed?.evidence).toContainEqual({ label: 'Active parameter year', value: '2027', year: 2027 })
   })
@@ -135,7 +135,7 @@ describe('the law-pack detector says a year’s figures have landed', () => {
   it('names CMS’s figures when they land', () => {
     const landed = withParameterComponents(cms2027(), () => lawPackDrift.screen(context(2027)))
     expect(landed?.rationale).toContain(
-      'retirement-plan limits (with the QCD limit), HSA limits, Medicare premiums, and premium tax credit figures now reflect 2027 figures',
+      'retirement-plan limits (with the QCD limit), HSA limits, Medicare premiums, the HECM limit, and premium tax credit figures now reflect 2027 figures',
     )
   })
 
@@ -233,9 +233,12 @@ describe('the optimizer LP scales IRMAA by the CMS component’s factor', () => 
   })
 })
 
-// These mechanism fixtures model the table before the three official 2027
-// landings. Keeping that explicit synthetic baseline preserves the original
-// discriminator: one publisher lands while the others still project. Current
+// These mechanism fixtures model the table before the official 2027 income-tax,
+// SSA and CMS landings. Keeping that explicit synthetic baseline preserves the
+// original discriminator: one publisher lands while the others still project.
+// HUD's official 2027 HECM record (FHA INFO 2026-29) is deliberately kept: HUD's
+// limit is never projected, so it does not affect that discriminator, and it is
+// why the law-pack rationale strings above name "the HECM limit". Current
 // official figures are covered separately by data/year2027.federal.test.ts.
 const historicalComponents = Object.fromEntries(Object.entries(PARAMETER_COMPONENTS).map(([key, component]) => [
   key, ['irsIncomeTax', 'ssaProgram', 'cmsMedicare'].includes(key)

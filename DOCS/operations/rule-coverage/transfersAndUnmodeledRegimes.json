@@ -9,16 +9,17 @@
       "classification": "settled",
       "errorDirection": null,
       "approximation": null,
-      "conventionRationale": "Case-assignment year owns the ceiling; do not inflate a future unpublished year. Test PLF 0.5 is a stipulated input. Update 18 supports monthly division and remittance capitalization, not a guessed ordering of an arbitrary same-month advance. simulatePlan opens the loan through hecmLineOpeningsWithHudValidation and prices supported annual assessment evidence through priceHecmHudMipAssessmentYear. The HECM HUD-production simulation tests (simulate.hecmHudProduction.test.ts) distinguish closing cash already received from modeled closing proceeds and verify capitalized monthly MIP; the opening-adapter tests preserve quoted versus HUD-table-verified PLF provenance and refuse unverified inputs. Missing assessment timing or unsupported transaction facts remain incomplete rather than an exact HUD result. The hecmLineState adapter keeps servicer-observed balances separate from accepted modeled draws, so later observed balances do not erase modeled debt. The annual growth estimate for modeled draws and the estimated baseline growth when servicing timing is incomplete are simulator planning conventions outside this settled monthly-assessment claim; their presence does not establish a complete HUD servicing result.",
+      "conventionRationale": "Case-assignment year owns the ceiling; do not inflate a future unpublished year. The hudHecm parameter component lists 2026 (ML 2025-22) and 2027 (FHA INFO 2026-29) and is not projected when unpublished, so a later case year reads as a stand-in and the opening adapter refuses it. The MIP rates are ML 2017-12 figures that HUD does not republish yearly and are carried unchanged. Test PLF 0.5 is a stipulated input. Update 18 supports monthly division and remittance capitalization, not a guessed ordering of an arbitrary same-month advance. simulatePlan opens the loan through hecmLineOpeningsWithHudValidation and prices supported annual assessment evidence through priceHecmHudMipAssessmentYear. The HECM HUD-production simulation tests (simulate.hecmHudProduction.test.ts) distinguish closing cash already received from modeled closing proceeds and verify capitalized monthly MIP; the opening-adapter tests preserve quoted versus HUD-table-verified PLF provenance and refuse unverified inputs. Missing assessment timing or unsupported transaction facts remain incomplete rather than an exact HUD result. The hecmLineState adapter keeps servicer-observed balances separate from accepted modeled draws, so later observed balances do not erase modeled debt. The annual growth estimate for modeled draws and the estimated baseline growth when servicing timing is incomplete are simulator planning conventions outside this settled monthly-assessment claim; their presence does not establish a complete HUD servicing result.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "annuallyIndexed",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-09-12",
-      "dueOn": "2027-01-10",
+      "verifiedOn": "2026-12-23",
+      "dueOn": "2027-04-22",
       "implementedBy": [
         "packages/engine/src/params/data/year2026.ts",
+        "packages/engine/src/params/data/year2027.ts",
         "packages/engine/src/projection/hecm.ts",
         "packages/engine/src/projection/hecmHudValidated.ts",
         "packages/engine/src/projection/internal/hecmHudValidatedOpeningAdapter.ts",
@@ -32,6 +33,15 @@
             {
               "name": "year2026",
               "line": 19
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/params/data/year2027.ts",
+          "functions": [
+            {
+              "name": "hudHecm2027",
+              "line": 150
             }
           ]
         },
@@ -95,28 +105,47 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/hecmHudValidated.test.ts",
-          "line": 10,
+          "line": 11,
           "note": null,
           "tests": [
             {
               "title": "caps MCA at the 2026 ceiling and distinguishes case assignment from closing",
-              "line": 11
+              "line": 12
             },
             {
               "title": "includes every verified closing-day financed amount in opening debt (H4)",
-              "line": 16
+              "line": 17
             },
             {
               "title": "refuses to turn a case year into a missing closing date or invalid closing evidence",
-              "line": 23
+              "line": 24
             },
             {
               "title": "uses appraisal below the ceiling and retains typed invalid/unsupported controls",
-              "line": 28
+              "line": 29
             },
             {
               "title": "keeps simple annual pre-timing arithmetic distinct from invalid input",
-              "line": 36
+              "line": 37
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/hecmHudValidated.test.ts",
+          "line": 59,
+          "note": "2027 case assignment",
+          "tests": [
+            {
+              "title": "caps a 2027 case at the FHA INFO 2026-29 ceiling with ML 2017-12 MIP rates",
+              "line": 60
+            },
+            {
+              "title": "leaves a 2026 case at the ML 2025-22 ceiling",
+              "line": 69
+            },
+            {
+              "title": "has no published 2028 ceiling: the 2028 view is a stand-in carried from 2027",
+              "line": 77
             }
           ]
         }
@@ -128,6 +157,16 @@
           "kind": "agencyGuidance",
           "citation": "HUD Mortgagee Letter 2025-22, HECM Maximum Claim Amount Limits",
           "url": "https://www.hud.gov/sites/dfiles/hudclips/documents/2025-22hsgml.pdf"
+        },
+        {
+          "kind": "agencyGuidance",
+          "citation": "HUD FHA INFO 2026-29 (December 2, 2026), Federal Housing Administration Announces 2027 Nationwide Mortgage Loan Limits, as published on HUD's FHA INFO archive page",
+          "url": "https://www.hud.gov/hud-partners/single-family-fha-info"
+        },
+        {
+          "kind": "agencyGuidance",
+          "citation": "HUD FHA Single Family lender page, Maximum Mortgage Limits, quoting FHA INFO 2026-29 (2027 Nationwide HECM Limits)",
+          "url": "https://www.hud.gov/hud-partners/single-family-lender"
         },
         {
           "kind": "agencyGuidance",

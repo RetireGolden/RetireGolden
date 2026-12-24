@@ -743,7 +743,9 @@ describe('stageAnnualQcdTaxCharacterPostPass: the rmd-qcd source it cites', () =
     // limit is cited from Notice 2026-66's own entry): the evidence hashes the
     // vintage and the cited source's fields, so those two changes alone move
     // every ID. Re-captured for the December 2026 data vintage in the
-    // 2027 income-tax/SSA/CMS landing. This is hash characterization, not
+    // 2027 income-tax/SSA/CMS landing, and again when the data basis named
+    // the HUD 2027 HECM maximum claim amount (FHA INFO 2026-29) the evidence
+    // also hashes. This is hash characterization, not
     // evidence for a dollar calculation. Nothing else in the evidence changed.
     const result = staged(fixture([
       { id: 'p1-qcd', donor: 'p1', amount: 1_000 },
@@ -759,16 +761,16 @@ describe('stageAnnualQcdTaxCharacterPostPass: the rmd-qcd source it cites', () =
 })
 
 const PERSONAL_LIMIT_2026 =
-  'annual-qcd-personal-limit:7b5d3208cbcdaae5caf0916f2c7b6439cfa4b62da4cf6f91e1a3448b652310bd'
+  'annual-qcd-personal-limit:cba5efd594126348d5683229ec31939b7853f74df64c3c8b8e45edd88e24b3ab'
 const PINNED_QCD_EVIDENCE_IDS = {
   personalLimit: PERSONAL_LIMIT_2026,
   applications: [
-    'annual-qcd-tax-character-post-pass:df3c7841df165d18fea464c4238da44626ec342df63d1499ec1900ca772684df',
-    'annual-qcd-tax-character-post-pass:f5fdd36cb5e7c0e102084f6371b0775a7fb63a5b10e6e7e1a9bc9ca71547d04a',
+    'annual-qcd-tax-character-post-pass:43c3475a66e2286297b257626b75a1482ce30755451a23a00d3042e4b89e0cad',
+    'annual-qcd-tax-character-post-pass:c8650f1a8ce9820f02a4e330cdb31d1ad569edf27bdd1637c7978f71f87ca3fa',
   ],
   applicationLimitRefs: [PERSONAL_LIMIT_2026, PERSONAL_LIMIT_2026],
   pools: [
-    'annual-qcd-pool-transition:303e60ca7e3c9fdaa10a95f20e34efcd19433114da3aaed74704cd30009a7a8b',
-    'annual-qcd-pool-transition:4ae2f74421f717e91a26c1f63ca5cfd90c0be82230458137e53c8ab008c66742',
+    'annual-qcd-pool-transition:7922ec1055606493456ba0a7c77393e9f68e53e9c747bab1d5987cedd241483c',
+    'annual-qcd-pool-transition:b222de38ecd419e1ebb812116b37034850b1ba14eeac4ed14a30446d2664d390',
   ],
 }

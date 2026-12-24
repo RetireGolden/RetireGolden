@@ -289,3 +289,24 @@ SECURE 2.0 §202(a)(2)(B), set out as a statutory note under IRC 401(a)(9).
 Notices 2025-67 and 2026-66 verify as `PDF-WORD-LEVEL`. Unrelated ledger
 observations and the original full-run timestamp are preserved. The coverage
 artifacts were then regenerated with `pnpm rules:coverage`.
+
+2026-12-23 scoped refresh: `hud-hecm-mca-mip-limits` was rechecked with
+`node packages/engine/scripts/verify-quotes.mjs --filter
+hud-hecm-mca-mip-limits --refresh --json` and poppler 26.10.0. One authority
+row was added from that generated output: HUD's FHA Single Family lender page,
+which quotes FHA INFO 2026-29 (the 2027 HECM maximum claim amount and the
+case-number window it applies to). Its two declared quotation segments verify
+as `ELISION-EXACT`; the page renders the possessive in "Corporation’s" as
+U+2019, and the quote copies it. The five existing observations for the record
+(Mortgagee Letters 2025-22 and 2017-12 and three Handbook 4000.1 passages)
+re-verified as `PDF-WORD-LEVEL` with unchanged quote hashes. Unrelated ledger
+observations and the original full-run timestamp are preserved. The coverage
+artifacts were then regenerated with `pnpm rules:coverage`.
+
+Same day, review round one: the FHA INFO 2026-29 item itself, as HUD publishes
+it on its FHA INFO archive page (https://www.hud.gov/hud-partners/single-family-fha-info;
+HUD issues FHA INFO notices as items there, not as standalone documents), was
+added as the record's primary 2027 authority beside the lender page. Both HUD
+pages are maintained in place and may later drop the 2027 text; the annual
+re-verification pass should re-check both. Its three declared segments verify
+as `ELISION-EXACT`; the record's other observations were unchanged.

@@ -95,7 +95,7 @@ describeRule('cms-2027-medicare-parameters', {
   })
 })
 
-it('loads 2027 at scale one; 2028 projects from 2027, leaving statute and HUD intact', () => {
+it('loads 2027 at scale one; 2028 projects from 2027, leaving statute intact', () => {
   for (const key of ['irsIncomeTax', 'ssaProgram', 'cmsMedicare'] as const) {
     expect(packForYear(2027).components[key]).toMatchObject({ baseYear: 2027, standIn: false })
     expect(componentScale(packForYear(2027), key, 2027, flatInflationPath(0.1))).toBe(1)
@@ -105,7 +105,22 @@ it('loads 2027 at scale one; 2028 projects from 2027, leaving statute and HUD in
   expect(packForYear(2027).isStandIn).toBe(false)
   expect(pack.federalTax.saltCap).toBe(40_400)
   expect(pack.federalTax.seniorDeduction!.amountPerPerson).toBe(6_000)
-  expect(pack.hecm.maximumClaimAmount).toBe(1_249_125)
+})
+
+// FHA INFO 2026-29 (2026-12-02), quoted on HUD's FHA Single Family lender
+// page: "The maximum claim amount (MCA) for all FHA-insured Title II HECMs
+// will be $1,283,100 (150 percent of ... Freddie Mac['s] national conforming
+// limit of $855,400)", for case numbers assigned January 1 through December
+// 31, 2027. ML 2017-12's MIP rates (2% initial, 0.50% annual) are unchanged.
+// 1.5 × 855,400 = 1,283,100. HUD's limit is not grown when unpublished, so
+// 2028 carries 2027's as a stand-in (which the validated HECM mode refuses).
+it('loads the HUD 2027 HECM maximum claim amount and keeps the MIP rates', () => {
+  expect(1.5 * 855_400).toBe(1_283_100)
+  expect(packForYear(2027).components.hudHecm).toMatchObject({ baseYear: 2027, standIn: false, source: 'FHA INFO 2026-29 (2026-12-02)' })
+  expect(pack.hecm).toMatchObject({ maximumClaimAmount: 1_283_100, initialMipPct: 2, annualMipPct: 0.5 })
+  expect(packForYear(2026).pack.hecm.maximumClaimAmount).toBe(1_249_125)
+  expect(packForYear(2028).components.hudHecm).toMatchObject({ baseYear: 2027, standIn: true })
+  expect(packForYear(2028).pack.hecm.maximumClaimAmount).toBe(1_283_100)
 })
 
 // The reach spec excludes only the currently unreachable projected-income

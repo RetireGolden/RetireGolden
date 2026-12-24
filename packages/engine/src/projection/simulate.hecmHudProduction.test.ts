@@ -216,3 +216,107 @@ describe('HUD HECM modeled draw vs servicer ledger (r1-3/r1-4)', () => {
     expect(result.years[0]!.hecmDraw).toBe(0)
   })
 })
+
+describe('HUD HECM case-assignment year selects the published ceiling (FHA INFO 2026-29)', () => {
+  // A HUD-validated ordinary origination opened in its case-assignment year:
+  // appraisal $1,400,000, quoted PLF 50%, no financed costs, no closing-day
+  // advance, no growth, no servicer ledger, and enough cash that the line is
+  // never drawn. Opening debt is the initial MIP alone (ML 2017-12: 2% of MCA):
+  //   2026 (ML 2025-22, MCA $1,249,125): 1,249,125 × 2% = 24,982.50
+  //   2027 (FHA INFO 2026-29, MCA $1,283,100): 1,283,100 × 2% = 25,662
+  //   2028: no HUD publication, so the opening is refused.
+  // The case-assignment year selects the ceiling, not the closing or the
+  // simulation year, so a case assigned on December 31 that closes on January
+  // 1 reads the earlier year's ceiling.
+  function caseYearPlan(caseAssignmentDate: string, closingDate: string) {
+    const openYear = Number(closingDate.slice(0, 4))
+    const plan = singlePersonPlan({ dob: '1955-01-01', planningAge: 90 })
+    plan.expenses.baseAnnual = 0
+    plan.expenses.healthcare = {
+      pre65MonthlyPremiumPerPerson: 0,
+      applyAcaCredit: false,
+      medicareExtrasMonthlyPerPerson: 0,
+    }
+    plan.assumptions.defaultReturnPct = 0
+    plan.assumptions.inflationPct = 0
+    plan.accounts = [
+      cashAccount('cash', 50_000),
+      {
+        id: 'home',
+        name: 'Home',
+        type: 'property',
+        ownerPersonId: 'p1',
+        annualReturnPct: 0,
+        value: 1_400_000,
+        primaryResidence: true,
+        plannedSaleYear: null,
+        expectedNetProceeds: null,
+        hecm: {
+          openYear,
+          growthRatePct: 0,
+          drawPolicy: 'lastResort',
+          calculationMode: 'hudValidated',
+          hudTransactionKind: 'ordinaryOrigination',
+          caseAssignmentDate,
+          closingDate,
+          appraisedValue: 1_400_000,
+          verifiedPrincipalLimitFactorPct: 50,
+          principalLimitFactorProvenance: { ...provenance, kind: 'quoted' },
+          otherClosingCosts: 0,
+          closingDayBorrowerAdvance: 0,
+        },
+      } as Account,
+    ]
+    return validatePlan(plan)
+  }
+  const refusal = (caseYear: number) =>
+    `HECM HUD-validated opening for home refused: unpublished or stand-in case-year MCA/MIP parameters for ${caseYear}.`
+  function run(caseYear: number, caseAssignmentDate = `${caseYear}-01-01`, closingDate = `${caseYear}-01-01`) {
+    const openYear = Number(closingDate.slice(0, 4))
+    const result = simulatePlan(caseYearPlan(caseAssignmentDate, closingDate), {
+      startYear: openYear,
+      horizonEndYear: openYear,
+      taxCalculator: { compute: () => 0 },
+    })
+    return result.years[0]!
+  }
+
+  it('opens a 2027 case at the $1,283,100 ceiling', () => {
+    const year = run(2027)
+    expect(year.hecmDraw).toBe(0)
+    expect(year.hecmLoanBalance).toBeCloseTo(25_662, 6)
+    expect(year.hecmComputation?.issues ?? []).not.toContain(refusal(2027))
+  })
+
+  it('keeps a 2026 case at the $1,249,125 ceiling', () => {
+    const year = run(2026)
+    expect(year.hecmDraw).toBe(0)
+    expect(year.hecmLoanBalance).toBeCloseTo(24_982.5, 6)
+  })
+
+  it('reads a case assigned in 2026 and closed in 2027 at the 2026 ceiling', () => {
+    // Case 2026-12-31 (ML 2025-22): 1,249,125 × 2% = 24,982.50, not the
+    // 2027 closing year's 1,283,100 × 2% = 25,662.
+    const year = run(2026, '2026-12-31', '2027-01-01')
+    expect(year.year).toBe(2027)
+    expect(year.hecmDraw).toBe(0)
+    expect(year.hecmLoanBalance).toBeCloseTo(24_982.5, 6)
+  })
+
+  it('opens a case assigned in 2027 and closed in 2028 at the 2027 ceiling', () => {
+    // Case 2027-12-31 (FHA INFO 2026-29): 1,283,100 × 2% = 25,662. The
+    // unpublished 2028 closing year does not refuse it.
+    const year = run(2027, '2027-12-31', '2028-01-01')
+    expect(year.year).toBe(2028)
+    expect(year.hecmDraw).toBe(0)
+    expect(year.hecmLoanBalance).toBeCloseTo(25_662, 6)
+    expect(year.hecmComputation?.issues ?? []).not.toContain(refusal(2028))
+  })
+
+  it('still refuses a 2028 case, which HUD has not published', () => {
+    const year = run(2028)
+    expect(year.hecmLoanBalance).toBe(0)
+    expect(year.hecmComputation?.status).toBe('incomplete')
+    expect(year.hecmComputation?.issues).toContain(refusal(2028))
+  })
+})

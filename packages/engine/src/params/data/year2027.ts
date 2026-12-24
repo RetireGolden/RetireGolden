@@ -12,8 +12,8 @@
  * (https://www.irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136), read from the
  * notice itself.
  *
- * Income-tax, SSA and Medicare records below are also published for 2027.
- * HUD’s 2027 HECM limit is not yet published.
+ * Income-tax, SSA and Medicare records below are also published for 2027, as
+ * is HUD's 2027 HECM maximum claim amount (FHA INFO 2026-29).
  * The HSA limits (../hsaLimitYears.ts) and the premium tax credit's coverage
  * years (../acaCoverageYears.ts) have their own modules.
  *
@@ -131,4 +131,26 @@ export const cmsMedicare2027: ParameterComponentYear = Object.freeze({
       ],
     },
   },
+})
+
+/**
+ * FHA INFO 2026-29 (December 2, 2026), the calendar-year 2027 loan limits, as
+ * published on HUD's FHA INFO page
+ * (https://www.hud.gov/hud-partners/single-family-fha-info) and quoted on its
+ * FHA Single Family lender page
+ * (https://www.hud.gov/hud-partners/single-family-lender): "The maximum claim
+ * amount (MCA) for all FHA-insured Title II HECMs will be $1,283,100 (150
+ * percent of Federal Home Loan Mortgage Corporation's (Freddie Mac) national
+ * conforming limit of $855,400)", for FHA case numbers assigned January 1
+ * through December 31, 2027. Registered under hud-hecm-mca-mip-limits. The
+ * MIP rates (ML 2017-12: 2% initial, 0.50% annual) are not republished
+ * yearly; they stay with the tables-and-defaults component, so a 2027 case
+ * reads them unchanged.
+ */
+export const hudHecm2027: ParameterComponentYear = Object.freeze({
+  year: 2027,
+  source: 'FHA INFO 2026-29 (2026-12-02)',
+  values: Object.freeze({
+    'hecm.maximumClaimAmount': 1_283_100,
+  }),
 })
