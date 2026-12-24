@@ -6,7 +6,7 @@
  * The 2027 figures arrive on five calendars: SSA's cost-of-living fact sheet
  * in mid-October, the IRS revenue procedure of inflation adjustments in
  * October, the IRS notice of retirement-plan limits and CMS's Medicare
- * premiums in mid-November, and HUD's HECM limit in mid-December (the HSA
+ * premiums in mid-November, and HUD's HECM limit in early-to-mid December (the HSA
  * limits came in May, and the premium tax credit's table in July). A single
  * 2027 pack would have to wait for the last of them, less than three weeks
  * before 1 January, and until then every figure, published or not, would be
@@ -29,8 +29,8 @@
  * Every year through 2026 reads the 2026 pack exactly as before, so every
  * figure the engine publishes for 2026 is unchanged (the equivalence corpus
  * and the example goldens hold it). Published 2027 records now cover the IRS
- * retirement-plan limits (Notice 2026-66, data/year2027.ts), income tax, SSA
- * and Medicare. HUD remains at 2026. Two components resolve their figures in modules of their
+ * retirement-plan limits (Notice 2026-66, data/year2027.ts), income tax, SSA,
+ * Medicare and HUD's HECM limit (FHA INFO 2026-29). Two components resolve their figures in modules of their
  * own and already list 2027: the HSA limits (hsaLimitYears.ts, Rev. Proc.
  * 2026-24) and the premium tax credit's coverage years. A year's view says
  * which of its figures are projected, and landing one agency's figures is one
@@ -91,7 +91,7 @@
 
 import { ACA_COVERAGE_YEARS } from './acaCoverageYears.js'
 import { HSA_LIMIT_YEARS } from './hsaLimitYears.js'
-import { irsIncomeTax2027, ssaProgram2027, cmsMedicare2027, irsRetirementPlanLimits2027 } from './data/year2027.js'
+import { irsIncomeTax2027, ssaProgram2027, cmsMedicare2027, irsRetirementPlanLimits2027, hudHecm2027 } from './data/year2027.js'
 import type { ParameterPack } from './types.js'
 
 /** Who publishes a figure, as a component key. */
@@ -224,12 +224,12 @@ export const PARAMETER_COMPONENTS: Readonly<Record<ParameterComponentKey, Parame
   },
   hudHecm: {
     key: 'hudHecm',
-    publisher: 'HUD, mortgagee letter of the HECM maximum claim amount',
-    publishes: 'mid-December',
+    publisher: 'HUD, FHA INFO or Mortgagee Letter of the HECM maximum claim amount',
+    publishes: 'early-to-mid December',
     projectedWhenUnpublished: false,
     label: 'the HECM limit',
     fields: ['hecm.maximumClaimAmount'],
-    years: [{ year: BASE_YEAR, source: 'Mortgagee Letter 2025-22' }],
+    years: [{ year: BASE_YEAR, source: 'Mortgagee Letter 2025-22' }, hudHecm2027],
   },
   hhsPovertyAndAca: {
     key: 'hhsPovertyAndAca',

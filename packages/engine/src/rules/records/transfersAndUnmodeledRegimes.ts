@@ -433,12 +433,12 @@ export const transferAndUnmodeledRegimeRecords = {
   'hud-hecm-mca-mip-limits': {
     title: 'HECM maximum claim amount and MIP rates for HUD-validated openings',
     statement:
-      'For HECM case assignments in calendar year 2026, Mortgagee Letter 2025-22 sets the national maximum claim amount at $1,249,125 (including special exception areas). ML 2017-12 sets initial MIP at two percent of MCA and annual MIP at one-half of one percent of the outstanding mortgage balance. HUD Handbook 4000.1 Update 18 says annual MIP is payable monthly, accrues from closing, prescribes one-twelfth of 0.50 percent times the outstanding balance, and requires a remitted MIP payment to be added to that balance. HUD-validated ordinary origination MCA in this leaf is the lesser of appraised value and the published case-year amount; a required closing date remains distinct from the case-assignment year, and opening debt includes financed IMIP, other financed costs, and a verified closing-day borrower advance. Purchase, refinance, and unknown transaction kinds refuse until their extra facts are modeled. Monthly pricing takes dated pre-assessment balances from the production loan ledger and returns timing evidence incomplete when closing or assessment timing is unknown; it does not guess advance, interest, fee, repayment, or intramonth-proration ordering. Legacy quote-estimate openings remain planning estimates.',
+      'The national maximum claim amount is set by the case-assignment year: for HECM case assignments in calendar year 2026, Mortgagee Letter 2025-22 sets it at $1,249,125 (including special exception areas); for FHA case numbers assigned January 1 through December 31, 2027, FHA INFO 2026-29 sets it at $1,283,100, also applicable to the special exception areas (Alaska, Hawaii, Guam, and the Virgin Islands). A case-assignment year with no HUD publication loaded refuses the HUD-validated opening rather than carrying or inflating an earlier ceiling. ML 2017-12 sets initial MIP at two percent of MCA and annual MIP at one-half of one percent of the outstanding mortgage balance. HUD Handbook 4000.1 Update 18 says annual MIP is payable monthly, accrues from closing, prescribes one-twelfth of 0.50 percent times the outstanding balance, and requires a remitted MIP payment to be added to that balance. HUD-validated ordinary origination MCA in this leaf is the lesser of appraised value and the published case-year amount; a required closing date remains distinct from the case-assignment year, and opening debt includes financed IMIP, other financed costs, and a verified closing-day borrower advance. Purchase, refinance, and unknown transaction kinds refuse until their extra facts are modeled. Monthly pricing takes dated pre-assessment balances from the production loan ledger and returns timing evidence incomplete when closing or assessment timing is unknown; it does not guess advance, interest, fee, repayment, or intramonth-proration ordering. Legacy quote-estimate openings remain planning estimates.',
     classification: 'settled',
     contraryReading: null,
     errorDirection: null,
     conventionRationale:
-      'Case-assignment year owns the ceiling; do not inflate a future unpublished year. Test PLF 0.5 is a stipulated input. Update 18 supports monthly division and remittance capitalization, not a guessed ordering of an arbitrary same-month advance. simulatePlan opens the loan through hecmLineOpeningsWithHudValidation and prices supported annual assessment evidence through priceHecmHudMipAssessmentYear. The HECM HUD-production simulation tests (simulate.hecmHudProduction.test.ts) distinguish closing cash already received from modeled closing proceeds and verify capitalized monthly MIP; the opening-adapter tests preserve quoted versus HUD-table-verified PLF provenance and refuse unverified inputs. Missing assessment timing or unsupported transaction facts remain incomplete rather than an exact HUD result. The hecmLineState adapter keeps servicer-observed balances separate from accepted modeled draws, so later observed balances do not erase modeled debt. The annual growth estimate for modeled draws and the estimated baseline growth when servicing timing is incomplete are simulator planning conventions outside this settled monthly-assessment claim; their presence does not establish a complete HUD servicing result.',
+      'Case-assignment year owns the ceiling; do not inflate a future unpublished year. The hudHecm parameter component lists 2026 (ML 2025-22) and 2027 (FHA INFO 2026-29) and is not projected when unpublished, so a later case year reads as a stand-in and the opening adapter refuses it. The MIP rates are ML 2017-12 figures that HUD does not republish yearly and are carried unchanged. Test PLF 0.5 is a stipulated input. Update 18 supports monthly division and remittance capitalization, not a guessed ordering of an arbitrary same-month advance. simulatePlan opens the loan through hecmLineOpeningsWithHudValidation and prices supported annual assessment evidence through priceHecmHudMipAssessmentYear. The HECM HUD-production simulation tests (simulate.hecmHudProduction.test.ts) distinguish closing cash already received from modeled closing proceeds and verify capitalized monthly MIP; the opening-adapter tests preserve quoted versus HUD-table-verified PLF provenance and refuse unverified inputs. Missing assessment timing or unsupported transaction facts remain incomplete rather than an exact HUD result. The hecmLineState adapter keeps servicer-observed balances separate from accepted modeled draws, so later observed balances do not erase modeled debt. The annual growth estimate for modeled draws and the estimated baseline growth when servicing timing is incomplete are simulator planning conventions outside this settled monthly-assessment claim; their presence does not establish a complete HUD servicing result.',
     jurisdiction: 'federal',
     authority: [{
       kind: 'agencyGuidance',
@@ -446,6 +446,12 @@ export const transferAndUnmodeledRegimeRecords = {
       url: 'https://www.hud.gov/sites/dfiles/hudclips/documents/2025-22hsgml.pdf',
       quotedText:
         'For the period of January 1, 2026, through December 31, 2026, the HECM MCA will be $1,249,125 (150 percent of Federal Home Loan Mortgage Corporation’s (Freddie Mac) national conforming limit of $832,750).',
+    }, {
+      kind: 'agencyGuidance',
+      citation: 'HUD FHA Single Family lender page, Maximum Mortgage Limits, quoting FHA INFO 2026-29 (2027 Nationwide HECM Limits)',
+      url: 'https://www.hud.gov/hud-partners/single-family-lender',
+      quotedText:
+        'These loans limits apply to case numbers assigned on or after January 1, 2027, through December 31, 2027. ... The maximum claim amount (MCA) for all FHA-insured Title II HECMs will be $1,283,100 (150 percent of Federal Home Loan Mortgage Corporation’s (Freddie Mac) national conforming limit of $855,400). The MCA of $1,283,100 is also applicable to the special exception areas: Alaska, Hawaii, Guam, and the Virgin Islands.',
     }, {
       kind: 'agencyGuidance',
       citation: 'HUD Mortgagee Letter 2017-12, Initial and Annual MIP Rates',
@@ -474,11 +480,12 @@ export const transferAndUnmodeledRegimeRecords = {
     volatility: 'annuallyIndexed',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-09-12',
+    verifiedOn: '2026-12-23',
     implementedBy: [
       'packages/engine/src/projection/internal/hecmHudValidatedOpeningAdapter.ts',
       'packages/engine/src/projection/simulate.ts',
       'packages/engine/src/params/data/year2026.ts',
+      'packages/engine/src/params/data/year2027.ts',
       'packages/engine/src/projection/hecmHudValidated.ts',
       'packages/engine/src/projection/hecm.ts',
       'packages/engine/src/projection/internal/hecmLineOpenings.ts',
@@ -489,6 +496,7 @@ export const transferAndUnmodeledRegimeRecords = {
       'packages/engine/src/projection/simulate.ts#simulatePlan',
       'packages/engine/src/projection/internal/hecmLineOpenings.ts#hecmLineOpenings',
       'packages/engine/src/params/data/year2026.ts#year2026',
+      'packages/engine/src/params/data/year2027.ts#hudHecm2027',
       'packages/engine/src/projection/hecmHudValidated.ts#computeHecmHudValidatedOpening',
       'packages/engine/src/projection/hecmHudValidated.ts#priceHecmMonthlyMipFromOutstandingBalances',
       'packages/engine/src/projection/hecm.ts#accrueHecmAnnualMip',

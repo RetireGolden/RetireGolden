@@ -109,34 +109,49 @@ describe('HUD closing advance cash ownership', () => {
 })
 
 describe('HUD case-year limits wait on HUD alone (decision D-2027-ROLLOVER, review L10 G12)', () => {
-  // A 2027 case: HUD has not published a 2027 maximum claim amount in the
-  // table, so the validated opening is refused. Landing HUD's 2027 record
+  // A 2028 case: HUD has not published a 2028 maximum claim amount in the
+  // table, so the validated opening is refused. Landing HUD's 2028 record
   // (the 2026 figures copied, illustrative) lets it open; landing another
-  // publisher's does not.
-  function caseYear2027(): Extract<Account, { type: 'property' }> {
+  // publisher's does not. (This used 2027 until FHA INFO 2026-29 landed.)
+  function caseYearAccount(year: number, appraisedValue = 2000000): Extract<Account, { type: 'property' }> {
     return {
       id: 'home', name: 'Home', type: 'property', ownerPersonId: 'owner', annualReturnPct: null,
-      value: 2000000, plannedSaleYear: null, expectedNetProceeds: null,
+      value: appraisedValue, plannedSaleYear: null, expectedNetProceeds: null,
       hecm: {
-        openYear: 2027, growthRatePct: 0, drawPolicy: 'lastResort',
+        openYear: year, growthRatePct: 0, drawPolicy: 'lastResort',
         calculationMode: 'hudValidated', hudTransactionKind: 'ordinaryOrigination',
-        caseAssignmentDate: '2027-01-01', closingDate: '2027-01-01',
-        appraisedValue: 2000000, verifiedPrincipalLimitFactorPct: 50,
+        caseAssignmentDate: `${year}-01-01`, closingDate: `${year}-01-01`,
+        appraisedValue, verifiedPrincipalLimitFactorPct: 50,
         principalLimitFactorProvenance: { ...provenance, kind: 'quoted' }, otherClosingCosts: 5000,
         closingDayBorrowerAdvance: 100000, closingDayBorrowerAdvanceTreatment: 'alreadyIncludedInStartingCash',
       },
     }
   }
-  const open2027 = () =>
+  const openCase = (year: number, appraisedValue = 2000000) =>
     hecmLineOpeningsWithHudValidation({
-      accounts: [caseYear2027()], year: 2027, startYear: 2027,
-      propertyValues: new Map([['home', 2000000]]), openHecmLines: new Map(),
-      people: [], dobYear: (person) => Number(person.dob.slice(0, 4)), pack: packForYear(2027).pack,
+      accounts: [caseYearAccount(year, appraisedValue)], year, startYear: year,
+      propertyValues: new Map([['home', appraisedValue]]), openHecmLines: new Map(),
+      people: [], dobYear: (person) => Number(person.dob.slice(0, 4)), pack: packForYear(year).pack,
     })
+  const open2028 = () => openCase(2028)
 
-  it('refuses a 2027 case until HUD publishes 2027, and opens it once HUD alone has', () => {
-    expect(open2027().rows).toHaveLength(0)
-    expect(withParameterComponents(landedComponents(['irsIncomeTax'], 2027), open2027).rows).toHaveLength(0)
-    expect(withParameterComponents(landedComponents(['hudHecm'], 2027), open2027).rows).toHaveLength(1)
+  it('refuses a 2028 case until HUD publishes 2028, and opens it once HUD alone has', () => {
+    const refused = open2028()
+    expect(refused.rows).toHaveLength(0)
+    expect(refused.warnings).toContain('HECM HUD-validated opening for home refused: unpublished or stand-in case-year MCA/MIP parameters for 2028.')
+    expect(withParameterComponents(landedComponents(['irsIncomeTax'], 2028), open2028).rows).toHaveLength(0)
+    expect(withParameterComponents(landedComponents(['hudHecm'], 2028), open2028).rows).toHaveLength(1)
+  })
+
+  it('opens a 2027 case at the FHA INFO 2026-29 ceiling', () => {
+    // FHA INFO 2026-29: 2027 MCA $1,283,100; ML 2017-12: IMIP 2% of MCA.
+    // Appraisal $1,400,000 caps at 1,283,100; IMIP 25,662; + 5,000 financed
+    // costs + 100,000 closing-day advance = 130,662 opening debt. The 2026
+    // ceiling carried forward would give 24,982.50 + 105,000 = 129,982.50.
+    const opened = openCase(2027, 1_400_000)
+    expect(opened.warnings).toEqual([])
+    expect(opened.rows).toHaveLength(1)
+    expect(opened.rows[0]?.state.loanBalance).toBe(130_662)
+    expect(opened.rows[0]?.state).toMatchObject({ maximumClaimAmount: 1_283_100, caseParameterYear: 2027 })
   })
 })

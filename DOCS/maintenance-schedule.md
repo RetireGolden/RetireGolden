@@ -18,8 +18,10 @@ The 2027 SSA quarter-of-coverage amount ($1,970, 91 FR 67384) is also loaded
 and registered; earnings-history credit estimates use that year’s amount.
 The CMS record also carries the CY 2027 Rate Announcement's $2,400 Part D
 out-of-pocket threshold. 2028 remains projected from each publisher's 2027
-record. HUD HECM remains at its published 2026 amount; revisit when HUD
-publishes the 2027 letter. Statute component amounts are unchanged.
+record. HUD's 2027 HECM maximum claim amount ($1,283,100, FHA INFO
+2026-29, December 2, 2026) is loaded for 2027 case assignments; MIP rates are
+unchanged (ML 2017-12). A 2028 HUD-validated opening is refused until HUD
+publishes the 2028 limit. Statute component amounts are unchanged.
 
 The annual-parameter recheck also covers the existing ordinary-rate, stacked
 gain, 415(d), split-interest QCD, standard Part B, wage-base, earnings-test,
@@ -128,7 +130,7 @@ Typical publication windows; verify the actual release each year. "Updates" poin
 | Asset-class defaults (returns, volatilities, yields, correlations) + embedded market history + stochastic model params | Damodaran (NYU Stern) annual returns dataset; MSCI EAFE history; index dividend/SEC yields; CMAs as a cross-check; model params (df, GARCH coeffs, regime probs, CAPE sens) from literature (re-validate annually) | Damodaran updates each January; model reval per plan | `engine/allocation/assetClasses.ts`, `engine/montecarlo/historicalReturns.ts`, `engine/montecarlo/marketModels.ts`, domain rules §12/§15 |
 | TIPS real-yield curve (income-floor ladder quotes + funded-ratio discounting) | U.S. Treasury Daily Par Real Yield Curve Rates | Published daily; snapshot refreshed annually with the packs (or when real yields move materially) | `params/data/realYieldCurve2026.ts` (rename per year), provenance id `real-yield-curve`; the "curve as of" date shows next to every quote |
 | SPIA payout-rate planning table (annuitization sweep + purchase candidates) | Public quote aggregators (annuity.org life-only sheets, marketplace/insurer calculators) | Rates move with yields; refresh annually with the packs. Last re-anchored 2026-07-15. **Hard items for the next refresh:** replace the extrapolated age-85 anchor and the placeholder QLAC deferred rate with quoted rates | `engine/decisions/spiaQuotes.ts`, domain rules §19 |
-| HECM principal-limit factors + line/loan growth default; HUD MCA / initial+annual MIP for validated mode | HUD HECM PLF tables; HUD Mortgagee Letter MCA ceiling (e.g. ML 2025-22 for 2026) | HUD revises factor tables and MCA occasionally; expected rates move with rates | `params/data/` `hecm` block (`maximumClaimAmount`, `initialMipPct`, `annualMipPct`), provenance id `hecm-plf`, domain rules §19. The Plan must carry a verified transaction kind; only ordinary originations use the validated path. Do not invent MCA/MIP or transaction form in shared logic. |
+| HECM principal-limit factors + line/loan growth default; HUD MCA / initial+annual MIP for validated mode | HUD HECM PLF tables; HUD MCA ceiling, by FHA INFO or Mortgagee Letter, early-to-mid December (ML 2025-22 for 2026; FHA INFO 2026-29 for 2027) | HUD revises factor tables and MCA occasionally; expected rates move with rates | `params/data/` `hecm` block (`maximumClaimAmount`, `initialMipPct`, `annualMipPct`), provenance id `hecm-plf`, domain rules §19. The Plan must carry a verified transaction kind; only ordinary originations use the validated path. Do not invent MCA/MIP or transaction form in shared logic. |
 | Actuarial longevity guidance | SSA period life table; Academy of Actuaries / SOA Longevity Illustrator | ~Annual / on table refresh | `longevity/`, domain rules §13, `assumption-longevity-planning-age` |
 | Learning Center rule-heavy articles | The article's own `sourceUrls` | Match each article's `reviewCadence` (`annual` for `currentYearSensitive`; both in `testSupport/articleEditorial.ts`) | Prose in `learn/content/`; bump `lastReviewed` on the article's entry in `learn/articleIndex.ts` |
 | Competitive landscape (pricing, tiers, features) | Vendor sites | ~Annual or on change | `competitive-analysis` (private planning docs) |

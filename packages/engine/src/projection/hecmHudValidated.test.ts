@@ -1,7 +1,8 @@
 import { describeRule } from '../rules/describeRule.js'
 import { describe, expect, it } from 'vitest'
 
-import { computeHecmHudValidatedOpening, hecmAnnualMipOnOutstandingBalance, priceHecmMonthlyMipFromOutstandingBalances, type HecmCaseYearLimits } from './hecmHudValidated.js'
+import { packForYear } from '../params/index.js'
+import { computeHecmHudValidatedOpening, hecmAnnualMipOnOutstandingBalance, hecmCaseYearLimitsFromPack, priceHecmMonthlyMipFromOutstandingBalances, type HecmCaseYearLimits } from './hecmHudValidated.js'
 
 const limits2026: HecmCaseYearLimits = { maximumClaimAmount: 1_249_125, initialMipRate: 0.02, annualMipRate: 0.005 }
 const byYear = new Map<number, HecmCaseYearLimits>([[2026, limits2026]])
@@ -37,6 +38,44 @@ describeRule('hud-hecm-mca-mip-limits', { readings: { hud2026: 1249125, uncapped
     expect(hecmAnnualMipOnOutstandingBalance(100_000, 0.005)).toEqual({ status: 'ok', amount: 500 })
     expect(hecmAnnualMipOnOutstandingBalance(0, 0.005)).toEqual({ status: 'ok', amount: 0 })
     expect(hecmAnnualMipOnOutstandingBalance(Number.NaN, 0.005)).toEqual({ status: 'invalidInput', amount: null })
+  })
+})
+
+// Case-year limits read from the shipped parameter view, not stipulated, so
+// the fixture fails if the landed figure moves or stops landing.
+//
+// Independent worksheet, case assignment in 2027 (FHA INFO 2026-29, quoted on
+// HUD's FHA Single Family lender page: "The maximum claim amount (MCA) for all
+// FHA-insured Title II HECMs will be $1,283,100", for case numbers assigned
+// January 1 through December 31, 2027; ML 2017-12: initial MIP 2% of MCA,
+// annual MIP 0.50%). Appraisal $1,400,000 exceeds the ceiling, so
+// MCA = min(1,400,000, 1,283,100) = 1,283,100;
+// initial principal limit = 1,283,100 × 0.50 (stipulated PLF) = 641,550;
+// initial MIP = 1,283,100 × 2% = 25,662; no other financed costs or advance,
+// so opening debt = 25,662. Carrying the 2026 ceiling (ML 2025-22, $1,249,125)
+// would give 624,562.50 and 24,982.50; an uncapped appraisal would give
+// 700,000 and 28,000.
+const caseYear2027 = { ...opening, caseAssignmentYear: 2027, closingDate: '2027-01-15', appraisedValue: 1_400_000 }
+describeRule('hud-hecm-mca-mip-limits', { readings: { fhaInfo2026_29: 1_283_100, carried2026: 1_249_125, uncappedAppraisal: 1_400_000 }, accepted: 'fhaInfo2026_29', note: '2027 case assignment' }, ({ accepted }) => {
+  it('caps a 2027 case at the FHA INFO 2026-29 ceiling with ML 2017-12 MIP rates', () => {
+    const view = packForYear(2027)
+    expect(view.components.hudHecm).toMatchObject({ baseYear: 2027, standIn: false })
+    const limits = hecmCaseYearLimitsFromPack(view.pack)
+    expect(limits).toEqual({ maximumClaimAmount: 1_283_100, initialMipRate: 0.02, annualMipRate: 0.005 })
+    const result = computeHecmHudValidatedOpening({ ...caseYear2027, limitsByCaseYear: new Map([[2027, limits]]) })
+    expect(result).toMatchObject({ status: 'hudValidated', maximumClaimAmount: accepted, initialPrincipalLimit: 641_550, initialMip: 25_662, openingLoanBalance: 25_662, annualMipRate: 0.005, caseParameterYear: 2027, closingDate: '2027-01-15' })
+  })
+
+  it('leaves a 2026 case at the ML 2025-22 ceiling', () => {
+    // 1,249,125 × 0.50 = 624,562.50; × 2% = 24,982.50.
+    const view = packForYear(2026)
+    expect(view.components.hudHecm).toMatchObject({ baseYear: 2026, standIn: false })
+    const result = computeHecmHudValidatedOpening({ ...caseYear2027, caseAssignmentYear: 2026, closingDate: '2026-06-15', limitsByCaseYear: new Map([[2026, hecmCaseYearLimitsFromPack(view.pack)]]) })
+    expect(result).toMatchObject({ status: 'hudValidated', maximumClaimAmount: 1_249_125, initialPrincipalLimit: 624_562.5, initialMip: 24_982.5 })
+  })
+
+  it('has no published 2028 ceiling: the 2028 view is a stand-in carried from 2027', () => {
+    expect(packForYear(2028).components.hudHecm).toMatchObject({ baseYear: 2027, standIn: true })
   })
 })
 

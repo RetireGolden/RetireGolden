@@ -4,6 +4,15 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
 
 ## Unreleased
 
+- **Landed: HUD's 2027 HECM maximum claim amount** (2026-12-23). FHA INFO 2026-29 (December 2,
+  2026) sets the 2027 MCA at $1,283,100 for FHA case numbers assigned January 1 through December 31,
+  2027 (2026: $1,249,125, ML 2025-22). The `hudHecm` parameter component gains a 2027 record
+  (`params/data/year2027.ts#hudHecm2027`); MIP rates stay at ML 2017-12's 2% initial and 0.50%
+  annual. A HUD-validated HECM opening with a 2027 case-assignment year, which was refused, now
+  opens: appraisal $1,400,000 at a stipulated 50% PLF gives MCA $1,283,100, initial principal limit
+  $641,550 and initial MIP $25,662. 2026 cases are unchanged, and a 2028 case is still refused until
+  HUD publishes. `hud-hecm-mca-mip-limits` adds the FHA INFO 2026-29 authority and covers both case
+  years. Legacy quote-estimate openings do not read the MCA and are unaffected.
 - **Fixed: a household that does not itemize deducts its charitable gifts, and high MAGI phases
   the SALT cap down** (2026-12-21). Both in `tax/federalTax.ts`.
   **§170(p) nonitemizer deduction.** IRC 63(b)(4) subtracts the §170(p) deduction beside the

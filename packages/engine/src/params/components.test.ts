@@ -92,9 +92,13 @@ describe('the parameter set, by publisher', () => {
     expect(parameterComponentForYear('irsHsaLimits', 2027)).toMatchObject({ baseYear: 2027, standIn: false })
     expect(parameterComponentForYear('irsHsaLimits', 2028)).toMatchObject({ baseYear: 2027, standIn: true })
     expect(projectedParameterComponents(2028)).toContain('irsHsaLimits')
-    // The HECM limit is not projected: the validated HECM mode refuses a year
-    // HUD has not published. The premium tax credit's 2027 figures are out.
-    expect(parameterComponentForYear('hudHecm', 2027)).toMatchObject({ baseYear: 2026, standIn: true })
+    // HUD's 2027 HECM limit is loaded (FHA INFO 2026-29). It is not
+    // projected: the validated HECM mode refuses a year HUD has not published,
+    // so 2028 is a stand-in carried from 2027. The premium tax credit's 2027
+    // figures are out.
+    expect(parameterComponentForYear('hudHecm', 2027)).toMatchObject({ baseYear: 2027, standIn: false, source: 'FHA INFO 2026-29 (2026-12-02)' })
+    expect(parameterComponentForYear('hudHecm', 2028)).toMatchObject({ baseYear: 2027, standIn: true })
+    expect(projectedParameterComponents(2028)).not.toContain('hudHecm')
     expect(parameterComponentForYear('hhsPovertyAndAca', 2027)).toMatchObject({ baseYear: 2027, standIn: false })
     expect(parameterComponentForYear('statute', 2040)).toMatchObject({ baseYear: 2026, standIn: false })
   })
@@ -113,8 +117,8 @@ describe('the parameter set, by publisher', () => {
     expect(packForYear(2027).isStandIn).toBe(false)
   })
 
-  it('from 2027 overlays only the four newly published components', () => {
-    const landed = new Set<ParameterComponentKey>(['irsIncomeTax', 'irsRetirementPlanLimits', 'ssaProgram', 'cmsMedicare'])
+  it('from 2027 overlays only the five newly published components', () => {
+    const landed = new Set<ParameterComponentKey>(['irsIncomeTax', 'irsRetirementPlanLimits', 'ssaProgram', 'cmsMedicare', 'hudHecm'])
     for (const year of [2027, 2030, 2060]) {
       const pack = packForYear(year).pack
       expect(pack.year).toBe(2026)
@@ -128,7 +132,10 @@ describe('the parameter set, by publisher', () => {
       // only that they replaced the 2026 ones.
       expect(pack.contributionLimits.employee401k).not.toBe(year2026.contributionLimits.employee401k)
       // Every figure the publisher does not own is the base pack's own object.
-      expect(pack.hecm).toBe(year2026.hecm)
+      // HUD's 2027 record replaces only the maximum claim amount; the rest of
+      // the hecm block (MIP rates, PLF table) is the base pack's.
+      expect(pack.hecm.maximumClaimAmount).not.toBe(year2026.hecm.maximumClaimAmount)
+      expect(pack.hecm.principalLimitFactorPctByAge).toBe(year2026.hecm.principalLimitFactorPctByAge)
       expect(pack.niit).toBe(year2026.niit)
       expect(pack.ssBenefitTaxation).toBe(year2026.ssBenefitTaxation)
     }
@@ -206,10 +213,10 @@ describe('landing one agency’s year', () => {
       hudHecm: {
         ...PARAMETER_COMPONENTS.hudHecm,
         fields: ['hecm.__proto__.polluted'],
-        years: [...PARAMETER_COMPONENTS.hudHecm.years, { year: 2027, source: 'illustrative', values: { 'hecm.__proto__.polluted': true } }],
+        years: [...PARAMETER_COMPONENTS.hudHecm.years, { year: 2028, source: 'illustrative', values: { 'hecm.__proto__.polluted': true } }],
       },
     }
-    expect(() => composeParameterPack(year2026, parameterComponentsForYear(2027, hostile), hostile)).toThrow(
+    expect(() => composeParameterPack(year2026, parameterComponentsForYear(2028, hostile), hostile)).toThrow(
       /hecm\.__proto__\.polluted names __proto__/,
     )
     expect(({} as Record<string, unknown>)['polluted']).toBeUndefined()

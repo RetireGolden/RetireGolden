@@ -1,12 +1,12 @@
 {
   "generatedAt": "2026-09-23T22:50:50.754Z",
   "recordCount": 615,
-  "urlCount": 540,
+  "urlCount": 541,
   "fetched": 0,
   "cached": 433,
-  "entryCount": 1950,
+  "entryCount": 1951,
   "counts": {
-    "ELISION-EXACT": 156,
+    "ELISION-EXACT": 157,
     "ELISION-PUNCTUATION": 1,
     "EXACT": 1266,
     "PDF-NOT-VERIFIABLE": 1,
@@ -11054,6 +11054,16 @@
       "quoteSha256": "48810d6eba59c95c",
       "verdict": "PDF-WORD-LEVEL",
       "detail": "present in the extracted text; character fidelity is not verifiable from a PDF",
+      "diagnosis": null
+    },
+    {
+      "id": "hud-hecm-mca-mip-limits",
+      "citation": "HUD FHA Single Family lender page, Maximum Mortgage Limits, quoting FHA INFO 2026-29 (2027 Nationwide HECM Limits)",
+      "host": "www.hud.gov",
+      "url": "https://www.hud.gov/hud-partners/single-family-lender",
+      "quoteSha256": "b3f85f1746ef1361",
+      "verdict": "ELISION-EXACT",
+      "detail": "2 elision segments, every one a literal substring",
       "diagnosis": null
     },
     {
@@ -22517,6 +22527,16 @@
         {
           "id": "irc-170-p-projection-charitable-figure-character-assumed",
           "citation": "IRC 170(p)"
+        }
+      ]
+    },
+    {
+      "on": "2026-12-23",
+      "note": "Added the FHA INFO 2026-29 authority (HUD's FHA Single Family lender page, which quotes the 2027 HECM maximum claim amount of $1,283,100 and the case-number window it applies to) to hud-hecm-mca-mip-limits, observed live with verify-quotes.mjs --filter hud-hecm-mca-mip-limits --refresh --json and poppler 26.10.0. The record's five existing observations (Mortgagee Letters 2025-22 and 2017-12 and three Handbook 4000.1 Update 18 passages) re-verified in the same run with unchanged quote hashes and verdicts, so they are left as they were. No other entries changed.",
+      "entries": [
+        {
+          "id": "hud-hecm-mca-mip-limits",
+          "citation": "HUD FHA Single Family lender page, Maximum Mortgage Limits, quoting FHA INFO 2026-29 (2027 Nationwide HECM Limits)"
         }
       ]
     }

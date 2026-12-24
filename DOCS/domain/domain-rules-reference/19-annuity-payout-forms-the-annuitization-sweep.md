@@ -51,10 +51,14 @@ byte-identical projection.
   tradeoffs, never advice. The `pensionLumpSumGenerator` scenario pair and the
   `pension-election-pending` insight price the same mechanics on the exact ledger. Survivor rule matches
   the ledger: no survivor benefit if the owner dies before the start age.
-- **HECM HUD MCA / MIP pins (2026).** Mortgagee Letter 2025-22 sets the national maximum claim amount at
-  **$1,249,125** for 2026 case assignments; ML 2017-12 sets **initial MIP 2% of MCA** and **annual MIP
-  0.50% of outstanding balance** (`ParameterPack.hecm.maximumClaimAmount` / `initialMipPct` /
-  `annualMipPct`; registry `hud-hecm-mca-mip-limits`). HUD-validated openings use
+- **HECM HUD MCA / MIP pins (2026, 2027).** Mortgagee Letter 2025-22 sets the national maximum claim amount at
+  **$1,249,125** for 2026 case assignments; FHA INFO 2026-29 (December 2, 2026) sets it at **$1,283,100**
+  (150% of the $855,400 Freddie Mac national conforming limit, special exception areas included) for FHA
+  case numbers assigned January 1 through December 31, 2027
+  ([HUD FHA Single Family lender page](https://www.hud.gov/hud-partners/single-family-lender)). ML 2017-12
+  sets **initial MIP 2% of MCA** and **annual MIP 0.50% of outstanding balance**, unchanged for 2027
+  (`ParameterPack.hecm.maximumClaimAmount` / `initialMipPct` / `annualMipPct`; the 2027 ceiling is the
+  `hudHecm` component's 2027 record in `params/data/year2027.ts`; registry `hud-hecm-mca-mip-limits`). HUD-validated openings use
   `computeHecmHudValidatedOpening` with a verified/quoted PLF and verified `transactionKind` (only ordinary
   origination is supported; purchase, refinance, and unknown refuse closed). Case-assignment year selects
   the MCA while a separate verified `closingDate` starts MIP accrual. Opening debt includes IMIP, other
@@ -64,7 +68,7 @@ byte-identical projection.
   evidence incomplete rather than guessing advance, interest, fee, repayment, or intramonth-proration order.
   A simple annual rate×starting-balance helper is a disclosed pre-timing check.
   Legacy quote-estimate openings remain planning defaults.
-  Case-assignment year owns the ceiling — unpublished years fail closed.
+  Case-assignment year owns the ceiling — unpublished years (2028 onward until HUD publishes) fail closed.
 - **HECM line of credit (buffer asset).** `hecm` on a primary-residence property models Pfau's strategy:
   - **Line size:** the user's lender-quoted `principalLimitPct`, else the pack's published principal-limit
     factors (HUD PLF tables at a 5.875% expected rate, 2026: 35.1% of value at 62 → 61.4% at 90, youngest

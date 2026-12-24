@@ -851,11 +851,11 @@
   ],
   "quoteFidelity": {
     "generatedAt": "2026-09-23T22:50:50.754Z",
-    "entryCount": 1950,
+    "entryCount": 1951,
     "fetched": 0,
     "cached": 433,
     "counts": {
-      "ELISION-EXACT": 156,
+      "ELISION-EXACT": 157,
       "ELISION-PUNCTUATION": 1,
       "EXACT": 1266,
       "PDF-NOT-VERIFIABLE": 1,
@@ -4244,6 +4244,17 @@
             "id": "irc-170-p-projection-charitable-figure-character-assumed",
             "citation": "IRC 170(p)",
             "verdict": "EXACT"
+          }
+        ]
+      },
+      {
+        "on": "2026-12-23",
+        "note": "Added the FHA INFO 2026-29 authority (HUD's FHA Single Family lender page, which quotes the 2027 HECM maximum claim amount of $1,283,100 and the case-number window it applies to) to hud-hecm-mca-mip-limits, observed live with verify-quotes.mjs --filter hud-hecm-mca-mip-limits --refresh --json and poppler 26.10.0. The record's five existing observations (Mortgagee Letters 2025-22 and 2017-12 and three Handbook 4000.1 Update 18 passages) re-verified in the same run with unchanged quote hashes and verdicts, so they are left as they were. No other entries changed.",
+        "entries": [
+          {
+            "id": "hud-hecm-mca-mip-limits",
+            "citation": "HUD FHA Single Family lender page, Maximum Mortgage Limits, quoting FHA INFO 2026-29 (2027 Nationwide HECM Limits)",
+            "verdict": "ELISION-EXACT"
           }
         ]
       }
