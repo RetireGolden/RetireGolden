@@ -387,28 +387,28 @@
       "label": "annual Social Security scalar selection, helper invocation and effect consumption",
       "file": "projection/simulate.ts",
       "lines": [
-        1810,
-        1841
+        1812,
+        1843
       ],
       "anchors": [
         {
-          "line": 1810,
+          "line": 1812,
           "text": "const ssColaFactor = socialSecurityColaFactor(plan.assumptions.ssCola, inflFactorFrom, startYear, year)"
         },
         {
-          "line": 1812,
+          "line": 1814,
           "text": "const socialSecurity = annualSocialSecurity({"
         },
         {
-          "line": 1829,
+          "line": 1831,
           "text": "incomes.socialSecurity += socialSecurity.socialSecurity"
         },
         {
-          "line": 1840,
+          "line": 1842,
           "text": "const { socialSecurityStreams, ssEarningsTestWithheld, ssdiPaid } ="
         }
       ],
-      "note": "REPINNED AGAIN on 2026-12-28, +22 lines: the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) added an import, the prior-year modified AGI history and its per-year variable above this block in projection/simulate.ts. Same lone-entry case; the block itself is unchanged."
+      "note": "REPINNED AGAIN on 2026-12-28, +22 lines: the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) added an import, the prior-year modified AGI history and its per-year variable above this block in projection/simulate.ts. Same lone-entry case; the block itself is unchanged. REPINNED AGAIN on 2026-12-28, +2 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/simulate.ts above this block. The block itself is unchanged."
     }
   ],
   "readingTheCounts": "A member count proves that at least one line in the named range executed. The reach command additionally fails on any cold executable whole line inside a reached range. JavaScript line coverage cannot distinguish every nullish, ternary, optional-chain, or compound-condition operand sharing a physical line, so cold sub-line regions must be reported and explained alongside focused helper/delegation guards."

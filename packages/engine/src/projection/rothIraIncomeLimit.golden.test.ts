@@ -12,7 +12,9 @@
  *   and (C) to the reduction: the reduction is rounded down to a multiple of
  *   10 dollars, and a limit left above zero is not reduced below 200 dollars.
  * - 408A(c)(3)(B)(i): modified AGI leaves out the amount a conversion adds to
- *   gross income under 408A(d)(3).
+ *   gross income under 408A(d)(3), and is otherwise determined as under
+ *   219(g)(3), whose (A)(ii) computes it without the section 219 deduction:
+ *   a deductible traditional IRA contribution is added back.
  * - Notice 2025-67: 2026 applicable dollar amounts 153,000 (single, head of
  *   household) and 242,000 (joint or qualifying surviving spouse); the joint
  *   figure matches the notice's 219(g)(7) range, which the registry has
@@ -111,6 +113,20 @@ describe('408A(c)(3)(A): the phased-out Roth IRA limit (2026 figures)', () => {
     })
     expect(qss).toEqual({ modifiedAgi: 247_000, applicableDollarAmount: 242_000, phaseOutRange: 10_000 })
     expect(rothIraPhasedOutLimit(7_500, qss)).toBe(3_750)
+  })
+
+  it('rounds a reduction just under a 10 dollar multiple down, not up', () => {
+    // Compensation 7,499.99 holds the base; single, MAGI 160,500.01: excess
+    // 7,500.01.
+    //   reduction = 7,499.99 x 7,500.01 / 15,000 = (7,500^2 - 0.0001) / 15,000
+    //             = 3,749.9999999933..., rounded to the next lowest multiple
+    //             of 10: 3,740
+    //   limit = 7,499.99 - 3,740 = 3,759.99
+    // Rejected (a tolerance that rounds a quotient this close to 3,750 up):
+    // 7,499.99 - 3,750 = 3,749.99.
+    const limit = rothIraPhasedOutLimit(7_499.99, single(160_500.01))
+    expect(limit).toBeCloseTo(3_759.99, 9)
+    expect(limit).not.toBeCloseTo(3_749.99, 9)
   })
 
   it('reduces a compensation-held base, not the dollar limit', () => {
@@ -225,12 +241,45 @@ describe('simulatePlan: a Roth IRA contribution cut to the 408A(c)(3) limit', ()
     expect(y2027.contributions).toBeCloseTo(7_500, 6)
     expect(y2027.contributions).not.toBeCloseTo(1_500, 6)
   })
+  it('adds the deducted traditional IRA contribution back to the modified AGI next year reads', () => {
+    // Wages 163,000 in 2026 and 2027; a 1,000 traditional IRA contribution
+    // (first in Plan order) and a 6,500 Roth IRA request, the rest of the
+    // 7,500 219(b)(5)(A) limit, each year. The Plan enters 150,000 as its
+    // recent MAGI, under 2026's 153,000, so 2026 allows the whole 6,500.
+    // 2026: the ledger deducts the traditional contribution, AGI 162,000.
+    //   219(g)(3)(A)(ii), which 408A(c)(3)(B)(i) applies, computes modified
+    //   AGI without that deduction: 163,000.
+    // 2027: 163,000 - 158,000 = 5,000; reduction 7,500 x 5,000 / 15,000 =
+    //   2,500; limit 5,000, under the 6,500 room: Roth 5,000.
+    // Rejected (the deduction left in): 162,000 - 158,000 = 4,000; reduction
+    // 7,500 x 4,000 / 15,000 = 2,000; Roth 5,500.
+    const plan = soloPlan()
+    plan.assumptions.recentAnnualMagi = 150_000
+    plan.incomes = [{ type: 'wages', id: testIds(), personId: 'p1', annualGross: 163_000, endAge: null, realGrowthPct: 0 }]
+    const traditional: Account = {
+      type: 'traditional', id: testIds(), name: 'IRA', ownerPersonId: 'p1', annualReturnPct: null,
+      kind: 'ira', balance: 0, annualContribution: 1_000,
+    }
+    const roth = rothIra(6_500)
+    plan.accounts = [cash(0), traditional, roth]
+
+    const result = run(plan)
+    const y2026 = result.years.find((row) => row.year === 2026)!
+    const y2027 = result.years.find((row) => row.year === 2027)!
+
+    expect(y2026.magi).toBeCloseTo(162_000, 6)
+    expect(y2026.balances[roth.id]).toBeCloseTo(6_500, 6)
+    expect(y2027.balances[roth.id] - y2026.balances[roth.id]).toBeCloseTo(5_000, 6)
+    expect(y2027.balances[roth.id] - y2026.balances[roth.id]).not.toBeCloseTo(5_500, 6)
+    expect(y2027.balances[traditional.id]).toBeCloseTo(2_000, 6)
+  })
 })
 
 // IRC 4973(a) and (f): the 6 percent excise falls on Roth contributions above
 // the amount 408A(c)(2) and (c)(3) allow. Under decision
 // D-ROTH-OVER-LIMIT-CUT-DOWN the ledger cuts a planned contribution to that
-// amount, so the year ends with no excess and no excise.
+// amount, so the year ends with no excess and no excise on the modified AGI
+// the limit reads.
 // Worksheet: single, wages 400,000 in 2026 and 2027, recent MAGI 400,000, a
 // planned 100 dollar Roth IRA contribution. Modified AGI 400,000 is above the
 // top of the band (168,000 in 2026; 173,000 in 2027), so the limit is zero in

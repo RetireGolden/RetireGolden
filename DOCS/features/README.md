@@ -230,8 +230,8 @@ and catch-up permission are approximated ceilings rather than refusals. A tradit
 pre-tax even though §219(g)'s workplace-plan deduction phase-out
 is not calculated. A Roth IRA contribution is held to the §408A(c)(3) income limit, measured on the prior year's
 modified AGI (the first year on the plan's entered MAGI), and a planned amount above it is cut with the
-contribution-limit warning (decision D-ROTH-OVER-LIMIT-CUT-DOWN), so no IRA or Roth IRA excess, and no §4973
-excise, arises; the HSA excess-contribution excise is not priced. See domain rules §5 for the registered
+contribution-limit warning (decision D-ROTH-OVER-LIMIT-CUT-DOWN), so on that modified AGI no IRA or Roth IRA
+excess, and no §4973 excise, arises (a year whose own modified AGI allows less is not checked); the HSA excess-contribution excise is not priced. See domain rules §5 for the registered
 boundaries and authorities.
 
 For accumulators and the FIRE movement the projection also derives **financial-independence metrics** on the

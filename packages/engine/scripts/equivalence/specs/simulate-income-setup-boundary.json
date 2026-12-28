@@ -81,28 +81,28 @@
       "label": "annual helper invocation, caller-owned commit hooks and live result selection",
       "file": "projection/simulate.ts",
       "lines": [
-        1740,
-        1770
+        1742,
+        1772
       ],
       "anchors": [
         {
-          "line": 1740,
+          "line": 1742,
           "text": "const incomeSetup = annualIncomeSetup({"
         },
         {
-          "line": 1755,
+          "line": 1757,
           "text": "commitDistributedYield: yearSites === null"
         },
         {
-          "line": 1758,
+          "line": 1760,
           "text": "commitWage: yearSites === null"
         },
         {
-          "line": 1769,
+          "line": 1771,
           "text": "let ordinaryIncome = incomeSetup.ordinaryIncome"
         }
       ],
-      "note": "REPINNED AGAIN on 2026-12-28, +22 lines: the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) added an import, the prior-year modified AGI history and its per-year variable above this block in projection/simulate.ts. Same lone-entry case; the block itself is unchanged."
+      "note": "REPINNED AGAIN on 2026-12-28, +22 lines: the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) added an import, the prior-year modified AGI history and its per-year variable above this block in projection/simulate.ts. Same lone-entry case; the block itself is unchanged. REPINNED AGAIN on 2026-12-28, +2 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/simulate.ts above this block. The block itself is unchanged."
     }
   ],
   "readingTheCounts": "A member count proves that at least one line in the named range executed. The reach command additionally fails on any cold executable whole line inside a reached range. JavaScript line coverage cannot distinguish every branch sharing a physical line, so direct hostile-fold and delegation tests separately pin none/yield discrimination, both reinvest outcomes, positional per-row yield identity, grouped reinvestment totals, exact IEEE-754 association, result identity and annual re-entry."

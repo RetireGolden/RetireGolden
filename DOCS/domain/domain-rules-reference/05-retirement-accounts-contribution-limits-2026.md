@@ -76,30 +76,43 @@ $250,000–$260,000 (joint), is held from 2026-12-28 as the table row above.
   catch-up, held to compensation, or §219(c) spousal compensation for a lesser-earning spouse) reduced by the
   share of it that modified AGI above the applicable dollar amount bears to $15,000, or $10,000 on a joint
   return; §219(g)(2)(B) and (C) apply, so the reduction is rounded down to $10 and a limit left above zero is at
-  least $200. Modified AGI leaves out the conversion income of §408A(d)(3) (§408A(c)(3)(B)(i)). The applicable
+  least $200. Modified AGI is determined as under §219(g)(3), without the §219 deduction, and leaves out the
+  conversion income of §408A(d)(3) (§408A(c)(3)(B)(i)). The applicable
   dollar amounts are $153,000 single and $242,000 joint for 2026 (Notice 2025-67, which gives the joint amount
   to a qualifying surviving spouse too) and $158,000 and $250,000 for 2027 (Notice 2026-66); later years grow
   at the plan's inflation without the §408A(c)(3)(D) $1,000 rounding. The engine
   (`projection/rothIraIncomeLimit.ts`, applied per owner in Plan account order in
   `projection/internal/annualContributionsAndEmployerMatch.ts`) holds a Roth IRA contribution to the smaller of
-  that limit and the room the year's traditional IRA contributions leave under §408A(c)(2). Worked example,
+  that limit and the room the year's traditional IRA contributions leave under §408A(c)(2), computing the
+  reduction in whole cents with exact integer division. Worked example,
   single, 40, wages $160,000, $7,500 planned: 2026 reads the plan's entered recent MAGI $160,000, excess $7,000,
   reduction $7,500 × 7,000 / 15,000 = $3,500, limit **$4,000**; 2027 reads 2026's modified AGI $160,000 against
   $158,000, reduction $1,000, limit **$6,500**.
   - **Over the limit, the contribution is cut** (decision D-ROTH-OVER-LIMIT-CUT-DOWN, 2026-10-26): the
-    shortfall is not contributed, with the contribution-limit warning, as for every other annual limit, so the
-    ledger never holds a §4973(f) excess and prices no 6% excise. A traditional IRA deposit is already held to
+    shortfall is not contributed, with the contribution-limit warning, as for every other annual limit, so on
+    the modified AGI the limit is measured on the ledger holds no §4973(f) excess and prices no 6% excise. A traditional IRA deposit is already held to
     the §219(b)(1) limit without §219(g), so no §4973(b) excess arises either
     (`irc-4973-a-b-f-ira-and-roth-excess-contribution-excise`, settled).
   - **The prior year's modified AGI stands in** for the year's own, which depends on withdrawals funded after
     the contribution is placed (the SSA-44 convention, §7). The first projection year reads the plan's entered
     `historicalAnnualMagiByYear` for the year before, else `recentAnnualMagi` (the IRMAA MAGI, which also counts
     tax-exempt interest and conversions); left at zero, the first year applies no phase-out. The stand-in errs
-    both ways around a change in income. Also not modeled: the §219(g)(3) add-backs (a deductible traditional
-    IRA contribution stays deducted; student loan interest, §911, savings bond and adoption exclusions), a
+    both ways around a change in income, and no year is checked again on its own modified AGI. The recorded
+    figure is the year's AGI less the taxable part of its Roth conversions plus its traditional IRA
+    contributions, which the ledger deducts and §219(g)(3)(A)(ii) adds back. Also not modeled: the other
+    §219(g)(3) items (§135 savings bond interest, §137 adoption assistance, §221 student loan interest, §911
+    foreign income), which the plan does not record; between spouses filing jointly, a greater earner's IRA
+    contribution placed after the lesser earner's Roth IRA contribution, which can shrink the §219(c)
+    compensation that spouse's limit was measured on; a
     married-filing-separately return (zero applicable amount, §219(g)(4)), and the statute's literal reading
     that a surviving spouse, who files no joint return, takes the single figures
     (`irc-408A-c-3-roth-contribution-agi-phase-out`, approximated, convention).
+  - **At-risk reading.** The quotes for §408A(c)(3)(A)'s last sentence, §219(g)(2)(B) and (C),
+    §408A(c)(3)(B)(i) and Notice 2025-67's Roth sentence were added without a live source check (UNFETCHABLE in
+    the quote-fidelity ledger). The engine rounds the **reduction** down to $10, so the limit rounds up (single,
+    $7,500, MAGI $160,001: $4,000), on §408A(c)(3)(A) applying the §219(g)(2)(C) rule "to any reduction";
+    §219(g)(2)(C) read alone rounds the amount its paragraph determines, which would round the reduced limit
+    down ($3,990). A limit inside the band moves by under $10 if the source wording settles the other way.
 
 - **Plan-document contribution terms are not inferred.** A generic `401k` account does not establish a SIMPLE
   401(k), a section 401(a)(17) compensation definition, a section 411 vesting schedule, the 403(b) 15-year

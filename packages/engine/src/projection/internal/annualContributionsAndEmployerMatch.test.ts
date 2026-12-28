@@ -16,6 +16,7 @@ import {
   type AnnualContributionsAndEmployerMatchInput,
   type AnnualEmployerMatchOperation,
 } from './annualContributionsAndEmployerMatch.js'
+import { rothIraIncomeLimitYear } from '../rothIraIncomeLimit.js'
 
 const YEAR = 2026
 const { pack } = packForYear(YEAR)
@@ -525,5 +526,55 @@ describe('annualContributionsAndEmployerMatch — the 408A(c)(3) Roth IRA income
       balance(account('roth', 'roth-401k', 7_500, { kind: 'employer' })),
     ], incomeLimit)
     expect(credited(result)).toEqual([7_500])
+  })
+})
+
+describe('annualContributionsAndEmployerMatch — the 408A(c)(3) limit for a married couple filing jointly', () => {
+  // Both spouses 40 (no catch-up): 219(b)(5)(A) dollar limit 7,500 (Notice
+  // 2025-67). The 2026 joint applicable dollar amount is 242,000 with the
+  // 10,000 dollar band (408A(c)(3)(A)(ii), Notice 2025-67). 219(c)(1)(B) lets
+  // the strictly lesser-earning spouse count the other spouse's compensation
+  // less that spouse's IRA contributions (deductible, nondeductible and
+  // Roth); the greater earner's 408A(c)(2)(A) amount is that spouse's own
+  // 219(b)(1) limit.
+  function joint(
+    rows: readonly AnnualContributionBalanceView[],
+    wages: readonly [number, number],
+    modifiedAgi: number,
+  ) {
+    return call(rows, {
+      filingStatus: 'marriedFilingJointly',
+      aliveCount: 2,
+      peopleCount: 2,
+      wagesByPerson: new Map([['p1', wages[0]], ['p2', wages[1]]]),
+      rothIraIncomeLimit: rothIraIncomeLimitYear({
+        filingStatus: 'marriedFilingJointly', modifiedAgi, pack, limitGrowth: 1,
+      }),
+    })
+  }
+  const p2 = { ownerPersonId: 'p2' }
+  const credited = (result: ReturnType<typeof annualContributionsAndEmployerMatch>): number[] =>
+    contributions(result).map((operation) => operation.credited)
+
+  it('measures each spouse against their own limit on the 10,000 dollar band and aggregates each spouse\'s Roth IRAs', () => {
+    // Wages p1 9,000, p2 100 (a plain annual contribution needs the owner's
+    // wages); modified AGI 245,000: excess 3,000 of 10,000.
+    // p1 (greater earner): 408A(c)(2)(A) amount min(7,500, 9,000) = 7,500;
+    //   reduction 7,500 x 3,000 / 10,000 = 2,250; limit 5,250. Credited 5,250.
+    // p2 (lesser, 219(c)): compensation 100 + 9,000 - 5,250 = 3,850, so the
+    //   (2)(A) amount is 3,850; reduction 3,850 x 0.3 = 1,155 -> 1,150
+    //   (219(g)(2)(C)); limit 2,700 across both of p2's Roth IRAs: 2,000, then
+    //   700.
+    // Rejected: a limit per account [5,250, 2,000, 2,000]; the 15,000 band
+    // (p1 7,500 - 1,500 = 6,000; p2 base 100 + 9,000 - 6,000 = 3,100, limit
+    // 3,100 - 620 = 2,480) [6,000, 2,000, 480]; p2's base read as the pool
+    // left after p2's own first contribution, 1,850 (limit 1,850 - 550 =
+    // 1,300, nothing left after 2,000) [5,250, 2,000, 0].
+    const result = joint([
+      balance(account('roth', 'roth-p1', 7_500)),
+      balance(account('roth', 'roth-p2-a', 2_000, p2)),
+      balance(account('roth', 'roth-p2-b', 2_000, p2)),
+    ], [9_000, 100], 245_000)
+    expect(credited(result)).toEqual([5_250, 2_000, 700])
   })
 })

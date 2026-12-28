@@ -353,7 +353,9 @@
  *   entered MAGI.
  * - irc-4973-a-b-f-ira-and-roth-excess-contribution-excise, fix, settled and
  *   removed from this list: with the Roth income limit applied, the ledger
- *   never holds an IRA or Roth IRA excess, so no excise arises to price.
+ *   holds no IRA or Roth IRA excess on the modified AGI it measures, so no
+ *   excise arises to price; an excess the stand-in lets through is the Roth
+ *   income-limit record's disclosed error.
  *
  * This text is published. `scripts/rules-coverage.mjs` writes each entry onto
  * its rule in the ledger (`DOCS/operations/rule-coverage/`), and the public

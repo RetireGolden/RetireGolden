@@ -9,16 +9,16 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
   it. Each owner's Roth IRA contributions are now held to the 408A(c)(2)(A) amount (the §219 dollar
   limit with any catch-up, held to compensation) reduced by the share of it that modified AGI above
   the applicable dollar amount bears to $15,000 ($10,000 on a joint return or for a qualifying
-  surviving spouse), the reduction rounded down to $10 and a limit left above zero kept at $200 or
+  surviving spouse), the reduction rounded down to $10 in exact whole-cent arithmetic and a limit left above zero kept at $200 or
   more (§219(g)(2)(B), (C)); the room the year's traditional IRA contributions leave under §408A(c)(2)
   still applies too. The applicable dollar amounts are $153,000 single / $242,000 joint for 2026
   (Notice 2025-67) and $158,000 / $250,000 for 2027 (Notice 2026-66), new pack field
   `contributionLimits.rothIraPhaseOutStart`; later years grow at the plan's inflation. Following
   decision D-ROTH-OVER-LIMIT-CUT-DOWN (2026-10-26), a contribution above the limit is cut, with the
-  contribution-limit warning, rather than made and charged the excise, so no excess and no excise
-  arise. Because a year's contributions are placed before its withdrawals are funded, the limit is
+  contribution-limit warning, rather than made and charged the excise, so on the modified AGI the limit
+  is measured on no excess and no excise arise. Because a year's contributions are placed before its withdrawals are funded, the limit is
   measured on the **prior** year's modified AGI (the year's AGI less the taxable part of its Roth
-  conversions, §408A(c)(3)(B)(i)), the convention SSA-44 relief already uses; the first year reads
+  conversions, §408A(c)(3)(B)(i), plus its deducted traditional IRA contributions, §219(g)(3)(A)(ii)), the convention SSA-44 relief already uses; the first year reads
   the plan's entered prior-year MAGI (`historicalAnnualMagiByYear`, else `recentAnnualMagi`), and a
   plan that leaves it at zero applies no phase-out in that year. A single 40-year-old with $160,000
   of wages, recent MAGI $160,000 and a planned $7,500 a year: 2026 contribution $4,000 and 2027
@@ -26,10 +26,16 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
   `irc-4973-a-b-f-ira-and-roth-excess-contribution-excise` is settled (retitled) and
   `irc-408A-c-3-roth-contribution-agi-phase-out` moves from fix to convention for the prior-year
   stand-in (fix count 56 to 54, convention 25 to 26). Disclosed limits: the stand-in errs both ways
-  around a change in income; the §219(g)(3) add-backs are not added back; projected applicable
-  amounts skip the $1,000 rounding; there is no married-filing-separately status; and the new
-  authority quotes (408A(c)(3)(A)'s last sentence, 219(g)(2)(B) and (C), 408A(c)(3)(B)(i) and Notice
-  2025-67's Roth sentence) are recorded as not yet checked against their sources.
+  around a change in income, and no year is checked again on its own modified AGI; the first year reads
+  the IRMAA MAGI the plan enters; between spouses filing jointly, a greater earner's later IRA
+  contribution can shrink the §219(c) compensation the lesser earner's Roth limit was measured on; the
+  other §219(g)(3) items (§§135, 137, 221, 911) are not added back, as the plan records none of them;
+  projected applicable amounts skip the $1,000 rounding; there is no married-filing-separately status;
+  and the new authority quotes (408A(c)(3)(A)'s last sentence, 219(g)(2)(B) and (C), 408A(c)(3)(B)(i)
+  and Notice 2025-67's Roth sentence) are recorded as not yet checked against their sources, so both
+  records keep their last verification dates. One reading rests on those quotes: the reduction, not
+  the reduced limit, is rounded down (single, $7,500, MAGI $160,001: $4,000 rather than $3,990), which
+  moves a limit inside the band by under $10 if the source wording differs.
 
 - **Landed: HUD's 2027 HECM maximum claim amount** (2026-12-23). FHA INFO 2026-29 (December 2,
   2026) sets the 2027 MCA at $1,283,100 for FHA case numbers assigned January 1 through December 31,

@@ -962,7 +962,9 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
   /**
    * IRC 408A(c)(3)(B)(i) modified AGI by projected year: the ledger's AGI
    * (the year's MAGI less its tax-exempt interest) less the taxable part of the
-   * year's Roth conversions, which 408A(c)(3)(B)(i) leaves out.
+   * year's Roth conversions, which 408A(c)(3)(B)(i) leaves out, plus the year's
+   * traditional IRA contributions, which the ledger deducts and 219(g)(3)(A)(ii)
+   * adds back.
    *
    * A year's Roth IRA contributions are placed before its withdrawals are
    * funded, so its own modified AGI would be circular with them. The PRIOR
@@ -3081,7 +3083,8 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
       0,
       settledAnnualPass.yearResult.magi -
         settledAnnualPass.yearResult.taxExemptInterest -
-        yearRothConversionTaxable,
+        yearRothConversionTaxable +
+        ownedNonRothIraContributions,
     ))
     if (yearAdditionalBracketFill !== null) additionalBracketFillYears.push(yearAdditionalBracketFill)
     if (settledAnnualPass.optimizerProbe !== null) {
