@@ -49,7 +49,7 @@ export const RETIREMENT_PLAN_LIMITS_2027_PARAMETER_SOURCE: ParameterSource = {
   id: 'retirement-plan-limits-2027',
   label: 'Retirement-plan limits, 2027',
   figures:
-    '401(k) $25,500 (+$8,500 at 50+, $11,750 ages 60–63); Roth catch-up required above $155,000 of 2026 wages; IRA $7,500 (+$1,100); annual additions $75,000; compensation limit $375,000; QCD exclusion limit $114,000; QLAC premium cap $220,000 (Notice 2026-66), used as published; later years grow from 2027 at the plan’s inflation until the IRS publishes them.',
+    '401(k) $25,500 (+$8,500 at 50+, $11,750 ages 60–63); Roth catch-up required above $155,000 of 2026 wages; IRA $7,500 (+$1,100); annual additions $75,000; compensation limit $375,000; Roth IRA phase-out from $158,000 single / $250,000 joint; QCD exclusion limit $114,000; QLAC premium cap $220,000 (Notice 2026-66), used as published; later years grow from 2027 at the plan’s inflation until the IRS publishes them.',
   publisher: 'IRS Notice 2026-66',
   url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf',
 }
@@ -123,7 +123,7 @@ export const PARAMETER_PROVENANCE: ParameterSource[] = [
     id: 'contribution-limits',
     label: 'Contribution limits',
     figures:
-      '401(k) $24,500 (+$8,000 at 50+, $11,250 ages 60–63); IRA $7,500 (+$1,100); HSA $4,400 self / $8,750 family (+$1,000 at 55+); compensation limit $360,000 (Notice 2025-67, section 401(a)(17)).',
+      '401(k) $24,500 (+$8,000 at 50+, $11,250 ages 60–63); IRA $7,500 (+$1,100); HSA $4,400 self / $8,750 family (+$1,000 at 55+); compensation limit $360,000 (Notice 2025-67, section 401(a)(17)); Roth IRA contributions phase out from modified AGI of $153,000 single / $242,000 joint (Notice 2025-67, section 408A(c)(3)).',
     publisher: 'IRS',
     url: 'https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500',
   },

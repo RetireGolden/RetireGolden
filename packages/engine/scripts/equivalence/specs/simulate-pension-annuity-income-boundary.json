@@ -124,31 +124,32 @@
       "label": "annual invocation, scalar selection and ordered caller-owned commits",
       "file": "projection/simulate.ts",
       "lines": [
-        1821,
-        1911
+        1843,
+        1933
       ],
       "anchors": [
         {
-          "line": 1821,
+          "line": 1843,
           "text": "const pensionAndAnnuity = annualPensionAndAnnuityIncome({"
         },
         {
-          "line": 1845,
+          "line": 1867,
           "text": "incomes.annuity = pensionAndAnnuity.annuityIncome"
         },
         {
-          "line": 1881,
+          "line": 1903,
           "text": "for (const row of pensionAndAnnuity.rows) {"
         },
         {
-          "line": 1894,
+          "line": 1916,
           "text": "recordAnnualRetirementRuntimeOccurrence(distribution.occurrence)"
         },
         {
-          "line": 1911,
+          "line": 1933,
           "text": "if (row.record !== null) yearSites?.recordAnnuityPayment(row.record)"
         }
-      ]
+      ],
+      "note": "REPINNED AGAIN on 2026-12-28, +22 lines: the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) added an import, the prior-year modified AGI history and its per-year variable above this block in projection/simulate.ts. Same lone-entry case; the block itself is unchanged."
     }
   ],
   "readingTheCounts": "A member count proves that at least one line in the named range executed. Reach additionally fails on a cold executable whole line inside a reached range. The record-null arm is measured in capture-disabled modes; its recipient-undefined alternative remains defensive because every positive payout has either its living owner or an alive survivor recipient under annuityPayoutFraction's anyAlive gate. Direct coordinator tests pin the hand-worked Pub 939 result, full qualified-payment income character, capture-gated record construction and input-map purity; the hostile delegation test separately proves exact output selection, commit-row consumption, object identity across years, runtime journaling and cash-flow forwarding."

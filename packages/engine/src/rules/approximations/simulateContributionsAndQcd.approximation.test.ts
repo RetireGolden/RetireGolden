@@ -219,86 +219,55 @@ describeRule('irc-401-a-17-plan-compensation-cap', {
 // below turns on the limit itself: the whole requested amount is allowable on
 // the accepted reading, and the readings differ only over the gap being pinned.
 const REQUESTED_IRA_CONTRIBUTION = 5_000
+/** IRC 219(b)(5)(A): 7,500 for 2026 (Notice 2025-67) and 2027 (Notice 2026-66). */
+const ROTH_IRA_LIMIT_2026_2027 = 7_500
 
 // --------------------------------------------------------------------------
 // Roth contribution AGI phase-out
 // --------------------------------------------------------------------------
 
+// What stays approximated: the year whose modified AGI the limit reads. A
+// year's contributions are placed before its withdrawals are funded, so the
+// projection measures the 408A(c)(3) limit on the PRIOR year's modified AGI
+// (the SSA-44 convention), and the first year on the Plan's entered MAGI.
+// Hand worksheet: single, born 1990 (no catch-up, so the 408A(c)(2)(A) amount
+// is the 7,500 dollar 219(b)(5)(A) limit), wages 50,000 in 2026 and 2027, a
+// one-time 300,000 of ordinary income in 2026, the Plan's recent MAGI 50,000,
+// a planned 7,500 Roth IRA contribution each year, no tax, growth or
+// inflation.
+//   2026 modified AGI 350,000, above 153,000 + 15,000: statute limit 0.
+//   2027 modified AGI 50,000, under 158,000: statute limit 7,500.
+//   engine 2026 reads the entered 50,000: 7,500; engine 2027 reads 2026's
+//   350,000, above 158,000 + 15,000: 0.
 describeRule('irc-408A-c-3-roth-contribution-agi-phase-out', {
   readings: {
-    // 408A(c)(3)(A): the (2)(A) amount reduced ratably once AGI passes the
-    // applicable dollar amount, over a 15,000 dollar band for a single filer.
-    // 400,000 dollars of wages clears the top of that band several times over
-    // under any published applicable dollar amount, so the limit is zero and
-    // no part of the requested contribution is permitted.
-    statutePhasesTheLimitToZero: 0,
-    engineAllowsTheContributionAtAnyIncome: REQUESTED_IRA_CONTRIBUTION,
+    statuteReadsTheYearsOwnModifiedAgi: [0, ROTH_IRA_LIMIT_2026_2027],
+    engineReadsThePriorYearsModifiedAgi: [ROTH_IRA_LIMIT_2026_2027, 0],
   },
-  accepted: 'statutePhasesTheLimitToZero',
-  produced: 'engineAllowsTheContributionAtAnyIncome',
+  accepted: 'statuteReadsTheYearsOwnModifiedAgi',
+  produced: 'engineReadsThePriorYearsModifiedAgi',
+  note: 'the limit is measured on the prior year',
 }, ({ accepted, produced }) => {
-  it('funds a Roth IRA for a single filer far above the phase-out range', () => {
-    const plan = soloPlan('1966-06-15', 67) // 60 in 2026, still earning
-    plan.accounts = [cash(0), rothIra(0, REQUESTED_IRA_CONTRIBUTION)]
-    plan.incomes = [wages(400_000)]
+  it('lets a one-time income year through and cuts the year after it', () => {
+    const plan = soloPlan('1990-06-15', 70)
+    plan.assumptions.recentAnnualMagi = 50_000
+    plan.accounts = [cash(0), rothIra(0, ROTH_IRA_LIMIT_2026_2027)]
+    plan.incomes = [
+      wages(50_000),
+      { type: 'oneTime', id: testIds(), label: 'Sale', year: 2026, inflationAdjusted: false, amount: 300_000, taxTreatment: 'ordinary' },
+    ]
 
-    const year = year2026(plan)
+    const result = simulatePlan(validate(plan), { startYear: 2026, taxCalculator: noTax, horizonEndYear: 2027 })
+    const contributions = [2026, 2027].map((year) => result.years.find((y) => y.year === year)!.contributions)
 
-    expect(year.contributions).toBeCloseTo(produced, 6)
-    expect(year.contributions).not.toBeCloseTo(accepted, 6)
-  })
-
-  it('charges the same contribution at an income the phase-out does not reach', () => {
-    // The control. Without it the fixture above could be read as pinning the
-    // dollar limit or the compensation prong rather than the missing
-    // reduction: this run differs only in the wage figure and lands on the
-    // same number, which is exactly the ratable reduction failing to appear.
-    const plan = soloPlan('1966-06-15', 67)
-    plan.accounts = [cash(0), rothIra(0, REQUESTED_IRA_CONTRIBUTION)]
-    plan.incomes = [wages(40_000)]
-
-    expect(year2026(plan).contributions).toBeCloseTo(REQUESTED_IRA_CONTRIBUTION, 6)
+    expect(contributions).toEqual(produced)
+    expect(contributions).not.toEqual(accepted)
   })
 })
 
 // --------------------------------------------------------------------------
-// Excess IRA/Roth excise and traditional-IRA deduction phase-out
+// Traditional-IRA deduction phase-out
 // --------------------------------------------------------------------------
-
-const EXCESS_ROTH_CONTRIBUTION = 100
-const STATUTORY_ROTH_EXCISE = EXCESS_ROTH_CONTRIBUTION * 0.06
-// Observed produced pin (fixture run 2026-08-26): the projection imposes no
-// section 4973 IRA/Roth excise; penalties stay 0.
-const producedIraRothExciseNone = 0
-
-describeRule('irc-4973-a-b-f-ira-and-roth-excess-contribution-excise', {
-  readings: {
-    // 4973(a) and Form 5329 Part IV line 25: a $100 excess, with a year-end
-    // Roth value of at least $100, has a $6 excise: min($100, $100) × 0.06.
-    statuteSixPercentExcise: STATUTORY_ROTH_EXCISE,
-    engineOmitsTheExcise:
-      producedIraRothExciseNone,
-  },
-  accepted: 'statuteSixPercentExcise',
-  produced: 'engineOmitsTheExcise',
-  note: 'Roth excess-contribution excise',
-}, ({ accepted, produced }) => {
-  it('does not price the excise on a Roth contribution above a zero phase-out limit', () => {
-    const plan = soloPlan('1966-06-15', 67) // 60 in 2026
-    // The operative fact is the Roth phase-out: $400,000 of wages zeroes the
-    // 408A(c)(3) contribution limit (the companion irc-408A-c-3 fixture pins
-    // that), so the whole $100 deposit is a 4973(f) excess. The contribution
-    // is $100 solely to isolate the 6% excise.
-    plan.accounts = [cash(0), rothIra(0, EXCESS_ROTH_CONTRIBUTION)]
-    plan.incomes = [wages(400_000)]
-
-    const year = year2026(plan)
-
-    expect(year.contributions).toBeCloseTo(EXCESS_ROTH_CONTRIBUTION, 6)
-    expect(year.penalties).toBeCloseTo(produced, 6)
-    expect(year.penalties).not.toBeCloseTo(accepted, 6)
-  })
-})
 
 const TRADITIONAL_IRA_CONTRIBUTION = 100
 const EMPLOYER_DEFERRAL_PROVING_ACTIVE_PARTICIPATION = 1

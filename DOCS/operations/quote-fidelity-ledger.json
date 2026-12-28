@@ -4,7 +4,7 @@
   "urlCount": 542,
   "fetched": 0,
   "cached": 433,
-  "entryCount": 1952,
+  "entryCount": 1956,
   "counts": {
     "ELISION-EXACT": 158,
     "ELISION-PUNCTUATION": 1,
@@ -12,7 +12,7 @@
     "PDF-NOT-VERIFIABLE": 1,
     "PDF-WORD-LEVEL": 500,
     "PUNCTUATION": 4,
-    "UNFETCHABLE": 22
+    "UNFETCHABLE": 26
   },
   "hostConventions": {
     "uscode.house.gov": {
@@ -3145,6 +3145,46 @@
       "quoteSha256": "8af281446c1d9771",
       "verdict": "EXACT",
       "detail": "literal substring of the source",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
+      "citation": "IRC 408A(c)(3)(A), last sentence",
+      "host": "uscode.house.gov",
+      "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section408A&num=0&edition=prelim",
+      "quoteSha256": "83969e7747bdd32d",
+      "verdict": "UNFETCHABLE",
+      "detail": "not fetched: uscode.house.gov was not reachable from the session that added this quote (2026-12-28)",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
+      "citation": "IRC 219(g)(2)(B) and (C)",
+      "host": "uscode.house.gov",
+      "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section219&num=0&edition=prelim",
+      "quoteSha256": "73ec3fd8ef8e98f5",
+      "verdict": "UNFETCHABLE",
+      "detail": "not fetched: uscode.house.gov was not reachable from the session that added this quote (2026-12-28)",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
+      "citation": "IRC 408A(c)(3)(B)(i)",
+      "host": "uscode.house.gov",
+      "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section408A&num=0&edition=prelim",
+      "quoteSha256": "5671e2aab95575e5",
+      "verdict": "UNFETCHABLE",
+      "detail": "not fetched: uscode.house.gov was not reachable from the session that added this quote (2026-12-28)",
+      "diagnosis": null
+    },
+    {
+      "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
+      "citation": "Notice 2025-67, Roth IRA adjusted gross income limitations",
+      "host": "www.irs.gov",
+      "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+      "quoteSha256": "8971d3b0b4ae0f66",
+      "verdict": "UNFETCHABLE",
+      "detail": "not fetched: www.irs.gov was not reachable from the session that added this quote (2026-12-28)",
       "diagnosis": null
     },
     {
@@ -22557,6 +22597,28 @@
         {
           "id": "hud-hecm-mca-mip-limits",
           "citation": "HUD FHA INFO 2026-29 (December 2, 2026), Federal Housing Administration Announces 2027 Nationwide Mortgage Loan Limits, as published on HUD's FHA INFO archive page"
+        }
+      ]
+    },
+    {
+      "on": "2026-12-28",
+      "note": "Calculation validation round on the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out, fix to convention) and the IRA and Roth excess-contribution excise (irc-4973-a-b-f-ira-and-roth-excess-contribution-excise, settled), made WITHOUT a live verifier run: uscode.house.gov, www.law.cornell.edu and www.irs.gov were not reachable from the session. Four authorities were added to irc-408A-c-3-roth-contribution-agi-phase-out and recorded as UNFETCHABLE, not observed against any source: the last sentence of IRC 408A(c)(3)(A), fragments of IRC 219(g)(2)(B) and (C), the conversion exclusion of IRC 408A(c)(3)(B)(i), and Notice 2025-67's Roth IRA adjusted gross income sentences. Their wording was written from the session's knowledge of those texts, not copied from the sources, so a networked verify-quotes.mjs --filter irc-408A-c-3-roth-contribution-agi-phase-out --refresh run must confirm or correct each quote and the figures. The record's existing IRC 408A(c)(3)(A) observation and the 4973 record's six observations are unchanged (same quotes, same hashes). No other entries changed.",
+      "entries": [
+        {
+          "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
+          "citation": "IRC 408A(c)(3)(A), last sentence"
+        },
+        {
+          "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
+          "citation": "IRC 219(g)(2)(B) and (C)"
+        },
+        {
+          "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
+          "citation": "IRC 408A(c)(3)(B)(i)"
+        },
+        {
+          "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
+          "citation": "Notice 2025-67, Roth IRA adjusted gross income limitations"
         }
       ]
     }

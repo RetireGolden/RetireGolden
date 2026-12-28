@@ -54,6 +54,13 @@ export const irsRetirementPlanLimits2027: ParameterComponentYear = Object.freeze
     // Sections 401(a)(17), 404(l), 408(k)(3)(C) and 408(k)(6)(D)(ii):
     // "increased from $360,000 to $375,000".
     'contributionLimits.section401a17CompensationLimit': 375_000,
+    // Section 408A(c)(3): the Roth IRA phase-out range is 158,000 to 173,000
+    // dollars for single filers and heads of household and 250,000 to 260,000
+    // dollars for joint filers (DOCS/domain/domain-rules-reference/
+    // 05-retirement-accounts-contribution-limits-2026.md, which lists the
+    // notice's 2027 figures); the joint start again equals the 219(g)(7)
+    // spousal range's.
+    'contributionLimits.rothIraPhaseOutStart': Object.freeze({ single: 158_000, marriedFilingJointly: 250_000 }),
     // Section 408(d)(8)(A): "increased from $111,000 to $114,000".
     'rmd.qcdAnnualLimit': 114_000,
     // Treas. Reg. 1.401(a)(9)-6(q)(2)(ii): "increased from $210,000 to $220,000".

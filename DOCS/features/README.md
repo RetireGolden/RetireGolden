@@ -228,8 +228,11 @@ The annual ceilings are not a plan-document compliance engine: SIMPLE 401(k) sta
 catch-up, and the 457(b) final-three-year catch-up are absent rather than inferred. Qualified-plan compensation
 and catch-up permission are approximated ceilings rather than refusals. A traditional IRA deposit is modeled as
 pre-tax even though §219(g)'s workplace-plan deduction phase-out
-is not calculated, and neither IRA/Roth nor HSA excess-contribution excise is priced. See domain rules §5 for the
-registered boundaries and authorities.
+is not calculated. A Roth IRA contribution is held to the §408A(c)(3) income limit, measured on the prior year's
+modified AGI (the first year on the plan's entered MAGI), and a planned amount above it is cut with the
+contribution-limit warning (decision D-ROTH-OVER-LIMIT-CUT-DOWN), so no IRA or Roth IRA excess, and no §4973
+excise, arises; the HSA excess-contribution excise is not priced. See domain rules §5 for the registered
+boundaries and authorities.
 
 For accumulators and the FIRE movement the projection also derives **financial-independence metrics** on the
 Results and Report pages (`ProjectionSummary` in

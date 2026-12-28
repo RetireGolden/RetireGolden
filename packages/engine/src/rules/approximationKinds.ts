@@ -337,6 +337,24 @@
  * allowance counts only cash given this year to a public charity, and the
  * plan's one charitable figure does not say which part of it is.
  *
+ * In the calculation validation round of 2026-12-28, both in
+ * projection/internal/annualContributionsAndEmployerMatch.ts, following
+ * decision D-ROTH-OVER-LIMIT-CUT-DOWN (2026-10-26: a Roth IRA contribution
+ * above the income limit is cut to it, not charged the excise):
+ * - irc-408A-c-3-roth-contribution-agi-phase-out, fix to convention: each
+ *   owner's Roth IRA contributions are held to the 408A(c)(3) limit, the
+ *   408A(c)(2)(A) amount reduced by modified AGI over the applicable dollar
+ *   amount (projection/rothIraIncomeLimit.ts), and a planned contribution
+ *   above it is cut with the contribution-limit warning. Until then a Roth
+ *   IRA contribution was allowed at any income. What stays approximated is
+ *   the year whose modified AGI is read: the year's own depends on the
+ *   withdrawals funded after the contribution is placed, so the prior year's
+ *   stands in, as for SSA-44 relief, and the first year reads the plan's
+ *   entered MAGI.
+ * - irc-4973-a-b-f-ira-and-roth-excess-contribution-excise, fix, settled and
+ *   removed from this list: with the Roth income limit applied, the ledger
+ *   never holds an IRA or Roth IRA excess, so no excise arises to price.
+ *
  * This text is published. `scripts/rules-coverage.mjs` writes each entry onto
  * its rule in the ledger (`DOCS/operations/rule-coverage/`), and the public
  * methodology site renders it in its known-limits table, so every string must
@@ -415,13 +433,12 @@ export const APPROXIMATION_KINDS: Readonly<Record<ApproximatedTaxRuleId, Approxi
   'irc-408-d-2-C-projection-pro-rata-measurement-instant': { kind: 'convention', reason: "an IRA balance above about 90 trillion dollars cannot be held to the cent, so that year measures the IRA value before the year's growth instead of after it; no real household reaches that size" },
   'irc-408-d-2-estate-household-basis-allocation': { kind: 'fix' },
   'irc-408-d-8-B-ii-projection-annual-age-proxy': { kind: 'convention', reason: 'the annual legacy gift has no execution date and an invented future date would be false precision' },
-  'irc-408A-c-3-roth-contribution-agi-phase-out': { kind: 'fix' },
+  'irc-408A-c-3-roth-contribution-agi-phase-out': { kind: 'convention', reason: "a year's own modified AGI depends on the withdrawals funded after its contributions are placed, so the Roth IRA income limit is measured on the prior year's modified AGI, and the first year on the plan's entered figure" },
   'irc-408A-d-2-roth-qualified-distribution': { kind: 'needs-fact', missingInput: 'the first year each person put money into any Roth IRA, which the plan takes as five or more years ago when a Roth IRA holds money at the start, and as the plan\'s own first contribution or conversion when a person\'s Roth IRAs start empty' },
   'irc-408A-d-4-B-converted-layer-taxable-portion-first': { kind: 'fix' },
   'irc-408A-d-4-B-same-year-conversion-aggregation': { kind: 'fix' },
   'irc-414-v-1-plan-permitted-catch-up': { kind: 'needs-fact', missingInput: 'whether each sponsoring plan permits catch-up contributions' },
   'irc-414-v-7-A-prior-year-fica-wage-proxy': { kind: 'convention', reason: 'exact future Box 3 wages by sponsor are unknowable over decades; the entered proxy is treated as zero when omitted' },
-  'irc-4973-a-b-f-ira-and-roth-excess-contribution-excise': { kind: 'fix' },
   'irc-4973-a-g-hsa-excess-contribution-excise': { kind: 'needs-fact', missingInput: 'year-end uncorrected HSA excess after monthly eligibility and corrections' },
   'irc-57-a-5-private-activity-bond-interest-amt-preference': { kind: 'convention', reason: 'future holdings lack issue-level identity and carve-out facts; guessing decades-out PAB mix would falsely exactify an AMT screen' },
   'irc-72-e-8-D-pre-1987-employee-contributions': { kind: 'convention', reason: 'administrator-only 1986 records are not reasonably recoverable for long-range household planning' },

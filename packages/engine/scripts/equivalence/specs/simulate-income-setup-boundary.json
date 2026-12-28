@@ -81,27 +81,28 @@
       "label": "annual helper invocation, caller-owned commit hooks and live result selection",
       "file": "projection/simulate.ts",
       "lines": [
-        1718,
-        1748
+        1740,
+        1770
       ],
       "anchors": [
         {
-          "line": 1718,
+          "line": 1740,
           "text": "const incomeSetup = annualIncomeSetup({"
         },
         {
-          "line": 1733,
+          "line": 1755,
           "text": "commitDistributedYield: yearSites === null"
         },
         {
-          "line": 1736,
+          "line": 1758,
           "text": "commitWage: yearSites === null"
         },
         {
-          "line": 1747,
+          "line": 1769,
           "text": "let ordinaryIncome = incomeSetup.ordinaryIncome"
         }
-      ]
+      ],
+      "note": "REPINNED AGAIN on 2026-12-28, +22 lines: the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) added an import, the prior-year modified AGI history and its per-year variable above this block in projection/simulate.ts. Same lone-entry case; the block itself is unchanged."
     }
   ],
   "readingTheCounts": "A member count proves that at least one line in the named range executed. The reach command additionally fails on any cold executable whole line inside a reached range. JavaScript line coverage cannot distinguish every branch sharing a physical line, so direct hostile-fold and delegation tests separately pin none/yield discrimination, both reinvest outcomes, positional per-row yield identity, grouped reinvestment totals, exact IEEE-754 association, result identity and annual re-entry."

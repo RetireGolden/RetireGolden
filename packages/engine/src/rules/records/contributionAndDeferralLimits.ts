@@ -1349,14 +1349,14 @@ export const contributionAndDeferralLimitRecords = {
   },
 
   'irc-4973-a-b-f-ira-and-roth-excess-contribution-excise': {
-    title: 'Uncorrected IRA and Roth IRA excess contributions incur the section 4973 excise',
+    title: 'An IRA or Roth IRA contribution over its limit is cut to it, so no section 4973 excess arises',
     statement:
-      'Section 4973(a) imposes a 6-percent excise on excess contributions at year end. For a traditional IRA, section 4973(b) uses amounts contributed above the section 219 deduction amount computed without regard to section 219(g); for a Roth IRA, section 4973(f) uses contributions above the amount allowable under 408A(c)(2) and (c)(3). Form 5329 carries prior-year excess forward and prices 6 percent of the lesser of the excess and the December 31 value. The engine lets a high-income Roth IRA contribution land but does not price this section 4973 excise, understating tax. A contribution distributed in a distribution to which 408(d)(4) applies is treated as not contributed, but the conditions and deadline for that correction are not registered here because a primary-source copy of 408(d)(4) and 408A(d)(6) was not supplied.',
-    classification: 'approximated',
+      'Section 4973(a) imposes a 6-percent excise on excess contributions at year end. For a traditional IRA, section 4973(b) uses amounts contributed above the section 219 deduction amount computed without regard to section 219(g); for a Roth IRA, section 4973(f) uses contributions above the amount allowable under 408A(c)(2) and (c)(3). Form 5329 carries prior-year excess forward and prices 6 percent of the lesser of the excess and the December 31 value. The ledger never holds such an excess, so it prices no excise: projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch cuts each planned IRA contribution to the room left under the section 219(b)(1) dollar and compensation limit (219(c) for a lesser-earning spouse), which a traditional and a Roth IRA share under 408A(c)(2), and each Roth IRA contribution also to the 408A(c)(3) income limit (irc-408A-c-3-roth-contribution-agi-phase-out). Decision D-ROTH-OVER-LIMIT-CUT-DOWN (2026-10-26) chose that reading for the Roth income limit: a planner models a saver who contributes only what the limit allows, so a contribution above it is cut, with the contribution-limit warning, rather than made and charged the excise. A contribution distributed in a distribution to which 408(d)(4) applies is treated as not contributed; that correction is not modeled because no excess arises to correct.',
+    classification: 'settled',
     contraryReading: null,
-    errorDirection: 'understatesTax',
+    errorDirection: null,
     conventionRationale:
-      'Known defect, registered without changing the calculation. The projection (projection/simulate.ts) has a Roth contribution path and a penalties total, but no section 4973 IRA/Roth excess-contribution term. The companion test uses a 100-dollar Roth contribution at income already above the 2026 Roth phase-out and derives 6 dollars as 100 × 0.06; the observed produced value is 0 (no excise term exists, so penalties stay untouched), pinned until a separately authorized implementation fix changes it.',
+      'Settled 2026-12-28, approximated until then. The engine had let a Roth IRA contribution through at any income and priced no excise on it, understating tax; a 100 dollar contribution above a zero Roth limit was credited and priced at 0 rather than the 6 dollar excise. That case now cuts the contribution to zero, so neither the excess nor the excise arises. What the ledger cannot see is an excess the household would make because the 408A(c)(3) limit is measured on the prior year\'s modified AGI: a contribution that stand-in admits and the year\'s own modified AGI would not is an error of that record, which discloses it, and under the cut-down decision is not priced here.',
     jurisdiction: 'federal',
     authority: [{
       kind: 'statute',
@@ -1398,9 +1398,10 @@ export const contributionAndDeferralLimitRecords = {
     volatility: 'staticStatute',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-08-26',
+    verifiedOn: '2026-12-28',
     implementedBy: [
       'packages/engine/src/projection/simulate.ts',
+      'packages/engine/src/projection/rothIraIncomeLimit.ts',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts',
       'packages/engine/src/model/plan.ts',
     ],
@@ -1408,6 +1409,7 @@ export const contributionAndDeferralLimitRecords = {
       'packages/engine/src/model/plan.ts#rothAccountSchema',
       'packages/engine/src/model/plan.ts#traditionalAccountSchema',
       'packages/engine/src/projection/simulate.ts#simulatePlan',
+      'packages/engine/src/projection/rothIraIncomeLimit.ts#rothIraPhasedOutLimit',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch',
     ],
   },

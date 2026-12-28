@@ -33,6 +33,10 @@ import type {
   SimulatorRetirementRuntimeApplication,
 } from '../types.js'
 import { ANNUAL_FUNDING_TOLERANCE_PLAN_DOLLARS } from '../moneyTolerance.js'
+import {
+  rothIraPhasedOutLimit,
+  type RothIraIncomeLimitYear,
+} from '../rothIraIncomeLimit.js'
 
 type ContributionAccount = Extract<Account, {
   type: 'cash' | 'taxable' | 'equityComp' | 'traditional' | 'roth' | 'hsa'
@@ -122,6 +126,12 @@ export interface AnnualContributionsAndEmployerMatchInput {
     string,
     AnnualEmployerPriorElectiveContributions
   >
+  /**
+   * IRC 408A(c)(3) facts for the year: the modified AGI the Roth IRA limit is
+   * measured on, the applicable dollar amount and the band. Null applies no
+   * income phase-out (a unit test of the other limits).
+   */
+  readonly rothIraIncomeLimit: RothIraIncomeLimitYear | null
 }
 
 export interface AnnualContributionWarningOperation {
@@ -261,6 +271,8 @@ export function annualContributionsAndEmployerMatch(
   const iraCompensationIsShared = // IRC 219(b)(1)/(c): share compensation only for living MFJ spouses.
     input.filingStatus === 'marriedFilingJointly' && input.aliveCount === 2
   const iraCompensationRemaining = new Map<string, number>()
+  /** Each owner's Roth IRA contributions so far this year (408A(c)(3) is an aggregate ceiling). */
+  const rothIraUsedByOwner = new Map<string, number>()
   const employerPlanScopeKey = (
     ownerId: string,
     account: ContributionAccount,
@@ -526,6 +538,26 @@ export function annualContributionsAndEmployerMatch(
     if (groupKey !== null && !isEmployerAccount) {
       const used = groupUsed.get(groupKey) ?? 0
       allowed = Math.max(0, Math.min(desired, limit - used))
+      // IRC 408A(c)(3)(A): the owner's Roth IRA contributions are also held to
+      // the 408A(c)(2)(A) amount phased out by modified AGI. That amount is the
+      // section 219 ceiling held to the compensation available to the owner
+      // before any of the owner's own contributions (219(b)(1), or 219(c) for
+      // a lesser-earning spouse). Over the limit, the contribution is cut, not
+      // charged the 4973 excise (decision D-ROTH-OVER-LIMIT-CUT-DOWN).
+      if (
+        account.type === 'roth' &&
+        compensationKey !== null &&
+        input.rothIraIncomeLimit !== null
+      ) {
+        const compensationBeforeOwner =
+          (iraCompensationRemaining.get(compensationKey) ?? 0) + used
+        const phasedOut = rothIraPhasedOutLimit(
+          Math.min(limit, compensationBeforeOwner),
+          input.rothIraIncomeLimit,
+        )
+        const rothUsed = rothIraUsedByOwner.get(ownerId) ?? 0
+        allowed = Math.max(0, Math.min(allowed, phasedOut - rothUsed))
+      }
     }
     // IRC 415(c)(1)-(2) charges non-catch-up deferrals first; 414(v)(3)(A) excludes catch-up from the lesser-of-dollar-or-pay cap.
     const section415cKey = employerPlanScopeKey(ownerId, account)
@@ -560,6 +592,12 @@ export function annualContributionsAndEmployerMatch(
         emit({ kind: 'warning', message: CONTRIBUTION_LIMIT_WARNING })
       }
       groupUsed.set(groupKey, (groupUsed.get(groupKey) ?? 0) + allowed)
+      if (account.type === 'roth' && compensationKey !== null) {
+        rothIraUsedByOwner.set(
+          ownerId,
+          (rothIraUsedByOwner.get(ownerId) ?? 0) + allowed,
+        )
+      }
     }
 
     const planGroupKey = employerGroupKeyByRowKey.get(rowKey)

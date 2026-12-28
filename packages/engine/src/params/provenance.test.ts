@@ -291,6 +291,10 @@ function contributionLimitsClauses(): FigureClause[] {
       label: 'section 401(a)(17) compensation limit and its notice',
       clause: `compensation limit ${usd(pack.contributionLimits.section401a17CompensationLimit)} (Notice 2025-67, section 401(a)(17))`,
     },
+    {
+      label: 'section 408A(c)(3) Roth IRA applicable dollar amounts and their notice',
+      clause: `Roth IRA contributions phase out from modified AGI of ${usd(pack.contributionLimits.rothIraPhaseOutStart.single)} single / ${usd(pack.contributionLimits.rothIraPhaseOutStart.marriedFilingJointly)} joint (Notice 2025-67, section 408A(c)(3))`,
+    },
   ]
 }
 
@@ -309,6 +313,10 @@ function retirementPlanLimits2027Clauses(): FigureClause[] {
     { label: '2027 IRA base and catch-up amounts', clause: `IRA ${usd(limits.ira)} (+${usd(limits.iraCatchUp50)})` },
     { label: '2027 section 415(c) limit', clause: `annual additions ${usd(limits.section415cLimit)}` },
     { label: '2027 compensation limit', clause: `compensation limit ${usd(limits.section401a17CompensationLimit)};` },
+    {
+      label: '2027 Roth IRA applicable dollar amounts',
+      clause: `Roth IRA phase-out from ${usd(limits.rothIraPhaseOutStart.single)} single / ${usd(limits.rothIraPhaseOutStart.marriedFilingJointly)} joint;`,
+    },
     {
       label: '2027 QCD and QLAC limits and their notice',
       clause: `QCD exclusion limit ${usd(lookup.pack.rmd.qcdAnnualLimit)}; QLAC premium cap ${usd(lookup.pack.annuities.qlacPremiumCap)} (${lookup.components.irsRetirementPlanLimits.source})`,

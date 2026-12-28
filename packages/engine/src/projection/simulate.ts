@@ -176,6 +176,7 @@ import {
   type GuardrailPolicy,
 } from '../spending/guardrails.js'
 import { createGoalScheduler, toSchedulableGoal, type GoalScheduler } from '../spending/flexibleGoals.js'
+import { rothIraIncomeLimitYear } from './rothIraIncomeLimit.js'
 import {
   taxParameterFilingStatus,
   type AdditionalBracketFillYear,
@@ -958,6 +959,24 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
     }
     return { magi: plan.assumptions.recentAnnualMagi, source: 'planFallback', year: y }
   }
+  /**
+   * IRC 408A(c)(3)(B)(i) modified AGI by projected year: the ledger's AGI
+   * (the year's MAGI less its tax-exempt interest) less the taxable part of the
+   * year's Roth conversions, which 408A(c)(3)(B)(i) leaves out.
+   *
+   * A year's Roth IRA contributions are placed before its withdrawals are
+   * funded, so its own modified AGI would be circular with them. The PRIOR
+   * year's stands in, the convention SSA-44 relief uses above; the first
+   * projection year reads the Plan's entered figure for the year before it
+   * (`historicalAnnualMagiByYear`, else `recentAnnualMagi`), which is the
+   * IRMAA MAGI and so also counts tax-exempt interest and any conversion.
+   * See `irc-408A-c-3-roth-contribution-agi-phase-out`.
+   */
+  const rothIraContributionMagiByYear = new Map<number, number>()
+  const rothIraContributionMagiFor = (y: number): number =>
+    rothIraContributionMagiByYear.get(y) ??
+    plan.assumptions.historicalAnnualMagiByYear?.[String(y)] ??
+    plan.assumptions.recentAnnualMagi
 
   const stableDepositTarget = (
     type: 'cash' | 'taxable',
@@ -1373,6 +1392,9 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
     // last one (annualOwnedNonRothIraSettlementPhase), so its value is read
     // after the year settles.
     let yearAdditionalBracketFill: AdditionalBracketFillYear | null = null
+    // The taxable part of the year's Roth conversions, which 408A(c)(3)(B)(i)
+    // leaves out of the modified AGI recorded for next year's Roth IRA limit.
+    let yearRothConversionTaxable = 0
     const inflFactor = inflFactorFrom(startYear, year)
     const yearParameters = packForYear(year)
     // `isStandIn` is the federal income-tax figures' flag; every other
@@ -2141,6 +2163,12 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
       indexWithStatutoryRounding,
       pack,
       employerPriorElectiveByPlanKey,
+      rothIraIncomeLimit: rothIraIncomeLimitYear({
+        filingStatus: filingStatusForYear,
+        modifiedAgi: rothIraContributionMagiFor(year - 1),
+        pack,
+        limitGrowth,
+      }),
       warnings,
       rothBasis,
       qcdSection219ByDonor,
@@ -2726,6 +2754,7 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
         : null,
     }))
     conversionNontaxable = aggregateRothPhase.conversionNontaxable
+    yearRothConversionTaxable = aggregateRothPhase.totalRothConversionTaxable
     const yearBracketFillTarget = aggregateRothPhase.aggregateRothConversionTarget.additionalBracketFill
     yearAdditionalBracketFill = yearBracketFillTarget === null
       ? null
@@ -3048,6 +3077,12 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
       acceptedStateHsaBasis = commitAcceptedHsaBasis(year, settledAnnualPass.yearResult.taxComputation, acceptedStateHsaBasis)
     }
     years.push(settledAnnualPass.yearResult)
+    rothIraContributionMagiByYear.set(year, Math.max(
+      0,
+      settledAnnualPass.yearResult.magi -
+        settledAnnualPass.yearResult.taxExemptInterest -
+        yearRothConversionTaxable,
+    ))
     if (yearAdditionalBracketFill !== null) additionalBracketFillYears.push(yearAdditionalBracketFill)
     if (settledAnnualPass.optimizerProbe !== null) {
       opts.captureOptimizerInputs?.(settledAnnualPass.optimizerProbe)

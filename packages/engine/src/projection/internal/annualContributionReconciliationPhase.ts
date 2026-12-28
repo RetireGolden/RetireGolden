@@ -60,6 +60,7 @@ import {
   type AnnualHsaBaseLimits,
 } from './annualContributionsAndEmployerMatch.js'
 import type { PhysicalBalanceState } from './annualLogicalBalanceLedger.js'
+import type { RothIraIncomeLimitYear } from '../rothIraIncomeLimit.js'
 
 /**
  * Bucket that a jointly-filing couple's IRA compensation ceiling lives in.
@@ -326,6 +327,8 @@ export interface AnnualContributionReconciliationPhaseInput {
     string,
     AnnualEmployerPriorElectiveContributions
   >
+  /** IRC 408A(c)(3) facts for the year's Roth IRA contributions. */
+  readonly rothIraIncomeLimit: RothIraIncomeLimitYear | null
   /** The year's warning set; a planner warning is inserted at its own row. */
   readonly warnings: Set<string>
   /** Live Roth basis pools, credited by identity as each contribution commits. */
@@ -384,6 +387,7 @@ export function annualContributionReconciliationPhase(
     indexWithStatutoryRounding,
     pack,
     employerPriorElectiveByPlanKey,
+    rothIraIncomeLimit,
     warnings,
     rothBasis,
     qcdSection219ByDonor,
@@ -415,6 +419,7 @@ export function annualContributionReconciliationPhase(
       ...(employerPriorElectiveByPlanKey === undefined
         ? {}
         : { employerPriorElectiveByPlanKey }),
+      rothIraIncomeLimit,
     }),
   )
 

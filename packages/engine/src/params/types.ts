@@ -158,6 +158,18 @@ export interface ParameterPack {
      * this amount. See `irc-401-a-17-plan-compensation-cap`.
      */
     section401a17CompensationLimit: number
+    /**
+     * IRC 408A(c)(3)(B)(ii) applicable dollar amounts, indexed under
+     * 408A(c)(3)(D): the modified AGI at which the Roth IRA contribution
+     * limit begins to phase out. `single` serves a single filer (the statute's
+     * "any other taxpayer"); `marriedFilingJointly` serves a joint return and,
+     * as the IRS's annual notice reads it, a qualifying surviving spouse. The
+     * phase-out bands
+     * themselves (15,000 and 10,000 dollars) are statutory and not indexed, and
+     * the married-filing-separately amount (zero) has no filing status here.
+     * See `irc-408A-c-3-roth-contribution-agi-phase-out`.
+     */
+    rothIraPhaseOutStart: { single: number; marriedFilingJointly: number }
   }
 
   rmd: {

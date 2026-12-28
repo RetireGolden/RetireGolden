@@ -88,6 +88,7 @@ function call(
     iraHouseholdCompensationKey: 'ira:household-compensation',
     indexWithStatutoryRounding: (base, growth) => base * growth,
     pack,
+    rothIraIncomeLimit: null,
     ...overrides,
   })
 }
@@ -447,5 +448,82 @@ describe('annualContributionsAndEmployerMatch — employer routing and re-entry'
       [100, 0], [100, 40],
     ])
     expect([...wages]).toEqual([['p1', 10_000]])
+  })
+})
+
+describe('annualContributionsAndEmployerMatch — the 408A(c)(3) Roth IRA income limit', () => {
+  // Every case: single, owner 40 (no catch-up), so the 219(b)(5)(A) dollar
+  // limit is 7,500 (Notice 2025-67), and modified AGI 160,000 against the 2026
+  // applicable dollar amount 153,000 (Notice 2025-67): excess 7,000 of the
+  // 15,000 dollar band. 408A(c)(3)(A) reduces the 408A(c)(2)(A) amount by
+  // 7,000 / 15,000 of itself, the reduction rounded down to 10 dollars
+  // (219(g)(2)(C)).
+  const incomeLimit = {
+    rothIraIncomeLimit: { modifiedAgi: 160_000, applicableDollarAmount: 153_000, phaseOutRange: 15_000 },
+  }
+
+  function credited(result: ReturnType<typeof annualContributionsAndEmployerMatch>): number[] {
+    return contributions(result).map((operation) => operation.credited)
+  }
+
+  it('cuts a Roth IRA contribution to the phased-out limit and warns', () => {
+    // 7,500 x 7,000 / 15,000 = 3,500; limit 7,500 - 3,500 = 4,000.
+    // Rejected: no phase-out, 7,500.
+    const result = call([balance(account('roth', 'roth', 7_500))], incomeLimit)
+    expect(credited(result)).toEqual([4_000])
+    expect(result.operations.filter((operation) => operation.kind === 'warning')).toHaveLength(1)
+    expect(result.totals.contributions).toBe(4_000)
+  })
+
+  it('phases out the 408A(c)(2)(A) amount, not the room the traditional IRA leaves', () => {
+    // Traditional 3,000 first (Plan order), then Roth 7,500.
+    //   408A(c)(2) room = 7,500 - 3,000 = 4,500
+    //   408A(c)(3) limit on the (2)(A) amount = 4,000
+    //   Roth = min(4,500, 4,000) = 4,000
+    // Rejected: phasing the 4,500 room itself, 4,500 - 4,500 x 7,000 / 15,000
+    // = 2,400.
+    const result = call([
+      balance(account('traditional', 'trad', 3_000)),
+      balance(account('roth', 'roth', 7_500)),
+    ], incomeLimit)
+    expect(credited(result)).toEqual([3_000, 4_000])
+  })
+
+  it('holds the owner\'s Roth IRAs to one aggregate limit', () => {
+    // Two Roth IRAs asking 3,000 each against one 4,000 limit: 3,000 then
+    // 1,000. Rejected (a limit per account): 3,000 and 3,000.
+    const result = call([
+      balance(account('roth', 'roth-a', 3_000)),
+      balance(account('roth', 'roth-b', 3_000)),
+    ], incomeLimit)
+    expect(credited(result)).toEqual([3_000, 1_000])
+  })
+
+  it('phases out a compensation-held base', () => {
+    // Wages 5,000 hold the (2)(A) amount to 5,000 (219(b)(1)(B)).
+    //   reduction 5,000 x 7,000 / 15,000 = 2,333.33 -> 2,330; limit 2,670.
+    // Rejected: phase the dollar limit to 4,000 and then hold to the 5,000 of
+    // compensation, 4,000.
+    const result = call([balance(account('roth', 'roth', 7_500))], {
+      ...incomeLimit,
+      wagesByPerson: new Map([['p1', 5_000]]),
+    })
+    expect(credited(result)).toEqual([2_670])
+  })
+
+  it('leaves a traditional IRA contribution unreduced', () => {
+    // 408A(c)(3) limits Roth IRAs only; the traditional deposit keeps the
+    // whole 7,500.
+    const result = call([balance(account('traditional', 'trad', 7_500))], incomeLimit)
+    expect(credited(result)).toEqual([7_500])
+  })
+
+  it('leaves a designated Roth deferral to an employer plan unreduced', () => {
+    // 408A(c)(3) reaches Roth IRAs, not a 402A designated Roth account: the
+    // 7,500 deferral is well inside the 24,500 402(g) limit.
+    const result = call([
+      balance(account('roth', 'roth-401k', 7_500, { kind: 'employer' })),
+    ], incomeLimit)
+    expect(credited(result)).toEqual([7_500])
   })
 })

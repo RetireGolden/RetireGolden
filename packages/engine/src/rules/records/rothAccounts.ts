@@ -45,14 +45,14 @@ export const rothAccountRecords = {
     ],
   },
   'irc-408A-c-3-roth-contribution-agi-phase-out': {
-    title: 'The Roth contribution income phase-out is not modeled',
+    title: 'The Roth IRA contribution limit phases out with modified AGI, measured on the prior year',
     statement:
-      'Section 408A(c)(3) reduces the Roth contribution limit ratably once adjusted gross income, determined under 408A(c)(3)(B), exceeds an applicable dollar amount. The band is 15,000 dollars, but 10,000 dollars on a joint return or for a married individual filing separately, so a couple loses the contribution over a shorter run of income than a single filer does. The engine does not apply this reduction, so a projected Roth IRA contribution is allowed at any income level.',
+      'Section 408A(c)(3)(A) holds the amount 408A(c)(2) allows to Roth IRAs to the 408A(c)(2)(A) amount reduced, but not below zero, by the share of it that the excess of modified AGI over the applicable dollar amount bears to 15,000 dollars, or 10,000 dollars on a joint return, with the reduction rounded down to a multiple of 10 dollars and a limit left above zero kept at 200 dollars or more (219(g)(2)(B) and (C), which 408A(c)(3)(A) applies). Modified AGI leaves out the income a conversion adds under 408A(d)(3) (408A(c)(3)(B)(i)). The applicable dollar amounts are 153,000 dollars for a single filer and 242,000 dollars on a joint return or for a qualifying surviving spouse, whom the IRS\'s notice groups with joint filers, for 2026 (Notice 2025-67) and 158,000 and 250,000 dollars for 2027 (Notice 2026-66); a later year grows them at the plan\'s inflation from 2027. projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch computes each owner\'s 408A(c)(2)(A) amount (the section 219 dollar limit with any catch-up, held to the compensation available to that owner before the owner\'s own contributions, under 219(b)(1) or, for a lesser-earning spouse, 219(c)), reduces it with projection/rothIraIncomeLimit.ts#rothIraPhasedOutLimit, and holds the owner\'s Roth IRA contributions for the year, in Plan account order, to the smaller of that and the 408A(c)(2) room the traditional IRA contributions leave. Following decision D-ROTH-OVER-LIMIT-CUT-DOWN (2026-10-26), a planned contribution above the limit is cut to it and the shortfall is not contributed, as for the other annual limits, so no section 4973(f) excess arises (irc-4973-a-b-f-ira-and-roth-excess-contribution-excise). The modified AGI is the PRIOR year\'s: projection/simulate.ts#simulatePlan records each projected year\'s AGI (its MAGI less tax-exempt interest) less the taxable part of its Roth conversions, and the first projection year reads the Plan\'s entered MAGI for the year before it (historicalAnnualMagiByYear, else recentAnnualMagi). Until 2026-12-28 the engine applied no phase-out, so a Roth IRA contribution was allowed at any income.',
     classification: 'approximated',
     contraryReading: null,
-    errorDirection: 'understatesTax',
+    errorDirection: 'bothDirections',
     conventionRationale:
-      'Recorded as an explicit gap rather than left silent, because the direction of the error is knowable: a high income household will show Roth contributions it could not actually make, and the overstatement grows with income. The engine never applies the section 408A(c)(3) phase-out in any pass; there is no later clawback once adjusted gross income is known, and the classification stays approximated.',
+      'The statute measures the limit on the taxable year\'s own modified AGI. A year\'s contributions are placed before its withdrawals are funded, and those withdrawals, and the taxable Social Security and capital gains they bring, decide the year\'s AGI, so the year\'s own figure would be circular with the contribution. The prior year\'s modified AGI stands in, the convention the engine already uses where current-year MAGI would be circular with withdrawals (SSA-44 IRMAA relief, projection/simulate.ts). The stand-in errs both ways: in a year whose income falls from the year before (wages that stop or drop, a one-time sale the year before), the limit is cut below what the statute allows, and in a year whose income jumps, a contribution the statute disallows is let through and, under the cut-down decision, no excise is priced for it. The first projection year reads the Plan\'s entered prior-year MAGI, which is the IRMAA figure and so also counts tax-exempt interest and any conversion that year; a Plan that leaves recentAnnualMagi at zero applies no phase-out in its first year. Further limits: the modified AGI is the ledger\'s AGI, so a deductible traditional IRA contribution stays deducted and the section 219(g)(3) add-backs (student loan interest, the section 911 foreign exclusions, savings bond interest and adoption assistance) are not added back; the applicable dollar amounts after 2027 grow at the plan\'s inflation without the 408A(c)(3)(D) rounding to 1,000 dollars; a qualifying surviving spouse takes the joint amount and the 10,000 dollar band, as the IRS notice groups that filer with joint returns, although the statute names only a joint return (the engine reads section 86 the literal way, projection/internal/types/tax.ts), so a surviving spouse with modified AGI between the single and joint amounts is allowed more than a literal reading would allow; and the plan has no married-filing-separately status, so the zero applicable dollar amount and section 219(g)(4) for spouses who lived apart are never reached. The new authority quotes added on 2026-12-28 were not observed against their sources (DOCS/operations/quote-fidelity-ledger.json records them as UNFETCHABLE pending a networked verify-quotes run).',
     jurisdiction: 'federal',
     authority: [{
       kind: 'statute',
@@ -60,19 +60,46 @@ export const rothAccountRecords = {
       url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section408A&num=0&edition=prelim',
       quotedText:
         'The amount determined under paragraph (2) for any taxable year shall not exceed an amount equal to the amount determined under paragraph (2)(A) for such taxable year, reduced (but not below zero) by the amount which bears the same ratio to such amount as- (i) the excess of- (I) the taxpayer\'s adjusted gross income for such taxable year, over (II) the applicable dollar amount, bears to (ii) $15,000 ($10,000 in the case of a joint return or a married individual filing a separate return).',
+    }, {
+      kind: 'statute',
+      citation: 'IRC 408A(c)(3)(A), last sentence',
+      url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section408A&num=0&edition=prelim',
+      quotedText:
+        'The rules of subparagraphs (B) and (C) of section 219(g)(2) shall apply to any reduction under this subparagraph.',
+    }, {
+      kind: 'statute',
+      citation: 'IRC 219(g)(2)(B) and (C)',
+      url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section219&num=0&edition=prelim',
+      quotedText:
+        'below $200 unless (without regard to this subparagraph) such limitation is reduced to zero. … Any amount determined under this paragraph which is not a multiple of $10 shall be rounded to the next lowest multiple of $10.',
+    }, {
+      kind: 'statute',
+      citation: 'IRC 408A(c)(3)(B)(i)',
+      url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section408A&num=0&edition=prelim',
+      quotedText:
+        'adjusted gross income shall be determined in the same manner as under section 219(g)(3), except that any amount included in gross income under subsection (d)(3) shall not be taken into account',
+    }, {
+      kind: 'irsNotice',
+      citation: 'Notice 2025-67, Roth IRA adjusted gross income limitations',
+      url: 'https://www.irs.gov/pub/irs-drop/n-25-67.pdf',
+      quotedText:
+        'The AGI limitation under section 408A(c)(3)(B)(ii)(I) for determining the maximum Roth IRA contribution for married taxpayers filing a joint return or for taxpayers filing as a qualifying widow(er) is increased from $236,000 to $242,000. The AGI limitation under section 408A(c)(3)(B)(ii)(II) for all other taxpayers (other than married taxpayers filing separate returns) is increased from $150,000 to $153,000.',
     }],
     volatility: 'annuallyIndexed',
     effectiveFrom: 2026,
     effectiveThrough: null,
-    verifiedOn: '2026-08-29',
+    verifiedOn: '2026-12-28',
     implementedBy: [
       'packages/engine/src/model/plan.ts',
       'packages/engine/src/projection/simulate.ts',
+      'packages/engine/src/projection/rothIraIncomeLimit.ts',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts',
     ],
     implementedByFunctions: [
       'packages/engine/src/model/plan.ts#rothAccountSchema',
       'packages/engine/src/projection/simulate.ts#simulatePlan',
+      'packages/engine/src/projection/rothIraIncomeLimit.ts#rothIraIncomeLimitYear',
+      'packages/engine/src/projection/rothIraIncomeLimit.ts#rothIraPhasedOutLimit',
       'packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts#annualContributionsAndEmployerMatch',
     ],
   },
