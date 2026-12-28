@@ -114,7 +114,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 428
+              "line": 429
             }
           ]
         },
@@ -380,7 +380,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 241
+              "line": 265
             }
           ]
         },
@@ -389,7 +389,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 428
+              "line": 429
             }
           ]
         }
@@ -427,9 +427,9 @@
       "errorDirection": "bothDirections",
       "approximation": {
         "kind": "convention",
-        "reason": "a year's own modified AGI depends on the withdrawals funded after its contributions are placed, so the Roth IRA income limit is measured on the prior year's modified AGI, and the first year on the plan's entered figure"
+        "reason": "a year's own modified AGI depends on the withdrawals funded after its contributions are placed, so the Roth IRA income limit is measured on the prior projected year's modified AGI and not applied in the first projected year; a warning names each year whose own modified AGI disagrees"
       },
-      "conventionRationale": "The statute measures the limit on the taxable year's own modified AGI. A year's contributions are placed before its withdrawals are funded, and those withdrawals, and the taxable Social Security and capital gains they bring, decide the year's AGI, so the year's own figure would be circular with the contribution. The prior year's modified AGI stands in, the convention the engine already uses where current-year MAGI would be circular with withdrawals (SSA-44 IRMAA relief, projection/simulate.ts). The stand-in errs both ways: in a year whose income falls from the year before (wages that stop or drop, a one-time sale the year before), the limit is cut below what the statute allows, and in a year whose income jumps, a contribution the statute disallows is let through and, under the cut-down decision, no excise is priced for it. The first projection year reads the Plan's entered prior-year MAGI, which is the IRMAA figure and so also counts tax-exempt interest and any conversion that year; a Plan that leaves recentAnnualMagi at zero applies no phase-out in its first year. No projected year is checked again on its own modified AGI, so neither error is flagged in the projection. A married couple filing jointly shares one 219(c) compensation pool in Plan account order, so a greater earner's IRA contribution placed after the lesser earner's Roth IRA contribution can shrink the compensation that spouse's limit was measured on; that later reduction is not checked. Further limits: of the section 219(g)(3) adjustments only the traditional IRA deduction is added back; the plan records no section 135 savings bond interest, section 137 adoption assistance, section 221 student loan interest or section 911 foreign income, so those are not; the applicable dollar amounts after 2027 grow at the plan's inflation without the 408A(c)(3)(D) rounding to 1,000 dollars; a qualifying surviving spouse takes the joint amount and the 10,000 dollar band, as the IRS notice groups that filer with joint returns, although the statute names only a joint return, so a surviving spouse with modified AGI between the single and joint amounts is allowed more than a literal reading would allow; and the plan has no married-filing-separately status, so the zero applicable dollar amount and section 219(g)(4) for spouses who lived apart are never reached. The new authority quotes added on 2026-12-28 were not observed against their sources (DOCS/operations/quote-fidelity-ledger.json records them as UNFETCHABLE pending a networked verify-quotes run), and one reading rests on them: 219(g)(2)(C) by its own words rounds the amount its paragraph determines, which read alone would round the reduced limit down, while the engine rounds the reduction down, so the limit rounds up (single, 7,500 dollars, modified AGI 160,001 dollars: 4,000 dollars rather than 3,990 dollars), on 408A(c)(3)(A)'s last sentence applying those rules to any reduction. If the source wording differs, a limit inside the band moves by less than 10 dollars a year.",
+      "conventionRationale": "The statute measures the limit on the taxable year's own modified AGI. A year's contributions are placed before its withdrawals are funded, and those withdrawals, and the taxable Social Security and capital gains they bring, decide the year's AGI, so the year's own figure would be circular with the contribution. The prior projected year's modified AGI stands in, the convention the engine already uses where current-year MAGI would be circular with withdrawals (SSA-44 IRMAA relief, projection/simulate.ts). The stand-in errs both ways: in a year whose income falls from the year before (wages that stop or drop, a one-time sale the year before), the limit is cut below what the statute allows, and in a year whose income jumps, a contribution the statute disallows is let through and, under the cut-down decision, no excise is priced for it. The first projected year applies no income limit, so a high earner's first-year Roth IRA contribution is let through in the same way: the Plan's entered MAGI (historicalAnnualMagiByYear, recentAnnualMagi) is the IRMAA figure, which also counts tax-exempt interest and conversions and serves the two-year IRMAA lookback, and the plan holds no figure for the prior year's Roth modified AGI. Each such year is named in a projection warning measured on the year's own settled modified AGI, so neither error is silent. Further limits: of the section 219(g)(3) adjustments only the traditional IRA deduction is added back; the plan records no section 135 savings bond interest, section 137 adoption assistance, section 221 student loan interest or section 911 foreign income, so those are not; the applicable dollar amounts after 2027 grow at the plan's inflation without the 408A(c)(3)(D) rounding to 1,000 dollars; a qualifying surviving spouse takes the joint amount and the 10,000 dollar band, as the IRS notice groups that filer with joint returns, although the statute names only a joint return, so a surviving spouse with modified AGI between the single and joint amounts is allowed more than a literal reading would allow; and the plan has no married-filing-separately status, so the zero applicable dollar amount and section 219(g)(4) for spouses who lived apart are never reached. The new authority quotes added on 2026-12-28 were not observed against their sources (DOCS/operations/quote-fidelity-ledger.json records them as UNFETCHABLE pending a networked verify-quotes run), and one reading rests on them: 219(g)(2)(C) by its own words rounds the amount its paragraph determines, which read alone would round the reduced limit down, while the engine rounds the reduction down, so the limit rounds up (single, 7,500 dollars, modified AGI 160,001 dollars: 4,000 dollars rather than 3,990 dollars), on 408A(c)(3)(A)'s last sentence applying those rules to any reduction. If the source wording differs, a limit inside the band moves by less than 10 dollars a year.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "annuallyIndexed",
@@ -458,7 +458,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 241
+              "line": 265
             }
           ]
         },
@@ -467,11 +467,15 @@
           "functions": [
             {
               "name": "rothIraIncomeLimitYear",
-              "line": 58
+              "line": 62
+            },
+            {
+              "name": "rothIraMinimumBaseForLimit",
+              "line": 142
             },
             {
               "name": "rothIraPhasedOutLimit",
-              "line": 96
+              "line": 111
             }
           ]
         },
@@ -480,7 +484,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 428
+              "line": 429
             }
           ]
         }
@@ -491,12 +495,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 242,
+          "line": 248,
           "note": "the limit is measured on the prior year",
           "tests": [
             {
               "title": "lets a one-time income year through and cuts the year after it",
-              "line": 251
+              "line": 257
+            },
+            {
+              "title": "names each year whose own modified AGI disagrees with the stand-in",
+              "line": 273
             }
           ]
         }
@@ -570,7 +578,7 @@
           "functions": [
             {
               "name": "annualContributionReconciliationPhase",
-              "line": 367
+              "line": 372
             }
           ]
         },
@@ -588,7 +596,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 428
+              "line": 429
             }
           ]
         },
@@ -832,7 +840,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 428
+              "line": 429
             }
           ]
         },
@@ -965,7 +973,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 428
+              "line": 429
             }
           ]
         },
