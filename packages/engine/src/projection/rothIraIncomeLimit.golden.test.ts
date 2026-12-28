@@ -23,10 +23,14 @@
  * - 219(b)(5)(A): 7,500 dollar IRA limit for 2026 and 2027 (Notice 2025-67,
  *   Notice 2026-66); 219(b)(5)(B)(ii) catch-up 1,100 at 50 or older.
  *
- * The projection measures a year's limit on the PRIOR year's modified AGI
- * (the SSA-44 convention, disclosed on the 408A(c)(3) record); the first year
- * reads the Plan's entered `recentAnnualMagi`. The simulatePlan fixtures say
- * which year's figure each worksheet uses.
+ * The projection measures a year's limit on the PRIOR projected year's
+ * modified AGI (the SSA-44 convention, disclosed on the 408A(c)(3) record);
+ * the first projected year has none and applies no income limit, because the
+ * Plan's entered MAGI is the IRMAA figure (tax-exempt interest and
+ * conversions counted, a two-year lookback). Each settled year is measured
+ * again on its own modified AGI and a warning names the years where that
+ * allows less or more. The simulatePlan fixtures say which year's figure each
+ * worksheet uses.
  */
 import { describe, expect, it } from 'vitest'
 
@@ -36,6 +40,7 @@ import { describeRule } from '../rules/describeRule.js'
 import { createFlatTaxCalculator } from '../testing/flatTax.js'
 import {
   rothIraIncomeLimitYear,
+  rothIraMinimumBaseForLimit,
   rothIraPhasedOutLimit,
   type RothIraIncomeLimitYear,
 } from './rothIraIncomeLimit.js'
@@ -138,6 +143,54 @@ describe('408A(c)(3)(A): the phased-out Roth IRA limit (2026 figures)', () => {
   })
 })
 
+describe('the smallest 408A(c)(2)(A) amount whose limit covers a credited contribution', () => {
+  const joint = rothIraIncomeLimitYear({
+    filingStatus: 'marriedFilingJointly', modifiedAgi: 247_000, pack: pack2026, limitGrowth: 1,
+  })
+
+  it('walks the 10 dollar steps of the reduction', () => {
+    // Joint, MAGI 247,000: excess 5,000 of the 10,000 band, so the reduction
+    // is half the base rounded down to 10 dollars. To keep a 3,500 limit:
+    //   base 6,990.00: reduction 3,495 -> 3,490; limit 3,500. Enough.
+    //   base 6,989.99: reduction 3,494.995 -> 3,490; limit 3,499.99. Short.
+    //   no base below 6,990 reaches 3,500: on each lower 10 dollar step k the
+    //   limit is base - 10k, below 3,500 (for example base 6,980 -> 3,490).
+    // Rejected: the base that halves to exactly 3,500 without rounding, 7,000.
+    expect(rothIraMinimumBaseForLimit(3_500, joint)).toBe(6_990)
+    expect(rothIraPhasedOutLimit(6_990, joint)).toBe(3_500)
+    expect(rothIraPhasedOutLimit(6_989.99, joint)).toBeCloseTo(3_499.99, 9)
+  })
+
+  it('finds no smaller amount than the one it returns, by a scan of every cent', () => {
+    // A property check, not a worksheet: for each case, the returned amount's
+    // limit reaches the target and every whole-cent amount from the target up
+    // to it falls short (no amount below the target can reach it).
+    const cases: Array<[number, RothIraIncomeLimitYear]> = [
+      [3_500, joint],
+      [1_234.56, single(161_234.57)],
+      [5_000, single(155_000)],
+      [250, single(167_700)],
+    ]
+    for (const [target, year] of cases) {
+      const found = rothIraMinimumBaseForLimit(target, year)
+      expect(rothIraPhasedOutLimit(found, year)).toBeGreaterThanOrEqual(target)
+      for (let cents = Math.round(target * 100); cents < Math.round(found * 100); cents++) {
+        expect(rothIraPhasedOutLimit(cents / 100, year)).toBeLessThan(target)
+      }
+    }
+  })
+
+  it('needs only the target itself below the band or at the 200 dollar floor', () => {
+    // At or below the applicable dollar amount no reduction applies, so base =
+    // target. Within the band 219(g)(2)(B) keeps a limit above zero at 200 or
+    // more, so any base of 200 keeps a 200 contribution.
+    expect(rothIraMinimumBaseForLimit(3_500, single(150_000))).toBe(3_500)
+    expect(rothIraMinimumBaseForLimit(200, joint)).toBe(200)
+    // At the top of the band no base keeps a positive contribution.
+    expect(rothIraMinimumBaseForLimit(1, single(168_000))).toBe(Infinity)
+  })
+})
+
 // --------------------------------------------------------------------------
 // Through simulatePlan: the ledger.
 // --------------------------------------------------------------------------
@@ -185,19 +238,24 @@ function run(plan: Plan, endYear = 2027) {
 
 const LIMIT_WARNING = 'Some contributions were reduced to stay within IRS annual limits.'
 
+const overWarning = (year: number): string => `Roth IRA contributions in ${year} are more than`
+
 describe('simulatePlan: a Roth IRA contribution cut to the 408A(c)(3) limit', () => {
-  it('cuts each year to the limit measured on the prior year\'s modified AGI', () => {
+  it('cuts each year after the first to the limit measured on the prior year\'s modified AGI', () => {
     // Wages 160,000 in 2026 and 2027; a 7,500 Roth IRA contribution each year;
     // the Plan enters 160,000 as its recent MAGI. No tax, growth or inflation.
-    // 2026: prior-year MAGI is the entered 160,000; excess over 153,000 is
-    //   7,000; reduction 7,500 x 7,000 / 15,000 = 3,500; limit 4,000.
+    // 2026, the first projected year, has no prior projected year: no income
+    //   limit, 7,500. Measured on its own modified AGI 160,000: excess over
+    //   153,000 is 7,000; reduction 7,500 x 7,000 / 15,000 = 3,500; limit
+    //   4,000, so a warning names 2026 as over the limit.
     // 2027: prior-year MAGI is 2026's ledger AGI, wages 160,000 (the Roth
     //   contribution is not deductible, and nothing else is income); 2027's
     //   applicable dollar amount is 158,000 (Notice 2026-66, published, so not
     //   scaled), excess 2,000; reduction 7,500 x 2,000 / 15,000 = 1,000; limit
-    //   6,500.
-    // Rejected readings: no phase-out [7,500, 7,500]; the 2026 amount carried
-    // into 2027 [4,000, 4,000].
+    //   6,500. Its own modified AGI is the same, so no warning names 2027.
+    // Rejected readings: no phase-out [7,500, 7,500]; the entered recent MAGI
+    // read for 2026 [4,000, 6,500]; the 2026 amount carried into 2027
+    // [7,500, 4,000].
     const plan = soloPlan()
     plan.assumptions.recentAnnualMagi = 160_000
     plan.incomes = [{ type: 'wages', id: testIds(), personId: 'p1', annualGross: 160_000, endAge: null, realGrowthPct: 0 }]
@@ -208,13 +266,34 @@ describe('simulatePlan: a Roth IRA contribution cut to the 408A(c)(3) limit', ()
     const [y2026, y2027] = [2026, 2027].map((year) => result.years.find((row) => row.year === year)!)
 
     expect(y2026!.magi).toBeCloseTo(160_000, 6)
-    expect(y2026!.contributions).toBeCloseTo(4_000, 6)
+    expect(y2026!.contributions).toBeCloseTo(7_500, 6)
     expect(y2027!.contributions).toBeCloseTo(6_500, 6)
     expect(y2026!.penalties).toBe(0)
     expect(y2027!.penalties).toBe(0)
-    expect(y2026!.balances[roth.id]).toBeCloseTo(4_000, 6)
-    expect(y2027!.balances[roth.id]).toBeCloseTo(10_500, 6)
+    expect(y2026!.balances[roth.id]).toBeCloseTo(7_500, 6)
+    expect(y2027!.balances[roth.id]).toBeCloseTo(14_000, 6)
     expect(result.warnings).toContain(LIMIT_WARNING)
+    expect(result.warnings.filter((warning) => warning.startsWith(overWarning(2026)))).toHaveLength(1)
+  })
+
+  it('does not read the entered IRMAA MAGI as the first year\'s Roth figure', () => {
+    // The Plan's recent MAGI is 170,000 because it counted a 20,000 Roth
+    // conversion; 2026 wages are 150,000 and there is no conversion. 2026
+    // applies no income limit: 7,500. Its own modified AGI 150,000 is under
+    // 153,000, so the full 7,500 is allowed and no warning names 2026.
+    // Rejected (the IRMAA figure read as Roth modified AGI): 170,000 - 153,000
+    // = 17,000, above the 15,000 band, limit 0.
+    const plan = soloPlan()
+    plan.assumptions.recentAnnualMagi = 170_000
+    plan.incomes = [{ type: 'wages', id: testIds(), personId: 'p1', annualGross: 150_000, endAge: null, realGrowthPct: 0 }]
+    plan.accounts = [cash(0), rothIra(7_500)]
+
+    const result = run(plan, 2026)
+    const y2026 = result.years.find((row) => row.year === 2026)!
+
+    expect(y2026.contributions).toBeCloseTo(7_500, 6)
+    expect(y2026.contributions).not.toBeCloseTo(0, 6)
+    expect(result.warnings.some((warning) => warning.startsWith('Roth IRA contributions in'))).toBe(false)
   })
 
   it('leaves the year\'s Roth conversion out of the modified AGI next year reads', () => {
@@ -224,7 +303,8 @@ describe('simulatePlan: a Roth IRA contribution cut to the 408A(c)(3) limit', ()
     // 2027 (wages 150,000): 150,000 is under 2027's 158,000, so the whole
     //   7,500 is allowed. Rejected (conversion counted): 170,000 - 158,000 =
     //   12,000; reduction 7,500 x 12,000 / 15,000 = 6,000; limit 1,500.
-    // 2026 reads the entered recent MAGI of 150,000, under 153,000: 7,500.
+    // 2026 is the first projected year and applies no income limit: 7,500;
+    // its own modified AGI 150,000 is under 153,000, so no warning.
     const plan = soloPlan()
     plan.assumptions.recentAnnualMagi = 150_000
     plan.incomes = [{ type: 'wages', id: testIds(), personId: 'p1', annualGross: 150_000, endAge: null, realGrowthPct: 0 }]
@@ -240,21 +320,25 @@ describe('simulatePlan: a Roth IRA contribution cut to the 408A(c)(3) limit', ()
     expect(y2026.contributions).toBeCloseTo(7_500, 6)
     expect(y2027.contributions).toBeCloseTo(7_500, 6)
     expect(y2027.contributions).not.toBeCloseTo(1_500, 6)
+    expect(result.warnings.some((warning) => warning.startsWith('Roth IRA contributions in'))).toBe(false)
   })
+
   it('adds the deducted traditional IRA contribution back to the modified AGI next year reads', () => {
     // Wages 163,000 in 2026 and 2027; a 1,000 traditional IRA contribution
     // (first in Plan order) and a 6,500 Roth IRA request, the rest of the
-    // 7,500 219(b)(5)(A) limit, each year. The Plan enters 150,000 as its
-    // recent MAGI, under 2026's 153,000, so 2026 allows the whole 6,500.
+    // 7,500 219(b)(5)(A) limit, each year.
     // 2026: the ledger deducts the traditional contribution, AGI 162,000.
     //   219(g)(3)(A)(ii), which 408A(c)(3)(B)(i) applies, computes modified
-    //   AGI without that deduction: 163,000.
+    //   AGI without that deduction: 163,000. 2026 is the first projected year
+    //   and applies no income limit, so the Roth gets the 6,500 the
+    //   408A(c)(2) room allows; on its own 163,000 the limit is 7,500 -
+    //   7,500 x 10,000 / 15,000 = 2,500, so a warning names 2026.
     // 2027: 163,000 - 158,000 = 5,000; reduction 7,500 x 5,000 / 15,000 =
-    //   2,500; limit 5,000, under the 6,500 room: Roth 5,000.
+    //   2,500; limit 5,000, under the 6,500 room: Roth 5,000. Its own modified
+    //   AGI is the same 163,000, so no warning names 2027.
     // Rejected (the deduction left in): 162,000 - 158,000 = 4,000; reduction
-    // 7,500 x 4,000 / 15,000 = 2,000; Roth 5,500.
+    // 2,000; Roth 5,500.
     const plan = soloPlan()
-    plan.assumptions.recentAnnualMagi = 150_000
     plan.incomes = [{ type: 'wages', id: testIds(), personId: 'p1', annualGross: 163_000, endAge: null, realGrowthPct: 0 }]
     const traditional: Account = {
       type: 'traditional', id: testIds(), name: 'IRA', ownerPersonId: 'p1', annualReturnPct: null,
@@ -272,41 +356,47 @@ describe('simulatePlan: a Roth IRA contribution cut to the 408A(c)(3) limit', ()
     expect(y2027.balances[roth.id] - y2026.balances[roth.id]).toBeCloseTo(5_000, 6)
     expect(y2027.balances[roth.id] - y2026.balances[roth.id]).not.toBeCloseTo(5_500, 6)
     expect(y2027.balances[traditional.id]).toBeCloseTo(2_000, 6)
+    expect(result.warnings.filter((warning) => warning.startsWith(overWarning(2026)))).toHaveLength(1)
+    expect(result.warnings.some((warning) => warning.includes('2027'))).toBe(false)
   })
 })
 
 // IRC 4973(a) and (f): the 6 percent excise falls on Roth contributions above
 // the amount 408A(c)(2) and (c)(3) allow. Under decision
 // D-ROTH-OVER-LIMIT-CUT-DOWN the ledger cuts a planned contribution to that
-// amount, so the year ends with no excess and no excise on the modified AGI
-// the limit reads.
-// Worksheet: single, wages 400,000 in 2026 and 2027, recent MAGI 400,000, a
-// planned 100 dollar Roth IRA contribution. Modified AGI 400,000 is above the
-// top of the band (168,000 in 2026; 173,000 in 2027), so the limit is zero in
-// both years.
-//   cut-down reading: contribution 0, excess 0, excise 0, penalties 0.
-//   rejected (contribute, then pay the excise): contribution 100, excess 100,
-//   excise min(100, December 31 value 100) x 0.06 = 6 in 2026; in 2027 the
-//   carried 100 plus the new 100 is 200, excise 12.
+// amount, so a year measured on a known modified AGI ends with no excess and
+// no excise.
+// Worksheet: single, wages 400,000 in 2026 through 2028, a planned 100 dollar
+// Roth IRA contribution each year. 2026, the first projected year, has no
+// prior projected year and applies no income limit (100 is credited, and a
+// warning names 2026). 2027 and 2028 read the prior year's modified AGI
+// 400,000, above the top of the band (173,000 in 2027; 2028 grows 2027's
+// amounts at the plan's zero inflation), so the limit is zero in both.
+//   cut-down reading, 2027 and 2028: contribution 0, excess 0, excise 0.
+//   rejected (contribute, then pay the excise), 2027 and 2028: contribution
+//   100 each year; with 2026's 100 also over the zero limit and nothing
+//   corrected, the excess is 200 at the end of 2027 and 300 at the end of
+//   2028, each the December 31 value, so the excise is 200 x 0.06 = 12 and
+//   300 x 0.06 = 18.
 describeRule('irc-4973-a-b-f-ira-and-roth-excess-contribution-excise', {
   readings: {
     cutToTheLimitNoExcess: { contributions: [0, 0], penalties: [0, 0] },
-    contributeAndPayTheExcise: { contributions: [100, 100], penalties: [6, 12] },
+    contributeAndPayTheExcise: { contributions: [100, 100], penalties: [12, 18] },
   },
   accepted: 'cutToTheLimitNoExcess',
   note: 'a Roth contribution above a zero 408A(c)(3) limit',
 }, ({ accepted, readings }) => {
   it('cuts the contribution to zero and prices no excise', () => {
     const plan = soloPlan()
-    plan.assumptions.recentAnnualMagi = 400_000
     plan.incomes = [{ type: 'wages', id: testIds(), personId: 'p1', annualGross: 400_000, endAge: null, realGrowthPct: 0 }]
     plan.accounts = [cash(0), rothIra(100)]
 
-    const result = run(plan)
-    const years = [2026, 2027].map((year) => result.years.find((row) => row.year === year)!)
+    const result = run(plan, 2028)
+    const years = [2027, 2028].map((year) => result.years.find((row) => row.year === year)!)
 
     expect(years.map((row) => row.contributions)).toEqual(accepted.contributions)
     expect(years.map((row) => row.penalties)).toEqual(accepted.penalties)
     expect(years.map((row) => row.contributions)).not.toEqual(readings.contributeAndPayTheExcise.contributions)
+    expect(result.warnings.filter((warning) => warning.startsWith(overWarning(2026)))).toHaveLength(1)
   })
 })

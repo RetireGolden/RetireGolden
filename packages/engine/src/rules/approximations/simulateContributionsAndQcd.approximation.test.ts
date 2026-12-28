@@ -228,8 +228,11 @@ const ROTH_IRA_LIMIT_2026_2027 = 7_500
 
 // What stays approximated: the year whose modified AGI the limit reads. A
 // year's contributions are placed before its withdrawals are funded, so the
-// projection measures the 408A(c)(3) limit on the PRIOR year's modified AGI
-// (the SSA-44 convention), and the first year on the Plan's entered MAGI.
+// projection measures the 408A(c)(3) limit on the PRIOR projected year's
+// modified AGI (the SSA-44 convention), and applies none in the first
+// projected year, which has no prior projected year. Each settled year is
+// measured again on its own modified AGI, and a warning names the years where
+// the stand-in let through more, or cut more, than that allows.
 // Hand worksheet: single, born 1990 (no catch-up, so the 408A(c)(2)(A) amount
 // is the 7,500 dollar 219(b)(5)(A) limit), wages 50,000 in 2026 and 2027, a
 // one-time 300,000 of ordinary income in 2026, the Plan's recent MAGI 50,000,
@@ -237,8 +240,11 @@ const ROTH_IRA_LIMIT_2026_2027 = 7_500
 // inflation.
 //   2026 modified AGI 350,000, above 153,000 + 15,000: statute limit 0.
 //   2027 modified AGI 50,000, under 158,000: statute limit 7,500.
-//   engine 2026 reads the entered 50,000: 7,500; engine 2027 reads 2026's
-//   350,000, above 158,000 + 15,000: 0.
+//   engine 2026, the first projected year, applies no income limit: 7,500
+//   (the entered recent MAGI is the IRMAA figure and is not read); engine 2027
+//   reads 2026's 350,000, above 158,000 + 15,000: 0.
+//   Warnings: 2026 credited 7,500 against its own limit 0 (more than allowed);
+//   2027 was cut by the stand-in to 0 against its own limit 7,500 (less).
 describeRule('irc-408A-c-3-roth-contribution-agi-phase-out', {
   readings: {
     statuteReadsTheYearsOwnModifiedAgi: [0, ROTH_IRA_LIMIT_2026_2027],
@@ -262,6 +268,22 @@ describeRule('irc-408A-c-3-roth-contribution-agi-phase-out', {
 
     expect(contributions).toEqual(produced)
     expect(contributions).not.toEqual(accepted)
+  })
+
+  it('names each year whose own modified AGI disagrees with the stand-in', () => {
+    const plan = soloPlan('1990-06-15', 70)
+    plan.assumptions.recentAnnualMagi = 50_000
+    plan.accounts = [cash(0), rothIra(0, ROTH_IRA_LIMIT_2026_2027)]
+    plan.incomes = [
+      wages(50_000),
+      { type: 'oneTime', id: testIds(), label: 'Sale', year: 2026, inflationAdjusted: false, amount: 300_000, taxTreatment: 'ordinary' },
+    ]
+
+    const { warnings } = simulatePlan(validate(plan), { startYear: 2026, taxCalculator: noTax, horizonEndYear: 2027 })
+
+    expect(warnings.filter((warning) => warning.startsWith('Roth IRA contributions in 2026 are more than'))).toHaveLength(1)
+    expect(warnings.filter((warning) => warning.startsWith('Roth IRA contributions in 2027 were cut'))).toHaveLength(1)
+    expect(warnings.some((warning) => warning.startsWith('Roth IRA contributions in 2027 are more than'))).toBe(false)
   })
 })
 

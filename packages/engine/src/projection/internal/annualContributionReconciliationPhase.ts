@@ -58,6 +58,7 @@ import {
   type AnnualContributionsAndEmployerMatchResult,
   type AnnualEmployerPriorElectiveContributions,
   type AnnualHsaBaseLimits,
+  type AnnualRothIraOwner,
 } from './annualContributionsAndEmployerMatch.js'
 import type { PhysicalBalanceState } from './annualLogicalBalanceLedger.js'
 import type { RothIraIncomeLimitYear } from '../rothIraIncomeLimit.js'
@@ -260,6 +261,7 @@ function snapshotAnnualContributionsAndEmployerMatchResult(
       snapshotEmployerElectiveAllocation(allocation),
     )
   }
+  const rothIraOwners = [...source.rothIraOwners].map((owner) => ({ ...owner }))
   return {
     operations,
     operationIdentities,
@@ -268,6 +270,7 @@ function snapshotAnnualContributionsAndEmployerMatchResult(
     totals,
     employerAllocationByOwner,
     employerAllocationByGroupKey,
+    rothIraOwners,
   }
 }
 
@@ -345,7 +348,7 @@ export interface AnnualContributionReconciliationPhaseInput {
   readonly yearSites: AnnualContributionReconciliationCommitSites | null
 }
 
-/** The eight channels the year reads back; nothing else survives the phase. */
+/** The channels the year reads back; nothing else survives the phase. */
 export interface AnnualContributionReconciliationPhaseResult {
   readonly contributions: number
   readonly ownedNonRothIraContributions: number
@@ -362,6 +365,8 @@ export interface AnnualContributionReconciliationPhaseResult {
     string,
     Readonly<EmployerElectiveAllocationWithPrior>
   >
+  /** The planner's per-owner 408A(c)(3) facts, snapshotted. */
+  readonly rothIraOwners: readonly Readonly<AnnualRothIraOwner>[]
 }
 
 export function annualContributionReconciliationPhase(
@@ -716,5 +721,6 @@ export function annualContributionReconciliationPhase(
     taxableInflow,
     employerAllocationByOwner,
     employerAllocationByGroupKey,
+    rothIraOwners: contributionPlan.rothIraOwners,
   }
 }

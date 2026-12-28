@@ -348,9 +348,11 @@
  *   above it is cut with the contribution-limit warning. Until then a Roth
  *   IRA contribution was allowed at any income. What stays approximated is
  *   the year whose modified AGI is read: the year's own depends on the
- *   withdrawals funded after the contribution is placed, so the prior year's
- *   stands in, as for SSA-44 relief, and the first year reads the plan's
- *   entered MAGI.
+ *   withdrawals funded after the contribution is placed, so the prior
+ *   projected year's stands in, as for SSA-44 relief, and the first projected
+ *   year applies no income limit. Each settled year is measured on its own
+ *   modified AGI, and a projection warning names the years where that
+ *   disagrees with the stand-in.
  * - irc-4973-a-b-f-ira-and-roth-excess-contribution-excise, fix, settled and
  *   removed from this list: with the Roth income limit applied, the ledger
  *   holds no IRA or Roth IRA excess on the modified AGI it measures, so no
@@ -435,7 +437,7 @@ export const APPROXIMATION_KINDS: Readonly<Record<ApproximatedTaxRuleId, Approxi
   'irc-408-d-2-C-projection-pro-rata-measurement-instant': { kind: 'convention', reason: "an IRA balance above about 90 trillion dollars cannot be held to the cent, so that year measures the IRA value before the year's growth instead of after it; no real household reaches that size" },
   'irc-408-d-2-estate-household-basis-allocation': { kind: 'fix' },
   'irc-408-d-8-B-ii-projection-annual-age-proxy': { kind: 'convention', reason: 'the annual legacy gift has no execution date and an invented future date would be false precision' },
-  'irc-408A-c-3-roth-contribution-agi-phase-out': { kind: 'convention', reason: "a year's own modified AGI depends on the withdrawals funded after its contributions are placed, so the Roth IRA income limit is measured on the prior year's modified AGI, and the first year on the plan's entered figure" },
+  'irc-408A-c-3-roth-contribution-agi-phase-out': { kind: 'convention', reason: "a year's own modified AGI depends on the withdrawals funded after its contributions are placed, so the Roth IRA income limit is measured on the prior projected year's modified AGI and not applied in the first projected year; a warning names each year whose own modified AGI disagrees" },
   'irc-408A-d-2-roth-qualified-distribution': { kind: 'needs-fact', missingInput: 'the first year each person put money into any Roth IRA, which the plan takes as five or more years ago when a Roth IRA holds money at the start, and as the plan\'s own first contribution or conversion when a person\'s Roth IRAs start empty' },
   'irc-408A-d-4-B-converted-layer-taxable-portion-first': { kind: 'fix' },
   'irc-408A-d-4-B-same-year-conversion-aggregation': { kind: 'fix' },

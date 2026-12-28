@@ -576,5 +576,51 @@ describe('annualContributionsAndEmployerMatch — the 408A(c)(3) limit for a mar
       balance(account('roth', 'roth-p2-b', 2_000, p2)),
     ], [9_000, 100], 245_000)
     expect(credited(result)).toEqual([5_250, 2_000, 700])
+    expect(result.rothIraOwners).toEqual([
+      { ownerPersonId: 'p1', base: 7_500, credited: 5_250, cut: true },
+      { ownerPersonId: 'p2', base: 3_850, credited: 2_700, cut: true },
+    ])
+  })
+
+  it('does not shrink the greater earner\'s amount by the lesser earner\'s contributions', () => {
+    // Wages p1 8,000 (greater), p2 1,000 (lesser); modified AGI 245,000.
+    // p2's traditional IRA 4,000 comes first: 219(c) compensation 1,000 +
+    //   8,000 = 9,000, so 4,000 is allowed.
+    // p1's Roth: 408A(c)(2)(A) amount min(7,500, 8,000) = 7,500 under
+    //   219(b)(1), unaffected by p2; limit 7,500 - 2,250 = 5,250. p2's 4,000
+    //   stays within 219(c) only while p1 contributes at most 1,000 + 8,000 -
+    //   4,000 = 5,000, so p1's Roth is 5,000.
+    // Rejected (p1's amount read from the pool p2 left, 5,000, so its limit
+    // 5,000 - 1,500 = 3,500): [4,000, 3,500].
+    const result = joint([
+      balance(account('traditional', 'trad-p2', 4_000, p2)),
+      balance(account('roth', 'roth-p1', 7_500)),
+    ], [8_000, 1_000], 245_000)
+    expect(credited(result)).toEqual([4_000, 5_000])
+  })
+
+  it('holds a later contribution of the greater earner to what keeps the lesser earner\'s earlier Roth within its limit', () => {
+    // Wages p1 500 (lesser), p2 6,500 (greater); modified AGI 247,000:
+    // excess 5,000, so each limit is the (2)(A) amount less half of it, the
+    // reduction rounded down to 10 dollars.
+    // p1's 3,500 Roth comes first: 219(c) compensation 500 + 6,500 = 7,000,
+    //   (2)(A) amount 7,000, limit 3,500; credited 3,500.
+    // p2's 3,500 traditional IRA: x of it leaves p1 a 219(c) compensation of
+    //   7,000 - x. Earlier requests come first, so x may not bring p1's limit
+    //   below the 3,500 already credited. 6,990 keeps it (reduction 3,495 ->
+    //   3,490, limit 3,500); anything below 6,990 does not (6,989.99 gives
+    //   3,499.99). So x = 7,000 - 6,990 = 10, with the limit warning.
+    // Rejected: both in full [3,500, 3,500], which leaves p1 a (2)(A) amount
+    //   of 3,500 and a limit of 1,750, so 1,750 of p1's Roth would be an excess;
+    //   p1's Roth revisited after p2's contribution [1,750, 3,500].
+    const result = joint([
+      balance(account('roth', 'roth-p1', 3_500)),
+      balance(account('traditional', 'trad-p2', 3_500, p2)),
+    ], [500, 6_500], 247_000)
+    expect(credited(result)).toEqual([3_500, 10])
+    expect(result.operations.filter((operation) => operation.kind === 'warning')).toHaveLength(1)
+    expect(result.rothIraOwners).toEqual([
+      { ownerPersonId: 'p1', base: 6_990, credited: 3_500, cut: false },
+    ])
   })
 })

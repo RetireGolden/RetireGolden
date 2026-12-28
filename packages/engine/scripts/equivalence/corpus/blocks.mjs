@@ -4359,6 +4359,55 @@ function blockU() {
   }
 
   {
+    // The 408A(c)(3) Roth IRA income limit between spouses. p1 (wages 500) is
+    // the strictly lesser earner and asks a 4,000 Roth IRA first; p2 (wages
+    // 6,500) then asks a 3,500 traditional IRA. Recurring ordinary income puts
+    // the 2026 Roth modified AGI (with the traditional IRA deduction added
+    // back) at 255,000, which is 5,000 into 2027's 250,000 joint band. 2026,
+    // the first projected year, applies no income limit and is flagged on its
+    // own modified AGI; in 2027 p1's Roth is cut to the phased-out limit and
+    // p2's later traditional IRA is held so p1's 219(c) amount still covers it.
+    const plan = couplePlan({
+      p1Dob: '1986-01-01',
+      p2Dob: '1986-01-01',
+      p1PlanningAge: 80,
+      p2PlanningAge: 80,
+    })
+    plan.assumptions.inflationPct = 0
+    plan.accounts = [
+      cash('u5-cash', 1_000_000, { annualReturnPct: 0 }),
+      qualified('roth', 'u5-p1-roth-ira', 0, { annualReturnPct: 0, annualContribution: 4_000 }),
+      qualified('traditional', 'u5-p2-traditional-ira', 0, {
+        ownerPersonId: 'p2',
+        annualReturnPct: 0,
+        annualContribution: 3_500,
+      }),
+    ]
+    plan.incomes = [
+      wages('u5-p1-wages', 'p1', 500),
+      wages('u5-p2-wages', 'p2', 6_500),
+      {
+        type: 'recurring',
+        id: 'u5-other-income',
+        label: 'ordinary income',
+        annualAmount: 248_000,
+        startYear: START_YEAR,
+        endYear: START_YEAR + 1,
+        inflationAdjusted: false,
+        taxTreatment: 'ordinary',
+      },
+    ]
+    out.push(
+      member(
+        'u5-rothIraIncomeLimitBetweenSpouses',
+        'U: 408A(c)(3) prior-year income limit, the first-year own-year check, a cut lesser-earner Roth and the 219(c) hold on the other spouse',
+        plan,
+        { horizonEndYear: START_YEAR + 1 },
+      ),
+    )
+  }
+
+  {
     // Accepted duplicate account ids retain two distinct scheduled requests and
     // positional cost-basis writes while published balances expose the logical
     // aggregate of every compatible physical row. Separate large and tiny rows

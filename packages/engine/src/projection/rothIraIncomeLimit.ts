@@ -20,10 +20,14 @@
  *
  * The year's own modified AGI is known only after the year's withdrawals are
  * funded, and contributions are placed before them, so `simulatePlan` measures
- * the limit on the PRIOR year's modified AGI: the convention SSA-44 IRMAA
- * relief already uses where current-year MAGI would be circular with the
- * year's withdrawals. The first projection year reads the Plan's entered
- * prior-year MAGI. See `irc-408A-c-3-roth-contribution-agi-phase-out`.
+ * the limit on the PRIOR projected year's modified AGI: the convention SSA-44
+ * IRMAA relief already uses where current-year MAGI would be circular with the
+ * year's withdrawals. The first projected year has no prior projected year and
+ * applies no income limit (the Plan's entered MAGI is the IRMAA figure, a
+ * different income definition for a different lookback year). After each year
+ * settles, `simulatePlan` measures the limit again on the year's own modified
+ * AGI and warns, naming the year, where that would have allowed less or more.
+ * See `irc-408A-c-3-roth-contribution-agi-phase-out`.
  */
 import type { ParameterPack } from '../params/types.js'
 import type { ProjectedFilingStatus } from './internal/types/tax.js'
@@ -80,18 +84,29 @@ function toCents(dollars: number): number {
 }
 
 /**
+ * floor(numerator / denominator) for a non-negative safe-integer numerator and
+ * a positive integer denominator, exactly. Both operands are exact, so the
+ * quotient q is correctly rounded. A quotient that is not an integer lies at
+ * least 1 / denominator from every integer, while rounding moves it by at most
+ * half a unit in its last place, q x 2^-53; that is less than 1 / denominator
+ * because the numerator is below 2^53. So rounding never lands it on an
+ * integer, and the floor is exact.
+ */
+function floorDivide(numerator: number, denominator: number): number {
+  if (!Number.isSafeInteger(numerator)) throw new RangeError('Roth IRA limit out of range')
+  return Math.floor(numerator / denominator)
+}
+
+/**
  * The 408A(c)(3)(A) ceiling on the year's aggregate Roth IRA contributions for
  * one individual whose 408A(c)(2)(A) amount is `base` (the section 219 dollar
  * limit with any catch-up, held to compensation, before any contribution).
  *
- * The reduction is computed in whole cents: the number of 10 dollar steps is
- * floor(base x excess / (band x 1,000)), all in cents, so the 219(g)(2)(C)
- * rounding to the next lowest multiple of 10 dollars is a true floor: a
- * quotient on a multiple of 10 is that multiple, and one a fraction of a cent
- * below it is not rounded up. The division is exact: both operands are exact
- * integers and the numerator is below 2^53, so a quotient that is not an
- * integer lies at least 1 / divisor from every integer, more than the half a
- * unit in its last place (quotient x 2^-53) that rounding can move it.
+ * The reduction is computed in whole cents with exact integer division: in
+ * cents, the number of 10 dollar steps is floor(base x excess / (band x
+ * 1,000)). So the 219(g)(2)(C) rounding to the next lowest multiple of 10
+ * dollars is a true floor: a quotient on a multiple of 10 is that multiple, and
+ * one a fraction of a cent below it is not rounded up.
  */
 export function rothIraPhasedOutLimit(
   base: number,
@@ -102,9 +117,51 @@ export function rothIraPhasedOutLimit(
   const range = toCents(year.phaseOutRange)
   if (amount === 0 || excess <= 0) return amount
   if (excess >= range) return 0
-  const product = toCents(amount) * excess
-  if (!Number.isSafeInteger(product)) throw new RangeError('Roth IRA limit out of range')
   const reduced = amount -
-    Math.floor(product / (range * 1_000)) * ROTH_IRA_REDUCTION_ROUNDING_STEP
+    floorDivide(toCents(amount) * excess, range * 1_000) *
+      ROTH_IRA_REDUCTION_ROUNDING_STEP
   return Math.min(amount, Math.max(ROTH_IRA_MINIMUM_UNPHASED_LIMIT, reduced))
+}
+
+/**
+ * The smallest 408A(c)(2)(A) amount, in whole cents of a dollar, whose
+ * phased-out limit is at least `target`: how far a spouse's later IRA
+ * contributions may shrink a lesser-earning spouse's 219(c) compensation
+ * before a Roth IRA contribution already credited to that spouse would exceed
+ * the limit. `Infinity` when no amount allows a positive target (modified AGI
+ * at or above the top of the band).
+ *
+ * Within the band the limit is not monotone in the base (the $10 rounding
+ * makes it a saw-tooth), so this walks the reduction's $10 steps. Step k holds
+ * the bases b (in cents) with floor(b x excess / divisor) = k, the limit there
+ * is b - 1,000k, so it reaches the target only from target + 1,000k up, and
+ * the step ends below (k + 1) x divisor / excess. Such a base exists only when
+ * k x (divisor - 1,000 x excess) > target x excess - divisor; the first step
+ * with one gives the smallest base.
+ */
+export function rothIraMinimumBaseForLimit(
+  target: number,
+  year: RothIraIncomeLimitYear,
+): number {
+  const goal = toCents(target)
+  const excess = toCents(year.modifiedAgi) - toCents(year.applicableDollarAmount)
+  const divisor = toCents(year.phaseOutRange) * 1_000
+  if (goal > 0 && excess * 1_000 >= divisor) return Infinity
+  // At or below the applicable amount the limit is the base; within the band
+  // 219(g)(2)(B) keeps at least min(base, 200 dollars).
+  if (excess <= 0 || goal <= ROTH_IRA_MINIMUM_UNPHASED_LIMIT * 100) {
+    return Math.max(0, goal) / 100
+  }
+  const surplus = goal * excess - divisor
+  let step = Math.max(
+    floorDivide(goal * excess, divisor),
+    surplus < 0 ? 0 : floorDivide(surplus, divisor - 1_000 * excess),
+  )
+  for (;; step++) {
+    const candidate = Math.max(
+      goal + step * 1_000,
+      floorDivide(step * divisor + excess - 1, excess),
+    )
+    if (candidate * excess < (step + 1) * divisor) return candidate / 100
+  }
 }
