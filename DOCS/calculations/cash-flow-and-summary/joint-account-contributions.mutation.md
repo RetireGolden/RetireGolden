@@ -1,6 +1,6 @@
 # Mutation receipt: joint-account-contributions
 
-Executed 2026-09-28 on branch `claude/people-order-and-scenarios` at base `da378d9b` (no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `6567821b` (branch `claude/people-order-and-scenarios`; no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `7f6fdfc5` (branch `claude/scrub-local-paths`; no pull request is open yet), and re-executed 2026-09-30 against RetireGolden base `afdfdb53` (branch `claude/scrub-local-paths`; no pull request is open yet) in `packages/engine`.
+Executed 2026-09-28 on branch `claude/people-order-and-scenarios` at base `da378d9b` (no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `6567821b` (branch `claude/people-order-and-scenarios`; no pull request is open yet), and re-executed 2026-09-29 against RetireGolden base `7f6fdfc5` (branch `claude/scrub-local-paths`; no pull request is open yet), and re-executed 2026-09-30 against RetireGolden base `afdfdb53` (branch `claude/scrub-local-paths`; no pull request is open yet), and re-executed 2026-12-28 against RetireGolden base `c8c82b55` (branch `claude/project-thread-o6j8od`; pull request to follow) in `packages/engine`.
 
 ## Mutation applied to `packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts`
 
@@ -9,7 +9,7 @@ diff --git a/packages/engine/src/projection/internal/annualContributionsAndEmplo
 index 61d109ae..555e1eac 100644
 --- a/packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts
 +++ b/packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts
-@@ -350,3 +350,3 @@
+@@ -362,3 +362,3 @@
        }
 -    } else if (joint ? householdWages <= 0 : (input.wagesByPerson.get(ownerId) ?? 0) <= 0) {
 +    } else if ((input.wagesByPerson.get(ownerId) ?? 0) <= 0) {
@@ -28,19 +28,19 @@ NO_COLOR=1 FORCE_COLOR=0 node node_modules/vitest/vitest.mjs run src/projection/
 
 The merge of claude/ss-review-fixes into the catalog-evidence branch moved the lines these receipts quote; the mutations are unchanged. The baseline is green (peopleNamed.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
-```
-RUN  v5.0.0 packages/engine
+Re-executed for the Roth IRA income limit (`irc-408A-c-3-roth-contribution-agi-phase-out`), because that change moved the lines this receipt quotes; the mutation is unchanged, and the hunk header and capture are refreshed against this head. The baseline is green (peopleNamed.evidence.test.ts passes on unmodified production, exit 0). Captured with `NO_COLOR=1` and `FORCE_COLOR=0`; stdout precedes stderr. Start time, duration and module-transform timing lines were removed, and the checkout's path is written from the repository root. Exit code: 1.
 
- ❯ src/projection/peopleNamed.evidence.test.ts (10 tests | 2 failed) 165ms
+```
+ RUN  v5.1.2 packages/engine
+
+ ❯ src/projection/peopleNamed.evidence.test.ts (10 tests | 2 failed) 261ms
    ❯ joint-account-contributions — When a jointly owned account takes contributions (3)
-     × keeps contributing while the household has wages, after Pat, listed first, has stopped earning and died 14ms
-     × gives the same contributions with the people listed the other way round 20ms
+     × keeps contributing while the household has wages, after Pat, listed first, has stopped earning and died 21ms
+     × gives the same contributions with the people listed the other way round 33ms
 
  Test Files  1 failed (1)
       Tests  2 failed | 8 passed (10)
 
-             persist transforms across runs with fsModuleCache: true
-             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
 
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
