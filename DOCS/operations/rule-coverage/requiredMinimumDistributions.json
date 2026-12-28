@@ -36,7 +36,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -117,7 +117,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -227,7 +227,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -333,7 +333,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -413,7 +413,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -488,7 +488,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -715,7 +715,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -825,7 +825,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -931,7 +931,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -1026,7 +1026,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -1117,7 +1117,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -1192,7 +1192,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -1270,7 +1270,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -1346,7 +1346,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -1511,7 +1511,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -1981,7 +1981,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -2088,7 +2088,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -2413,7 +2413,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -2544,7 +2544,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -2676,7 +2676,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -2861,7 +2861,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -2873,12 +2873,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/data/year2027.test.ts",
-          "line": 170,
+          "line": 172,
           "note": "the 2027 premium cap",
           "tests": [
             {
               "title": "reads the 2027 QLAC premium cap as published",
-              "line": 175
+              "line": 177
             }
           ]
         },
@@ -2958,7 +2958,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -3120,7 +3120,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -3230,7 +3230,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -3327,7 +3327,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -3494,7 +3494,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -3592,7 +3592,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -3846,7 +3846,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -4016,7 +4016,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -4308,7 +4308,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -4461,7 +4461,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -4582,7 +4582,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -4690,7 +4690,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -4835,7 +4835,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -4899,7 +4899,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },

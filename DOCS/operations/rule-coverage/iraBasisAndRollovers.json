@@ -273,7 +273,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -412,7 +412,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -669,7 +669,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -798,7 +798,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -825,16 +825,16 @@
         },
         {
           "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 1046,
+          "line": 1015,
           "note": "a gain year",
           "tests": [
             {
               "title": "withholds the growth the premium would have earned in the account",
-              "line": 1067
+              "line": 1036
             },
             {
               "title": "errs the other way in a loss year, and not at all in a flat one",
-              "line": 1088
+              "line": 1057
             }
           ]
         }
@@ -936,7 +936,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -956,20 +956,20 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 917,
+          "line": 886,
           "note": "the exact-cent overflow that still reaches the fallback",
           "tests": [
             {
               "title": "prices a gain year off a denominator that never saw the gain",
-              "line": 937
+              "line": 906
             },
             {
               "title": "returns the same income at a 0 percent and a negative return",
-              "line": 955
+              "line": 924
             },
             {
               "title": "settles one order of magnitude below the exact-cent ceiling",
-              "line": 970
+              "line": 939
             }
           ]
         }
@@ -1256,7 +1256,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }

@@ -114,7 +114,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -380,7 +380,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -389,7 +389,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -422,23 +422,25 @@
     },
     {
       "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
-      "title": "The Roth contribution income phase-out is not modeled",
+      "title": "The Roth IRA contribution limit phases out with modified AGI, measured on the prior year",
       "classification": "approximated",
-      "errorDirection": "understatesTax",
+      "errorDirection": "bothDirections",
       "approximation": {
-        "kind": "fix"
+        "kind": "convention",
+        "reason": "a year's own modified AGI depends on the withdrawals funded after its contributions are placed, so the Roth IRA income limit is measured on the prior year's modified AGI, and the first year on the plan's entered figure"
       },
-      "conventionRationale": "Recorded as an explicit gap rather than left silent, because the direction of the error is knowable: a high income household will show Roth contributions it could not actually make, and the overstatement grows with income. The engine never applies the section 408A(c)(3) phase-out in any pass; there is no later clawback once adjusted gross income is known, and the classification stays approximated.",
+      "conventionRationale": "The statute measures the limit on the taxable year's own modified AGI. A year's contributions are placed before its withdrawals are funded, and those withdrawals, and the taxable Social Security and capital gains they bring, decide the year's AGI, so the year's own figure would be circular with the contribution. The prior year's modified AGI stands in, the convention the engine already uses where current-year MAGI would be circular with withdrawals (SSA-44 IRMAA relief, projection/simulate.ts). The stand-in errs both ways: in a year whose income falls from the year before (wages that stop or drop, a one-time sale the year before), the limit is cut below what the statute allows, and in a year whose income jumps, a contribution the statute disallows is let through and, under the cut-down decision, no excise is priced for it. The first projection year reads the Plan's entered prior-year MAGI, which is the IRMAA figure and so also counts tax-exempt interest and any conversion that year; a Plan that leaves recentAnnualMagi at zero applies no phase-out in its first year. Further limits: the modified AGI is the ledger's AGI, so a deductible traditional IRA contribution stays deducted and the section 219(g)(3) add-backs (student loan interest, the section 911 foreign exclusions, savings bond interest and adoption assistance) are not added back; the applicable dollar amounts after 2027 grow at the plan's inflation without the 408A(c)(3)(D) rounding to 1,000 dollars; a qualifying surviving spouse takes the joint amount and the 10,000 dollar band, as the IRS notice groups that filer with joint returns, although the statute names only a joint return (the engine reads section 86 the literal way, projection/internal/types/tax.ts), so a surviving spouse with modified AGI between the single and joint amounts is allowed more than a literal reading would allow; and the plan has no married-filing-separately status, so the zero applicable dollar amount and section 219(g)(4) for spouses who lived apart are never reached. The new authority quotes added on 2026-12-28 were not observed against their sources (DOCS/operations/quote-fidelity-ledger.json records them as UNFETCHABLE pending a networked verify-quotes run).",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "annuallyIndexed",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-29",
-      "dueOn": "2026-12-27",
+      "verifiedOn": "2026-12-28",
+      "dueOn": "2027-04-27",
       "implementedBy": [
         "packages/engine/src/model/plan.ts",
         "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
+        "packages/engine/src/projection/rothIraIncomeLimit.ts",
         "packages/engine/src/projection/simulate.ts"
       ],
       "implementations": [
@@ -456,7 +458,20 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/rothIraIncomeLimit.ts",
+          "functions": [
+            {
+              "name": "rothIraIncomeLimitYear",
+              "line": 56
+            },
+            {
+              "name": "rothIraPhasedOutLimit",
+              "line": 80
             }
           ]
         },
@@ -465,7 +480,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -476,15 +491,11 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 227,
-          "note": null,
+          "line": 242,
+          "note": "the limit is measured on the prior year",
           "tests": [
             {
-              "title": "funds a Roth IRA for a single filer far above the phase-out range",
-              "line": 240
-            },
-            {
-              "title": "charges the same contribution at an income the phase-out does not reach",
+              "title": "lets a one-time income year through and cuts the year after it",
               "line": 251
             }
           ]
@@ -497,6 +508,26 @@
           "kind": "statute",
           "citation": "IRC 408A(c)(3)(A)",
           "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section408A&num=0&edition=prelim"
+        },
+        {
+          "kind": "statute",
+          "citation": "IRC 408A(c)(3)(A), last sentence",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section408A&num=0&edition=prelim"
+        },
+        {
+          "kind": "statute",
+          "citation": "IRC 219(g)(2)(B) and (C)",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section219&num=0&edition=prelim"
+        },
+        {
+          "kind": "statute",
+          "citation": "IRC 408A(c)(3)(B)(i)",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section408A&num=0&edition=prelim"
+        },
+        {
+          "kind": "irsNotice",
+          "citation": "Notice 2025-67, Roth IRA adjusted gross income limitations",
+          "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf"
         }
       ]
     },
@@ -539,7 +570,7 @@
           "functions": [
             {
               "name": "annualContributionReconciliationPhase",
-              "line": 364
+              "line": 367
             }
           ]
         },
@@ -557,7 +588,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -801,7 +832,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -934,7 +965,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },

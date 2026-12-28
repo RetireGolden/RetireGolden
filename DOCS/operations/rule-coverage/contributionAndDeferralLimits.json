@@ -27,7 +27,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -36,7 +36,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -111,7 +111,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -120,7 +120,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -210,7 +210,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -219,7 +219,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -278,7 +278,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         }
@@ -338,7 +338,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -347,7 +347,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -498,7 +498,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -507,7 +507,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -518,12 +518,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 311,
+          "line": 280,
           "note": "active-participant deduction phase-out",
           "tests": [
             {
               "title": "deducts a traditional-IRA contribution after the active-participant phase-out ends",
-              "line": 324
+              "line": 293
             }
           ]
         }
@@ -605,7 +605,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -614,7 +614,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -692,7 +692,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -701,7 +701,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -712,16 +712,16 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 367,
+          "line": 336,
           "note": null,
           "tests": [
             {
               "title": "denies IRA contribution room to a household whose only earnings are self-employment",
-              "line": 378
+              "line": 347
             },
             {
               "title": "allows the identical amount when the same dollars arrive as wages",
-              "line": 389
+              "line": 358
             }
           ]
         }
@@ -770,7 +770,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -779,7 +779,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -855,7 +855,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         },
@@ -1024,7 +1024,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -1180,7 +1180,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -1198,7 +1198,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -1345,7 +1345,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -1354,7 +1354,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -1470,7 +1470,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -1479,7 +1479,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -1617,7 +1617,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -1626,7 +1626,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -1701,7 +1701,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -1710,7 +1710,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -1785,7 +1785,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -1794,7 +1794,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -1907,7 +1907,7 @@
           "functions": [
             {
               "name": "annualContributionReconciliationPhase",
-              "line": 364
+              "line": 367
             }
           ]
         },
@@ -1925,7 +1925,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -2015,7 +2015,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -2024,7 +2024,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -2094,7 +2094,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -2103,7 +2103,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -2184,7 +2184,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -2202,7 +2202,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -2392,7 +2392,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -2401,7 +2401,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -2603,7 +2603,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -2612,7 +2612,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -2692,7 +2692,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -2701,7 +2701,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -2824,7 +2824,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -2833,7 +2833,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -2862,23 +2862,22 @@
     },
     {
       "id": "irc-4973-a-b-f-ira-and-roth-excess-contribution-excise",
-      "title": "Uncorrected IRA and Roth IRA excess contributions incur the section 4973 excise",
-      "classification": "approximated",
-      "errorDirection": "understatesTax",
-      "approximation": {
-        "kind": "fix"
-      },
-      "conventionRationale": "Known defect, registered without changing the calculation. The projection (projection/simulate.ts) has a Roth contribution path and a penalties total, but no section 4973 IRA/Roth excess-contribution term. The companion test uses a 100-dollar Roth contribution at income already above the 2026 Roth phase-out and derives 6 dollars as 100 × 0.06; the observed produced value is 0 (no excise term exists, so penalties stay untouched), pinned until a separately authorized implementation fix changes it.",
+      "title": "An IRA or Roth IRA contribution over its limit is cut to it, so no section 4973 excess arises",
+      "classification": "settled",
+      "errorDirection": null,
+      "approximation": null,
+      "conventionRationale": "Settled 2026-12-28, approximated until then. The engine had let a Roth IRA contribution through at any income and priced no excise on it, understating tax; a 100 dollar contribution above a zero Roth limit was credited and priced at 0 rather than the 6 dollar excise. That case now cuts the contribution to zero, so neither the excess nor the excise arises. What the ledger cannot see is an excess the household would make because the 408A(c)(3) limit is measured on the prior year's modified AGI: a contribution that stand-in admits and the year's own modified AGI would not is an error of that record, which discloses it, and under the cut-down decision is not priced here.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "staticStatute",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-08-26",
-      "dueOn": "2027-08-26",
+      "verifiedOn": "2026-12-28",
+      "dueOn": "2027-12-28",
       "implementedBy": [
         "packages/engine/src/model/plan.ts",
         "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
+        "packages/engine/src/projection/rothIraIncomeLimit.ts",
         "packages/engine/src/projection/simulate.ts"
       ],
       "implementations": [
@@ -2900,7 +2899,16 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
+            }
+          ]
+        },
+        {
+          "path": "packages/engine/src/projection/rothIraIncomeLimit.ts",
+          "functions": [
+            {
+              "name": "rothIraPhasedOutLimit",
+              "line": 80
             }
           ]
         },
@@ -2909,23 +2917,23 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
       ],
       "fixtureFiles": [
-        "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts"
+        "packages/engine/src/projection/rothIraIncomeLimit.golden.test.ts"
       ],
       "fixtures": [
         {
-          "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 274,
-          "note": "Roth excess-contribution excise",
+          "path": "packages/engine/src/projection/rothIraIncomeLimit.golden.test.ts",
+          "line": 242,
+          "note": "a Roth contribution above a zero 408A(c)(3) limit",
           "tests": [
             {
-              "title": "does not price the excise on a Roth contribution above a zero phase-out limit",
-              "line": 286
+              "title": "cuts the contribution to zero and prices no excise",
+              "line": 250
             }
           ]
         }
@@ -3326,7 +3334,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -3335,7 +3343,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -3399,11 +3407,11 @@
           "tests": [
             {
               "title": "reads the notice’s figures for 2027, unscaled, and 2026’s for 2026",
-              "line": 143
+              "line": 145
             },
             {
               "title": "grows 2028 from the 2027 figures, not from 2026’s",
-              "line": 153
+              "line": 155
             }
           ]
         }
@@ -3482,7 +3490,7 @@
           "functions": [
             {
               "name": "annualContributionsAndEmployerMatch",
-              "line": 231
+              "line": 241
             }
           ]
         },
@@ -3491,7 +3499,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 428
             }
           ]
         }
@@ -3502,12 +3510,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 340,
+          "line": 309,
           "note": "age 80 still has compensation",
           "tests": [
             {
               "title": "allows an otherwise eligible traditional-IRA contribution after age 70.5",
-              "line": 351
+              "line": 320
             }
           ]
         }
