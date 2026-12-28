@@ -650,21 +650,33 @@ export function annualContributionsAndEmployerMatch(
         // IRC 219(c)(1)(B) with 408A(c)(3)(A): a contribution of the greater
         // earner shrinks the lesser-earning spouse's compensation, and so the
         // 408A(c)(2)(A) amount that spouse's income limit reduces. Earlier
-        // requests come first, as for every scarce IRA room here: this one may
-        // not shrink it below the smallest amount whose limit still covers the
-        // Roth IRA contributions already credited to that spouse.
+        // requests come first, as for every scarce IRA room here: this one is
+        // the largest amount up to `allowed` that leaves an amount whose limit
+        // still covers the Roth IRA contributions already credited to that
+        // spouse. The limit is a saw-tooth in the amount, so the smallest
+        // amount that is enough is searched from the lowest one this
+        // contribution could leave, not from zero: an amount above that one
+        // need not be enough.
         if (input.rothIraIncomeLimit !== null) {
           for (const [otherId, facts] of rothIraOwnerFacts) {
             if (otherId === ownerId || !facts.lesser || facts.pool !== compensationKey) continue
             const otherRoth = rothIraUsedByOwner.get(otherId) ?? 0
             if (otherRoth <= 0) continue
-            const required = Math.min(
+            // The other spouse's (2)(A) amount is min(limit, before - x) after
+            // x of this contribution (see section408AC2AAmount).
+            const before = compensation + (groupUsed.get(`${otherId}:ira`) ?? 0)
+            const lowest = before - allowed
+            if (lowest >= facts.limit) continue
+            // An amount at or above `limit` is held to `limit`. `before` only
+            // falls during the year, so if it is at least `limit` now, every
+            // Roth IRA contribution of that spouse so far was credited against
+            // `limit` itself, which therefore covers them; if it is below,
+            // `before - limit` allows nothing.
+            const enough = Math.min(
               facts.limit,
-              rothIraMinimumBaseForLimit(otherRoth, input.rothIraIncomeLimit),
+              rothIraMinimumBaseForLimit(otherRoth, input.rothIraIncomeLimit, Math.max(0, lowest)),
             )
-            const headroom = compensation +
-              (groupUsed.get(`${otherId}:ira`) ?? 0) - required
-            allowed = Math.max(0, Math.min(allowed, headroom))
+            allowed = Math.max(0, Math.min(allowed, before - enough))
           }
         }
         iraCompensationRemaining.set(compensationKey, compensation - allowed)

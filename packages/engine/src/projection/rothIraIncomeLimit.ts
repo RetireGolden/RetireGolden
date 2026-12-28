@@ -14,8 +14,8 @@
  * source; the record names that reading as at risk.
  *
  * Decision D-ROTH-OVER-LIMIT-CUT-DOWN (2026-10-26): a planned contribution above
- * this limit is cut to it, so on the modified AGI the limit is measured on the
- * ledger holds no section 4973(f) excess and prices no excise
+ * this limit is cut to it, so, measured on the modified AGI the projection
+ * uses, the ledger holds no section 4973(f) excess and prices no excise
  * (`irc-4973-a-b-f-ira-and-roth-excess-contribution-excise`).
  *
  * The year's own modified AGI is known only after the year's withdrawals are
@@ -124,44 +124,60 @@ export function rothIraPhasedOutLimit(
 }
 
 /**
- * The smallest 408A(c)(2)(A) amount, in whole cents of a dollar, whose
- * phased-out limit is at least `target`: how far a spouse's later IRA
- * contributions may shrink a lesser-earning spouse's 219(c) compensation
- * before a Roth IRA contribution already credited to that spouse would exceed
- * the limit. `Infinity` when no amount allows a positive target (modified AGI
- * at or above the top of the band).
+ * The smallest 408A(c)(2)(A) amount, in whole cents of a dollar, at or above
+ * `atLeast` whose phased-out limit is at least `target`: how far a spouse's
+ * later IRA contribution may shrink a lesser-earning spouse's 219(c)
+ * compensation, from where it stands down to `atLeast`, before a Roth IRA
+ * contribution already credited to that spouse would exceed the limit.
+ * `Infinity` when no amount allows a positive target (modified AGI at or above
+ * the top of the band).
  *
- * Within the band the limit is not monotone in the base (the $10 rounding
- * makes it a saw-tooth), so this walks the reduction's $10 steps. Step k holds
- * the bases b (in cents) with floor(b x excess / divisor) = k, the limit there
- * is b - 1,000k, so it reaches the target only from target + 1,000k up, and
- * the step ends below (k + 1) x divisor / excess. Such a base exists only when
- * k x (divisor - 1,000 x excess) > target x excess - divisor; the first step
- * with one gives the smallest base.
+ * Within the band the limit is not monotone in the amount: the $10 rounding
+ * makes it a saw-tooth, which climbs a cent per cent inside a step and drops
+ * at the step's end. So the amounts that reach a target need not be every
+ * amount above some threshold; there can be gaps, and the answer depends on
+ * where the search starts.
+ *
+ * In cents, with E the excess of modified AGI and D the band times 1,000, step
+ * k holds the amounts b with k = floor(b x E / D), that is kD <= bE < (k + 1)D,
+ * and the limit there is b - 1,000k (above the 200 dollar floor whenever the
+ * target is). So step k reaches the target T exactly from T + 1,000k up to the
+ * step's end, and it has such an amount only when (T + 1,000k)E < (k + 1)D,
+ * that is k(D - 1,000E) > TE - D. D - 1,000E > 0 inside the band, so the steps
+ * that can reach T are exactly k >= kT = floor((TE - D) / (D - 1,000E)) + 1
+ * (0 when TE < D). Let s = max(atLeast, T) (no amount below T reaches it) and
+ * K = max(floor(sE / D), kT). Every amount from s up that reaches T lies in a
+ * step k >= K. The answer is c = max(s, T + 1,000K, ceil(KD / E)), in step K:
+ * each of the three terms is below (K + 1)D / E (s because its step is at most
+ * K; T + 1,000K because K >= kT; ceil(KD / E) because E < D), and c reaches T.
+ * An amount in step K that reaches T is at least each term, and an amount in a
+ * later step is at least ceil((K + 1)D / E) > c, so c is the smallest.
  */
 export function rothIraMinimumBaseForLimit(
   target: number,
   year: RothIraIncomeLimitYear,
+  atLeast = 0,
 ): number {
   const goal = toCents(target)
+  const start = Math.max(0, toCents(atLeast), goal)
   const excess = toCents(year.modifiedAgi) - toCents(year.applicableDollarAmount)
   const divisor = toCents(year.phaseOutRange) * 1_000
   if (goal > 0 && excess * 1_000 >= divisor) return Infinity
   // At or below the applicable amount the limit is the base; within the band
-  // 219(g)(2)(B) keeps at least min(base, 200 dollars).
+  // 219(g)(2)(B) keeps at least min(base, 200 dollars). Either way an amount
+  // reaches a target of at most 200 dollars exactly when it is the target or
+  // more.
   if (excess <= 0 || goal <= ROTH_IRA_MINIMUM_UNPHASED_LIMIT * 100) {
-    return Math.max(0, goal) / 100
+    return start / 100
   }
   const surplus = goal * excess - divisor
-  let step = Math.max(
-    floorDivide(goal * excess, divisor),
-    surplus < 0 ? 0 : floorDivide(surplus, divisor - 1_000 * excess),
-  )
-  for (;; step++) {
-    const candidate = Math.max(
-      goal + step * 1_000,
-      floorDivide(step * divisor + excess - 1, excess),
-    )
-    if (candidate * excess < (step + 1) * divisor) return candidate / 100
-  }
+  const firstReachingStep = surplus < 0
+    ? 0
+    : floorDivide(surplus, divisor - 1_000 * excess) + 1
+  const step = Math.max(floorDivide(start * excess, divisor), firstReachingStep)
+  return Math.max(
+    start,
+    goal + step * 1_000,
+    floorDivide(step * divisor + excess - 1, excess),
+  ) / 100
 }

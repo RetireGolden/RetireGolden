@@ -88,17 +88,23 @@ $250,000–$260,000 (joint), is held from 2026-12-28 as the table row above.
   a warning names 2026 because its own modified AGI $160,000 allows $7,500 − $7,500 × 7,000 / 15,000 =
   **$4,000**; 2027 reads 2026's modified AGI $160,000 against $158,000, reduction $1,000, limit **$6,500**.
   - **Over the limit, the contribution is cut** (decision D-ROTH-OVER-LIMIT-CUT-DOWN, 2026-10-26): the
-    shortfall is not contributed, with the contribution-limit warning, as for every other annual limit, so on
-    the modified AGI the limit is measured on the ledger holds no §4973(f) excess and prices no 6% excise. A
-    traditional IRA deposit is already held to the §219(b)(1) limit without §219(g), so no §4973(b) excess
+    shortfall is not contributed, with the contribution-limit warning, as for every other annual limit, so,
+    measured on the modified AGI the projection uses, the ledger holds no §4973(f) excess and prices no 6%
+    excise. A traditional IRA deposit is already held to the §219(b)(1) limit without §219(g), so no §4973(b) excess
     arises either (`irc-4973-a-b-f-ira-and-roth-excess-contribution-excise`, settled).
   - **Spouses: earlier requests come first.** A greater earner's contribution shrinks the lesser earner's §219(c)
     compensation, and so the amount that spouse's income limit reduces. A greater earner's later IRA
-    contribution is held so that amount still covers the lesser earner's Roth IRA contribution already
-    credited. Joint, MAGI $247,000, wages $500 and $6,500: the lesser earner's $3,500 Roth (amount $7,000, limit
-    $3,500) leaves room for only $10 of the other spouse's traditional IRA, since an amount of $6,990 still
-    gives $3,500 ($6,990 − $3,490) and anything lower does not. The greater earner's own amount is that
-    spouse's §219(b)(1) limit, which the lesser earner's contributions do not reduce.
+    contribution is held to the largest amount, up to its request, that leaves an amount whose limit still
+    covers the lesser earner's Roth IRA contribution already credited. Joint, MAGI $247,000, wages $500 and
+    $6,500: the lesser earner's $3,500 Roth (amount $7,000, limit $3,500) leaves room for only $10 of the
+    other spouse's traditional IRA, since an amount of $6,990 still gives $3,500 ($6,990 − $3,490) and
+    anything lower does not. Because the reduction is rounded down to $10, the limit is a saw-tooth in the
+    amount, not rising with it. With wages $500 and $6,510 and a $3,505 Roth (amount $7,010, limit $3,510),
+    the amounts that keep $3,505 are $6,995 to $6,999.99 (limit amount − $3,490) and $7,005 up (amount −
+    $3,500), with a gap at $7,000 to $7,004.99. So the other spouse's $10 request is held to $5 (amount
+    $7,005), while a $12 request is allowed in full (amount $6,998, limit $3,508) and a $30 request is held to
+    $15 (amount $6,995). The greater earner's own amount is that spouse's §219(b)(1) limit, which the lesser
+    earner's contributions do not reduce.
   - **The prior projected year's modified AGI stands in** for the year's own, which depends on withdrawals
     funded after the contribution is placed (the SSA-44 convention, §7). It is the year's AGI less the taxable
     part of its Roth conversions plus its traditional IRA contributions, which the ledger deducts and

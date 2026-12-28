@@ -623,4 +623,73 @@ describe('annualContributionsAndEmployerMatch — the 408A(c)(3) limit for a mar
       { ownerPersonId: 'p1', base: 6_990, credited: 3_500, cut: false },
     ])
   })
+
+  describe('the hold where the limit is not monotone in the (2)(A) amount', () => {
+    // Wages p1 500 (lesser), p2 6,510 (greater); modified AGI 247,000: excess
+    // 5,000 of the 10,000 band, so a (2)(A) amount b has reduction b / 2
+    // rounded down to a multiple of 10 (219(g)(2)(C)), that is 10 x floor(b /
+    // 20), and limit b - 10 x floor(b / 20). The limit climbs a dollar per
+    // dollar of b inside each 20 dollar step and drops 10 at each multiple of
+    // 20, so it is a saw-tooth, not monotone.
+    // p1's 3,505 Roth comes first: 219(c) compensation 500 + 6,510 = 7,010,
+    //   (2)(A) amount min(7,500, 7,010) = 7,010, reduction 10 x 350 = 3,500,
+    //   limit 3,510; credited 3,505.
+    // p2's traditional IRA c (p2's own ceiling min(7,500, 6,510) = 6,510)
+    //   leaves p1 the amount 7,010 - c, which must keep p1's limit at 3,505:
+    //   7,005 to 7,010 (step 350, limit b - 3,500): 3,505 to 3,510, enough.
+    //   7,000 to 7,004.99 (step 350): 3,500 to 3,504.99, short.
+    //   6,995 to 6,999.99 (step 349, limit b - 3,490): 3,505 to 3,509.99,
+    //     enough.
+    //   below 6,995: step 349 gives under 3,505, and lower steps lower still.
+    // So the amounts that keep the 3,505 are 6,995 to 6,999.99 and 7,005 up,
+    // with a gap at 7,000 to 7,004.99. Earlier requests come first, so c is
+    // the largest amount up to p2's request whose 7,010 - c is outside the gap.
+    const rows = (traditional: number) => [
+      balance(account('roth', 'roth-p1', 3_505)),
+      balance(account('traditional', 'trad-p2', traditional, p2)),
+    ]
+    const warnings = (result: ReturnType<typeof annualContributionsAndEmployerMatch>) =>
+      result.operations.filter((operation) => operation.kind === 'warning')
+
+    it('holds a 10 dollar request to 5, since the full 10 lands in the gap', () => {
+      // c = 10 leaves 7,000, limit 7,000 - 3,500 = 3,500 < 3,505. c from 5.01
+      //   to 9.99 leaves 7,000.01 to 7,004.99, also in the gap. c = 5 leaves
+      //   7,005, limit 3,505. So 5, with the limit warning.
+      // Rejected: the full 10 (the hold read as "stay at or above the
+      //   smallest amount that keeps 3,505", 6,995, which leaves room for 15).
+      const result = joint(rows(10), [500, 6_510], 247_000)
+      expect(credited(result)).toEqual([3_505, 5])
+      expect(warnings(result)).toHaveLength(1)
+      expect(result.rothIraOwners).toEqual([
+        { ownerPersonId: 'p1', base: 7_005, credited: 3_505, cut: false },
+      ])
+    })
+
+    it('allows a 12 dollar request in full, past the gap', () => {
+      // c = 12 leaves 6,998: step 349, limit 6,998 - 3,490 = 3,508. Enough,
+      //   so the whole 12 is credited and no warning is raised.
+      // Rejected: 5 (the hold read as "stay at or above 7,005", the smallest
+      //   amount from which every larger one keeps 3,505).
+      const result = joint(rows(12), [500, 6_510], 247_000)
+      expect(credited(result)).toEqual([3_505, 12])
+      expect(warnings(result)).toHaveLength(0)
+      expect(result.rothIraOwners).toEqual([
+        { ownerPersonId: 'p1', base: 6_998, credited: 3_505, cut: false },
+      ])
+    })
+
+    it('holds a 30 dollar request to 15, the bottom of the lower step\'s good stretch', () => {
+      // c = 30 leaves 6,980: step 349, limit 3,490. Short. Within step 349 the
+      //   limit reaches 3,505 from 6,995 up, so c = 7,010 - 6,995 = 15
+      //   (limit 6,995 - 3,490 = 3,505); 15.01 leaves 6,994.99, limit
+      //   3,504.99. So 15, with the limit warning.
+      // Rejected: 5 (stay at or above 7,005), and the full 30.
+      const result = joint(rows(30), [500, 6_510], 247_000)
+      expect(credited(result)).toEqual([3_505, 15])
+      expect(warnings(result)).toHaveLength(1)
+      expect(result.rothIraOwners).toEqual([
+        { ownerPersonId: 'p1', base: 6_995, credited: 3_505, cut: false },
+      ])
+    })
+  })
 })

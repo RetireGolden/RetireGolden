@@ -180,6 +180,45 @@ describe('the smallest 408A(c)(2)(A) amount whose limit covers a credited contri
     }
   })
 
+  it('searches from a starting amount, across the saw-tooth\'s gaps', () => {
+    // Joint, MAGI 247,000: limit b - 10 x floor(b / 20). For 3,505:
+    //   step 349 (6,980 to 6,999.99, limit b - 3,490): enough from 6,995.
+    //   step 350 (7,000 to 7,019.99, limit b - 3,500): enough from 7,005.
+    // So 7,000 to 7,004.99 falls short although 6,995 is enough.
+    expect(rothIraMinimumBaseForLimit(3_505, joint)).toBe(6_995)
+    expect(rothIraMinimumBaseForLimit(3_505, joint, 6_980)).toBe(6_995)
+    expect(rothIraMinimumBaseForLimit(3_505, joint, 6_998)).toBe(6_998)
+    expect(rothIraMinimumBaseForLimit(3_505, joint, 7_000)).toBe(7_005)
+    expect(rothIraMinimumBaseForLimit(3_505, joint, 7_004.99)).toBe(7_005)
+    expect(rothIraMinimumBaseForLimit(3_505, joint, 7_010)).toBe(7_010)
+    expect(rothIraPhasedOutLimit(7_000, joint)).toBe(3_500)
+    expect(rothIraPhasedOutLimit(7_004.99, joint)).toBeCloseTo(3_504.99, 9)
+    // Rejected: the start ignored (6,995 from 7,000), or the start's own step
+    // assumed enough (7,000 from 7,000).
+  })
+
+  it('finds no smaller amount from a starting point than the one it returns, by a scan of every cent', () => {
+    // A property check, not a worksheet: from each start, the returned
+    // amount's limit reaches the target, it is not below the start, and every
+    // whole-cent amount from the start up to it falls short.
+    const cases: Array<[number, RothIraIncomeLimitYear, number]> = [
+      [3_505, joint, 6_900],
+      [3_505, joint, 7_000.5],
+      [1_234.56, single(161_234.57), 2_000],
+      [5_000, single(155_000), 5_600.01],
+      [250, single(167_700), 0],
+      [4_321.09, joint, 8_000],
+    ]
+    for (const [target, year, from] of cases) {
+      const found = rothIraMinimumBaseForLimit(target, year, from)
+      expect(found).toBeGreaterThanOrEqual(from)
+      expect(rothIraPhasedOutLimit(found, year)).toBeGreaterThanOrEqual(target)
+      for (let cents = Math.round(from * 100); cents < Math.round(found * 100); cents++) {
+        expect(rothIraPhasedOutLimit(cents / 100, year)).toBeLessThan(target)
+      }
+    }
+  })
+
   it('needs only the target itself below the band or at the 200 dollar floor', () => {
     // At or below the applicable dollar amount no reduction applies, so base =
     // target. Within the band 219(g)(2)(B) keeps a limit above zero at 200 or

@@ -189,7 +189,7 @@
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
         596,
-        704
+        716
       ],
       "anchors": [
         {
@@ -197,48 +197,48 @@
           "text": "limit = base * input.hsaLimits.growth + catchUp"
         },
         {
-          "line": 704,
+          "line": 716,
           "text": "? account.ownerPersonId ?? null"
         }
       ],
-      "note": "RE-ANCHORED on 2026-09-28: the first anchor now scales the HSA base by input.hsaLimits.growth, the scale from the HSA limits' own published year (params/hsaLimitYears.ts), where it read input.limitGrowth; the range is the same lines, moved by the 18 lines added above it. REPINNED on 2026-12-28 (+12 lines at the start, 26 lines longer): the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) added lines inside this range of projection/internal/annualContributionsAndEmployerMatch.ts; the range still runs from the same first line to the same last line of code. REPINNED AGAIN on 2026-12-28 (+60 lines at the start, +25 lines in length): the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed lines in or above this range of projection/internal/annualContributionsAndEmployerMatch.ts; the range still runs from the same first line to the same last line of code."
+      "note": "RE-ANCHORED on 2026-09-28: the first anchor now scales the HSA base by input.hsaLimits.growth, the scale from the HSA limits' own published year (params/hsaLimitYears.ts), where it read input.limitGrowth; the range is the same lines, moved by the 18 lines added above it. REPINNED on 2026-12-28 (+12 lines at the start, 26 lines longer): the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) added lines inside this range of projection/internal/annualContributionsAndEmployerMatch.ts; the range still runs from the same first line to the same last line of code. REPINNED AGAIN on 2026-12-28 (+60 lines at the start, +25 lines in length): the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed lines in or above this range of projection/internal/annualContributionsAndEmployerMatch.ts; the range still runs from the same first line to the same last line of code. REPINNED AGAIN on 2026-12-28 (+0 lines at the start, +12 lines in length): the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed lines inside this range of projection/internal/annualContributionsAndEmployerMatch.ts; the range still runs from the same first line to the same last line of code."
     },
     {
       "id": "U.helper.zeroCreditOperation",
       "label": "requested/credited record and explicit zero-credit operation",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        706,
-        733
+        718,
+        745
       ],
       "anchors": [
         {
-          "line": 706,
+          "line": 718,
           "text": "const record: RecordedContribution = {"
         },
         {
-          "line": 733,
+          "line": 745,
           "text": "continue"
         }
       ],
-      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
+      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
     },
     {
       "id": "U.helper.creditRuntime",
       "label": "credited balance and retirement occurrence/application evidence",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        736,
-        760
+        748,
+        772
       ],
-      "note": "The nontraditional nullable-owner operand on line 502 is unreachable because only traditional accounts create a retirement occurrence; this measured range ends at the reachable traditional-owner operand. REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged.",
+      "note": "The nontraditional nullable-owner operand on line 502 is unreachable because only traditional accounts create a retirement occurrence; this measured range ends at the reachable traditional-owner operand. REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged.",
       "anchors": [
         {
-          "line": 736,
+          "line": 748,
           "text": "if (isEmployerAccount) {"
         },
         {
-          "line": 760,
+          "line": 772,
           "text": "? account.ownerPersonId"
         }
       ]
@@ -248,37 +248,37 @@
       "label": "retirement occurrence source and execution evidence",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        762,
-        766
+        774,
+        778
       ],
       "anchors": [
         {
-          "line": 762,
+          "line": 774,
           "text": "sourceAccountId: account.id,"
         },
         {
-          "line": 766,
+          "line": 778,
           "text": "} satisfies SimulatorAnnualRetirementRuntimeOccurrence"
         }
       ],
-      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
+      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
     },
     {
       "id": "U.helper.creditBasis",
       "label": "runtime application, taxable basis, Roth pool, and owner-DOB resolution",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        767,
-        795
+        779,
+        807
       ],
-      "note": "The null-DOB operands on lines 537 and 540 are excluded because validated simulation owners come from Plan people; the direct helper suite separately pins a null resolver result. REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged.",
+      "note": "The null-DOB operands on lines 537 and 540 are excluded because validated simulation owners come from Plan people; the direct helper suite separately pins a null resolver result. REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged.",
       "anchors": [
         {
-          "line": 767,
+          "line": 779,
           "text": "const retirementApplication ="
         },
         {
-          "line": 795,
+          "line": 807,
           "text": "const thresholdDate = ownerDob === null"
         }
       ]
@@ -288,93 +288,93 @@
       "label": "non-null owner-DOB threshold computation",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        797,
-        798
+        809,
+        810
       ],
       "anchors": [
         {
-          "line": 797,
+          "line": 809,
           "text": ": addCalendarMonths(ownerDob, 846)"
         },
         {
-          "line": 798,
+          "line": 810,
           "text": "const thresholdYear = thresholdDate === null"
         }
       ],
-      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
+      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
     },
     {
       "id": "U.helper.creditDobYear",
       "label": "non-null owner-DOB threshold year",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        800,
-        800
+        812,
+        812
       ],
       "anchors": [
         {
-          "line": 800,
+          "line": 812,
           "text": ": Number(thresholdDate.slice(0, 4))"
         }
       ],
-      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
+      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
     },
     {
       "id": "U.helper.creditTotals",
       "label": "QCD section-219 offset, exact totals, and ordered contribution operation",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        801,
-        833
+        813,
+        845
       ],
       "anchors": [
         {
-          "line": 801,
+          "line": 813,
           "text": "if (thresholdYear !== null && input.year >= thresholdYear) {"
         },
         {
-          "line": 833,
+          "line": 845,
           "text": "})"
         }
       ],
-      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
+      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
     },
     {
       "id": "U.helper.ownerWarning",
       "label": "ordered employer-request warning fold",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        836,
-        850
+        848,
+        862
       ],
       "anchors": [
         {
-          "line": 836,
+          "line": 848,
           "text": "for (const [, group] of employerRequestsByGroup) {"
         },
         {
-          "line": 850,
+          "line": 862,
           "text": "}"
         }
       ],
-      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
+      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
     },
     {
       "id": "U.helper.employerMatchRequest",
       "label": "employer-match row selection and allocated elective base",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        852,
-        870
+        864,
+        882
       ],
-      "note": "EXCLUDED on 2026-09-30, as unreachable from any plan that parses: line 748 (`? undefined`), the `? undefined` arm of `planGroupKey === undefined`: `employerGroupKeyByRowKey` is written for every balance index that passes the same employer-plan and desired-contribution guard this match loop applies, under the same row key, and neither map is ever deleted from, so every row the loop reaches has a key. No direct test pins it. Line numbers are this file's on 2026-09-30; the ranges are content-located by their anchors. The allocation-undefined fallback (`? employeeLandedByEmployerRowKey.get(rowKey) ?? 0`, line 751 on 2026-09-30) is structurally unreachable within this helper: every desired employer row is collected and allocated before match processing. The measured allocation range ends before that defensive operand; the production arm begins at `: employerMatchElectiveBase({` (U.helper.employerMatchAllocation). REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged.",
+      "note": "EXCLUDED on 2026-09-30, as unreachable from any plan that parses: line 748 (`? undefined`), the `? undefined` arm of `planGroupKey === undefined`: `employerGroupKeyByRowKey` is written for every balance index that passes the same employer-plan and desired-contribution guard this match loop applies, under the same row key, and neither map is ever deleted from, so every row the loop reaches has a key. No direct test pins it. Line numbers are this file's on 2026-09-30; the ranges are content-located by their anchors. The allocation-undefined fallback (`? employeeLandedByEmployerRowKey.get(rowKey) ?? 0`, line 751 on 2026-09-30) is structurally unreachable within this helper: every desired employer row is collected and allocated before match processing. The measured allocation range ends before that defensive operand; the production arm begins at `: employerMatchElectiveBase({` (U.helper.employerMatchAllocation). REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged.",
       "anchors": [
         {
-          "line": 852,
+          "line": 864,
           "text": "for ("
         },
         {
-          "line": 870,
+          "line": 882,
           "text": "const allocation = planGroupKey === undefined"
         }
       ]
@@ -384,13 +384,13 @@
       "label": "employer-match row selection and allocated elective base (continued)",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        872,
-        873
+        884,
+        885
       ],
-      "note": "Continues U.helper.employerMatchRequest past its excluded line 748 (`? undefined`); see that entry's note. REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged.",
+      "note": "Continues U.helper.employerMatchRequest past its excluded line 748 (`? undefined`); see that entry's note. REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged.",
       "anchors": [
         {
-          "line": 873,
+          "line": 885,
           "text": "const electiveForMatch = allocation === undefined"
         }
       ]
@@ -400,60 +400,60 @@
       "label": "allocated positional elective match base",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        875,
-        881
+        887,
+        893
       ],
       "anchors": [
         {
-          "line": 875,
+          "line": 887,
           "text": ": employerMatchElectiveBase({"
         },
         {
-          "line": 881,
+          "line": 893,
           "text": "})"
         }
       ],
-      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
+      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
     },
     {
       "id": "U.helper.employerMatchEffects",
       "label": "match base, pay and 415(c) cap, traditional/Roth runtime effects, and exact totals",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        882,
-        936
+        894,
+        948
       ],
       "anchors": [
         {
-          "line": 882,
+          "line": 894,
           "text": "const planCompensation = account.type === 'traditional' && account.employerPlanType === '457b' ? ownerWages : Math.min(ownerWages, input.pack.contributionLimits.section401a17CompensationLimit * input.limitGrowth) // IRC 401(a)(17) reaches a 401(k)/403(b)-style plan, not a 457(b)."
         },
         {
-          "line": 936,
+          "line": 948,
           "text": "}"
         }
       ],
-      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
+      "note": "REPINNED AGAIN on 2026-12-28, +85 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
     },
     {
       "id": "U.helper.return",
       "label": "complete ordered contribution boundary result",
       "file": "projection/internal/annualContributionsAndEmployerMatch.ts",
       "lines": [
-        938,
-        960
+        950,
+        972
       ],
       "anchors": [
         {
-          "line": 938,
+          "line": 950,
           "text": "return {"
         },
         {
-          "line": 960,
+          "line": 972,
           "text": "}"
         }
       ],
-      "note": "REPINNED AGAIN on 2026-12-28 (+85 lines at the start, +6 lines in length): the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed lines in or above this range of projection/internal/annualContributionsAndEmployerMatch.ts; the range still runs from the same first line to the same last line of code."
+      "note": "REPINNED AGAIN on 2026-12-28 (+85 lines at the start, +6 lines in length): the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed lines in or above this range of projection/internal/annualContributionsAndEmployerMatch.ts; the range still runs from the same first line to the same last line of code. REPINNED AGAIN on 2026-12-28, +12 lines: the second review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/internal/annualContributionsAndEmployerMatch.ts above this block. The block itself is unchanged."
     },
     {
       "id": "U.snapshot.maps",

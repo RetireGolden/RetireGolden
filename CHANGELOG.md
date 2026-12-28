@@ -13,13 +13,17 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
   for a qualifying surviving spouse), the reduction rounded down to $10 in exact whole-cent arithmetic
   and a limit left above zero kept at $200 or more (§219(g)(2)(B), (C)); the room the year's
   traditional IRA contributions leave under §408A(c)(2) still applies too. Between spouses, earlier
-  requests come first: a greater earner's later IRA contribution is held so that the lesser earner's
-  §219(c) amount still covers that spouse's Roth IRA contribution already credited. The applicable
+  requests come first: a greater earner's later IRA contribution is held to the largest amount, up to
+  its request, that leaves the lesser earner a §219(c) amount whose limit still covers that spouse's
+  Roth IRA contribution already credited. The $10 rounding makes the limit a saw-tooth in that amount,
+  so the hold searches up from the smallest amount the contribution could leave (joint, MAGI $247,000,
+  wages $500 and $6,510, a $3,505 Roth first: the other spouse's $10 is held to $5, a $12 request is
+  allowed in full, and $30 is held to $15). The applicable
   dollar amounts are $153,000 single / $242,000 joint for 2026 (Notice 2025-67) and $158,000 /
   $250,000 for 2027 (Notice 2026-66), new pack field `contributionLimits.rothIraPhaseOutStart`; later
   years grow at the plan's inflation. Following decision D-ROTH-OVER-LIMIT-CUT-DOWN (2026-10-26), a
   contribution above the limit is cut, with the contribution-limit warning, rather than made and
-  charged the excise, so on the modified AGI the limit is measured on no excess and no excise arise.
+  charged the excise, so, measured on the modified AGI the projection uses, no excess and no excise arise.
   Because a year's contributions are placed before its withdrawals are funded, the limit is measured on
   the **prior** projected year's modified AGI (the year's AGI less the taxable part of its Roth
   conversions, §408A(c)(3)(B)(i), plus its deducted traditional IRA contributions, §219(g)(3)(A)(ii)),
