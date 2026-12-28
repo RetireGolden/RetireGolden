@@ -26,6 +26,31 @@ function round2(n: number): number {
   // CMS CY 2027 Rate Announcement). Later years now project from 2027.
   // These library outputs are observed characterization, not legal oracles;
   // the source-derived atomic worksheets live in the engine tests.
+// Re-pinned 2026-12-28 for the IRC 408A(c)(3) Roth IRA income limit
+// (irc-408A-c-3-roth-contribution-agi-phase-out). A planned Roth IRA
+// contribution is now cut to the phased-out limit, measured on the prior
+// year's modified AGI against the indexed applicable dollar amount (158,000
+// single for 2027, grown at the plan's limit index) over a 15,000 band, with
+// the reduction rounded down to $10 and a $200 floor (IRC 219(g)(2)(B)-(C)).
+// Two examples reach the band before retirement, and the amount not
+// contributed stays in the household's other savings.
+// - early-career-match: only 2060 binds. 2059 modified AGI 375,876.83 is
+//   18,978.39 over the 2060 applicable amount of 356,898.44, which is past
+//   the band, so the limit is 0 and the 6,945.97 planned Roth IRA
+//   contribution goes to cash at 3% instead of the Roth IRA at 7%. (In 2059
+//   the excess is 7,449.53, which leaves a limit above the 6.8k planned, so
+//   nothing is cut.) Ending investable 17,096,796.74 -> 17,054,147.20.
+//   Lifetime tax is unchanged.
+// - aggressive-saver: 2036 is partial. 203,763.72 less 197,320.35 is
+//   6,443.37 over. 9,366.47 x 6,443.37 / 15,000 = 4,023.4, rounded down to
+//   4,020, gives a limit of 5,346.47 and cuts the 8,960.59 planned by
+//   3,614.12. From 2037 through 2040 the prior-year AGI is past the band, so
+//   each year's planned amount (9,184.61, 9,414.22, 9,649.58, 9,890.82) is cut
+//   to 0. The money goes to the taxable brokerage at the same 8% return.
+//   Ending investable 139,306,545.03 -> 139,306,743.67, and lifetime tax
+//   6,837,547.79 -> 6,837,520.73.
+// No depletion year moves. These remain observed characterization values;
+// the legal worksheets are in the engine's rothIraIncomeLimit.golden.test.ts.
 // Refreshed 2026-12-04: announced 3.6% COLA replaces the 2027 inflation
 // step only. Higher benefits change funding, tax and spending capacity; these
 // are observed characterization values, with legal oracles in engine tests.
@@ -216,7 +241,7 @@ const EXPECTED: Record<string, { depletionYear: number | null; endingInvestable:
   // 2060 Roth conversion year and from 2085, so 2060's tax falls 200.64 and
   // 2085 to 2091 fall 127.87 to 2,278.21 a year: ending investable
   // 17,028,288.16 -> 17,036,796.98, lifetime tax 2,806,009.29 -> 2,798,420.94.
-  'early-career-match': { depletionYear: null, endingInvestable: 17096796.74, lifetimeTax: 2794232.43, lifetimeRoth: 0 },
+  'early-career-match': { depletionYear: null, endingInvestable: 17054147.2, lifetimeTax: 2794232.43, lifetimeRoth: 0 },
   // Reviewed 2026-09-28 (D-2027-PUBLISHED-FIGURES, the survey of every state):
   // Washington taxes income above a 1,000,000 deduction at 9.9% from 2028
   // (ESSB 6346, chapter 238, Laws of 2026; Initiative 645 on the November 3,
@@ -225,7 +250,7 @@ const EXPECTED: Record<string, { depletionYear: number | null; endingInvestable:
   // 2089 and 2090 and 2,202,000 for 2091, and the household's Washington base
   // income peaks at 2,023,808 in 2091, so it never owes the tax and nothing
   // here moves.
-  'aggressive-saver': { depletionYear: null, endingInvestable: 139306545.03, lifetimeTax: 6837547.79, lifetimeRoth: 0 },
+  'aggressive-saver': { depletionYear: null, endingInvestable: 139306743.67, lifetimeTax: 6837520.73, lifetimeRoth: 0 },
   // coast-fire reviewed 2026-07-16: CO standard deduction moved to the 2026
   // federal-equivalent ($15,750 -> $16,100) in the state-pack staleness sweep,
   // lowering lifetime CO tax slightly and raising ending assets to match.
