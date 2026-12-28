@@ -2928,12 +2928,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/rothIraIncomeLimit.golden.test.ts",
-          "line": 381,
+          "line": 420,
           "note": "a Roth contribution above a zero 408A(c)(3) limit",
           "tests": [
             {
               "title": "cuts the contribution to zero and prices no excise",
-              "line": 389
+              "line": 428
             }
           ]
         }
