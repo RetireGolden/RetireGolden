@@ -1044,7 +1044,7 @@ describe('migrated aggregate conversion replacement', () => {
     const { plan, target } = conversionReviewPlan()
     const result = completeConversionReview(plan, target)
 
-    const year = simulatePlan(structuredClone(result.plan) as Plan, {
+    const year = simulatePlan(structuredClone(result.plan), {
       startYear: CONVERSION_YEAR,
       horizonEndYear: CONVERSION_YEAR,
       taxCalculator: noTax,
