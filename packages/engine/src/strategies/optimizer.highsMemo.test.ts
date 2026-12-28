@@ -41,7 +41,7 @@ const OPTIMAL: Solved = {
   values: [107_028.8775, 1_756_817.79],
 }
 
-/** The package's model status constants, as highs 1.16.0 publishes them. */
+/** The package's model status constants, as highs 1.16.1 publishes them. */
 const MODEL_STATUS = {
   notSet: 0,
   loadError: 1,

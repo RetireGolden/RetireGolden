@@ -6,7 +6,7 @@ production dependency tree (direct + transitive, excluding TypeScript-only
 @types/* packages that never reach the runtime bundle).
 
 Source:      pnpm list --prod --depth Infinity (workspace root)
-Attributed:  38 packages, sha256 c17f06aea0e1036fdd7a4863a70b19a67d3c419483d53a97de85d1d6a95ba2a1
+Attributed:  38 packages, sha256 3172a3e10b8a433bd3a923077f5804145305fdc492c03460673ecaf3f6c05614
 
 ================================================================================
 
@@ -520,10 +520,10 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-highs (1.16.0)
+highs (1.16.1)
 License: MIT
 Author: Ophir LOJKINE
-Homepage: https://lovasoa.github.io/highs-js/
+Homepage: https://ERGO-Code.github.io/highs-js/
 ----------
 MIT License
 
@@ -727,7 +727,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-react-router (8.5.4)
+react-router (8.5.5)
 License: MIT
 Author: Remix Software <hello@remix.run>
 Homepage: https://github.com/remix-run/react-router
@@ -1152,7 +1152,7 @@ Copyleft/share-alike licenses detected: none (all permissive MIT/ISC/BSD/Apache)
 
 Excluded @types/* packages (TypeScript-only; not in the runtime bundle):
   - @retiregolden/engine@link:../packages/engine
-  - @types/react@19.3.3
+  - @types/react@19.3.4
   - @types/react-dom@19.3.0
   - @retiregolden/planner-ui@link:../packages/planner-ui
   - @types/use-sync-external-store@0.0.6

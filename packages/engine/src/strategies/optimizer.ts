@@ -1188,7 +1188,7 @@ function pack65Deduction(y: OptimizerYear): number {
 function solverUnreadable(detail: string): Error {
   return new Error(
     `The highs package's solver interface changed: the engine reads HiGHS's solution through it ` +
-      `(strategies/optimizer.ts), and ${detail}. The engine pins highs 1.16.0; re-check this reader ` +
+      `(strategies/optimizer.ts), and ${detail}. The engine pins highs 1.16.1; re-check this reader ` +
       `against any other version before installing it.`,
   )
 }
