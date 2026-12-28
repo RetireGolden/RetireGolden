@@ -2862,18 +2862,18 @@
     },
     {
       "id": "irc-4973-a-b-f-ira-and-roth-excess-contribution-excise",
-      "title": "An IRA or Roth IRA contribution over its limit is cut to it, so no section 4973 excess arises",
+      "title": "An IRA or Roth IRA contribution over its limit is cut to it rather than charged the section 4973 excise",
       "classification": "settled",
       "errorDirection": null,
       "approximation": null,
-      "conventionRationale": "Settled 2026-12-28, approximated until then. The engine had let a Roth IRA contribution through at any income and priced no excise on it, understating tax; a 100 dollar contribution above a zero Roth limit was credited and priced at 0 rather than the 6 dollar excise. That case now cuts the contribution to zero, so neither the excess nor the excise arises. What the ledger cannot see is an excess the household would make because the 408A(c)(3) limit is measured on the prior year's modified AGI: a contribution that stand-in admits and the year's own modified AGI would not is an error of that record, which discloses it, and under the cut-down decision is not priced here.",
+      "conventionRationale": "Settled 2026-12-28, approximated until then. The engine had let a Roth IRA contribution through at any income and priced no excise on it, understating tax; a 100 dollar contribution above a zero Roth limit was credited and priced at 0 rather than the 6 dollar excise. That case now cuts the contribution to zero, so neither the excess nor the excise arises. What the ledger does not price is an excess the household would make because the 408A(c)(3) limit is measured on the prior year's modified AGI (the first year on the Plan's entered MAGI): a contribution that stand-in admits and the year's own modified AGI would not is an error of that record, which discloses it, and under the cut-down decision is not priced here.",
       "contraryReading": null,
       "jurisdiction": "federal",
       "volatility": "staticStatute",
       "effectiveFrom": 2026,
       "effectiveThrough": null,
-      "verifiedOn": "2026-12-28",
-      "dueOn": "2027-12-28",
+      "verifiedOn": "2026-08-26",
+      "dueOn": "2027-08-26",
       "implementedBy": [
         "packages/engine/src/model/plan.ts",
         "packages/engine/src/projection/internal/annualContributionsAndEmployerMatch.ts",
@@ -2908,7 +2908,7 @@
           "functions": [
             {
               "name": "rothIraPhasedOutLimit",
-              "line": 80
+              "line": 96
             }
           ]
         },
@@ -2928,12 +2928,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/projection/rothIraIncomeLimit.golden.test.ts",
-          "line": 242,
+          "line": 291,
           "note": "a Roth contribution above a zero 408A(c)(3) limit",
           "tests": [
             {
               "title": "cuts the contribution to zero and prices no excise",
-              "line": 250
+              "line": 299
             }
           ]
         }
