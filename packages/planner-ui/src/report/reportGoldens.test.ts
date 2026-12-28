@@ -191,6 +191,13 @@
  * Roth balances in the ledger change, and the modeling notes add "Some
  * contributions were reduced to stay within IRS annual limits." No other
  * golden's figures changed.
+ * 2026-12-28, first review round on the Roth IRA income limit: each settled
+ * year is now measured on its own modified AGI as well. early-career-match's
+ * wages grow faster than the inflation-indexed applicable dollar amount, so in
+ * 2058 (prior-year MAGI $336,487 under the start, own $355,643 past the top
+ * of the band) and 2059 (own $375,877, past the top) the contribution the
+ * prior-year stand-in allowed is more than the year's own MAGI allows, and the
+ * modeling notes add the warning naming 2058 and 2059. No figure changed.
  */
 import { describe, expect, it } from 'vitest'
 

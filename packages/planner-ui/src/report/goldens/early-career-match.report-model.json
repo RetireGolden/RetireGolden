@@ -1165,7 +1165,8 @@
     "modeling-notes": {
       "warnings": [
         "Some Marketplace years use gross enrollment premium because required ACA reconciliation facts are missing or unsupported.",
-        "Some contributions were reduced to stay within IRS annual limits."
+        "Some contributions were reduced to stay within IRS annual limits.",
+        "Roth IRA contributions in 2058 and 2059 are more than the year's own modified AGI allows: a year's income limit is measured on the prior year's modified AGI, and the first projected year has no income limit applied, because a year's own is not known when its contributions are made. The difference would be an excess contribution, and its 6% excise is not included."
       ]
     },
     "parameter-sources": {
