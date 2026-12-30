@@ -16,6 +16,7 @@ import {
   type AnnualContributionsAndEmployerMatchInput,
   type AnnualEmployerMatchOperation,
 } from './annualContributionsAndEmployerMatch.js'
+import { rothIraIncomeLimitYear } from '../rothIraIncomeLimit.js'
 
 const YEAR = 2026
 const { pack } = packForYear(YEAR)
@@ -88,6 +89,7 @@ function call(
     iraHouseholdCompensationKey: 'ira:household-compensation',
     indexWithStatutoryRounding: (base, growth) => base * growth,
     pack,
+    rothIraIncomeLimit: null,
     ...overrides,
   })
 }
@@ -447,5 +449,247 @@ describe('annualContributionsAndEmployerMatch — employer routing and re-entry'
       [100, 0], [100, 40],
     ])
     expect([...wages]).toEqual([['p1', 10_000]])
+  })
+})
+
+describe('annualContributionsAndEmployerMatch — the 408A(c)(3) Roth IRA income limit', () => {
+  // Every case: single, owner 40 (no catch-up), so the 219(b)(5)(A) dollar
+  // limit is 7,500 (Notice 2025-67), and modified AGI 160,000 against the 2026
+  // applicable dollar amount 153,000 (Notice 2025-67): excess 7,000 of the
+  // 15,000 dollar band. 408A(c)(3)(A) reduces the 408A(c)(2)(A) amount by
+  // 7,000 / 15,000 of itself, the reduction rounded down to 10 dollars
+  // (219(g)(2)(C)).
+  const incomeLimit = {
+    rothIraIncomeLimit: { modifiedAgi: 160_000, applicableDollarAmount: 153_000, phaseOutRange: 15_000 },
+  }
+
+  function credited(result: ReturnType<typeof annualContributionsAndEmployerMatch>): number[] {
+    return contributions(result).map((operation) => operation.credited)
+  }
+
+  it('cuts a Roth IRA contribution to the phased-out limit and warns', () => {
+    // 7,500 x 7,000 / 15,000 = 3,500; limit 7,500 - 3,500 = 4,000.
+    // Rejected: no phase-out, 7,500.
+    const result = call([balance(account('roth', 'roth', 7_500))], incomeLimit)
+    expect(credited(result)).toEqual([4_000])
+    expect(result.operations.filter((operation) => operation.kind === 'warning')).toHaveLength(1)
+    expect(result.totals.contributions).toBe(4_000)
+  })
+
+  it('phases out the 408A(c)(2)(A) amount, not the room the traditional IRA leaves', () => {
+    // Traditional 3,000 first (Plan order), then Roth 7,500.
+    //   408A(c)(2) room = 7,500 - 3,000 = 4,500
+    //   408A(c)(3) limit on the (2)(A) amount = 4,000
+    //   Roth = min(4,500, 4,000) = 4,000
+    // Rejected: phasing the 4,500 room itself, 4,500 - 4,500 x 7,000 / 15,000
+    // = 2,400.
+    const result = call([
+      balance(account('traditional', 'trad', 3_000)),
+      balance(account('roth', 'roth', 7_500)),
+    ], incomeLimit)
+    expect(credited(result)).toEqual([3_000, 4_000])
+  })
+
+  it('holds the owner\'s Roth IRAs to one aggregate limit', () => {
+    // Two Roth IRAs asking 3,000 each against one 4,000 limit: 3,000 then
+    // 1,000. Rejected (a limit per account): 3,000 and 3,000.
+    const result = call([
+      balance(account('roth', 'roth-a', 3_000)),
+      balance(account('roth', 'roth-b', 3_000)),
+    ], incomeLimit)
+    expect(credited(result)).toEqual([3_000, 1_000])
+  })
+
+  it('phases out a compensation-held base', () => {
+    // Wages 5,000 hold the (2)(A) amount to 5,000 (219(b)(1)(B)).
+    //   reduction 5,000 x 7,000 / 15,000 = 2,333.33 -> 2,330; limit 2,670.
+    // Rejected: phase the dollar limit to 4,000 and then hold to the 5,000 of
+    // compensation, 4,000.
+    const result = call([balance(account('roth', 'roth', 7_500))], {
+      ...incomeLimit,
+      wagesByPerson: new Map([['p1', 5_000]]),
+    })
+    expect(credited(result)).toEqual([2_670])
+  })
+
+  it('leaves a traditional IRA contribution unreduced', () => {
+    // 408A(c)(3) limits Roth IRAs only; the traditional deposit keeps the
+    // whole 7,500.
+    const result = call([balance(account('traditional', 'trad', 7_500))], incomeLimit)
+    expect(credited(result)).toEqual([7_500])
+  })
+
+  it('leaves a designated Roth deferral to an employer plan unreduced', () => {
+    // 408A(c)(3) reaches Roth IRAs, not a 402A designated Roth account: the
+    // 7,500 deferral is well inside the 24,500 402(g) limit.
+    const result = call([
+      balance(account('roth', 'roth-401k', 7_500, { kind: 'employer' })),
+    ], incomeLimit)
+    expect(credited(result)).toEqual([7_500])
+  })
+})
+
+describe('annualContributionsAndEmployerMatch — the 408A(c)(3) limit for a married couple filing jointly', () => {
+  // Both spouses 40 (no catch-up): 219(b)(5)(A) dollar limit 7,500 (Notice
+  // 2025-67). The 2026 joint applicable dollar amount is 242,000 with the
+  // 10,000 dollar band (408A(c)(3)(A)(ii), Notice 2025-67). 219(c)(1)(B) lets
+  // the strictly lesser-earning spouse count the other spouse's compensation
+  // less that spouse's IRA contributions (deductible, nondeductible and
+  // Roth); the greater earner's 408A(c)(2)(A) amount is that spouse's own
+  // 219(b)(1) limit.
+  function joint(
+    rows: readonly AnnualContributionBalanceView[],
+    wages: readonly [number, number],
+    modifiedAgi: number,
+  ) {
+    return call(rows, {
+      filingStatus: 'marriedFilingJointly',
+      aliveCount: 2,
+      peopleCount: 2,
+      wagesByPerson: new Map([['p1', wages[0]], ['p2', wages[1]]]),
+      rothIraIncomeLimit: rothIraIncomeLimitYear({
+        filingStatus: 'marriedFilingJointly', modifiedAgi, pack, limitGrowth: 1,
+      }),
+    })
+  }
+  const p2 = { ownerPersonId: 'p2' }
+  const credited = (result: ReturnType<typeof annualContributionsAndEmployerMatch>): number[] =>
+    contributions(result).map((operation) => operation.credited)
+
+  it('measures each spouse against their own limit on the 10,000 dollar band and aggregates each spouse\'s Roth IRAs', () => {
+    // Wages p1 9,000, p2 100 (a plain annual contribution needs the owner's
+    // wages); modified AGI 245,000: excess 3,000 of 10,000.
+    // p1 (greater earner): 408A(c)(2)(A) amount min(7,500, 9,000) = 7,500;
+    //   reduction 7,500 x 3,000 / 10,000 = 2,250; limit 5,250. Credited 5,250.
+    // p2 (lesser, 219(c)): compensation 100 + 9,000 - 5,250 = 3,850, so the
+    //   (2)(A) amount is 3,850; reduction 3,850 x 0.3 = 1,155 -> 1,150
+    //   (219(g)(2)(C)); limit 2,700 across both of p2's Roth IRAs: 2,000, then
+    //   700.
+    // Rejected: a limit per account [5,250, 2,000, 2,000]; the 15,000 band
+    // (p1 7,500 - 1,500 = 6,000; p2 base 100 + 9,000 - 6,000 = 3,100, limit
+    // 3,100 - 620 = 2,480) [6,000, 2,000, 480]; p2's base read as the pool
+    // left after p2's own first contribution, 1,850 (limit 1,850 - 550 =
+    // 1,300, nothing left after 2,000) [5,250, 2,000, 0].
+    const result = joint([
+      balance(account('roth', 'roth-p1', 7_500)),
+      balance(account('roth', 'roth-p2-a', 2_000, p2)),
+      balance(account('roth', 'roth-p2-b', 2_000, p2)),
+    ], [9_000, 100], 245_000)
+    expect(credited(result)).toEqual([5_250, 2_000, 700])
+    expect(result.rothIraOwners).toEqual([
+      { ownerPersonId: 'p1', base: 7_500, credited: 5_250, cut: true },
+      { ownerPersonId: 'p2', base: 3_850, credited: 2_700, cut: true },
+    ])
+  })
+
+  it('does not shrink the greater earner\'s amount by the lesser earner\'s contributions', () => {
+    // Wages p1 8,000 (greater), p2 1,000 (lesser); modified AGI 245,000.
+    // p2's traditional IRA 4,000 comes first: 219(c) compensation 1,000 +
+    //   8,000 = 9,000, so 4,000 is allowed.
+    // p1's Roth: 408A(c)(2)(A) amount min(7,500, 8,000) = 7,500 under
+    //   219(b)(1), unaffected by p2; limit 7,500 - 2,250 = 5,250. p2's 4,000
+    //   stays within 219(c) only while p1 contributes at most 1,000 + 8,000 -
+    //   4,000 = 5,000, so p1's Roth is 5,000.
+    // Rejected (p1's amount read from the pool p2 left, 5,000, so its limit
+    // 5,000 - 1,500 = 3,500): [4,000, 3,500].
+    const result = joint([
+      balance(account('traditional', 'trad-p2', 4_000, p2)),
+      balance(account('roth', 'roth-p1', 7_500)),
+    ], [8_000, 1_000], 245_000)
+    expect(credited(result)).toEqual([4_000, 5_000])
+  })
+
+  it('holds a later contribution of the greater earner to what keeps the lesser earner\'s earlier Roth within its limit', () => {
+    // Wages p1 500 (lesser), p2 6,500 (greater); modified AGI 247,000:
+    // excess 5,000, so each limit is the (2)(A) amount less half of it, the
+    // reduction rounded down to 10 dollars.
+    // p1's 3,500 Roth comes first: 219(c) compensation 500 + 6,500 = 7,000,
+    //   (2)(A) amount 7,000, limit 3,500; credited 3,500.
+    // p2's 3,500 traditional IRA: x of it leaves p1 a 219(c) compensation of
+    //   7,000 - x. Earlier requests come first, so x may not bring p1's limit
+    //   below the 3,500 already credited. 6,990 keeps it (reduction 3,495 ->
+    //   3,490, limit 3,500); anything below 6,990 does not (6,989.99 gives
+    //   3,499.99). So x = 7,000 - 6,990 = 10, with the limit warning.
+    // Rejected: both in full [3,500, 3,500], which leaves p1 a (2)(A) amount
+    //   of 3,500 and a limit of 1,750, so 1,750 of p1's Roth would be an excess;
+    //   p1's Roth revisited after p2's contribution [1,750, 3,500].
+    const result = joint([
+      balance(account('roth', 'roth-p1', 3_500)),
+      balance(account('traditional', 'trad-p2', 3_500, p2)),
+    ], [500, 6_500], 247_000)
+    expect(credited(result)).toEqual([3_500, 10])
+    expect(result.operations.filter((operation) => operation.kind === 'warning')).toHaveLength(1)
+    expect(result.rothIraOwners).toEqual([
+      { ownerPersonId: 'p1', base: 6_990, credited: 3_500, cut: false },
+    ])
+  })
+
+  describe('the hold where the limit is not monotone in the (2)(A) amount', () => {
+    // Wages p1 500 (lesser), p2 6,510 (greater); modified AGI 247,000: excess
+    // 5,000 of the 10,000 band, so a (2)(A) amount b has reduction b / 2
+    // rounded down to a multiple of 10 (219(g)(2)(C)), that is 10 x floor(b /
+    // 20), and limit b - 10 x floor(b / 20). The limit climbs a dollar per
+    // dollar of b inside each 20 dollar step and drops 10 at each multiple of
+    // 20, so it is a saw-tooth, not monotone.
+    // p1's 3,505 Roth comes first: 219(c) compensation 500 + 6,510 = 7,010,
+    //   (2)(A) amount min(7,500, 7,010) = 7,010, reduction 10 x 350 = 3,500,
+    //   limit 3,510; credited 3,505.
+    // p2's traditional IRA c (p2's own ceiling min(7,500, 6,510) = 6,510)
+    //   leaves p1 the amount 7,010 - c, which must keep p1's limit at 3,505:
+    //   7,005 to 7,010 (step 350, limit b - 3,500): 3,505 to 3,510, enough.
+    //   7,000 to 7,004.99 (step 350): 3,500 to 3,504.99, short.
+    //   6,995 to 6,999.99 (step 349, limit b - 3,490): 3,505 to 3,509.99,
+    //     enough.
+    //   below 6,995: step 349 gives under 3,505, and lower steps lower still.
+    // So the amounts that keep the 3,505 are 6,995 to 6,999.99 and 7,005 up,
+    // with a gap at 7,000 to 7,004.99. Earlier requests come first, so c is
+    // the largest amount up to p2's request whose 7,010 - c is outside the gap.
+    const rows = (traditional: number) => [
+      balance(account('roth', 'roth-p1', 3_505)),
+      balance(account('traditional', 'trad-p2', traditional, p2)),
+    ]
+    const warnings = (result: ReturnType<typeof annualContributionsAndEmployerMatch>) =>
+      result.operations.filter((operation) => operation.kind === 'warning')
+
+    it('holds a 10 dollar request to 5, since the full 10 lands in the gap', () => {
+      // c = 10 leaves 7,000, limit 7,000 - 3,500 = 3,500 < 3,505. c from 5.01
+      //   to 9.99 leaves 7,000.01 to 7,004.99, also in the gap. c = 5 leaves
+      //   7,005, limit 3,505. So 5, with the limit warning.
+      // Rejected: the full 10 (the hold read as "stay at or above the
+      //   smallest amount that keeps 3,505", 6,995, which leaves room for 15).
+      const result = joint(rows(10), [500, 6_510], 247_000)
+      expect(credited(result)).toEqual([3_505, 5])
+      expect(warnings(result)).toHaveLength(1)
+      expect(result.rothIraOwners).toEqual([
+        { ownerPersonId: 'p1', base: 7_005, credited: 3_505, cut: false },
+      ])
+    })
+
+    it('allows a 12 dollar request in full, past the gap', () => {
+      // c = 12 leaves 6,998: step 349, limit 6,998 - 3,490 = 3,508. Enough,
+      //   so the whole 12 is credited and no warning is raised.
+      // Rejected: 5 (the hold read as "stay at or above 7,005", the smallest
+      //   amount from which every larger one keeps 3,505).
+      const result = joint(rows(12), [500, 6_510], 247_000)
+      expect(credited(result)).toEqual([3_505, 12])
+      expect(warnings(result)).toHaveLength(0)
+      expect(result.rothIraOwners).toEqual([
+        { ownerPersonId: 'p1', base: 6_998, credited: 3_505, cut: false },
+      ])
+    })
+
+    it('holds a 30 dollar request to 15, the bottom of the lower step\'s good stretch', () => {
+      // c = 30 leaves 6,980: step 349, limit 3,490. Short. Within step 349 the
+      //   limit reaches 3,505 from 6,995 up, so c = 7,010 - 6,995 = 15
+      //   (limit 6,995 - 3,490 = 3,505); 15.01 leaves 6,994.99, limit
+      //   3,504.99. So 15, with the limit warning.
+      // Rejected: 5 (stay at or above 7,005), and the full 30.
+      const result = joint(rows(30), [500, 6_510], 247_000)
+      expect(credited(result)).toEqual([3_505, 15])
+      expect(warnings(result)).toHaveLength(1)
+      expect(result.rothIraOwners).toEqual([
+        { ownerPersonId: 'p1', base: 6_995, credited: 3_505, cut: false },
+      ])
+    })
   })
 })

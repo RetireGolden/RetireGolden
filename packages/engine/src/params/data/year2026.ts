@@ -105,6 +105,13 @@ export const year2026: ParameterPack = {
     // 401(a)(17), 404(l), 408(k)(3)(C), and 408(k)(6)(D)(ii) is increased from
     // 350,000 to 360,000.
     section401a17CompensationLimit: 360_000,
+    // Notice 2025-67: the Roth IRA contribution phase-out range is 153,000 to
+    // 168,000 dollars for single filers and heads of household and 242,000 to
+    // 252,000 dollars for married couples filing jointly. The joint start is
+    // the same indexed 150,000 dollar base as the 219(g)(7) range for a
+    // nonparticipant married to an active participant, which the notice also
+    // puts at 242,000 to 252,000 (irc-219-g-traditional-ira-deduction-phaseout).
+    rothIraPhaseOutStart: { single: 153_000, marriedFilingJointly: 242_000 },
   },
 
   rmd: {

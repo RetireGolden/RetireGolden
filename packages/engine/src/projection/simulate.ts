@@ -176,6 +176,8 @@ import {
   type GuardrailPolicy,
 } from '../spending/guardrails.js'
 import { createGoalScheduler, toSchedulableGoal, type GoalScheduler } from '../spending/flexibleGoals.js'
+import { rothIraIncomeLimitYear, rothIraPhasedOutLimit } from './rothIraIncomeLimit.js'
+import { ANNUAL_FUNDING_TOLERANCE_PLAN_DOLLARS } from './moneyTolerance.js'
 import {
   taxParameterFilingStatus,
   type AdditionalBracketFillYear,
@@ -958,6 +960,28 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
     }
     return { magi: plan.assumptions.recentAnnualMagi, source: 'planFallback', year: y }
   }
+  /**
+   * IRC 408A(c)(3)(B)(i) modified AGI by projected year: the ledger's AGI
+   * (the year's MAGI less its tax-exempt interest) less the taxable part of the
+   * year's Roth conversions, which 408A(c)(3)(B)(i) leaves out, plus the year's
+   * traditional IRA contributions, which the ledger deducts and 219(g)(3)(A)(ii)
+   * adds back.
+   *
+   * A year's Roth IRA contributions are placed before its withdrawals are
+   * funded, so its own modified AGI would be circular with them. The PRIOR
+   * projected year's stands in, the convention SSA-44 relief uses above. The
+   * first projected year has none and applies no income limit: the Plan's
+   * entered MAGI (`historicalAnnualMagiByYear`, `recentAnnualMagi`) is the
+   * IRMAA figure, which counts tax-exempt interest and conversions and serves a
+   * two-year lookback, so it is not read as the prior year's Roth figure. Each
+   * settled year is then measured on its own modified AGI, and the years where
+   * the stand-in allowed more or less are named in a warning.
+   * See `irc-408A-c-3-roth-contribution-agi-phase-out`.
+   */
+  const rothIraContributionMagiByYear = new Map<number, number>()
+  /** Years whose own modified AGI allows less, or more, than the stand-in did. */
+  const rothIraStandInOverYears: number[] = []
+  const rothIraStandInUnderYears: number[] = []
 
   const stableDepositTarget = (
     type: 'cash' | 'taxable',
@@ -1373,6 +1397,9 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
     // last one (annualOwnedNonRothIraSettlementPhase), so its value is read
     // after the year settles.
     let yearAdditionalBracketFill: AdditionalBracketFillYear | null = null
+    // The taxable part of the year's Roth conversions, which 408A(c)(3)(B)(i)
+    // leaves out of the modified AGI recorded for next year's Roth IRA limit.
+    let yearRothConversionTaxable = 0
     const inflFactor = inflFactorFrom(startYear, year)
     const yearParameters = packForYear(year)
     // `isStandIn` is the federal income-tax figures' flag; every other
@@ -2141,6 +2168,14 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
       indexWithStatutoryRounding,
       pack,
       employerPriorElectiveByPlanKey,
+      rothIraIncomeLimit: rothIraContributionMagiByYear.has(year - 1)
+        ? rothIraIncomeLimitYear({
+            filingStatus: filingStatusForYear,
+            modifiedAgi: rothIraContributionMagiByYear.get(year - 1)!,
+            pack,
+            limitGrowth,
+          })
+        : null,
       warnings,
       rothBasis,
       qcdSection219ByDonor,
@@ -2726,6 +2761,7 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
         : null,
     }))
     conversionNontaxable = aggregateRothPhase.conversionNontaxable
+    yearRothConversionTaxable = aggregateRothPhase.totalRothConversionTaxable
     const yearBracketFillTarget = aggregateRothPhase.aggregateRothConversionTarget.additionalBracketFill
     yearAdditionalBracketFill = yearBracketFillTarget === null
       ? null
@@ -3048,6 +3084,31 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
       acceptedStateHsaBasis = commitAcceptedHsaBasis(year, settledAnnualPass.yearResult.taxComputation, acceptedStateHsaBasis)
     }
     years.push(settledAnnualPass.yearResult)
+    const rothIraModifiedAgi = Math.max(
+      0,
+      settledAnnualPass.yearResult.magi -
+        settledAnnualPass.yearResult.taxExemptInterest -
+        yearRothConversionTaxable +
+        ownedNonRothIraContributions,
+    )
+    rothIraContributionMagiByYear.set(year, rothIraModifiedAgi)
+    // The year's own 408A(c)(3) limit, measured now that its modified AGI is
+    // settled, against what the stand-in let each owner contribute.
+    const ownYearRothIraLimit = rothIraIncomeLimitYear({
+      filingStatus: filingStatusForYear,
+      modifiedAgi: rothIraModifiedAgi,
+      pack,
+      limitGrowth,
+    })
+    let rothIraStandInOver = false
+    let rothIraStandInUnder = false
+    for (const owner of contributionReconciliation.rothIraOwners) {
+      const ownLimit = rothIraPhasedOutLimit(owner.base, ownYearRothIraLimit)
+      if (owner.credited > ownLimit + ANNUAL_FUNDING_TOLERANCE_PLAN_DOLLARS) rothIraStandInOver = true
+      else if (owner.cut && ownLimit > owner.credited + ANNUAL_FUNDING_TOLERANCE_PLAN_DOLLARS) rothIraStandInUnder = true
+    }
+    if (rothIraStandInOver) rothIraStandInOverYears.push(year)
+    if (rothIraStandInUnder) rothIraStandInUnderYears.push(year)
     if (yearAdditionalBracketFill !== null) additionalBracketFillYears.push(yearAdditionalBracketFill)
     if (settledAnnualPass.optimizerProbe !== null) {
       opts.captureOptimizerInputs?.(settledAnnualPass.optimizerProbe)
@@ -3074,6 +3135,15 @@ export function simulatePlan(plan: Plan, opts: SimulateOptions): ProjectionResul
       ownerIraBalance += state.balance
     }
     endingNondeductibleIraBasis += Math.min(basis, ownerIraBalance)
+  }
+  /** 2058, or 2058 and 2059, or 2057, 2058 and 2059. */
+  const yearList = (years: readonly number[]): string =>
+    years.length < 2 ? years.join('') : `${years.slice(0, -1).join(', ')} and ${years[years.length - 1]}`
+  if (rothIraStandInOverYears.length > 0) {
+    warnings.add(`Roth IRA contributions in ${yearList(rothIraStandInOverYears)} are more than the year's own modified AGI allows: a year's income limit is measured on the prior year's modified AGI, and the first projected year has no income limit applied, because a year's own is not known when its contributions are made. The difference would be an excess contribution, and its 6% excise is not included.`)
+  }
+  if (rothIraStandInUnderYears.length > 0) {
+    warnings.add(`Roth IRA contributions in ${yearList(rothIraStandInUnderYears)} were cut below what the year's own modified AGI allows: a year's income limit is measured on the prior year's modified AGI, because a year's own is not known when its contributions are made.`)
   }
   return {
     startYear,

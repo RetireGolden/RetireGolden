@@ -166,24 +166,24 @@
       "label": "B: the aggregated-IRA credit application, applied at the call site",
       "file": "projection/simulate.ts",
       "lines": [
-        1600,
-        1610
+        1627,
+        1637
       ],
       "anchors": [
         {
-          "line": 1600,
+          "line": 1627,
           "text": "if (row.runtime.creditsAggregatedIra) {"
         },
         {
-          "line": 1601,
+          "line": 1628,
           "text": "recordAnnualRetirementRuntimeApplication({"
         },
         {
-          "line": 1610,
+          "line": 1637,
           "text": "})"
         }
       ],
-      "note": "REPINNED after the annuity-funding extraction and prerequisite stack changed the caller position. These lines are the creditsAggregatedIra gate and the complete runtime-application call. Exact content anchors now make any later positional drift fail the normal engine test suite before coverage is collected. REPINNED AGAIN on 2026-09-03, +16 lines: the projection-seam slice added a shared scalar-binding record and an indexing-helper import above this block in simulate.ts. This is the lone-entry case DOCS/testing.md names -- every other entry in this spec sits in a different file at delta zero, so nothing corroborates the shift and the positional lines have to move explicitly. The block itself is unchanged, operand for operand. REPINNED AGAIN on 2026-09-04, a further +14 lines: publishing the discriminated inherited-IRA refusal code added two imports, a cache field and the two classifier-refusal arms above this block. Same lone-entry case; the block itself is again unchanged, operand for operand. REPINNED AGAIN the same day, -338 lines in three steps: extracting the contribution reconciliation with its caller-owned snapshot (-205), the expense assembly (-10, the call site being nearly as long as the block it replaced) and the annuity-purchase application (-123) removed all three from above this one."
+      "note": "REPINNED after the annuity-funding extraction and prerequisite stack changed the caller position. These lines are the creditsAggregatedIra gate and the complete runtime-application call. Exact content anchors now make any later positional drift fail the normal engine test suite before coverage is collected. REPINNED AGAIN on 2026-09-03, +16 lines: the projection-seam slice added a shared scalar-binding record and an indexing-helper import above this block in simulate.ts. This is the lone-entry case DOCS/testing.md names -- every other entry in this spec sits in a different file at delta zero, so nothing corroborates the shift and the positional lines have to move explicitly. The block itself is unchanged, operand for operand. REPINNED AGAIN on 2026-09-04, a further +14 lines: publishing the discriminated inherited-IRA refusal code added two imports, a cache field and the two classifier-refusal arms above this block. Same lone-entry case; the block itself is again unchanged, operand for operand. REPINNED AGAIN the same day, -338 lines in three steps: extracting the contribution reconciliation with its caller-owned snapshot (-205), the expense assembly (-10, the call site being nearly as long as the block it replaced) and the annuity-purchase application (-123) removed all three from above this one. REPINNED AGAIN on 2026-12-28, +22 lines: the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) added an import, the prior-year modified AGI history and its per-year variable above this block in projection/simulate.ts. Same lone-entry case; the block itself is unchanged. REPINNED AGAIN on 2026-12-28, +5 lines: the first review round of the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out) changed projection/simulate.ts above this block. The block itself is unchanged."
     },
     {
       "id": "C",

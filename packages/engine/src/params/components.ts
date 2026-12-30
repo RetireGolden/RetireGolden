@@ -183,6 +183,7 @@ export const PARAMETER_COMPONENTS: Readonly<Record<ParameterComponentKey, Parame
       'contributionLimits.iraCatchUp50',
       'contributionLimits.section415cLimit',
       'contributionLimits.section401a17CompensationLimit',
+      'contributionLimits.rothIraPhaseOutStart',
       'rmd.qcdAnnualLimit',
       'annuities.qlacPremiumCap',
     ],

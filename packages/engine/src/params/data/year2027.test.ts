@@ -130,11 +130,13 @@ describeRule('irs-notice-2026-66-retirement-plan-limits-2027', {
       employee401k: 25_500, catchUp50: 8_500, superCatchUp60to63: 11_750,
       rothCatchUpWageThreshold: 155_000, ira: 7_500, iraCatchUp50: 1_100,
       section415cLimit: 75_000, section401a17CompensationLimit: 375_000,
+      rothIraPhaseOutStart: { single: 158_000, marriedFilingJointly: 250_000 },
     },
     notice202567: {
       employee401k: 24_500, catchUp50: 8_000, superCatchUp60to63: 11_250,
       rothCatchUpWageThreshold: 150_000, ira: 7_500, iraCatchUp50: 1_100,
       section415cLimit: 72_000, section401a17CompensationLimit: 360_000,
+      rothIraPhaseOutStart: { single: 153_000, marriedFilingJointly: 242_000 },
     },
   },
   accepted: 'notice202666',

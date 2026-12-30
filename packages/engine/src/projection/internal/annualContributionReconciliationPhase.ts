@@ -58,8 +58,10 @@ import {
   type AnnualContributionsAndEmployerMatchResult,
   type AnnualEmployerPriorElectiveContributions,
   type AnnualHsaBaseLimits,
+  type AnnualRothIraOwner,
 } from './annualContributionsAndEmployerMatch.js'
 import type { PhysicalBalanceState } from './annualLogicalBalanceLedger.js'
+import type { RothIraIncomeLimitYear } from '../rothIraIncomeLimit.js'
 
 /**
  * Bucket that a jointly-filing couple's IRA compensation ceiling lives in.
@@ -259,6 +261,7 @@ function snapshotAnnualContributionsAndEmployerMatchResult(
       snapshotEmployerElectiveAllocation(allocation),
     )
   }
+  const rothIraOwners = [...source.rothIraOwners].map((owner) => ({ ...owner }))
   return {
     operations,
     operationIdentities,
@@ -267,6 +270,7 @@ function snapshotAnnualContributionsAndEmployerMatchResult(
     totals,
     employerAllocationByOwner,
     employerAllocationByGroupKey,
+    rothIraOwners,
   }
 }
 
@@ -326,6 +330,8 @@ export interface AnnualContributionReconciliationPhaseInput {
     string,
     AnnualEmployerPriorElectiveContributions
   >
+  /** IRC 408A(c)(3) facts for the year's Roth IRA contributions. */
+  readonly rothIraIncomeLimit: RothIraIncomeLimitYear | null
   /** The year's warning set; a planner warning is inserted at its own row. */
   readonly warnings: Set<string>
   /** Live Roth basis pools, credited by identity as each contribution commits. */
@@ -342,7 +348,7 @@ export interface AnnualContributionReconciliationPhaseInput {
   readonly yearSites: AnnualContributionReconciliationCommitSites | null
 }
 
-/** The eight channels the year reads back; nothing else survives the phase. */
+/** The channels the year reads back; nothing else survives the phase. */
 export interface AnnualContributionReconciliationPhaseResult {
   readonly contributions: number
   readonly ownedNonRothIraContributions: number
@@ -359,6 +365,8 @@ export interface AnnualContributionReconciliationPhaseResult {
     string,
     Readonly<EmployerElectiveAllocationWithPrior>
   >
+  /** The planner's per-owner 408A(c)(3) facts, snapshotted. */
+  readonly rothIraOwners: readonly Readonly<AnnualRothIraOwner>[]
 }
 
 export function annualContributionReconciliationPhase(
@@ -384,6 +392,7 @@ export function annualContributionReconciliationPhase(
     indexWithStatutoryRounding,
     pack,
     employerPriorElectiveByPlanKey,
+    rothIraIncomeLimit,
     warnings,
     rothBasis,
     qcdSection219ByDonor,
@@ -415,6 +424,7 @@ export function annualContributionReconciliationPhase(
       ...(employerPriorElectiveByPlanKey === undefined
         ? {}
         : { employerPriorElectiveByPlanKey }),
+      rothIraIncomeLimit,
     }),
   )
 
@@ -711,5 +721,6 @@ export function annualContributionReconciliationPhase(
     taxableInflow,
     employerAllocationByOwner,
     employerAllocationByGroupKey,
+    rothIraOwners: contributionPlan.rothIraOwners,
   }
 }

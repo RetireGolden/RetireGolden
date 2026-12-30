@@ -276,6 +276,7 @@ vi.mock(
                 },
                 employerAllocationByOwner: new Map(),
                 employerAllocationByGroupKey: new Map(),
+                rothIraOwners: [],
               }
             : {
                 operations: [],
@@ -293,6 +294,7 @@ vi.mock(
                 },
                 employerAllocationByOwner: new Map(),
                 employerAllocationByGroupKey: new Map(),
+                rothIraOwners: [],
               }
         if (input.year === 2026 && hostile.fault !== null) {
           if (hostile.fault === 'lateIterator') {

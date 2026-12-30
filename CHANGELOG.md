@@ -4,6 +4,49 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
 
 ## Unreleased
 
+- **Fixed: a high-income Roth IRA contribution is cut to the §408A(c)(3) income limit** (2026-12-28).
+  The engine let a planned Roth IRA contribution through at any income and priced no §4973 excise on
+  it. Each owner's Roth IRA contributions are now held to the 408A(c)(2)(A) amount (the §219 dollar
+  limit with any catch-up, held to the owner's compensation, or for a strictly lesser-earning spouse to
+  the §219(c) combined compensation less the other spouse's IRA contributions) reduced by the share of
+  it that modified AGI above the applicable dollar amount bears to $15,000 ($10,000 on a joint return or
+  for a qualifying surviving spouse), the reduction rounded down to $10 in exact whole-cent arithmetic
+  and a limit left above zero kept at $200 or more (§219(g)(2)(B), (C)); the room the year's
+  traditional IRA contributions leave under §408A(c)(2) still applies too. Between spouses, earlier
+  requests come first: a greater earner's later IRA contribution is held to the largest amount, up to
+  its request, that leaves the lesser earner a §219(c) amount whose limit still covers that spouse's
+  Roth IRA contribution already credited. The $10 rounding makes the limit a saw-tooth in that amount,
+  so the hold searches up from the smallest amount the contribution could leave (joint, MAGI $247,000,
+  wages $500 and $6,510, a $3,505 Roth first: the other spouse's $10 is held to $5, a $12 request is
+  allowed in full, and $30 is held to $15). The applicable
+  dollar amounts are $153,000 single / $242,000 joint for 2026 (Notice 2025-67) and $158,000 /
+  $250,000 for 2027 (Notice 2026-66), new pack field `contributionLimits.rothIraPhaseOutStart`; later
+  years grow at the plan's inflation. Following decision D-ROTH-OVER-LIMIT-CUT-DOWN (2026-10-26), a
+  contribution above the limit is cut, with the contribution-limit warning, rather than made and
+  charged the excise, so, measured on the modified AGI the projection uses, no excess and no excise arise.
+  Because a year's contributions are placed before its withdrawals are funded, the limit is measured on
+  the **prior** projected year's modified AGI (the year's AGI less the taxable part of its Roth
+  conversions, §408A(c)(3)(B)(i), plus its deducted traditional IRA contributions, §219(g)(3)(A)(ii)),
+  the convention SSA-44 relief already uses. The first projected year applies no income limit: the
+  plan's entered MAGI is the IRMAA figure (tax-exempt interest and conversions counted, a two-year
+  lookback), not the prior year's Roth modified AGI. Each settled year is then measured on its own
+  modified AGI, and a projection warning names the years where the contribution is more than that
+  allows (its excess and excise are not priced) or was cut below it. A single 40-year-old with
+  $160,000 of wages and a planned $7,500 a year: 2026 contribution $7,500, with a warning naming 2026
+  (its own limit is $4,000), and 2027 $6,500 (were $7,500 and $7,500); with $400,000 of wages, $100
+  planned: $100 in 2026 with the warning, then $0.
+  `irc-4973-a-b-f-ira-and-roth-excess-contribution-excise` is settled (retitled) and
+  `irc-408A-c-3-roth-contribution-agi-phase-out` moves from fix to convention for the prior-year
+  stand-in (fix count 56 to 54, convention 25 to 26). Disclosed limits: the stand-in errs both ways
+  around a change in income, and the first year is not limited; the other §219(g)(3) items (§§135, 137,
+  221, 911) are not added back, as the plan records none of them; projected applicable amounts skip
+  the $1,000 rounding; there is no married-filing-separately status; and the new authority quotes
+  (408A(c)(3)(A)'s last sentence, 219(g)(2)(B) and (C), 408A(c)(3)(B)(i) and Notice 2025-67's Roth
+  sentence) are recorded as not yet checked against their sources, so both records keep their last
+  verification dates. One reading rests on those quotes: rounding the reduction down (so the limit
+  rounds up, $4,000 rather than $3,990 at single MAGI $160,001), which moves a limit inside the band by
+  under $10 if the source wording differs.
+
 - **Landed: HUD's 2027 HECM maximum claim amount** (2026-12-23). FHA INFO 2026-29 (December 2,
   2026) sets the 2027 MCA at $1,283,100 for FHA case numbers assigned January 1 through December 31,
   2027 (2026: $1,249,125, ML 2025-22). The `hudHecm` parameter component gains a 2027 record

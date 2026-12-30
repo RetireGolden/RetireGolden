@@ -4,14 +4,14 @@
   "registry": {
     "total": 615,
     "byClassification": {
-      "approximated": 113,
+      "approximated": 112,
       "outOfScope": 78,
-      "settled": 416,
+      "settled": 417,
       "unsettled": 8
     },
     "approximatedByKind": {
-      "convention": 25,
-      "fix": 56,
+      "convention": 26,
+      "fix": 54,
       "needs-fact": 32
     },
     "byVolatility": {
@@ -79,10 +79,10 @@
     }
   },
   "attestations": {
-    "totalFiles": 487,
+    "totalFiles": 488,
     "byStatus": {
       "partial": 95,
-      "registered": 139,
+      "registered": 140,
       "rule-free": 253,
       "unswept": 0
     },
@@ -269,7 +269,7 @@
     {
       "path": "projection/internal/annualContributionReconciliationPhase.ts",
       "sweptOn": "2026-09-12",
-      "note": "Prior designated Roth history propagation and published remaining Roth requirement are registered under irc-414-v-2-d-6-prior-designated-roth-offset. The phase snapshots owner and employer-plan allocation channels, validates cardinality, physical identity, balance preimages and ordered totals, then commits basis, section-219 offsets and runtime evidence. These reconciliation and effect-ordering contracts remain partial; the planner and elective leaf own statutory amount calculations."
+      "note": "Prior designated Roth history propagation and published remaining Roth requirement are registered under irc-414-v-2-d-6-prior-designated-roth-offset. The phase snapshots owner and employer-plan allocation channels, validates cardinality, physical identity, balance preimages and ordered totals, then commits basis, section-219 offsets and runtime evidence. These reconciliation and effect-ordering contracts remain partial; the planner and elective leaf own statutory amount calculations. It also snapshots the planner's per-owner IRC 408A(c)(3) facts (each owner's 408A(c)(2)(A) amount, credited Roth IRA contributions and whether the income limit cut a request) and hands them to the caller for the year-end check on the year's own modified AGI (irc-408A-c-3-roth-contribution-agi-phase-out)."
     },
     {
       "path": "projection/internal/annualFederalTaxFacts.ts",
@@ -449,7 +449,7 @@
     {
       "path": "projection/simulate.ts",
       "sweptOn": "2026-09-06",
-      "note": "ordered annual projection orchestration. It keeps the earnings-test month counts (all months, and those withheld from a spouse or a widow(er) benefit) across years for annualSocialSecurity. Income, expense, contribution, growth, funding-policy, candidate-tax/ACA, withdrawal planning and character, action preflight/input preparation, forced-distribution/QCD/retirement-action execution, aggregate Roth-conversion execution (with the analysis-only additionalBracketFill option that the survivor page lever sets), accepted funding/application/year close, owned-IRA settlement, result assembly, and ACA/optimizer publication are delegated to explicitly attested coordinators. This caller retains longitudinal state initialization, annual input assembly, explicit phase ordering, thin live-state application adapters, transaction-binding construction, capture-sink selection, final settled YearResult/probe publication, and post-loop ProjectionResult assembly"
+      "note": "ordered annual projection orchestration. It keeps the earnings-test month counts (all months, and those withheld from a spouse or a widow(er) benefit) across years for annualSocialSecurity. Income, expense, contribution, growth, funding-policy, candidate-tax/ACA, withdrawal planning and character, action preflight/input preparation, forced-distribution/QCD/retirement-action execution, aggregate Roth-conversion execution (with the analysis-only additionalBracketFill option that the survivor page lever sets), accepted funding/application/year close, owned-IRA settlement, result assembly, and ACA/optimizer publication are delegated to explicitly attested coordinators. This caller retains longitudinal state initialization, annual input assembly, explicit phase ordering, thin live-state application adapters, transaction-binding construction, capture-sink selection, final settled YearResult/probe publication, and post-loop ProjectionResult assembly. It also records each settled year's IRC 408A(c)(3)(B)(i) modified AGI (AGI less the taxable part of the year's Roth conversions plus the deducted traditional IRA contributions, 219(g)(3)(A)(ii)) and hands the next year's contribution phase that figure as the Roth IRA income limit's stand-in for the circular current-year figure, applying no income limit in the first projected year; it then measures each settled year on its own modified AGI and warns, naming the years, where that disagrees (irc-408A-c-3-roth-contribution-agi-phase-out, 2026-12-28)"
     },
     {
       "path": "rmd/applicableAge.ts",
@@ -661,10 +661,10 @@
     },
     {
       "directory": "projection",
-      "files": 133,
+      "files": 134,
       "byStatus": {
         "partial": 42,
-        "registered": 25,
+        "registered": 26,
         "rule-free": 66
       }
     },
@@ -851,7 +851,7 @@
   ],
   "quoteFidelity": {
     "generatedAt": "2026-09-23T22:50:50.754Z",
-    "entryCount": 1952,
+    "entryCount": 1956,
     "fetched": 0,
     "cached": 433,
     "counts": {
@@ -861,7 +861,7 @@
       "PDF-NOT-VERIFIABLE": 1,
       "PDF-WORD-LEVEL": 500,
       "PUNCTUATION": 4,
-      "UNFETCHABLE": 22
+      "UNFETCHABLE": 26
     },
     "amendmentVerdictBasis": "latestLedgerObservation",
     "amendments": [
@@ -4266,6 +4266,32 @@
             "id": "hud-hecm-mca-mip-limits",
             "citation": "HUD FHA INFO 2026-29 (December 2, 2026), Federal Housing Administration Announces 2027 Nationwide Mortgage Loan Limits, as published on HUD's FHA INFO archive page",
             "verdict": "ELISION-EXACT"
+          }
+        ]
+      },
+      {
+        "on": "2026-12-28",
+        "note": "Calculation validation round on the Roth IRA income limit (irc-408A-c-3-roth-contribution-agi-phase-out, fix to convention) and the IRA and Roth excess-contribution excise (irc-4973-a-b-f-ira-and-roth-excess-contribution-excise, settled), made WITHOUT a live verifier run: uscode.house.gov, www.law.cornell.edu and www.irs.gov were not reachable from the session. Four authorities were added to irc-408A-c-3-roth-contribution-agi-phase-out and recorded as UNFETCHABLE, not observed against any source: the last sentence of IRC 408A(c)(3)(A), fragments of IRC 219(g)(2)(B) and (C), the conversion exclusion of IRC 408A(c)(3)(B)(i), and Notice 2025-67's Roth IRA adjusted gross income sentences. Their wording was written from the session's knowledge of those texts, not copied from the sources, so a networked verify-quotes.mjs --filter irc-408A-c-3-roth-contribution-agi-phase-out --refresh run must confirm or correct each quote and the figures. One implemented reading rests on them and is at risk until then: the engine rounds the 408A(c)(3) reduction (not the reduced limit) down to a multiple of 10 dollars, so the limit rounds up (single, 7,500 dollars, modified AGI 160,001 dollars: 4,000, not 3,990), relying on the last sentence of 408A(c)(3)(A) applying the 219(g)(2)(C) rule to any reduction; 219(g)(2)(C) read alone rounds the amount its paragraph determines. The record's verifiedOn stays at its last source-checked date. The record's existing IRC 408A(c)(3)(A) observation and the 4973 record's six observations are unchanged (same quotes, same hashes). No other entries changed.",
+        "entries": [
+          {
+            "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
+            "citation": "IRC 408A(c)(3)(A), last sentence",
+            "verdict": "UNFETCHABLE"
+          },
+          {
+            "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
+            "citation": "IRC 219(g)(2)(B) and (C)",
+            "verdict": "UNFETCHABLE"
+          },
+          {
+            "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
+            "citation": "IRC 408A(c)(3)(B)(i)",
+            "verdict": "UNFETCHABLE"
+          },
+          {
+            "id": "irc-408A-c-3-roth-contribution-agi-phase-out",
+            "citation": "Notice 2025-67, Roth IRA adjusted gross income limitations",
+            "verdict": "UNFETCHABLE"
           }
         ]
       }

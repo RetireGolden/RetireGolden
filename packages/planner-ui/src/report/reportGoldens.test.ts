@@ -179,6 +179,25 @@
  * "Parameter data basis" (PARAMETER_DATA_BASIS) adds "the HUD HECM maximum
  * claim amount" in every per-case golden. Wording only; no golden's plan
  * opens a HUD-validated HECM, so no figure changed.
+ * 2026-12-28 (IRC 408A(c)(3) Roth IRA income limit): the shared parameter
+ * appendix's "Contribution limits" row adds the 2026 Roth IRA phase-out start
+ * ($153,000 single / $242,000 joint, Notice 2025-67), and the
+ * "Retirement-plan limits, 2027" row adds the 2027 start ($158,000 /
+ * $250,000, Notice 2026-66). early-career-match moves: its 2060 Roth IRA
+ * contribution (6,945.97) is cut to 0 because 2059 modified AGI is past the
+ * phase-out band (worksheet in examples.golden.test.ts). The money goes to
+ * cash at 3%, not the Roth IRA at 7%, so ending net worth falls from
+ * $17,096,797 to $17,054,147. The 2060 contributions and the later cash and
+ * Roth balances in the ledger change, and the modeling notes add "Some
+ * contributions were reduced to stay within IRS annual limits." No other
+ * golden's figures changed.
+ * 2026-12-28, first review round on the Roth IRA income limit: each settled
+ * year is now measured on its own modified AGI as well. early-career-match's
+ * wages grow faster than the inflation-indexed applicable dollar amount, so in
+ * 2058 (prior-year MAGI $336,487 under the start, own $355,643 past the top
+ * of the band) and 2059 (own $375,877, past the top) the contribution the
+ * prior-year stand-in allowed is more than the year's own MAGI allows, and the
+ * modeling notes add the warning naming 2058 and 2059. No figure changed.
  */
 import { describe, expect, it } from 'vitest'
 

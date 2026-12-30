@@ -33,6 +33,11 @@ import type {
   SimulatorRetirementRuntimeApplication,
 } from '../types.js'
 import { ANNUAL_FUNDING_TOLERANCE_PLAN_DOLLARS } from '../moneyTolerance.js'
+import {
+  rothIraMinimumBaseForLimit,
+  rothIraPhasedOutLimit,
+  type RothIraIncomeLimitYear,
+} from '../rothIraIncomeLimit.js'
 
 type ContributionAccount = Extract<Account, {
   type: 'cash' | 'taxable' | 'equityComp' | 'traditional' | 'roth' | 'hsa'
@@ -122,6 +127,12 @@ export interface AnnualContributionsAndEmployerMatchInput {
     string,
     AnnualEmployerPriorElectiveContributions
   >
+  /**
+   * IRC 408A(c)(3) facts for the year: the modified AGI the Roth IRA limit is
+   * measured on, the applicable dollar amount and the band. Null applies no
+   * income phase-out (a unit test of the other limits).
+   */
+  readonly rothIraIncomeLimit: RothIraIncomeLimitYear | null
 }
 
 export interface AnnualContributionWarningOperation {
@@ -186,6 +197,27 @@ export interface AnnualContributionsAndEmployerMatchTotals {
   readonly taxableInflow: number
 }
 
+/**
+ * One owner's IRC 408A(c)(3) facts for the year, for an owner with a Roth IRA
+ * contribution request, for the check on the year's own modified AGI once the
+ * year settles.
+ */
+export interface AnnualRothIraOwner {
+  readonly ownerPersonId: string
+  /**
+   * The 408A(c)(2)(A) amount the income limit reduces, once every contribution
+   * of the year is placed: the section 219 dollar limit with any catch-up,
+   * held to the owner's compensation (219(b)(1)), or for a strictly
+   * lesser-earning spouse to the combined compensation less the other
+   * spouse's IRA contributions (219(c)).
+   */
+  readonly base: number
+  /** The owner's Roth IRA contributions credited this year. */
+  readonly credited: number
+  /** Whether the income limit, on the stand-in modified AGI, cut a request. */
+  readonly cut: boolean
+}
+
 export interface AnnualContributionsAndEmployerMatchResult {
   readonly operations: readonly AnnualContributionAndMatchOperation[]
   /**
@@ -215,6 +247,8 @@ export interface AnnualContributionsAndEmployerMatchResult {
    */
   readonly employerAllocationByGroupKey:
     ReadonlyMap<string, Readonly<EmployerElectiveAllocationWithPrior>>
+  /** Owners with a Roth IRA request, in the order their first one was placed. */
+  readonly rothIraOwners: readonly Readonly<AnnualRothIraOwner>[]
 }
 
 const CONTRIBUTION_LIMIT_WARNING =
@@ -261,6 +295,41 @@ export function annualContributionsAndEmployerMatch(
   const iraCompensationIsShared = // IRC 219(b)(1)/(c): share compensation only for living MFJ spouses.
     input.filingStatus === 'marriedFilingJointly' && input.aliveCount === 2
   const iraCompensationRemaining = new Map<string, number>()
+  /** Each owner's Roth IRA contributions so far this year (408A(c)(3) is an aggregate ceiling). */
+  const rothIraUsedByOwner = new Map<string, number>()
+  /**
+   * Each owner with a Roth IRA request: the section 219 dollar limit the
+   * owner's 408A(c)(2)(A) amount is held to, the compensation pool it draws
+   * on, whether 219(c) measures it from the other spouse's compensation, and
+   * whether the income limit cut a request.
+   */
+  const rothIraOwnerFacts = new Map<string, {
+    readonly limit: number
+    /** The compensation pool's key. */
+    readonly pool: string
+    /** 219(c) applies: the owner is the strictly lesser-earning spouse. */
+    readonly lesser: boolean
+    cut: boolean
+  }>()
+  /**
+   * The owner's 408A(c)(2)(A) amount as the year stands. 219(b)(1) holds it to
+   * the owner's own compensation, which `limit` already carries for an
+   * equal or greater earner sharing the household pool; a strictly lesser
+   * earner (219(c)) and an owner with a pool of their own read the pool left
+   * plus the owner's own IRA contributions, that is, the compensation before
+   * the owner's own contributions.
+   */
+  const section408AC2AAmount = (
+    ownerId: string,
+    facts: { readonly limit: number; readonly pool: string; readonly lesser: boolean },
+  ): number => {
+    if (iraCompensationIsShared && !facts.lesser) return facts.limit
+    return Math.min(
+      facts.limit,
+      (iraCompensationRemaining.get(facts.pool) ?? 0) +
+        (groupUsed.get(`${ownerId}:ira`) ?? 0),
+    )
+  }
   const employerPlanScopeKey = (
     ownerId: string,
     account: ContributionAccount,
@@ -483,6 +552,7 @@ export function annualContributionsAndEmployerMatch(
     let allowed = desired
     let groupKey: string | null = null
     let compensationKey: string | null = null
+    let section219c = false
     let limit = Infinity
     const age = ownerState.ageAttained
     if (isEmployerAccount) {
@@ -507,6 +577,8 @@ export function annualContributionsAndEmployerMatch(
         // IRC 219(c)(2)(B): section (c) applies only when own compensation is strictly less.
         if (ownerCompensation >= spouseCompensation) {
           limit = Math.min(limit, ownerCompensation)
+        } else {
+          section219c = true
         }
       }
     } else if (account.type === 'hsa') { // IRC 223(b)(5) divides one family base but not either spouse's whole (b)(3) catch-up; 223(g)(1) indexes only the base.
@@ -526,6 +598,31 @@ export function annualContributionsAndEmployerMatch(
     if (groupKey !== null && !isEmployerAccount) {
       const used = groupUsed.get(groupKey) ?? 0
       allowed = Math.max(0, Math.min(desired, limit - used))
+      // IRC 408A(c)(3)(A): the owner's Roth IRA contributions are also held to
+      // the 408A(c)(2)(A) amount phased out by modified AGI (see
+      // section408AC2AAmount). Over the limit, the contribution is cut, not
+      // charged the 4973 excise (decision D-ROTH-OVER-LIMIT-CUT-DOWN).
+      if (account.type === 'roth' && compensationKey !== null) {
+        const facts = rothIraOwnerFacts.get(ownerId) ?? {
+          limit,
+          pool: compensationKey,
+          lesser: section219c,
+          cut: false,
+        }
+        rothIraOwnerFacts.set(ownerId, facts)
+        if (input.rothIraIncomeLimit !== null) {
+          const phasedOut = rothIraPhasedOutLimit(
+            section408AC2AAmount(ownerId, facts),
+            input.rothIraIncomeLimit,
+          )
+          const rothUsed = rothIraUsedByOwner.get(ownerId) ?? 0
+          const incomeLimited = Math.max(0, Math.min(allowed, phasedOut - rothUsed))
+          if (incomeLimited < allowed - ANNUAL_FUNDING_TOLERANCE_PLAN_DOLLARS) {
+            facts.cut = true
+          }
+          allowed = incomeLimited
+        }
+      }
     }
     // IRC 415(c)(1)-(2) charges non-catch-up deferrals first; 414(v)(3)(A) excludes catch-up from the lesser-of-dollar-or-pay cap.
     const section415cKey = employerPlanScopeKey(ownerId, account)
@@ -550,6 +647,38 @@ export function annualContributionsAndEmployerMatch(
       if (compensationKey !== null) {
         const compensation = iraCompensationRemaining.get(compensationKey) ?? 0
         allowed = Math.max(0, Math.min(allowed, compensation))
+        // IRC 219(c)(1)(B) with 408A(c)(3)(A): a contribution of the greater
+        // earner shrinks the lesser-earning spouse's compensation, and so the
+        // 408A(c)(2)(A) amount that spouse's income limit reduces. Earlier
+        // requests come first, as for every scarce IRA room here: this one is
+        // the largest amount up to `allowed` that leaves an amount whose limit
+        // still covers the Roth IRA contributions already credited to that
+        // spouse. The limit is a saw-tooth in the amount, so the smallest
+        // amount that is enough is searched from the lowest one this
+        // contribution could leave, not from zero: an amount above that one
+        // need not be enough.
+        if (input.rothIraIncomeLimit !== null) {
+          for (const [otherId, facts] of rothIraOwnerFacts) {
+            if (otherId === ownerId || !facts.lesser || facts.pool !== compensationKey) continue
+            const otherRoth = rothIraUsedByOwner.get(otherId) ?? 0
+            if (otherRoth <= 0) continue
+            // The other spouse's (2)(A) amount is min(limit, before - x) after
+            // x of this contribution (see section408AC2AAmount).
+            const before = compensation + (groupUsed.get(`${otherId}:ira`) ?? 0)
+            const lowest = before - allowed
+            if (lowest >= facts.limit) continue
+            // An amount at or above `limit` is held to `limit`. `before` only
+            // falls during the year, so if it is at least `limit` now, every
+            // Roth IRA contribution of that spouse so far was credited against
+            // `limit` itself, which therefore covers them; if it is below,
+            // `before - limit` allows nothing.
+            const enough = Math.min(
+              facts.limit,
+              rothIraMinimumBaseForLimit(otherRoth, input.rothIraIncomeLimit, Math.max(0, lowest)),
+            )
+            allowed = Math.max(0, Math.min(allowed, before - enough))
+          }
+        }
         iraCompensationRemaining.set(compensationKey, compensation - allowed)
       }
       if (
@@ -560,6 +689,12 @@ export function annualContributionsAndEmployerMatch(
         emit({ kind: 'warning', message: CONTRIBUTION_LIMIT_WARNING })
       }
       groupUsed.set(groupKey, (groupUsed.get(groupKey) ?? 0) + allowed)
+      if (account.type === 'roth' && compensationKey !== null) {
+        rothIraUsedByOwner.set(
+          ownerId,
+          (rothIraUsedByOwner.get(ownerId) ?? 0) + allowed,
+        )
+      }
     }
 
     const planGroupKey = employerGroupKeyByRowKey.get(rowKey)
@@ -828,5 +963,11 @@ export function annualContributionsAndEmployerMatch(
     },
     employerAllocationByOwner,
     employerAllocationByGroupKey,
+    rothIraOwners: [...rothIraOwnerFacts].map(([ownerPersonId, facts]) => ({
+      ownerPersonId,
+      base: section408AC2AAmount(ownerPersonId, facts),
+      credited: rothIraUsedByOwner.get(ownerPersonId) ?? 0,
+      cut: facts.cut,
+    })),
   }
 }

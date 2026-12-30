@@ -170,12 +170,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/params/data/year2027.test.ts",
-          "line": 160,
+          "line": 162,
           "note": null,
           "tests": [
             {
               "title": "reads the 2027 QCD limit as published",
-              "line": 164
+              "line": 166
             }
           ]
         }
@@ -393,7 +393,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 429
             }
           ]
         }
@@ -427,34 +427,34 @@
         },
         {
           "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 428,
+          "line": 419,
           "note": "a couple giving more than one limit and less than two",
           "tests": [
             {
               "title": "excludes a couple’s gift above one limit against their two limits",
-              "line": 443
+              "line": 434
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 461,
+          "line": 452,
           "note": "a single donor asking for more than their own limit",
           "tests": [
             {
               "title": "still clamps one donor at one limit",
-              "line": 473
+              "line": 464
             }
           ]
         },
         {
           "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 495,
+          "line": 486,
           "note": "an eligible donor beside an ineligible spouse",
           "tests": [
             {
               "title": "funds a household gift only from the eligible donor",
-              "line": 511
+              "line": 502
             }
           ]
         }
@@ -532,7 +532,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 429
             }
           ]
         }
@@ -651,7 +651,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 429
             }
           ]
         }
@@ -1058,7 +1058,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 429
             }
           ]
         }
@@ -1258,7 +1258,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 429
             }
           ]
         }
@@ -2119,12 +2119,12 @@
       "fixtures": [
         {
           "path": "packages/engine/src/rules/approximations/simulateContributionsAndQcd.approximation.test.ts",
-          "line": 691,
+          "line": 682,
           "note": "a scheduled gift displaces the cash it satisfies",
           "tests": [
             {
               "title": "taxes only the part of the requirement the gift did not satisfy",
-              "line": 705
+              "line": 696
             }
           ]
         }

@@ -143,7 +143,7 @@
           "functions": [
             {
               "name": "simulatePlan",
-              "line": 427
+              "line": 429
             }
           ]
         }
@@ -1743,7 +1743,7 @@
           "functions": [
             {
               "name": "irsIncomeTax2027",
-              "line": 65
+              "line": 72
             }
           ]
         }

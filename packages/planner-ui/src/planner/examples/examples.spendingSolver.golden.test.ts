@@ -86,6 +86,13 @@ function span(first: number, last: number): number[] {
   // CMS CY 2027 Rate Announcement). Later years now project from 2027.
   // These library outputs are observed characterization, not legal oracles;
   // the source-derived atomic worksheets live in the engine tests.
+// Re-pinned 2026-12-28 for the IRC 408A(c)(3) Roth IRA income limit
+// (irc-408A-c-3-roth-contribution-agi-phase-out): aggressive-saver 90,352
+// (90,300 shown) -> 90,704 (90,700 shown). From 2036 through 2040 the
+// planned Roth IRA contribution is cut (2036 partly, the later years to 0;
+// worksheet in examples.golden.test.ts), and the money goes to the taxable
+// brokerage instead of the Roth IRA. With that balance in place the
+// solver's answer rises by 352. Observed characterization, not a legal oracle.
 // Refreshed 2026-12-04: announced 3.6% COLA replaces the 2027 inflation
 // step only. Higher benefits change funding, tax and spending capacity; these
 // are observed characterization values, with legal oracles in engine tests.
@@ -100,7 +107,7 @@ const EXPECTED: Record<string, SolverGolden> = {
   'moving-state-tax': { maxBaseAnnual: 107911, displayed: 107900, probes: 10, acaYears: span(2028, 2030), reasons: [PARAMS] },
   'ltc-shock': { maxBaseAnnual: null, displayed: null, probes: 2, acaYears: span(2026, 2028), reasons: [BELOW_FPL, PARAMS] },
   'early-career-match': { maxBaseAnnual: 59_766, displayed: 59_700, probes: 9, acaYears: span(2028, 2065), reasons: [PARAMS] },
-  'aggressive-saver': { maxBaseAnnual: 90_352, displayed: 90_300, probes: 11, acaYears: span(2028, 2060), reasons: [PARAMS] },
+  'aggressive-saver': { maxBaseAnnual: 90_704, displayed: 90_700, probes: 11, acaYears: span(2028, 2060), reasons: [PARAMS] },
   'coast-fire': { maxBaseAnnual: 66_407, displayed: 66_400, probes: 9, acaYears: span(2028, 2060), reasons: [PARAMS] },
   'barista-fire': { maxBaseAnnual: 52_032, displayed: 52_000, probes: 9, acaYears: span(2028, 2060), reasons: [PARAMS] },
   'bridge-early-retirement': { maxBaseAnnual: 71094, displayed: 71000, probes: 9, acaYears: span(2028, 2045), reasons: [PARAMS] },
