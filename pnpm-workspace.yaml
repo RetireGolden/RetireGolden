@@ -129,12 +129,16 @@ trustPolicyExclude:
 #   globparts amplification) has no patched 10.x; the first fix is 11.0.1
 #   (2026-10-27). minimatch 11 keeps the CommonJS and ESM exports. The
 #   resolved 11.0.25 declares `node: 20 || >=22`,
-#   inside the root `engines.node` floor.
+#   inside the root `engines.node` floor. Lint and the production build passed
+#   on Node 26.12.0 (2027-01-01).
 #   Drop when eslint and the other dependents above declare a minimatch
 #   range whose floor is 11.0.1 or later.
 #   The target is pinned to 11.0.25 for GHSA-p9q2-3w37-w9wr; pnpm does
 #   not apply the separate 11.x override recursively to this override.
-#   Future patch upgrades require a pin edit.
+#   Future patch upgrades require a pin edit. The lockfile guard requires every
+#   minimatch version to be >=11.0.25, including older majors outside these
+#   selectors, so newly introduced older dependencies require review and a
+#   compatible override before the guard can pass.
 #
 # cross-spawn@>=7.0.0 <7.1.1: 7.1.2
 #   eslint declares ^7.0.6; the pin excludes the affected releases in
