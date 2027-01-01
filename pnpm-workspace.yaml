@@ -121,19 +121,18 @@ trustPolicyExclude:
 #   Drop when the workbox-build version the lockfile resolves declares a glob
 #   range whose floor is 14.0.2 or later.
 #
-# minimatch@>=7.0.0 <11.0.1: 11.0.10
+# minimatch@>=7.0.0 <11.0.1: 11.0.25
 #   Scoped: only versions inside the advisory's affected range. Dev-only,
 #   reached through eslint 10 (`minimatch: ^10.2.5`), @eslint/config-array,
 #   typescript-eslint, filelist (via the ejs>jake override above) and glob.
 #   Reason: GHSA-g3hv-75wg-m249 (moderate; denial of service through
 #   globparts amplification) has no patched 10.x; the first fix is 11.0.1
 #   (2026-10-27). minimatch 11 keeps the CommonJS and ESM exports. The
-#   resolved 11.0.10 declares `node: 20 || >=22`,
-#   inside the root `engines.node` floor; lint and the build pass on it
-#   (2026-12-04).
+#   resolved 11.0.25 declares `node: 20 || >=22`,
+#   inside the root `engines.node` floor.
 #   Drop when eslint and the other dependents above declare a minimatch
 #   range whose floor is 11.0.1 or later.
-#   The target is pinned to 11.0.10 for GHSA-3924-r96c-gp9w; pnpm does
+#   The target is pinned to 11.0.25 for GHSA-p9q2-3w37-w9wr; pnpm does
 #   not apply the separate 11.x override recursively to this override.
 #   Future patch upgrades require a pin edit.
 #
@@ -142,9 +141,9 @@ trustPolicyExclude:
 #   GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f.
 #   Drop when its dependents require at least 7.1.1.
 #
-# minimatch@>=11.0.6 <11.0.10: 11.0.10
-#   Excludes the affected 11.x releases in GHSA-3924-r96c-gp9w. Drop when
-#   dependents require 11.0.10 or later.
+# minimatch@>=11.0.1 <11.0.25: 11.0.25
+#   Excludes affected 11.x releases through GHSA-p9q2-3w37-w9wr. Drop when
+#   dependents require 11.0.25 or later.
 #
 # Accepted without an override: deepmerge 4.3.1 (GHSA-gcqx-w48m-w2h4, low).
 #   Reached only at build time: vite-plugin-pwa to workbox-build to
