@@ -27,10 +27,16 @@ describe('dependency security', () => {
         expect(major > 7 || (major === 7 && (minor > 1 || (minor === 1 && patch >= 1))), version).toBe(true)
       }
       if (name === 'minimatch') {
-        const vulnerable = (major >= 7 && major < 11) ||
-          (major === 11 && minor === 0 && (patch === 0 || (patch >= 6 && patch < 10)))
-        expect(vulnerable, version).toBe(false)
+        expect(major > 11 || (major === 11 && (minor > 0 || patch >= 25)), version).toBe(true)
       }
+    }
+    const globMatches = [...lock.matchAll(/^ {2}'@isaacs\/nonrecursive-glob-match@(\d+)\.(\d+)\.(\d+)':/gm)]
+    // GHSA-69rp-mmxg-f33g is fixed in 1.1.11. Revisit this check if minimatch drops the dependency.
+    expect(globMatches.length, 'missing @isaacs/nonrecursive-glob-match lockfile entry').toBeGreaterThan(0)
+    for (const [, majorText, minorText, patchText] of globMatches) {
+      const [major, minor, patch] = [majorText, minorText, patchText].map(Number)
+      const version = `@isaacs/nonrecursive-glob-match@${major}.${minor}.${patch}`
+      expect(major > 1 || (major === 1 && (minor > 1 || (minor === 1 && patch >= 11))), version).toBe(true)
     }
   })
 

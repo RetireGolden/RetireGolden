@@ -4,6 +4,10 @@ This is a high-level, time-ordered summary of changes to the system, synthesized
 
 ## Unreleased
 
+- **Fixed (tooling):** Updated the minimatch overrides to 11.0.25 and the resolved
+  `@isaacs/nonrecursive-glob-match` dependency to 1.1.13, with lockfile guards
+  for their security floors (2027-01-01).
+
 - **Fixed: a high-income Roth IRA contribution is cut to the §408A(c)(3) income limit** (2026-12-28).
   The engine let a planned Roth IRA contribution through at any income and priced no §4973 excise on
   it. Each owner's Roth IRA contributions are now held to the 408A(c)(2)(A) amount (the §219 dollar
