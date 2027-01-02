@@ -245,9 +245,9 @@
     "@vitest/coverage-v8": "^5.1.2",
     "ajv": "^8.20.0",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "typescript": "~6.0.2",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
   }
 }
